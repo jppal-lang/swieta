@@ -87,30 +87,70 @@ function allowedOrigin(env, origin) {
   return null;
 }
 
+// Darmowy plan Cloudflare daje ok. 1000 zapisów KV dziennie. Liczniki trzymamy więc w pamięci Workera
+// i zapisujemy do KV najwyżej co 2 minuty (odczyt też co 2 minuty). Gdy KV odmawia (limit wyczerpany),
+// limity dalej działają z pamięci, a pośrednik nie przestaje odpowiadać.
+const SYNC_MS = 120000;
+const memStores = new WeakMap();
+function memFor(env) {
+  let m = memStores.get(env.LIMITS);
+  if (!m) { m = { counters: {}, stopUntil: 0, stopCheckedAt: 0, stopKv: false }; memStores.set(env.LIMITS, m); }
+  return m;
+}
+
+/** Dodaje inc do dziennego licznika; zwraca true, gdy przekroczyłoby to limit (wtedy nic nie dolicza). */
+async function bump(env, prefix, inc, limit) {
+  if (!env.LIMITS) return false;
+  const key = prefix + ':' + new Date().toISOString().slice(0, 10);
+  const mem = memFor(env);
+  const now = Date.now();
+  let c = mem.counters[key];
+  if (!c) { c = mem.counters[key] = { n: 0, dirty: 0, readAt: 0, flushAt: 0 }; for (const k of Object.keys(mem.counters)) if (k !== key && k.startsWith(prefix + ':')) delete mem.counters[k]; }
+  if (now - c.readAt > SYNC_MS) {
+    c.readAt = now;
+    try { const v = Number(await env.LIMITS.get(key)) || 0; c.n = Math.max(c.n, v + c.dirty); } catch { /* KV niedostępne – liczymy w pamięci */ }
+  }
+  if (c.n + inc > limit) return true;
+  c.n += inc;
+  c.dirty += inc;
+  if (now - c.flushAt > SYNC_MS) {
+    c.flushAt = now;
+    try { await env.LIMITS.put(key, String(c.n), { expirationTtl: 60 * 60 * 48 }); c.dirty = 0; } catch { /* KV niedostępne */ }
+  }
+  return false;
+}
+
 async function overLimit(env, kind = 'd') {
   const limit = Number(cfg(env, kind === 't' ? 'TTS_DAILY_LIMIT' : 'DAILY_LIMIT')) || 600;
-  if (!env.LIMITS) return false;
-  const key = kind + ':' + new Date().toISOString().slice(0, 10);
-  const n = Number(await env.LIMITS.get(key)) || 0;
-  if (n >= limit) return true;
-  await env.LIMITS.put(key, String(n + 1), { expirationTtl: 60 * 60 * 48 });
-  return false;
+  return bump(env, kind, 1, limit);
 }
 
 /** Dzienny budżet znaków lektora: sprawdzany przed każdym płatnym nagraniem. */
 async function overCharBudget(env, chars) {
-  if (!env.LIMITS) return false;
-  const limit = Number(cfg(env, 'TTS_DAILY_CHARS')) || 8000;
-  const key = 'c:' + new Date().toISOString().slice(0, 10);
-  const n = Number(await env.LIMITS.get(key)) || 0;
-  if (n + chars > limit) return true;
-  await env.LIMITS.put(key, String(n + chars), { expirationTtl: 60 * 60 * 48 });
-  return false;
+  return bump(env, 'c', chars, Number(cfg(env, 'TTS_DAILY_CHARS')) || 8000);
 }
 
 /** Wyłącznik awaryjny: po STOP pośrednik nie wysyła nic do płatnych usług przez 6 godzin albo do wznowienia. */
 const STOP_KEY = 'stop';
-async function stopped(env) { return env.LIMITS ? !!(await env.LIMITS.get(STOP_KEY)) : false; }
+async function stopped(env) {
+  if (!env.LIMITS) return false;
+  const mem = memFor(env);
+  const now = Date.now();
+  if (mem.stopUntil > now) return true;
+  if (now - mem.stopCheckedAt > 15000) {
+    mem.stopCheckedAt = now;
+    try { mem.stopKv = !!(await env.LIMITS.get(STOP_KEY)); } catch { /* KV niedostępne – zostaje ostatni stan */ }
+  }
+  return mem.stopKv;
+}
+async function setStopped(env, on) {
+  if (!env.LIMITS) return;
+  const mem = memFor(env);
+  mem.stopUntil = on ? Date.now() + 6 * 3600e3 : 0;
+  mem.stopKv = on;
+  mem.stopCheckedAt = Date.now();
+  try { if (on) await env.LIMITS.put(STOP_KEY, String(Date.now()), { expirationTtl: 6 * 3600 }); else await env.LIMITS.delete(STOP_KEY); } catch { /* KV niedostępne – działa w pamięci */ }
+}
 
 /** Strona wysyła skrót kodu dostępu (ten sam, którym odblokowuje ekrany), a nie sam kod. */
 export async function codeHash(code) {
@@ -323,7 +363,7 @@ async function handleTts(request, env, ok) {
     const hit = await env.LIMITS.getWithMetadata(ck, 'arrayBuffer').catch(() => null);
     if (hit?.value) return new Response(hit.value, { headers: headers(hit.metadata?.type || 'audio/mpeg', (hit.metadata?.provider || '') + '-cache') });
   }
-  if (await overLimit(env, 't') || await overCharBudget(env, text.length)) return json({ error: 'Dzienny limit lektora wyczerpany.' }, 429, ok);
+  if (await overCharBudget(env, text.length) || await overLimit(env, 't')) return json({ error: 'Dzienny limit lektora wyczerpany.' }, 429, ok);
   const errors = [];
   for (const prov of String(cfg(env, 'TTS_PROVIDERS')).split(',').map((x) => x.trim())) {
     try {
@@ -367,8 +407,8 @@ export async function handle(request, env, fetchImpl) {
   if (request.method !== 'POST' || !['/ai', '/tts', '/stop', '/resume'].includes(url.pathname)) return json({ error: 'not found' }, 404, ok);
   const code = secret(env, 'ACCESS_CODE');
   if (code && request.headers.get('x-familiada-code') !== await codeHash(code)) return json({ error: 'Zły kod dostępu.' }, 401, ok);
-  if (url.pathname === '/stop') { if (env.LIMITS) await env.LIMITS.put(STOP_KEY, String(Date.now()), { expirationTtl: 6 * 3600 }); return json({ ok: true, stopped: true }, 200, ok); }
-  if (url.pathname === '/resume') { if (env.LIMITS) await env.LIMITS.delete(STOP_KEY); return json({ ok: true, stopped: false }, 200, ok); }
+  if (url.pathname === '/stop') { await setStopped(env, true); return json({ ok: true, stopped: true }, 200, ok); }
+  if (url.pathname === '/resume') { await setStopped(env, false); return json({ ok: true, stopped: false }, 200, ok); }
   if (await stopped(env)) return json({ error: 'Zatrzymano przyciskiem STOP.' }, 423, ok);
   if (url.pathname === '/tts') return handleTts(request, env, ok);
   const raw = await request.text();

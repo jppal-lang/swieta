@@ -224,3 +224,30 @@ test('lektor: dzienny budżet znaków – po przekroczeniu nic nie idzie do Elev
   assert.equal((await handle(req({ text: 'Drugie, dłuższe zdanie.' }, { path: '/tts' }), e2, f)).status, 429);
   assert.equal(calls, 1);
 });
+
+test('KV odmawia (dzienny limit Cloudflare): lektor dalej działa, budżet i STOP pilnowane w pamięci', async () => {
+  const fail = async () => { throw new Error('KV put() limit exceeded for the day.'); };
+  const LIMITS = { get: fail, put: fail, delete: fail, getWithMetadata: fail };
+  let calls = 0;
+  const f = async () => { calls++; return new Response(new Uint8Array(1000)); };
+  const e2 = { ...env, ELEVENLABS_API_KEY: 'e', LIMITS, TTS_DAILY_CHARS: '25' };
+  assert.equal((await handle(req({ text: 'Pierwsze zdanie.' }, { path: '/tts' }), e2, f)).status, 200);
+  assert.equal((await handle(req({ text: 'Drugie, dłuższe zdanie.' }, { path: '/tts' }), e2, f)).status, 429);
+  assert.equal(calls, 1);
+  assert.equal((await handle(req({}, { path: '/stop' }), e2, f)).status, 200);
+  assert.equal((await handle(req({ text: 'Halo?' }, { path: '/tts' }), e2, f)).status, 423);
+});
+
+test('liczniki: mniej zapisów KV (najwyżej jeden zapis licznika na 2 minuty)', async () => {
+  const store = new Map();
+  let puts = 0;
+  const LIMITS = {
+    get: async (k) => store.get(k)?.v ?? null,
+    put: async (k, v, o = {}) => { puts++; store.set(k, { v, m: o.metadata }); },
+    getWithMetadata: async () => ({ value: null, metadata: null }),
+  };
+  const f = async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'Witam!' }] } }] }));
+  const e2 = { ...env, GEMINI_API_KEY: 'g', LIMITS };
+  for (let i = 0; i < 10; i++) await handle(req({ task: 'line', data: { situation: 'x' } }), e2, f);
+  assert.ok(puts <= 1, `zapisów: ${puts}`);
+});
