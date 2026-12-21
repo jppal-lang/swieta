@@ -3,68 +3,87 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1430">
+  <meta name="theme-color" content="#0f0e13">
   <title>Familiada Świąteczna – rodzinny teleturniej</title>
-  <meta name="description" content="Rodzinny teleturniej na święta: ekran TV, panel prowadzącego w telefonie i prowadzący z poczuciem humoru.">
+  <meta name="description" content="Rodzinny teleturniej na święta. Telewizor jest sceną, telefon prowadzi grę, a gracze dołączają własnymi telefonami. Prowadzi Karol.">
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/common.css">
   <link rel="stylesheet" href="assets/css/home.css">
 </head>
 <body class="home">
-  <canvas class="snow" id="snow" aria-hidden="true"></canvas>
-  <main class="wrap">
-    <header class="hero">
-      <img src="assets/images/host.svg" alt="Karol – prowadzący" class="hero-host">
-      <h1 class="brand-title">Familiada<br><span>Świąteczna</span></h1>
-      <p class="lead">Rodzinny teleturniej na święta. Prowadzi <b>Karol</b> – gospodarz z gwiazdką, który zna Was po imieniu i z każdą rundą żartuje odważniej.</p>
+  <main>
+    <header class="top">
+      <h1 class="title">Familiada <span>Świąteczna</span></h1>
+      <p class="lead">Rodzinny teleturniej na wieczór przy choince. Prowadzi Karol: zna Was po imieniu, czyta pytania na głos i dowcipkuje, ile trzeba.</p>
     </header>
 
-    <div class="resume card" id="resume" hidden>
-      <div><b>Masz zapisaną grę</b><div class="small muted" id="resume-info"></div></div>
-      <a class="btn gold" href="admin/">Wznów</a>
+    <section class="stage" aria-labelledby="role-h">
+      <h2 id="role-h" class="sr-only">Wybierz, czym jest to urządzenie</h2>
+      <svg class="tree" viewBox="0 70 1200 900" aria-hidden="true" focusable="false">
+        <g class="layer rozeta"><path class="p-cobalt" d="M1020.0,520.0 Q1040.9,551.5 1015.7,579.8 Q1031.9,614.0 1003.0,638.3 Q1014.1,674.5 982.0,694.5 Q987.9,731.8 953.3,747.1 Q953.8,784.9 917.4,795.0 Q912.5,832.5 875.0,837.4 Q864.9,873.8 827.1,873.3 Q811.8,907.9 774.5,902.0 Q754.5,934.1 718.3,923.0 Q694.0,951.9 659.8,935.7 Q631.5,960.9 600.0,940.0 Q568.5,960.9 540.2,935.7 Q506.0,951.9 481.7,923.0 Q445.5,934.1 425.5,902.0 Q388.2,907.9 372.9,873.3 Q335.1,873.8 325.0,837.4 Q287.5,832.5 282.6,795.0 Q246.2,784.9 246.7,747.1 Q212.1,731.8 218.0,694.5 Q185.9,674.5 197.0,638.3 Q168.1,614.0 184.3,579.8 Q159.1,551.5 180.0,520.0 Q159.1,488.5 184.3,460.2 Q168.1,426.0 197.0,401.7 Q185.9,365.5 218.0,345.5 Q212.1,308.2 246.7,292.9 Q246.2,255.1 282.6,245.0 Q287.5,207.5 325.0,202.6 Q335.1,166.2 372.9,166.7 Q388.2,132.1 425.5,138.0 Q445.5,105.9 481.7,117.0 Q506.0,88.1 540.2,104.3 Q568.5,79.1 600.0,100.0 Q631.5,79.1 659.8,104.3 Q694.0,88.1 718.3,117.0 Q754.5,105.9 774.5,138.0 Q811.8,132.1 827.1,166.7 Q864.9,166.2 875.0,202.6 Q912.5,207.5 917.4,245.0 Q953.8,255.1 953.3,292.9 Q987.9,308.2 982.0,345.5 Q1014.1,365.5 1003.0,401.7 Q1031.9,426.0 1015.7,460.2 Q1040.9,488.5 1020.0,520.0Z"/><circle class="ink" cx="600" cy="520" r="392"/><circle class="p-sun" cx="1004.0" cy="520.0" r="4"/><circle class="p-sun" cx="1003.0" cy="548.8" r="4"/><circle class="p-sun" cx="999.9" cy="577.5" r="4"/><circle class="p-sun" cx="994.8" cy="605.9" r="4"/><circle class="p-sun" cx="987.6" cy="633.8" r="4"/><circle class="p-sun" cx="978.5" cy="661.2" r="4"/><circle class="p-sun" cx="967.5" cy="687.8" r="4"/><circle class="p-sun" cx="954.6" cy="713.6" r="4"/><circle class="p-sun" cx="939.9" cy="738.4" r="4"/><circle class="p-sun" cx="923.4" cy="762.1" r="4"/><circle class="p-sun" cx="905.3" cy="784.6" r="4"/><circle class="p-sun" cx="885.7" cy="805.7" r="4"/><circle class="p-sun" cx="864.6" cy="825.3" r="4"/><circle class="p-sun" cx="842.1" cy="843.4" r="4"/><circle class="p-sun" cx="818.4" cy="859.9" r="4"/><circle class="p-sun" cx="793.6" cy="874.6" r="4"/><circle class="p-sun" cx="767.8" cy="887.5" r="4"/><circle class="p-sun" cx="741.2" cy="898.5" r="4"/><circle class="p-sun" cx="713.8" cy="907.6" r="4"/><circle class="p-sun" cx="685.9" cy="914.8" r="4"/><circle class="p-sun" cx="657.5" cy="919.9" r="4"/><circle class="p-sun" cx="628.8" cy="923.0" r="4"/><circle class="p-sun" cx="600.0" cy="924.0" r="4"/><circle class="p-sun" cx="571.2" cy="923.0" r="4"/><circle class="p-sun" cx="542.5" cy="919.9" r="4"/><circle class="p-sun" cx="514.1" cy="914.8" r="4"/><circle class="p-sun" cx="486.2" cy="907.6" r="4"/><circle class="p-sun" cx="458.8" cy="898.5" r="4"/><circle class="p-sun" cx="432.2" cy="887.5" r="4"/><circle class="p-sun" cx="406.4" cy="874.6" r="4"/><circle class="p-sun" cx="381.6" cy="859.9" r="4"/><circle class="p-sun" cx="357.9" cy="843.4" r="4"/><circle class="p-sun" cx="335.4" cy="825.3" r="4"/><circle class="p-sun" cx="314.3" cy="805.7" r="4"/><circle class="p-sun" cx="294.7" cy="784.6" r="4"/><circle class="p-sun" cx="276.6" cy="762.1" r="4"/><circle class="p-sun" cx="260.1" cy="738.4" r="4"/><circle class="p-sun" cx="245.4" cy="713.6" r="4"/><circle class="p-sun" cx="232.5" cy="687.8" r="4"/><circle class="p-sun" cx="221.5" cy="661.2" r="4"/><circle class="p-sun" cx="212.4" cy="633.8" r="4"/><circle class="p-sun" cx="205.2" cy="605.9" r="4"/><circle class="p-sun" cx="200.1" cy="577.5" r="4"/><circle class="p-sun" cx="197.0" cy="548.8" r="4"/><circle class="p-sun" cx="196.0" cy="520.0" r="4"/><circle class="p-sun" cx="197.0" cy="491.2" r="4"/><circle class="p-sun" cx="200.1" cy="462.5" r="4"/><circle class="p-sun" cx="205.2" cy="434.1" r="4"/><circle class="p-sun" cx="212.4" cy="406.2" r="4"/><circle class="p-sun" cx="221.5" cy="378.8" r="4"/><circle class="p-sun" cx="232.5" cy="352.2" r="4"/><circle class="p-sun" cx="245.4" cy="326.4" r="4"/><circle class="p-sun" cx="260.1" cy="301.6" r="4"/><circle class="p-sun" cx="276.6" cy="277.9" r="4"/><circle class="p-sun" cx="294.7" cy="255.4" r="4"/><circle class="p-sun" cx="314.3" cy="234.3" r="4"/><circle class="p-sun" cx="335.4" cy="214.7" r="4"/><circle class="p-sun" cx="357.9" cy="196.6" r="4"/><circle class="p-sun" cx="381.6" cy="180.1" r="4"/><circle class="p-sun" cx="406.4" cy="165.4" r="4"/><circle class="p-sun" cx="432.2" cy="152.5" r="4"/><circle class="p-sun" cx="458.8" cy="141.5" r="4"/><circle class="p-sun" cx="486.2" cy="132.4" r="4"/><circle class="p-sun" cx="514.1" cy="125.2" r="4"/><circle class="p-sun" cx="542.5" cy="120.1" r="4"/><circle class="p-sun" cx="571.2" cy="117.0" r="4"/><circle class="p-sun" cx="600.0" cy="116.0" r="4"/><circle class="p-sun" cx="628.8" cy="117.0" r="4"/><circle class="p-sun" cx="657.5" cy="120.1" r="4"/><circle class="p-sun" cx="685.9" cy="125.2" r="4"/><circle class="p-sun" cx="713.8" cy="132.4" r="4"/><circle class="p-sun" cx="741.2" cy="141.5" r="4"/><circle class="p-sun" cx="767.8" cy="152.5" r="4"/><circle class="p-sun" cx="793.6" cy="165.4" r="4"/><circle class="p-sun" cx="818.4" cy="180.1" r="4"/><circle class="p-sun" cx="842.1" cy="196.6" r="4"/><circle class="p-sun" cx="864.6" cy="214.7" r="4"/><circle class="p-sun" cx="885.7" cy="234.3" r="4"/><circle class="p-sun" cx="905.3" cy="255.4" r="4"/><circle class="p-sun" cx="923.4" cy="277.9" r="4"/><circle class="p-sun" cx="939.9" cy="301.6" r="4"/><circle class="p-sun" cx="954.6" cy="326.4" r="4"/><circle class="p-sun" cx="967.5" cy="352.2" r="4"/><circle class="p-sun" cx="978.5" cy="378.8" r="4"/><circle class="p-sun" cx="987.6" cy="406.2" r="4"/><circle class="p-sun" cx="994.8" cy="434.1" r="4"/><circle class="p-sun" cx="999.9" cy="462.5" r="4"/><circle class="p-sun" cx="1003.0" cy="491.2" r="4"/><path class="p-poppy-ring" d="M960.0,520.0 Q972.6,552.6 954.5,582.5 Q961.3,616.8 938.3,643.1 Q939.0,678.1 911.8,700.0 Q906.4,734.5 875.8,751.4 Q864.5,784.5 831.4,795.8 Q814.5,826.4 780.0,831.8 Q758.1,859.0 723.1,858.3 Q696.8,881.3 662.5,874.5 Q632.6,892.6 600.0,880.0 Q567.4,892.6 537.5,874.5 Q503.2,881.3 476.9,858.3 Q441.9,859.0 420.0,831.8 Q385.5,826.4 368.6,795.8 Q335.5,784.5 324.2,751.4 Q293.6,734.5 288.2,700.0 Q261.0,678.1 261.7,643.1 Q238.7,616.8 245.5,582.5 Q227.4,552.6 240.0,520.0 Q227.4,487.4 245.5,457.5 Q238.7,423.2 261.7,396.9 Q261.0,361.9 288.2,340.0 Q293.6,305.5 324.2,288.6 Q335.5,255.5 368.6,244.2 Q385.5,213.6 420.0,208.2 Q441.9,181.0 476.9,181.7 Q503.2,158.7 537.5,165.5 Q567.4,147.4 600.0,160.0 Q632.6,147.4 662.5,165.5 Q696.8,158.7 723.1,181.7 Q758.1,181.0 780.0,208.2 Q814.5,213.6 831.4,244.2 Q864.5,255.5 875.8,288.6 Q906.4,305.5 911.8,340.0 Q939.0,361.9 938.3,396.9 Q961.3,423.2 954.5,457.5 Q972.6,487.4 960.0,520.0Z"/><circle class="ink" cx="600" cy="520" r="352"/><g><path class="stem" d="M600,760 C540,742 470,700 420,640 C380,592 330,580 290,596"/><g transform="translate(520,728) rotate(200)"><path class="p-emerald" d="M0,0 C18,-26 58,-30 84,0 C58,30 18,26 0,0Z"/><path class="vein" d="M8,0 L74,0"/></g><g transform="translate(452,676) rotate(235)"><path class="p-emerald" d="M0,0 C18,-26 58,-30 84,0 C58,30 18,26 0,0Z"/><path class="vein" d="M8,0 L74,0"/></g><g transform="translate(470,700) rotate(140)"><path class="p-emerald-2" d="M0,0 C18,-26 58,-30 84,0 C58,30 18,26 0,0Z"/><path class="vein" d="M8,0 L74,0"/></g><g transform="translate(372,590) rotate(215)"><path class="p-emerald-2" d="M0,0 C18,-26 58,-30 84,0 C58,30 18,26 0,0Z"/><path class="vein" d="M8,0 L74,0"/></g><path class="stem" d="M600,560 C560,548 520,520 500,480 C484,446 452,430 420,440"/><g transform="translate(546,538) rotate(205)"><path class="p-emerald" d="M0,0 C18,-26 58,-30 84,0 C58,30 18,26 0,0Z"/><path class="vein" d="M8,0 L74,0"/></g><g transform="translate(500,470) rotate(250)"><path class="p-emerald-2" d="M0,0 C18,-26 58,-30 84,0 C58,30 18,26 0,0Z"/><path class="vein" d="M8,0 L74,0"/></g><g transform="translate(470,444) rotate(160)"><path class="p-emerald" d="M0,0 C18,-26 58,-30 84,0 C58,30 18,26 0,0Z"/><path class="vein" d="M8,0 L74,0"/></g><g transform="translate(420,440) rotate(-60) scale(0.9)"><path class="p-magenta" d="M0,0 C-30,-10 -38,-52 -22,-78 C-12,-58 -6,-52 0,-50 C6,-52 12,-58 22,-78 C38,-52 30,-10 0,0Z"/><path class="p-sun" d="M0,-8 C-14,-14 -16,-40 -8,-54 C-2,-42 2,-42 8,-54 C16,-40 14,-14 0,-8Z"/></g><path class="stem" d="M600,380 C572,370 548,350 536,322"/><g transform="translate(566,362) rotate(215)"><path class="p-emerald-2" d="M0,0 C18,-26 58,-30 84,0 C58,30 18,26 0,0Z"/><path class="vein" d="M8,0 L74,0"/></g><g transform="translate(536,322) rotate(-35) scale(0.7)"><path class="p-poppy" d="M0,0 C-30,-10 -38,-52 -22,-78 C-12,-58 -6,-52 0,-50 C6,-52 12,-58 22,-78 C38,-52 30,-10 0,0Z"/><path class="p-sun" d="M0,-8 C-14,-14 -16,-40 -8,-54 C-2,-42 2,-42 8,-54 C16,-40 14,-14 0,-8Z"/></g><circle class="p-sun" cx="548" cy="640" r="15"/><circle class="p-poppy" cx="548" cy="640" r="7"/><circle class="p-cobalt" cx="560" cy="452" r="12"/><circle class="p-sun" cx="560" cy="452" r="5"/><path class="p-magenta" d="M560,846 C520,846 506,814 526,796 C540,784 556,792 556,804 C544,800 536,812 548,822 C554,828 566,828 574,826Z"/></g><g transform="translate(1200,0) scale(-1,1)"><path class="stem" d="M600,760 C540,742 470,700 420,640 C380,592 330,580 290,596"/><g transform="translate(520,728) rotate(200)"><path class="p-emerald" d="M0,0 C18,-26 58,-30 84,0 C58,30 18,26 0,0Z"/><path class="vein" d="M8,0 L74,0"/></g><g transform="translate(452,676) rotate(235)"><path class="p-emerald" d="M0,0 C18,-26 58,-30 84,0 C58,30 18,26 0,0Z"/><path class="vein" d="M8,0 L74,0"/></g><g transform="translate(470,700) rotate(140)"><path class="p-emerald-2" d="M0,0 C18,-26 58,-30 84,0 C58,30 18,26 0,0Z"/><path class="vein" d="M8,0 L74,0"/></g><g transform="translate(372,590) rotate(215)"><path class="p-emerald-2" d="M0,0 C18,-26 58,-30 84,0 C58,30 18,26 0,0Z"/><path class="vein" d="M8,0 L74,0"/></g><path class="stem" d="M600,560 C560,548 520,520 500,480 C484,446 452,430 420,440"/><g transform="translate(546,538) rotate(205)"><path class="p-emerald" d="M0,0 C18,-26 58,-30 84,0 C58,30 18,26 0,0Z"/><path class="vein" d="M8,0 L74,0"/></g><g transform="translate(500,470) rotate(250)"><path class="p-emerald-2" d="M0,0 C18,-26 58,-30 84,0 C58,30 18,26 0,0Z"/><path class="vein" d="M8,0 L74,0"/></g><g transform="translate(470,444) rotate(160)"><path class="p-emerald" d="M0,0 C18,-26 58,-30 84,0 C58,30 18,26 0,0Z"/><path class="vein" d="M8,0 L74,0"/></g><g transform="translate(420,440) rotate(-60) scale(0.9)"><path class="p-magenta" d="M0,0 C-30,-10 -38,-52 -22,-78 C-12,-58 -6,-52 0,-50 C6,-52 12,-58 22,-78 C38,-52 30,-10 0,0Z"/><path class="p-sun" d="M0,-8 C-14,-14 -16,-40 -8,-54 C-2,-42 2,-42 8,-54 C16,-40 14,-14 0,-8Z"/></g><path class="stem" d="M600,380 C572,370 548,350 536,322"/><g transform="translate(566,362) rotate(215)"><path class="p-emerald-2" d="M0,0 C18,-26 58,-30 84,0 C58,30 18,26 0,0Z"/><path class="vein" d="M8,0 L74,0"/></g><g transform="translate(536,322) rotate(-35) scale(0.7)"><path class="p-poppy" d="M0,0 C-30,-10 -38,-52 -22,-78 C-12,-58 -6,-52 0,-50 C6,-52 12,-58 22,-78 C38,-52 30,-10 0,0Z"/><path class="p-sun" d="M0,-8 C-14,-14 -16,-40 -8,-54 C-2,-42 2,-42 8,-54 C16,-40 14,-14 0,-8Z"/></g><circle class="p-sun" cx="548" cy="640" r="15"/><circle class="p-poppy" cx="548" cy="640" r="7"/><circle class="p-cobalt" cx="560" cy="452" r="12"/><circle class="p-sun" cx="560" cy="452" r="5"/><path class="p-magenta" d="M560,846 C520,846 506,814 526,796 C540,784 556,792 556,804 C544,800 536,812 548,822 C554,828 566,828 574,826Z"/></g><path class="trunk" d="M590,800 L594,300 L606,300 L610,800Z"/><path class="p-magenta" d="M548,800 L652,800 C664,830 650,872 626,890 L574,890 C550,872 536,830 548,800Z"/><path class="p-sun" d="M560,820 L640,820 L636,836 L564,836Z"/><circle class="p-emerald" cx="600" cy="862" r="11"/><circle class="p-sun" cx="600" cy="862" r="5"/><path class="p-orange" d="M556,890 L644,890 L652,906 L548,906Z"/></g>
+      </svg>
+
+      <a class="medal medal-tv" href="tv/">
+        <svg class="paper" viewBox="0 0 260 260" aria-hidden="true">
+          <polygon class="p-magenta" points="130.0,2.0 165.2,45.0 220.5,39.5 215.0,94.8 258.0,130.0 215.0,165.2 220.5,220.5 165.2,215.0 130.0,258.0 94.8,215.0 39.5,220.5 45.0,165.2 2.0,130.0 45.0,94.8 39.5,39.5 94.8,45.0" transform="translate(5 7)"/>
+          <polygon class="p-sun" points="130.0,2.0 165.2,45.0 220.5,39.5 215.0,94.8 258.0,130.0 215.0,165.2 220.5,220.5 165.2,215.0 130.0,258.0 94.8,215.0 39.5,220.5 45.0,165.2 2.0,130.0 45.0,94.8 39.5,39.5 94.8,45.0"/>
+          <polygon class="p-poppy" points="173.6,24.7 188.0,72.0 235.3,86.4 212.0,130.0 235.3,173.6 188.0,188.0 173.6,235.3 130.0,212.0 86.4,235.3 72.0,188.0 24.7,173.6 48.0,130.0 24.7,86.4 72.0,72.0 86.4,24.7 130.0,48.0"/>
+          <path class="p-cream" d="M204.0,130.0 Q210.4,146.0 198.4,158.3 Q198.2,175.6 182.3,182.3 Q175.6,198.2 158.3,198.4 Q146.0,210.4 130.0,204.0 Q114.0,210.4 101.7,198.4 Q84.4,198.2 77.7,182.3 Q61.8,175.6 61.6,158.3 Q49.6,146.0 56.0,130.0 Q49.6,114.0 61.6,101.7 Q61.8,84.4 77.7,77.7 Q84.4,61.8 101.7,61.6 Q114.0,49.6 130.0,56.0 Q146.0,49.6 158.3,61.6 Q175.6,61.8 182.3,77.7 Q198.2,84.4 198.4,101.7 Q210.4,114.0 204.0,130.0Z"/>
+        </svg>
+        <span class="medal-text"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="38" height="25" rx="4"/><path d="M17 41h14M24 34v7M19 4l5 5 5-5"/></svg><b>Ekran TV</b><small>Otwórz na telewizorze</small></span>
+      </a>
+
+      <a class="medal medal-host" href="admin/">
+        <svg class="paper" viewBox="0 0 220 220" aria-hidden="true"><path class="p-cobalt" d="M206.0,110.0 Q216.9,125.4 202.1,137.0 Q208.2,154.9 190.8,161.9 Q191.6,180.7 172.9,182.6 Q168.4,200.9 149.9,197.3 Q140.4,213.6 123.7,205.0 Q110.0,218.0 96.3,205.0 Q79.6,213.6 70.1,197.3 Q51.6,200.9 47.1,182.6 Q28.4,180.7 29.2,161.9 Q11.8,154.9 17.9,137.0 Q3.1,125.4 14.0,110.0 Q3.1,94.6 17.9,83.0 Q11.8,65.1 29.2,58.1 Q28.4,39.3 47.1,37.4 Q51.6,19.1 70.1,22.7 Q79.6,6.4 96.3,15.0 Q110.0,2.0 123.7,15.0 Q140.4,6.4 149.9,22.7 Q168.4,19.1 172.9,37.4 Q191.6,39.3 190.8,58.1 Q208.2,65.1 202.1,83.0 Q216.9,94.6 206.0,110.0Z" transform="translate(4 6)"/><path class="p-emerald" d="M206.0,110.0 Q216.9,125.4 202.1,137.0 Q208.2,154.9 190.8,161.9 Q191.6,180.7 172.9,182.6 Q168.4,200.9 149.9,197.3 Q140.4,213.6 123.7,205.0 Q110.0,218.0 96.3,205.0 Q79.6,213.6 70.1,197.3 Q51.6,200.9 47.1,182.6 Q28.4,180.7 29.2,161.9 Q11.8,154.9 17.9,137.0 Q3.1,125.4 14.0,110.0 Q3.1,94.6 17.9,83.0 Q11.8,65.1 29.2,58.1 Q28.4,39.3 47.1,37.4 Q51.6,19.1 70.1,22.7 Q79.6,6.4 96.3,15.0 Q110.0,2.0 123.7,15.0 Q140.4,6.4 149.9,22.7 Q168.4,19.1 172.9,37.4 Q191.6,39.3 190.8,58.1 Q208.2,65.1 202.1,83.0 Q216.9,94.6 206.0,110.0Z"/><path class="p-cream" d="M188.0,110.0 Q194.7,124.9 183.3,136.7 Q184.5,153.0 169.8,160.1 Q165.3,175.9 149.0,177.5 Q139.4,190.8 123.5,186.8 Q110.0,196.0 96.5,186.8 Q80.6,190.8 71.0,177.5 Q54.7,175.9 50.2,160.1 Q35.5,153.0 36.7,136.7 Q25.3,124.9 32.0,110.0 Q25.3,95.1 36.7,83.3 Q35.5,67.0 50.2,59.9 Q54.7,44.1 71.0,42.5 Q80.6,29.2 96.5,33.2 Q110.0,24.0 123.5,33.2 Q139.4,29.2 149.0,42.5 Q165.3,44.1 169.8,59.9 Q184.5,67.0 183.3,83.3 Q194.7,95.1 188.0,110.0Z"/></svg>
+        <span class="medal-text"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="4" width="22" height="40" rx="5"/><path d="M21 38h6M19 15l4 4 7-8"/></svg><b>Prowadzący</b><small>Telefon, który prowadzi grę</small></span>
+      </a>
+
+      <a class="medal medal-player" href="#gracze">
+        <svg class="paper" viewBox="0 0 220 220" aria-hidden="true"><path class="p-emerald" d="M206.0,110.0 Q216.9,125.4 202.1,137.0 Q208.2,154.9 190.8,161.9 Q191.6,180.7 172.9,182.6 Q168.4,200.9 149.9,197.3 Q140.4,213.6 123.7,205.0 Q110.0,218.0 96.3,205.0 Q79.6,213.6 70.1,197.3 Q51.6,200.9 47.1,182.6 Q28.4,180.7 29.2,161.9 Q11.8,154.9 17.9,137.0 Q3.1,125.4 14.0,110.0 Q3.1,94.6 17.9,83.0 Q11.8,65.1 29.2,58.1 Q28.4,39.3 47.1,37.4 Q51.6,19.1 70.1,22.7 Q79.6,6.4 96.3,15.0 Q110.0,2.0 123.7,15.0 Q140.4,6.4 149.9,22.7 Q168.4,19.1 172.9,37.4 Q191.6,39.3 190.8,58.1 Q208.2,65.1 202.1,83.0 Q216.9,94.6 206.0,110.0Z" transform="translate(4 6)"/><path class="p-magenta" d="M206.0,110.0 Q216.9,125.4 202.1,137.0 Q208.2,154.9 190.8,161.9 Q191.6,180.7 172.9,182.6 Q168.4,200.9 149.9,197.3 Q140.4,213.6 123.7,205.0 Q110.0,218.0 96.3,205.0 Q79.6,213.6 70.1,197.3 Q51.6,200.9 47.1,182.6 Q28.4,180.7 29.2,161.9 Q11.8,154.9 17.9,137.0 Q3.1,125.4 14.0,110.0 Q3.1,94.6 17.9,83.0 Q11.8,65.1 29.2,58.1 Q28.4,39.3 47.1,37.4 Q51.6,19.1 70.1,22.7 Q79.6,6.4 96.3,15.0 Q110.0,2.0 123.7,15.0 Q140.4,6.4 149.9,22.7 Q168.4,19.1 172.9,37.4 Q191.6,39.3 190.8,58.1 Q208.2,65.1 202.1,83.0 Q216.9,94.6 206.0,110.0Z"/><path class="p-cream" d="M188.0,110.0 Q194.7,124.9 183.3,136.7 Q184.5,153.0 169.8,160.1 Q165.3,175.9 149.0,177.5 Q139.4,190.8 123.5,186.8 Q110.0,196.0 96.5,186.8 Q80.6,190.8 71.0,177.5 Q54.7,175.9 50.2,160.1 Q35.5,153.0 36.7,136.7 Q25.3,124.9 32.0,110.0 Q25.3,95.1 36.7,83.3 Q35.5,67.0 50.2,59.9 Q54.7,44.1 71.0,42.5 Q80.6,29.2 96.5,33.2 Q110.0,24.0 123.5,33.2 Q139.4,29.2 149.0,42.5 Q165.3,44.1 169.8,59.9 Q184.5,67.0 183.3,83.3 Q194.7,95.1 188.0,110.0Z"/></svg>
+        <span class="medal-text"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="15" height="15" rx="2"/><rect x="28" y="5" width="15" height="15" rx="2"/><rect x="5" y="28" width="15" height="15" rx="2"/><path d="M28 28h6v6M43 28v15H34M28 40v3"/></svg><b>Gracz</b><small>Zeskanuj kod z telewizora</small></span>
+      </a>
+    </section>
+
+    <div class="under">
+      <div class="resume" id="resume" hidden>
+        <p><b>Masz zapisaną grę.</b> <span id="resume-info"></span></p>
+        <a class="pill pill-sun" href="admin/">Wróć do gry</a>
+      </div>
+      <p class="quick">Chcesz najpierw zobaczyć, jak to wygląda? <a class="pill" href="admin/#demo">Szybkie demo z przykładową rodziną</a></p>
     </div>
 
-    <nav class="actions">
-      <a class="btn gold big" href="admin/">🎄 Rozpocznij grę</a>
-      <a class="btn big" href="tv/">🖥️ Ekran TV</a>
-      <a class="btn big" href="admin/">📱 Panel prowadzącego</a>
-      <a class="btn big" href="admin/#demo">🎬 Szybkie demo</a>
-      <button class="btn big" id="btn-rules" type="button">📜 Zasady</button>
-    </nav>
-
-    <section class="card how">
-      <h2>Jak połączyć urządzenia</h2>
+    <section class="steps" id="jak" aria-labelledby="jak-h">
+      <h2 id="jak-h">Jak zacząć</h2>
       <ol>
-        <li>W przeglądarce telewizora (albo na laptopie podłączonym przez HDMI) otwórz <b>Ekran TV</b> i naciśnij „Włącz ekran TV”.</li>
-        <li>Zeskanuj aparatem telefonu kod QR z telewizora i wpisz kod dostępu – otworzy się <b>panel prowadzącego</b> i połączy się sam. Gotowe!</li>
+        <li><b>Telewizor.</b> Otwórz tę stronę na telewizorze albo na laptopie podłączonym przez HDMI, wybierz „Ekran TV” i wpisz kod dostępu. Na ekranie pojawi się kod QR.</li>
+        <li><b>Prowadzący.</b> Zeskanuj ten kod telefonem i wpisz kod dostępu. Telefon połączy się z telewizorem i od teraz z niego prowadzisz grę.</li>
+        <li id="gracze"><b>Gracze.</b> Przed grą telewizor pokazuje kod „Dołącz do gry”, jeden dla wszystkich. Każdy skanuje go swoim telefonem, wpisuje imię (prawdziwe albo zmyślone), dodaje kilka słów o sobie i robi selfie. Kod dostępu nie jest potrzebny. W pojedynku klika „Znam!” i odpowiada do mikrofonu. Kto nie ma telefonu, tego dopisuje prowadzący.</li>
+        <li><b>Karol.</b> Rozmawia z każdym, losuje drużyny i czyta pierwsze pytanie. Zaczynamy!</li>
       </ol>
-      <p class="small muted">Potrzebny jest internet na obu urządzeniach. Bez internetu? Na ekranie TV rozwiń „Połączenie bez internetu” (laptop z kamerą). Tylko jedno urządzenie? Otwórz panel i ekran TV w dwóch oknach tej samej przeglądarki – połączą się same.</p>
     </section>
 
-    <section class="card privacy">
-      <h2>🔒 Prywatność</h2>
-      <p class="small">Profile uczestników, pytania i stan gry są zapisane <b>wyłącznie lokalnie w przeglądarce</b> tego urządzenia. Aplikacja nie ma serwera ani bazy danych i nie wysyła nigdzie Waszych danych. Telefon łączy się z TV przez publiczny przekaźnik, ale wszystko jest szyfrowane kluczem z kodu QR, więc przekaźnik nie widzi treści gry (bez internetu: bezpośrednio przez WebRTC). Wszystko możesz usunąć w panelu prowadzącego → Opcje.</p>
+    <section class="rules" id="zasady" aria-labelledby="zasady-h">
+      <h2 id="zasady-h">Zasady w skrócie</h2>
+      <dl>
+        <div><dt>Drużyny</dt><dd>Grają dwie drużyny. Pytania to ankieta: wygrywa to, co ludzie mówią najczęściej.</dd></div>
+        <div><dt>Pojedynek</dt><dd>Rundę zaczynają dwie osoby. Kto pierwszy kliknie „Znam!” i trafi wyżej, daje swojej drużynie pytanie.</dd></div>
+        <div><dt>Tablica</dt><dd>Każde trafienie odsłania odpowiedź i dodaje punkty. Każdy błąd to czerwony krzyżyk.</dd></div>
+        <div><dt>Przejęcie</dt><dd>Po trzech błędach druga drużyna ma jedną szansę. Jeśli trafi, zabiera całą pulę.</dd></div>
+        <div><dt>Mnożniki</dt><dd>Pięć pytań: trzy pierwsze za zwykłe punkty, czwarte podwójnie, piąte potrójnie. Gramy do 300 punktów.</dd></div>
+        <div><dt>Finał</dt><dd>Dwie osoby, pięć pytań, 15 i 20 sekund. Razem trzeba zebrać 200 punktów.</dd></div>
+      </dl>
+      <p class="note">Każdą odpowiedź zatwierdza prowadzący. Aplikacja tylko podpowiada dopasowanie.</p>
     </section>
 
-    <footer class="small muted foot">Familiada Świąteczna · gra rodzinna dla graczy od 7 do 107 lat · punkty to redakcyjna symulacja ankiety</footer>
+    <section class="privacy" aria-labelledby="dane-h">
+      <h2 id="dane-h">Dane i prywatność</h2>
+      <p>Profile, zdjęcia i stan gry są zapisane w przeglądarce prowadzącego. Telefony i telewizor łączą się przez publiczny przekaźnik, ale wszystko jest szyfrowane kluczem z kodu QR, więc przekaźnik nie widzi treści gry.</p>
+      <p>Gdy włączony jest Karol z AI, imiona, wiek, zajęcia, pasje i przebieg gry trafiają przez nasz pośrednik do Google (Gemini) albo OpenRouter. Kwestie Karola zamienia na głos ElevenLabs, a nagrane odpowiedzi przepisuje Cloudflare (Whisper) albo Google. Zdjęcia nie trafiają do AI. Tryb AI, lektora i wszystkie dane wyłączysz albo usuniesz w panelu prowadzącego, w zakładce Ustawienia.</p>
+    </section>
+
+    <footer class="foot">Familiada Świąteczna · dla graczy od 7 do 107 lat · punkty to redakcyjna symulacja ankiety · Karol to postać wymyślona dla tej gry</footer>
   </main>
-
-  <dialog id="dlg-rules">
-    <form method="dialog" class="card rules">
-      <h2>Zasady gry</h2>
-      <ol>
-        <li>Grają dwie drużyny. Prowadzący zadaje pytanie, na które „odpowiadali ankietowani”.</li>
-        <li>Na tablicy jest pięć zakrytych odpowiedzi – im popularniejsza, tym więcej punktów.</li>
-        <li>Rundę zaczyna pojedynek. Drużyna, która go wygra, przejmuje pytanie.</li>
-        <li>Każde trafienie dopisuje punkty do puli. Każdy błąd to czerwony ✕.</li>
-        <li>Po trzech błędach druga drużyna ma <b>jedną</b> szansę: jeśli trafi, przejmuje całą pulę.</li>
-        <li>W kolejnych rundach punkty są mnożone (×2, a w finale ×3).</li>
-        <li>Prowadzący zatwierdza każdą odpowiedź – aplikacja tylko podpowiada dopasowanie.</li>
-        <li>Wygrywa drużyna z większą liczbą punktów po finale. A wszyscy wygrywają świąteczny wieczór!</li>
-      </ol>
-      <div class="row"><span class="grow"></span><button class="btn gold" type="submit">Rozumiem!</button></div>
-    </form>
-  </dialog>
   <script type="module" src="assets/js/home.js"></script>
 </body>
 </html>
