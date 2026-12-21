@@ -47,8 +47,11 @@ async function boot() {
   $('#loading').hidden = true;
   handlePairHash();
   await requirePin();
+  const wantDemo = location.hash === '#demo';
+  if (wantDemo) history.replaceState(null, '', location.pathname);
   bindUi();
   renderAll();
+  if (wantDemo) startDemo();
   const saved = pendingRelay || load(RELAY_KEY);
   pendingRelay = null;
   if (!relay && saved && extractRoomCode(saved)) connectRelay(extractRoomCode(saved));
@@ -546,6 +549,13 @@ function currentStep() { return interview?.steps[interview.idx] || null; }
 function showStep(reroll = false) {
   const step = currentStep();
   if (!step) return renderTalk();
+  if (step.kind === 'teams' && state.settings.teamsAfterTalk !== false && state.players.length >= 2 && !reroll) {
+    // Po rozmowie ze wszystkimi Karol losuje drużyny (wyrównany wiek); TV pokazuje animację, Karol ogłasza składy.
+    const { order } = drawTeams(state.players, { mode: 'balanced' }, Math.random);
+    dispatch({ type: 'DRAW_TEAMS', order });
+    renderTalk();
+    return;
+  }
   const line = host.lineForStep(step, state);
   const sit = ai.available ? stepSituation(step, state) : null;
   if (sit) {
@@ -832,6 +842,7 @@ async function aiTailorQuestions() {
 function renderSettings() {
   const s = state.settings;
   $('#s-ai').checked = s.ai?.enabled !== false;
+  $('#s-teams-after').checked = s.teamsAfterTalk !== false;
   $('#s-ai-url').value = s.ai?.url || '';
   $('#s-ai-url').placeholder = ai.url || 'https://familiada-ai.….workers.dev';
   renderAiStatus();
@@ -1025,6 +1036,28 @@ async function toggleStereoTest() {
   }
 }
 
+// ——— Tryb demo: przykładowa rodzina, bez wpisywania imion ———
+const DEMO_FAMILY = [
+  { name: 'Babcia Zosia', age: 78, job: 'emerytowana nauczycielka', hobbies: 'pierogi, krzyżówki', team: 'A' },
+  { name: 'Tomek', age: 41, job: 'kierowca autobusu', hobbies: 'wędkarstwo, piłka nożna', team: 'B' },
+  { name: 'Dorota', age: 39, job: 'lekarka', hobbies: 'bieganie, kryminały', team: 'A' },
+  { name: 'Kuba', age: 15, job: 'uczeń', hobbies: 'gry komputerowe, deskorolka', team: 'B' },
+  { name: 'Ania', age: 8, job: 'uczennica', hobbies: 'konie, rysowanie', team: 'A' },
+  { name: 'Dziadek Henio', age: 81, job: 'emerytowany stolarz', hobbies: 'ogród, szachy', team: 'B' },
+];
+function startDemo({ ask = true } = {}) {
+  const real = state.players.length && !state.players.every((p) => p.demo);
+  if (ask && real && !confirm('Tryb demo zastąpi obecnych uczestników przykładową rodziną (6 osób). Kontynuować?')) return;
+  for (const p of [...state.players]) dispatch({ type: 'REMOVE_PLAYER', id: p.id }, { speak: false, undoable: false });
+  dispatch({ type: 'SET_TEAMS', names: ['Renifery', 'Bałwanki'] }, { speak: false, undoable: false });
+  for (const p of DEMO_FAMILY) dispatch({ type: 'UPSERT_PLAYER', player: sanitizePlayer(p) }, { speak: false, undoable: false });
+  dispatch({ type: 'RESET_GAME', keepUsed: false }, { speak: false, undoable: false });
+  interview = null; remove(KEYS.interview);
+  showTab('game');
+  startRound();
+  toast('Demo: Renifery kontra Bałwanki – gramy!', 'ok');
+}
+
 // ——— Zakładki ———
 function showTab(name) {
   $$('.tab').forEach((t) => { t.hidden = t.dataset.tab !== name; });
@@ -1121,7 +1154,7 @@ function bindUi() {
     const n = Number.parseInt(prompt('Ile osób przedstawi się Karolowi w rozmowie? (imię podadzą sami)', '4'), 10);
     if (!(n > 0 && n <= 16)) return;
     const start = state.players.length;
-    for (let i = 1; i <= n; i++) dispatch({ type: 'UPSERT_PLAYER', player: sanitizePlayer({ name: `Gracz ${start + i}`, anon: true, team: autoTeam() }) }, { speak: false, undoable: false });
+    for (let i = 1; i <= n; i++) dispatch({ type: 'UPSERT_PLAYER', player: sanitizePlayer({ name: `Gracz ${start + i}`, anon: true, team: state.settings.teamsAfterTalk === false ? autoTeam() : null }) }, { speak: false, undoable: false });
     toast(`Dodano ${n} miejsc. W rozmowie Karol zapyta o imiona.`, 'ok');
   });
   $('#s-ai').addEventListener('change', (e) => dispatch({ type: 'SET_SETTINGS', patch: { ai: { enabled: e.target.checked } } }, { speak: false, undoable: false }));
@@ -1135,6 +1168,8 @@ function bindUi() {
   });
   $('#btn-ai-questions').addEventListener('click', aiTailorQuestions);
   $('#btn-stereo').addEventListener('click', toggleStereoTest);
+  $('#btn-demo').addEventListener('click', () => startDemo());
+  $('#s-teams-after').addEventListener('change', (e) => dispatch({ type: 'SET_SETTINGS', patch: { teamsAfterTalk: e.target.checked } }, { speak: false, undoable: false }));
   $('#btn-draw-roll').addEventListener('click', rollDraw);
   $('#draw-mode').addEventListener('change', rollDraw);
   $('#draw-pins').addEventListener('change', rollDraw);

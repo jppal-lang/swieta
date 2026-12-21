@@ -689,6 +689,19 @@ await step('Dwa mikrofony: wskaźniki L/P rozpoznają rozdzielone kanały (atrap
   await b2.close();
 });
 
+await step('Tryb demo: przykładowa rodzina i od razu pierwsze pytanie', async () => {
+  const ctx = await prepCtx(await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true }));
+  const ph = await newPage(ctx, 'demo', PHONE);
+  await ph.goto(BASE + 'admin/#demo');
+  await ph.waitForFunction(() => (document.getElementById('q-text')?.textContent || '').length > 5, null, { timeout: 8000 });
+  const st = await ph.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
+  ok(st.players.length === 6 && st.players.every((p) => p.team), 'sześć osób w dwóch drużynach');
+  ok(st.teams.map((t) => t.name).join('/') === 'Renifery/Bałwanki', 'nazwy drużyn demo');
+  ok(st.game.status === 'playing', 'gra trwa: ' + await ph.textContent('#q-text'));
+  ok(!(await ph.evaluate(() => location.hash)), 'adres bez #demo (odświeżenie nie resetuje gry)');
+  await ctx.close();
+});
+
 await step('Konsola i sieć bez błędów', async () => {
   const filtered = consoleErrors.filter((e) => !/favicon|about:blank/.test(e));
   ok(filtered.length === 0, filtered.join('\n'));

@@ -20,7 +20,8 @@ export const DEFAULT_SETTINGS = {
   faceoff: true,
   voice: { muted: false, rate: 1, volume: 1 },
   sfx: true,
-  ai: { enabled: true, url: '' }, // url pusty = adres domyślny z net/ai.js
+  ai: { enabled: true, url: '' },
+  teamsAfterTalk: true, // Karol losuje drużyny po rozmowie ze wszystkimi // url pusty = adres domyślny z net/ai.js
 };
 
 export function createInitialState(overrides = {}) {

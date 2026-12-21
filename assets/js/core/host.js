@@ -194,7 +194,7 @@ export class Host {
     if (vars.job) { const l = this.pick('present_job', state, opt); if (l) parts.push(l); }
     if (vars.hobbies) { const l = this.pick('present_hobby', state, opt); if (l) parts.push(l); }
     if (vars.trivia) { const l = this.pick('present_trivia', state, opt); if (l) parts.push(l); }
-    if (p.team) {
+    if (p.team && state.settings?.teamsAfterTalk === false) {
       const l = this.pick('present_close', state, { ...opt, vars: { ...vars, team: this.teamName(state, p.team) } });
       if (l) parts.push(l);
     }

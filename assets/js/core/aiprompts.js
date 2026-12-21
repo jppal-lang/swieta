@@ -32,7 +32,7 @@ export function stepSituation(step, state) {
       if (step.field === 'followup') return { situation: 'Rozmowa z graczem przed grą. Znasz już jego profil.', instruction: 'Zadaj jedno zaskakujące, zabawne pytanie dodatkowe nawiązujące do zawodu lub pasji. Tylko pytanie.', player };
       return { situation: 'Rozmowa z graczem przed grą.', instruction: `Zapytaj gracza w zabawny sposób o: ${FIELD[step.field] || step.field}. Jedno pytanie.`, player };
     case 'present':
-      return { situation: 'Przedstawiasz gracza całej rodzinie, zanim zacznie się gra.', instruction: 'Przedstaw gracza w 2–3 zdaniach na podstawie profilu i wspomnij jego drużynę. Bez wymyślania faktów.', player, length: 'long' };
+      return { situation: 'Przedstawiasz gracza całej rodzinie, zanim zacznie się gra.', instruction: state.settings?.teamsAfterTalk === false ? 'Przedstaw gracza w 2–3 zdaniach na podstawie profilu i wspomnij jego drużynę. Bez wymyślania faktów.' : 'Przedstaw gracza w 2–3 zdaniach na podstawie profilu. Drużyny będą losowane dopiero po rozmowach, więc nie wspominaj drużyny. Bez wymyślania faktów.', player: state.settings?.teamsAfterTalk === false ? player : { ...player, team: '' }, length: 'long' };
     case 'teams':
       return { situation: 'Rozmowy skończone, ogłaszasz składy.', instruction: 'Przedstaw obie drużyny i ich składy z imienia, z humorem. 2–4 zdania.', teams: teamsSummary(state), length: 'long' };
     case 'start':
