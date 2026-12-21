@@ -9,7 +9,7 @@ import { drawTeams, ageGroupOf } from './core/teams.js';
 import { AiClient } from './net/ai.js';
 import { startStereoMeter, listInputs } from './ui/stereo.js';
 import { PlayersChannel, joinUrl, validPhoto } from './net/players.js';
-import { stepSituation, answerSituation, eventSituation } from './core/aiprompts.js';
+import { stepSituation, answerSituation, eventSituation, chatSituation, chatReactSituation } from './core/aiprompts.js';
 import { loadGame, saveGame, load, save, remove, KEYS, buildExport, parseImport, wipeAll } from './core/storage.js';
 import { Hub, PeerLink, deviceSettings, saveDeviceSettings, webrtcSupported } from './net/link.js';
 import { qrSvg, scanQr, extractCode } from './ui/qr.js';
@@ -23,6 +23,10 @@ import { judge, judgeFinale, faceoffWinner, speechMs, acceptSnapshot } from './c
 const BRAIN = /[#&]brain\b/.test(location.hash);
 // Testy: przyspieszone tempo Karola (tylko na localhost)
 const FAST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && load('familiada.test.fast') ? 1 : 0;
+/** Minimum graczy, żeby gra miała sens (Jan: 6). W szybkich testach lokalnych mniej. */
+const MIN_PLAYERS = FAST ? 3 : 6;
+const MISSING_PL = ['', 'jednego gracza', 'dwóch graczy', 'trzech graczy', 'czterech graczy', 'pięciu graczy', 'sześciu graczy'];
+const missingPlayers = () => Math.max(0, MIN_PLAYERS - state.players.length);
 const SPEECH_K = FAST ? 0.05 : 1;
 const WAIT_K = FAST ? 0.25 : 1;
 if (BRAIN) document.documentElement.classList.add('brain');
@@ -125,6 +129,8 @@ function turnInfo() {
   const g = state.game;
   const r = state.round;
   const id = (p) => p?.id || null;
+  if (apReady) return { mode: 'ready', pids: apReady.need.filter((id) => !apReady.got.has(id)) };
+  if (apChat?.phase === 'ask') return { mode: 'talk', pids: [apChat.pid] };
   if (interview) {
     const s = currentStep();
     if (s?.kind === 'ask' && s.pid) return { mode: 'talk', pids: [s.pid] };
@@ -160,7 +166,9 @@ function sendPlayersState() {
     turn: turnInfo(),
     question: state.game.status === 'finale' ? (BRAIN && state.finale?.phase !== 'done' && apFin?.asked ? state.finale.questions[finQ]?.question || null : null) : questionShown === -1 ? null : r?.question || null,
     line: stripTags(state.host.line?.text || ''),
-    canStart: BRAIN && state.game.status === 'setup' && !interview && state.players.length >= 2,
+    canStart: BRAIN && state.game.status === 'setup' && !interview && missingPlayers() === 0,
+    missing: missingPlayers(),
+    minPlayers: MIN_PLAYERS,
     karol: BRAIN,
   });
 }
@@ -192,6 +200,7 @@ function onPlayerMsg(msg) {
       if (BRAIN) brainSnapCheck(pid, msg.snap);
       break;
     }
+    case 'ready': if (BRAIN) apReadyMark(pid); break;
     case 'buzz': {
       const t = turnInfo();
       if (t.mode !== 'buzz' || !t.pids.includes(pid) || !p) return;
@@ -722,7 +731,7 @@ async function toggleMic(input, button, onDone) {
 // ———————————————————— Rozmowa ————————————————————
 function startInterview() {
   if (!state.players.length) { toast('Najpierw dodaj uczestników w zakładce „Osoby”.', 'err'); showTab('people'); return; }
-  interview = { steps: host.interviewSteps(state), idx: 0, answered: {} };
+  interview = { steps: host.interviewSteps(state, { short: BRAIN }), idx: 0, answered: {} };
   save(KEYS.interview, interview);
   if (state.game.status === 'setup') dispatch({ type: 'START_INTRO' }, { speak: false });
   showStep();
@@ -760,7 +769,7 @@ function talkNext() {
     interview = null;
     remove(KEYS.interview);
     showTab('game');
-    startRound();
+    if (BRAIN) apReadyThen(() => startRound()); else startRound();
     return;
   }
   interview.idx = Math.min(interview.steps.length - 1, interview.idx + 1);
@@ -829,6 +838,11 @@ let speechBusyUntil = 0; // do kiedy Karol (szacunkowo) mówi
 let apStarted = false;
 let apTimer = null;      // następny krok, gdy Karol skończy mówić
 let apDeadline = null;   // limit czasu na odpowiedź
+let apReady = null;       // „Gotowy?” przed pytaniem: { need: [pid], got: Set, fn }
+let apReadyTimer = null;
+let apChat = null;       // rozmowa w rundzie: { pid, round, phase: 'ask' | 'react' }
+const apChatted = new Set(); // z kim Karol już pogadał w tej grze
+let apChatCount = {};      // ile rozmów w danej rundzie
 let apFo = null;         // pojedynek: { round, tries, expect, cycles, control }
 let apFin = null;        // finał: { key, left, asked, startedAt, revealing }
 let snapTimer = null;
@@ -844,6 +858,17 @@ function apQuiet(fn, extra = 700) {
   };
   apTimer = setTimeout(tick, 250);
 }
+/** Jak apQuiet, ale z osobnym zegarem (rozmowa w rundzie nie może zgubić swojego kroku). */
+let apChatTimer = null;
+function apChatQuiet(fn, extra = 600) {
+  clearTimeout(apChatTimer);
+  const tick = () => {
+    if (!apStarted || state.game.paused || aiBusy > 0 || Date.now() < speechBusyUntil + extra * WAIT_K) { apChatTimer = setTimeout(tick, 250); return; }
+    apChatTimer = null;
+    fn();
+  };
+  apChatTimer = setTimeout(tick, 250);
+}
 function apClearDeadline() { clearTimeout(apDeadline); apDeadline = null; }
 function apArm(ms, fn) {
   apClearDeadline();
@@ -851,17 +876,26 @@ function apArm(ms, fn) {
 }
 
 /** Nowa gra na tym ekranie: wyniki od zera, lista graczy pusta (telefony dołączą od nowa same). */
-function brainNewGame() {
+function brainNewGame({ keepPlayers = false } = {}) {
   clearTimeout(apTimer);
+  apReady = null;
+  clearTimeout(apReadyTimer);
   apClearDeadline();
   interview = null;
   remove(KEYS.interview);
   apFo = null;
   apFin = null;
+  apChat = null;
+  clearTimeout(apChatTimer);
+  apChatted.clear();
+  apChatCount = {};
   buzz = null;
   questionShown = -2;
   dispatch({ type: 'RESET_GAME', keepUsed: true }, { speak: false, undoable: false });
-  for (const p of [...state.players]) dispatch({ type: 'REMOVE_PLAYER', id: p.id }, { speak: false, undoable: false });
+  for (const p of [...state.players]) {
+    if (keepPlayers) dispatch({ type: 'UPSERT_PLAYER', player: { ...p, team: null } }, { speak: false, undoable: false });
+    else dispatch({ type: 'REMOVE_PLAYER', id: p.id }, { speak: false, undoable: false });
+  }
   undoStack = [];
   persist();
   sendPlayersState();
@@ -881,7 +915,13 @@ function brainStart() {
 
 function brainStartGame(p) {
   if (state.game.status !== 'setup' || interview) return;
-  if (state.players.length < 2) { toast('Potrzeba co najmniej dwóch graczy.', 'err'); return; }
+  const miss = missingPlayers();
+  if (miss) {
+    toast(`Brakuje jeszcze ${miss} (minimum ${MIN_PLAYERS})`, 'err');
+    setHostLine({ text: `[excited] Jeszcze chwilka! Do dobrej gry potrzebuję co najmniej ${MIN_PLAYERS} osób, a brakuje ${MISSING_PL[miss] || miss + ' graczy'}. Zeskanujcie kod na ekranie!` });
+    sendPlayersState();
+    return;
+  }
   toast(`▶ ${p?.name || 'Ktoś'} startuje grę`, 'ok');
   startInterview();
   sendPlayersState();
@@ -892,10 +932,15 @@ function brainHubMsg(msg, link) {
     if (msg.c === 'pause' && state.game.status !== 'setup') dispatch({ type: state.game.paused ? 'RESUME' : 'PAUSE' }, { undoable: false });
     if (msg.c === 'start') brainStartGame(null);
     if (msg.c === 'newgame') { brainNewGame(); toast('Nowa gra', 'ok'); }
+    if (msg.c === 'restart') { brainNewGame({ keepPlayers: true }); toast('Od nowa – ci sami gracze', 'ok'); }
   }
   if (msg.t === 'handover') {
     // Telefon prowadzącego przejmuje grę: Karol oddaje stan i zasypia.
     apStarted = false;
+    apReady = null;
+    clearTimeout(apReadyTimer);
+    apChat = null;
+    clearTimeout(apChatTimer);
     clearTimeout(apTimer);
     apClearDeadline();
     link.send({ t: 'handoverState', state, interview, finQ, playersCode: playersCh?.code || load(PLAYERS_CODE_KEY) });
@@ -920,7 +965,7 @@ function apInterviewAnswered() {
 
 // ——— Rundy ———
 function apAfterChange() {
-  if (!apStarted || interview) return;
+  if (!apStarted || interview || apReady) return;
   const g = state.game;
   const r = state.round;
   if (g.paused) { apClearDeadline(); return; }
@@ -945,7 +990,50 @@ function apAfterChange() {
     else if (questionShown === ri) apQuiet(() => apArm(25000, apNoBuzz), 300);
     return;
   }
+  if (apChat && (apChat.round !== ri || r.phase !== 'play')) { clearTimeout(apChatTimer); apChat = null; }
+  if (apChat) return; // Karol rozmawia z graczem
+  if (r.phase === 'play' && questionShown === ri && apChatMaybe(ri)) return;
   apQuiet(() => apArm(r.phase === 'steal' ? 30000 : 25000, apTimeout), 300);
+}
+
+// ——— Krótka rozmowa z graczem w rundzie (raz na grę na osobę, najwyżej 2 na rundę) ———
+function apChatMaybe(ri) {
+  const r = state.round;
+  const p = currentPlayer(state, r.controlling);
+  if (!p || apChatted.has(p.id) || (apChatCount[ri] || 0) >= 2) return false;
+  apChatCount[ri] = (apChatCount[ri] || 0) + 1;
+  apChatted.add(p.id);
+  apChat = { pid: p.id, round: ri, phase: 'ask' };
+  apClearDeadline();
+  apChatQuiet(() => {
+    if (apChat?.pid !== p.id) return;
+    const fallback = host.lineForStep({ kind: 'ask', field: 'followup', pid: p.id }, state);
+    if (ai.available) sayWithAi(chatSituation(p, state), fallback, { timeout: 5000, player: p.id });
+    else if (fallback) { aiToken++; setHostLine(fallback, { player: p.id }); }
+    sendPlayersState();
+    apChatQuiet(() => { if (apChat?.pid === p.id && apChat.phase === 'ask') apArm(15000, () => apChatEnd(p, null)); }, 300);
+  }, 600);
+  return true;
+}
+
+function apChatAnswer(p, text) {
+  apClearDeadline();
+  showSaid(p, text);
+  apChatEnd(p, text);
+}
+
+function apChatEnd(p, text) {
+  if (!apChat || apChat.pid !== p.id) return;
+  apChat.phase = 'react';
+  sendPlayersState();
+  const back = { text: `[excited] ${p.name}, a teraz do rzeczy: Twoja odpowiedź?` };
+  if (text) {
+    const r = host.reactToAnswer('followup', text, p, state);
+    const fallback = r ? { ...r, text: `${r.text} ${p.name}, a teraz Twoja odpowiedź?` } : back;
+    if (ai.available) sayWithAi(chatReactSituation(text, p, state), fallback, { timeout: 5000, player: p.id });
+    else { aiToken++; setHostLine(fallback, { player: p.id }); }
+  } else { aiToken++; setHostLine(back, { player: p.id }); }
+  apChatQuiet(() => { apChat = null; sendPlayersState(); apAfterChange(); }, 400);
 }
 
 function apNoBuzz() {
@@ -971,6 +1059,7 @@ function showSaid(p, text) {
 }
 
 function apAnswer(p, text, t) {
+  if (t.mode === 'talk' && apChat?.phase === 'ask' && apChat.pid === p.id) { apChatAnswer(p, text); return true; }
   if (t.mode === 'talk') {
     const idx = interview?.idx;
     $('#talk-input').value = text;
@@ -1044,9 +1133,36 @@ function apNextRound() {
   const r = state.round;
   if (!r || r.phase !== 'done' || !['playing', 'roundEnd'].includes(state.game.status)) return;
   const step = nextStep(state);
-  if (step === 'round' || step === 'tiebreak') return startRound();
-  if (step === 'finale') return startFinale();
+  if (step === 'round' || step === 'tiebreak') return apReadyThen(() => startRound());
+  if (step === 'finale') return apReadyThen(() => startFinale());
   dispatch({ type: 'END_GAME' });
+}
+
+// ——— „Gotowy?” przed każdym pytaniem: telefony mogły zgasnąć ———
+function apReadyThen(fn) {
+  if (apReady) return;
+  const need = state.players.map((p) => p.id);
+  if (!need.length) return fn();
+  apReady = { need, got: new Set(), fn };
+  aiToken++;
+  setHostLine({ text: '[excited] Gotowi na kolejne pytanie? Każdy naciska „Gotowy” na swoim telefonie!' });
+  sendPlayersState();
+  clearTimeout(apReadyTimer);
+  apReadyTimer = setTimeout(apReadyGo, 45000 * (FAST ? 0.3 : 1)); // ktoś nie odpowiada – gramy dalej
+}
+function apReadyMark(pid) {
+  if (!apReady || !apReady.need.includes(pid)) return;
+  apReady.got.add(pid);
+  sendPlayersState();
+  if (apReady.need.every((id) => apReady.got.has(id) || !state.players.some((p) => p.id === id))) apQuiet(apReadyGo, 300);
+}
+function apReadyGo() {
+  clearTimeout(apReadyTimer);
+  const r = apReady;
+  if (!r) return;
+  apReady = null;
+  sendPlayersState();
+  r.fn();
 }
 
 // ——— Finał ———

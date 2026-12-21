@@ -138,7 +138,9 @@ export class Host {
   // ——— Rozmowa wstępna ———
 
   /** Lista kroków rozmowy wynikająca z profili. Pyta tylko o brakujące dane. */
-  interviewSteps(state) {
+  interviewSteps(state, { short = false } = {}) {
+    // Krótko (Karol prowadzi sam): powitanie i składy. Z graczami Karol rozmawia potem w rundach, tuż przed ich odpowiedzią.
+    if (short) return [{ kind: 'opening' }, { kind: 'teams' }, { kind: 'start' }];
     const steps = [{ kind: 'opening' }, { kind: 'rules' }];
     const ordered = [...state.players].sort((a, b) => (a.team || 'Z').localeCompare(b.team || 'Z'));
     for (const p of ordered) {

@@ -96,12 +96,14 @@ function render() {
   const key = `${t.mode}:${(t.pids || []).join(',')}:${s?.question || ''}`;
   if (key !== lastTurnKey) { lastTurnKey = key; sentFor = ''; $('j-live').textContent = ''; if (mine && t.mode !== 'idle') { navigator.vibrate?.(200); playSfx('switch', 0.5); } }
   $('j-buzz').hidden = !(t.mode === 'buzz' && mine);
+  $('j-ready').hidden = !(t.mode === 'ready' && mine);
   $('j-start').hidden = !(s?.canStart && me);
   const canAnswer = mine && ['answer', 'talk', 'finale'].includes(t.mode) && sentFor !== key;
   $('j-answer').hidden = !canAnswer;
   let status = 'Czekaj na swoją kolej…';
-  if (s?.status === 'setup') status = s.canStart ? 'Wszyscy już są? Naciśnij „Zaczynamy”.' : 'Czekamy na pozostałych graczy…';
-  if (t.mode === 'listen') status = '🎙️ Karol czyta pytanie…';
+  if (s?.status === 'setup') status = s.canStart ? 'Wszyscy już są? Naciśnij „Zaczynamy”.' : s.missing ? `Czekamy na jeszcze ${s.missing} ${s.missing === 1 ? 'osobę' : s.missing < 5 ? 'osoby' : 'osób'} (minimum ${s.minPlayers}).` : 'Czekamy na pozostałych graczy…';
+  if (t.mode === 'ready') status = mine ? 'Gotowy na kolejne pytanie? Naciśnij przycisk!' : '✅ Gotowe – czekamy na pozostałych…';
+  else if (t.mode === 'listen') status = '🎙️ Karol czyta pytanie…';
   else if (t.mode === 'buzz') status = mine ? 'Pojedynek! Naciśnij, gdy znasz odpowiedź!' : 'Pojedynek – trzymaj kciuki!';
   else if (t.mode === 'talk') status = mine ? 'Karol pyta Ciebie – odpowiedz!' : 'Karol rozmawia z innym graczem';
   else if (t.mode === 'finale') status = mine ? 'FINAŁ – odpowiadaj szybko!' : 'Finał – kibicuj!';
@@ -115,6 +117,20 @@ $('j-start').addEventListener('click', () => {
   $('j-start').hidden = true;
   $('j-status').textContent = '▶ Zaczynamy!';
 });
+$('j-ready').addEventListener('click', () => {
+  link?.send({ t: 'ready', pid });
+  $('j-ready').hidden = true;
+  $('j-status').textContent = '✅ Gotowe – czekamy na pozostałych…';
+});
+
+// Ekran telefonu nie gaśnie w trakcie gry (tam, gdzie przeglądarka na to pozwala).
+let wake = null;
+async function keepAwake() {
+  try { if (!wake && navigator.wakeLock && document.visibilityState === 'visible') { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch { /* brak zgody lub wsparcia */ }
+}
+document.addEventListener('visibilitychange', keepAwake);
+document.addEventListener('click', keepAwake);
+
 $('j-buzz').addEventListener('click', () => {
   link?.send({ t: 'buzz', pid, at: Date.now() });
   $('j-buzz').hidden = true;

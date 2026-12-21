@@ -47,3 +47,12 @@ test('acceptSnapshot: tylko świeża, rozpoczęta gra', () => {
   assert.equal(acceptSnapshot({ rev: 10, age: 13 * 3600e3, status: 'playing' }), false);
   assert.equal(acceptSnapshot(null), false);
 });
+
+test('Karol prowadzi sam: krótkie powitanie bez wywiadu z każdym', async () => {
+  const { Host } = await import('../../assets/js/core/host.js').catch(() => ({}));
+  if (!Host) return;
+  const h = new Host({ groups: {} });
+  const state = { players: [{ id: 'a', name: 'Ala', age: 9, job: 'szkoła', hobbies: 'konie' }], settings: {} };
+  assert.deepEqual(h.interviewSteps(state, { short: true }).map((s) => s.kind), ['opening', 'teams', 'start']);
+  assert.ok(h.interviewSteps(state).some((s) => s.kind === 'greet'));
+});

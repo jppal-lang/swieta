@@ -24,7 +24,7 @@ export function stepSituation(step, state) {
   const player = profileOf(p, state);
   switch (step.kind) {
     case 'opening':
-      return { situation: 'Początek programu, rodzina siedzi przy świątecznym stole przed telewizorem.', instruction: 'Przywitaj wszystkich jako Karol i rozgrzej atmosferę jednym świeżym, świątecznym żartem. 2–4 zdania.', players: playersSummary(state), length: 'long' };
+      return { situation: 'Początek programu, rodzina siedzi przy świątecznym stole przed telewizorem.', instruction: 'Przywitaj wszystkich jako Karol i rozgrzej atmosferę jednym świeżym, świątecznym żartem. Krótko: 1–2 zdania.', players: playersSummary(state) };
     case 'greet':
       if (p?.anon) return { situation: 'Do rozmowy podchodzi kolejna osoba, której imienia jeszcze nie znasz.', instruction: 'Przywitaj tę osobę i zapytaj, jak ma na imię – może podać prawdziwe albo wymyślone imię, ksywkę, cokolwiek. Jedno pytanie na końcu.', player };
       return { situation: 'Rozmowa z graczem przed grą.', instruction: 'Przywitaj tego gracza po imieniu, krótko i ciepło.', player };
@@ -34,12 +34,22 @@ export function stepSituation(step, state) {
     case 'present':
       return { situation: 'Przedstawiasz gracza całej rodzinie, zanim zacznie się gra.', instruction: state.settings?.teamsAfterTalk === false ? 'Przedstaw gracza w 2–3 zdaniach na podstawie profilu i wspomnij jego drużynę. Bez wymyślania faktów.' : 'Przedstaw gracza w 2–3 zdaniach na podstawie profilu. Drużyny będą losowane dopiero po rozmowach, więc nie wspominaj drużyny. Bez wymyślania faktów.', player: state.settings?.teamsAfterTalk === false ? player : { ...player, team: '' }, length: 'long' };
     case 'teams':
-      return { situation: 'Rozmowy skończone, ogłaszasz składy.', instruction: 'Przedstaw obie drużyny i ich składy z imienia, z humorem. 2–4 zdania.', teams: teamsSummary(state), length: 'long' };
+      return { situation: 'Rozmowy skończone, ogłaszasz składy.', instruction: 'Ogłoś krótko obie drużyny i ich składy z imienia. Maksymalnie 2 zdania.', teams: teamsSummary(state) };
     case 'start':
       return { situation: 'Za chwilę pierwsze pytanie.', instruction: 'Zapowiedz start gry jednym energicznym zdaniem.', teams: teamsSummary(state) };
     default:
       return null; // 'rules' – zasady muszą być dokładne, więc mówi je szablon
   }
+}
+
+/** Krótka rozmowa z graczem w rundzie, tuż przed jego odpowiedzią. */
+export function chatSituation(p, state) {
+  return { situation: 'Trwa runda. Za chwilę ten gracz odpowiada na pytanie z tablicy, ale najpierw krótka, osobista rozmowa.', instruction: 'Zwróć się do gracza po imieniu i zadaj jedno krótkie, zabawne, osobiste pytanie nawiązujące do jego zawodu, szkoły lub pasji. Najwyżej 15 słów. Tylko pytanie, nie zdradzaj odpowiedzi z tablicy.', player: profileOf(p, state) };
+}
+
+/** Riposta na odpowiedź w rozmowie w rundzie i powrót do pytania z tablicy. */
+export function chatReactSituation(answer, p, state) {
+  return { situation: 'Trwa runda. Gracz odpowiedział na Twoje osobiste pytanie; teraz ma odpowiedzieć na pytanie z tablicy.', instruction: 'Zareaguj jednym krótkim, życzliwym zdaniem i poproś gracza o odpowiedź na pytanie z tablicy. Razem najwyżej 2 krótkie zdania.', player: profileOf(p, state), answer };
 }
 
 /** Riposta na odpowiedź gracza w rozmowie. */

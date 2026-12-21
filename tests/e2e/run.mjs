@@ -852,7 +852,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
     phones.push({ ctx, pg, name });
   }
   await phones[0].pg.waitForSelector('#j-start', { state: 'visible', timeout: 15000 });
-  await t.screenshot({ path: path.join(OUT, 'karol-lobby.png') });
+  await t.waitForTimeout(800); await t.screenshot({ path: path.join(OUT, 'karol-lobby.png') });
   await phones[0].pg.click('#j-start');
   const game = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || 'null'));
   // Gracze „grają”: zgłaszają się, odpowiadają (czasem dobrze, czasem źle), w finale też.
@@ -865,10 +865,12 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
       for (const ph of phones) {
         if (stop) break;
         const st = await ph.pg.evaluate(() => ({
+          ready: !document.getElementById('j-ready').hidden,
           buzz: !document.getElementById('j-buzz').hidden,
           ans: !document.getElementById('j-answer').hidden,
           q: document.getElementById('j-q').hidden ? '' : document.getElementById('j-q').textContent,
         })).catch(() => ({}));
+        if (st.ready) { await ph.pg.click('#j-ready').catch(() => {}); continue; }
         if (st.buzz) { await ph.pg.click('#j-buzz').catch(() => {}); continue; }
         if (!st.ans || !s) continue;
         let text = 'lubię pierniki';

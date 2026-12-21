@@ -42,6 +42,8 @@ let joinShown = '';
 const SLEEP_KEY = 'familiada.swieta.karol.sleeps.v1'; // telefon prowadzącego przejął grę
 let brain = null;
 const karolAwake = () => !load(SLEEP_KEY);
+/** Minimum graczy (jak w mózgu Karola: 6, w szybkich testach lokalnych 3). */
+const MIN_PLAYERS = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && load('familiada.test.fast') ? 3 : 6;
 function ensureBrain() {
   if (brain || !karolAwake()) return;
   brain = document.createElement('iframe');
@@ -283,6 +285,24 @@ $('set-mute').addEventListener('click', () => {
   openSettings();
 });
 let newGameArmed = 0;
+// Szybkie przyciski na TV: „Od nowa” (ci sami gracze) i „Zakończ grę” (czysta poczekalnia). Drugie naciśnięcie potwierdza.
+const armed = {};
+function confirmPress(id, label, fn) {
+  $(id).addEventListener('click', () => {
+    if (Date.now() - (armed[id] || 0) > 4000) {
+      armed[id] = Date.now();
+      $(id).textContent = 'Na pewno? Jeszcze raz';
+      setTimeout(() => { if (Date.now() - armed[id] >= 3900) $(id).textContent = label; }, 4000);
+      return;
+    }
+    armed[id] = 0;
+    $(id).textContent = label;
+    fn();
+  });
+}
+confirmPress('btn-restart', '↺ Od nowa', () => hub.send({ t: 'cmd', c: 'restart' }));
+confirmPress('btn-end', '■ Zakończ grę', () => hub.send({ t: 'cmd', c: 'newgame' }));
+
 $('set-newgame').addEventListener('click', () => {
   if (Date.now() - newGameArmed > 4000) { newGameArmed = Date.now(); $('set-newgame').textContent = '🔄 Na pewno? Naciśnij jeszcze raz'; return; }
   newGameArmed = 0;
@@ -396,6 +416,7 @@ function render(prev, v) {
   const g = v.game;
   const mode = v.finale && (g.status === 'finale' || g.status === 'finished') ? 'finale' : g.status === 'finished' ? 'summary' : r && (g.status === 'playing' || g.status === 'roundEnd') ? 'board' : 'splash';
   stage.className = 'stage mode-' + mode + (stage.classList.contains('q-hidden') ? ' q-hidden' : '');
+  document.body.classList.toggle('pregame', mode === 'splash' && ['setup', 'intro'].includes(g.status)); // powitanie bez paska drużyn
 
   v.teams.forEach((t) => {
     setText(`team${t.id}-name`, t.name);
@@ -529,9 +550,12 @@ function renderSplash(v) {
   sub.textContent = v.game.status === 'intro' ? 'Poznajmy naszych zawodników!' : v.game.status === 'setup' ? (karolAwake() ? 'Gdy wszyscy dołączą, ktoś naciska „Zaczynamy” na telefonie.' : 'Czekamy na prowadzącego…') : 'Za chwilę kolejne pytanie…';
   const now = v.host?.player || null;
   const lobby = ['setup', 'intro'].includes(v.game.status) && !v.players.some((p) => p.team);
-  $('splash').classList.toggle('lobby', lobby && !$('join-box').hidden);
-  const chip = (p) => `<div class="${p.id === now ? 'now' : ''}">${photos[p.id] ? `<img class="ph" src="${photos[p.id]}" alt="">` : ''}${esc(p.name)}</div>`;
-  const teams = lobby ? `<div class="st lobby-list" style="--tc: var(--gold-300)"><h3>Dołączyli: ${v.players.length}</h3>${v.players.map(chip).join('') || '<div class="muted">jeszcze nikt</div>'}</div>` : v.teams.map((t) => {
+  const lobbyOn = lobby && !$('join-box').hidden;
+  $('splash').classList.toggle('lobby', lobbyOn);
+  const miss = Math.max(0, MIN_PLAYERS - v.players.length);
+  if (v.game.status === 'setup' && karolAwake() && miss) sub.textContent = `Gramy od ${MIN_PLAYERS} osób – brakuje jeszcze ${miss}. Zeskanujcie kod!`;
+  const card = (p) => `<figure class="pcard${p.id === now ? ' now' : ''}">${photos[p.id] ? `<img src="${photos[p.id]}" alt="">` : `<span class="ini">${esc((p.name || '?').trim().charAt(0).toUpperCase())}</span>`}<figcaption>${esc(p.name)}</figcaption></figure>`;
+  const teams = lobby ? `<div class="st lobby-list" style="--tc: var(--gold-300)"><h3>Dołączyli: ${v.players.length}${miss && v.game.status === 'setup' ? ` <small>/ min. ${MIN_PLAYERS}</small>` : ''}</h3>${v.players.map(card).join('') || '<div class="muted">jeszcze nikt</div>'}</div>` : v.teams.map((t) => {
     const names = v.players.filter((p) => p.team === t.id);
     return `<div class="st" style="--tc: var(--team-${t.id.toLowerCase()})"><h3>${esc(t.name)}</h3>${names.map((p) => `<div class="${p.id === now ? 'now' : ''}">${photos[p.id] ? `<img class="ph" src="${photos[p.id]}" alt="">` : ''}${esc(p.name)}</div>`).join('') || '<div class="muted">—</div>'}</div>`;
   }).join('');

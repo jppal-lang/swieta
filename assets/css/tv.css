@@ -5,9 +5,11 @@ body.tv { overflow: hidden; background: #03060f; }
   position: absolute; inset: 0; margin: auto;
   width: min(100vw, calc(100vh * 16 / 9));
   height: min(100vh, calc(100vw * 9 / 16));
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
   container-type: size;
   display: grid;
-  grid-template-rows: 21cqh 1fr 17cqh;
+  grid-template-rows: 21cqh minmax(0, 1fr) minmax(17cqh, auto);
   padding: 1.6cqh 2.2cqw;
   gap: 1.4cqh;
   overflow: hidden;
@@ -99,7 +101,7 @@ body.tv { overflow: hidden; background: #03060f; }
 .host-avatar { height: 15cqh; justify-self: center; filter: drop-shadow(0 0 1.5cqw rgba(242,193,78,.35)); transform-origin: 50% 90%; }
 .host.speaking .host-avatar { animation: talk .45s ease-in-out infinite alternate; }
 @keyframes talk { to { transform: rotate(-3deg) scale(1.03); } }
-.host-bubble { position: relative; border-radius: 1.6cqw; padding: 1.2cqh 1.8cqw; background: rgba(255,250,240,.96); color: #1a1430; min-height: 10cqh; display: grid; align-content: center; box-shadow: 0 1cqh 3cqw rgba(0,0,0,.4); }
+.host-bubble { position: relative; max-height: 30cqh; overflow: hidden; border-radius: 1.6cqw; padding: 1.2cqh 1.8cqw; background: rgba(255,250,240,.96); color: #1a1430; min-height: 10cqh; display: grid; align-content: center; box-shadow: 0 1cqh 3cqw rgba(0,0,0,.4); }
 .host-bubble::before { content: ''; position: absolute; left: -1.4cqw; top: 50%; border: 1.2cqw solid transparent; border-right-color: rgba(255,250,240,.96); transform: translateY(-50%); }
 .host-name { font: 800 1.1cqw var(--font-display); letter-spacing: .2em; text-transform: uppercase; color: var(--gold-700); }
 .host-text { font: 600 2.05cqw/1.3 var(--font-ui); text-wrap: pretty; }
@@ -252,3 +254,16 @@ body.fullscreen .conn:hover { opacity: 1; }
 /* Co powiedział gracz: niżej i mniejsze, żeby nie zasłaniać punktów na tablicy */
 .buzz-banner.said { top: auto; bottom: 21%; transform: translateX(-50%); font-size: 2.2cqw; padding: 1cqw 2.4cqw; }
 .buzz-banner.said img { width: 4.5cqw; height: 4.5cqw; }
+
+/* — poczekalnia bez paska wyników, duże zdjęcia graczy — */
+body.pregame .scorebar { display: none; }
+body.pregame .splash { grid-row: 1 / 3; }
+.splash.lobby .lobby-list { max-width: 92cqw; gap: 1.2cqw 1.6cqw; padding: 1cqh 1.6cqw; }
+.splash.lobby .lobby-list h3 small { font-size: .7em; opacity: .7; }
+.pcard { margin: 0; display: flex; flex-direction: column; align-items: center; gap: .5cqh; width: 10.5cqw; animation: pcard-in .45s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes pcard-in { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+.pcard img, .pcard .ini { width: 10cqw; height: 10cqw; border-radius: 1.2cqw; object-fit: cover; border: .3cqw solid var(--tc); box-shadow: 0 .6cqw 1.6cqw rgba(0,0,0,.45); background: rgba(255,255,255,.08); }
+.pcard .ini { display: grid; place-items: center; font: 800 5cqw var(--font-display); color: var(--tc); }
+.pcard figcaption { font-size: 1.6cqw; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcard.now img, .pcard.now .ini { border-color: #fff; transform: scale(1.06); }
+body.pregame .splash.lobby .join-box .qr-holder { width: 18cqw; }
