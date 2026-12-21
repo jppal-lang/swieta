@@ -300,6 +300,20 @@ async function handleTts(request, env, ok) {
   return json({ error: 'Lektor niedostępny.', details: errors }, 502, ok);
 }
 
+/** Whisper (Cloudflare Workers AI): ok. 10 tys. darmowych „neuronów” dziennie ≈ 200 minut nagrań. */
+export async function transcribeWhisper(env, data) {
+  const audio = String(data.audio || '').replace(/[^A-Za-z0-9+/=]/g, '');
+  if (!audio) return '';
+  const r = await withTimeout(env.AI.run('@cf/openai/whisper-large-v3-turbo', {
+    audio,
+    language: 'pl',
+    task: 'transcribe',
+    vad_filter: true,
+    ...(data.hint ? { initial_prompt: `Odpowiedź w teleturnieju na pytanie: ${clip(data.hint, 160)}` } : {}),
+  }), 12000);
+  return cleanLine(r?.text || '').slice(0, 200);
+}
+
 export async function handle(request, env, fetchImpl) {
   if (fetchImpl) http = fetchImpl;
   const origin = request.headers.get('origin');
@@ -308,7 +322,7 @@ export async function handle(request, env, fetchImpl) {
   if (!ok) return json({ error: 'Niedozwolony adres strony.' }, 403);
   const url = new URL(request.url);
   if (request.method === 'GET' && url.pathname === '/health') {
-    return json({ ok: true, providers: String(cfg(env, 'PROVIDERS')).split(','), gemini: !!secret(env, 'GEMINI_API_KEY'), elevenlabs: !!secret(env, 'ELEVENLABS_API_KEY'), voice: secret(env, 'ELEVEN_VOICE_ID') ? 'własny' : 'domyślny', openrouter: !!secret(env, 'OPENROUTER_API_KEY'), code: !!secret(env, 'ACCESS_CODE') }, 200, ok);
+    return json({ ok: true, providers: String(cfg(env, 'PROVIDERS')).split(','), gemini: !!secret(env, 'GEMINI_API_KEY'), elevenlabs: !!secret(env, 'ELEVENLABS_API_KEY'), whisper: !!env.AI, voice: secret(env, 'ELEVEN_VOICE_ID') ? 'własny' : 'domyślny', openrouter: !!secret(env, 'OPENROUTER_API_KEY'), code: !!secret(env, 'ACCESS_CODE') }, 200, ok);
   }
   if (request.method !== 'POST' || !['/ai', '/tts'].includes(url.pathname)) return json({ error: 'not found' }, 404, ok);
   const code = secret(env, 'ACCESS_CODE');
@@ -321,6 +335,13 @@ export async function handle(request, env, fetchImpl) {
   const task = ['questions', 'transcribe'].includes(body.task) ? body.task : 'line';
   if (await overLimit(env)) return json({ error: 'Dzienny limit AI wyczerpany – Karol mówi z szablonów.' }, 429, ok);
 
+  // Mowa na tekst: najpierw darmowy Whisper z Cloudflare Workers AI (wiązanie „AI”), potem Gemini.
+  if (task === 'transcribe' && env.AI) {
+    try {
+      const text = await transcribeWhisper(env, body.data || {});
+      if (text) return json({ text, provider: 'whisper', model: 'whisper-large-v3-turbo' }, 200, ok);
+    } catch { /* zapas: Gemini poniżej */ }
+  }
   const p = buildPrompt(task, body.data || {});
   const ms = task === 'questions' ? 45000 : task === 'transcribe' ? 12000 : 8000;
   const errors = [];

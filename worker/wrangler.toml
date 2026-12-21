@@ -19,3 +19,7 @@ DAILY_LIMIT = "600"
 # [[kv_namespaces]]
 # binding = "LIMITS"
 # id = "..."
+
+# Mowa na tekst (Whisper, darmowy limit dzienny Workers AI).
+[ai]
+binding = "AI"

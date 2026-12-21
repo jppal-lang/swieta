@@ -143,3 +143,20 @@ test('lektor: identyfikator głosu z ręcznie nazwanej zmiennej (np. „voice id
   await handle(req({ text: 'Dzień dobry!' }, { path: '/tts' }), { ...env, ELEVENLABS_API_KEY: 'e', 'voice id': ' AbC123xyz ' }, f);
   assert.match(url, /text-to-speech\/AbC123xyz\?/);
 });
+
+test('mowa na tekst: najpierw darmowy Whisper (po polsku, z pytaniem jako podpowiedzią), Gemini tylko w zapasie', async () => {
+  let seen;
+  const AI = { run: async (model, input) => { seen = { model, input }; return { text: ' Choinka. ' }; } };
+  let geminiCalls = 0;
+  const f = async () => { geminiCalls++; return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'x' }] } }] })); };
+  const d = await (await handle(req({ task: 'transcribe', data: { audio: 'AAAA', mime: 'audio/webm', hint: 'Co stoi w salonie?' } }), { ...env, AI }, f)).json();
+  assert.equal(d.text, 'Choinka.');
+  assert.equal(d.provider, 'whisper');
+  assert.equal(seen.model, '@cf/openai/whisper-large-v3-turbo');
+  assert.equal(seen.input.language, 'pl');
+  assert.match(seen.input.initial_prompt, /Co stoi w salonie/);
+  assert.equal(geminiCalls, 0);
+  const AI2 = { run: async () => { throw new Error('limit'); } };
+  const d2 = await (await handle(req({ task: 'transcribe', data: { audio: 'AAAA' } }), { ...env, AI: AI2 }, f)).json();
+  assert.equal(d2.provider, 'gemini');
+});
