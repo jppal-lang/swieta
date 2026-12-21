@@ -4,6 +4,7 @@ import { RelayLink, makeRoomCode, parseRoomCode, brokers, relaySupported } from 
 import { qrSvg, scanQr, extractCode } from './ui/qr.js';
 import { playSfx, speak, stopSpeaking as stopDeviceSpeech, ttsStatus, onVoicesReady, audioContext } from './ui/audio.js';
 import { AiVoice } from './net/tts.js';
+import { stripTags } from './core/stock.js';
 import { music } from './ui/music.js';
 import { load, save, remove, KEYS, saveGame } from './core/storage.js';
 import { startSnow, confetti } from './ui/effects.js';
@@ -56,6 +57,7 @@ function stopBrain() {
 }
 function showSaid(m) {
   const el = $('buzz-banner');
+  el.classList.add('said');
   el.innerHTML = `${photos[m.pid] ? `<img src="${photos[m.pid]}" alt="">` : '💬'} <span>${esc(m.name)}: <b>„${esc(m.text)}”</b></span>`;
   el.style.setProperty('--tc', `var(--team-${String(m.team || 'a').toLowerCase()})`);
   el.hidden = false;
@@ -64,6 +66,7 @@ function showSaid(m) {
 }
 function showBuzz(m) {
   const el = $('buzz-banner');
+  el.classList.remove('said');
   el.innerHTML = `${photos[m.pid] ? `<img src="${photos[m.pid]}" alt="">` : '🔔'} <span>Pierwsza ręka: <b>${esc(m.name)}</b></span>`;
   el.style.setProperty('--tc', `var(--team-${String(m.team || 'a').toLowerCase()})`);
   el.hidden = false;
@@ -279,6 +282,14 @@ $('set-mute').addEventListener('click', () => {
   syncMusic(view);
   openSettings();
 });
+let newGameArmed = 0;
+$('set-newgame').addEventListener('click', () => {
+  if (Date.now() - newGameArmed > 4000) { newGameArmed = Date.now(); $('set-newgame').textContent = '🔄 Na pewno? Naciśnij jeszcze raz'; return; }
+  newGameArmed = 0;
+  $('set-newgame').textContent = '🔄 Nowa gra';
+  hub.send({ t: 'cmd', c: 'newgame' });
+  closeSettings();
+});
 $('set-host').addEventListener('click', () => { closeSettings(); openPairing(); });
 $('btn-close-pair').addEventListener('click', closePairing);
 $('btn-new-offer').addEventListener('click', () => { ensureRelay(true); if ($('direct-pair').open) newOffer(); });
@@ -399,7 +410,7 @@ function render(prev, v) {
     el.classList.toggle('active', !!active);
     el.classList.toggle('stealing', !!stealing);
     setText(`team${t.id}-player`, r && r.phase !== 'done' ? (r.current?.[t.id] || '') : '');
-    const strikes = r && r.controlling === t.id ? r.strikes : 0;
+    const strikes = mode !== 'finale' && r && r.controlling === t.id ? r.strikes : 0;
     $(`team${t.id}-strikes`).querySelectorAll('i').forEach((x, i) => x.classList.toggle('on', i < strikes));
   });
 
@@ -409,8 +420,8 @@ function render(prev, v) {
   else if (r && g.roundIndex >= 0) label.textContent = g.tiebreak ? `Dogrywka · ×${r.multiplier}` : `Pytanie ${g.roundIndex + 1}${r.multiplier > 1 ? ` · ×${r.multiplier}` : ''}`;
   else label.textContent = g.status === 'intro' ? 'Poznajmy się!' : 'Familiada Świąteczna';
   label.classList.toggle('final', mode === 'finale' || ((!!g.final || !!g.tiebreak) && g.status !== 'finished'));
-  setText('bank', r && g.status !== 'finished' ? r.bank : 0);
-  setText('phase', phaseText(v));
+  setText('bank', r && g.status !== 'finished' && mode !== 'finale' ? r.bank : 0);
+  setText('phase', mode === 'finale' ? '' : phaseText(v));
 
   if (r) {
     setText('category', categoryName(r.category));
@@ -517,7 +528,7 @@ function renderSplash(v) {
   const sub = $('splash-sub');
   sub.textContent = v.game.status === 'intro' ? 'Poznajmy naszych zawodników!' : v.game.status === 'setup' ? (karolAwake() ? 'Gdy wszyscy dołączą, ktoś naciska „Zaczynamy” na telefonie.' : 'Czekamy na prowadzącego…') : 'Za chwilę kolejne pytanie…';
   const now = v.host?.player || null;
-  const lobby = v.game.status === 'setup' && !v.players.some((p) => p.team);
+  const lobby = ['setup', 'intro'].includes(v.game.status) && !v.players.some((p) => p.team);
   $('splash').classList.toggle('lobby', lobby && !$('join-box').hidden);
   const chip = (p) => `<div class="${p.id === now ? 'now' : ''}">${photos[p.id] ? `<img class="ph" src="${photos[p.id]}" alt="">` : ''}${esc(p.name)}</div>`;
   const teams = lobby ? `<div class="st lobby-list" style="--tc: var(--gold-300)"><h3>Dołączyli: ${v.players.length}</h3>${v.players.map(chip).join('') || '<div class="muted">jeszcze nikt</div>'}</div>` : v.teams.map((t) => {
@@ -644,9 +655,10 @@ function flash(color) {
 // ——— Prowadzący ———
 function showLine(line) {
   const t = $('host-text');
-  t.textContent = line.text;
-  t.classList.toggle('long', line.text.length > 160 && line.text.length <= 260);
-  t.classList.toggle('xlong', line.text.length > 260);
+  const shown = stripTags(line.text);
+  t.textContent = shown;
+  t.classList.toggle('long', shown.length > 160 && shown.length <= 260);
+  t.classList.toggle('xlong', shown.length > 260);
   const b = $('host-bubble');
   b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
 }
@@ -669,11 +681,11 @@ function say(line, voice = {}, force = false) {
     onStart: () => { setSpeaking(true); music.duck(true); hub.send({ t: 'speech', state: 'start' }); },
     onEnd: () => { setSpeaking(false); music.duck(false); done(); hub.send({ t: 'speech', state: 'end', reveal }); },
   };
-  const device = () => speak(line.text, opts);
+  const device = () => speak(stripTags(line.text), opts);
   if (voice?.ai === false) { device(); return; }
   stopDeviceSpeech();
   // Kawałek, którego lektor AI nie dostarczy, czyta syntezator urządzenia.
-  aiVoice.speak(line.text, { ...opts, fallback: (t) => speak(t, { rate: opts.rate, volume: opts.volume }) })
+  aiVoice.speak(line.text, { ...opts, fallback: (t) => speak(stripTags(t), { rate: opts.rate, volume: opts.volume }) })
     .then((ok) => { hub.send({ t: 'ttsInfo', last: aiVoice.last }); if (!ok && lastLine === line) device(); })
     .catch(() => { if (lastLine === line) device(); });
 }

@@ -4,462 +4,466 @@
  "notes": "Kwestie autorskie. Zmienne: {name} {player} {job} {hobby} {hobbies} {trivia} {answer} {team} {other} {teamA} {teamB} {membersA} {membersB} {points} {bank} {round}. Zwroty do uczestników są neutralne płciowo (czas teraźniejszy, bez przymiotników rodzajowych). Poziomy humoru: 1 = runda 1, 2 = runda 2, 3 = runda 3+, 4 = ostatnie pytanie ×3, dogrywka i finał.",
  "lines": {
   "opening": [
-   "Dobry wieczór! Dlaczego choinka nie lubi matematyki? Bo zawsze gubi pierwiastek! A teraz powiedzcie: kto przy tym stole uważa, że zna odpowiedzi na wszystkie pytania? Proszę się nie wstydzić – za chwilę to zweryfikujemy!",
-   "Dobry wieczór, kochani! Nazywam się Karol i jestem jedynym prowadzącym, który przychodzi na święta z własnym mikrofonem i bez prezentu. Wiecie, co mówi bałwan do bałwana? Czujesz marchewkę? Bo ja czuję wielką grę!",
-   "Witam serdecznie w najcieplejszym studiu telewizyjnym w Polsce, czyli w Waszym salonie! Wiecie, dlaczego renifery tak dobrze grają w teleturniejach? Bo zawsze mają odpowiedź pod rogiem. Zaczynamy!",
-   "Dobry wieczór państwu! Mówią, że w święta najważniejsze jest być razem. Zgadzam się. Ale drugie miejsce zajmuje wygrana w Familiadzie Świątecznej! Czy wiecie, co jedzą bałwanki na śniadanie? Płatki śniegu! Tak, tak, poziom żartów będzie tylko rósł.",
-   "Witajcie, witajcie! Przy stole czuć zapach pierniczków, a na sali czuć rywalizację. Dlaczego Mikołaj nie gra w chowanego? Bo zawsze go widać – czerwony strój! Dzisiaj nikt się nie schowa przed moimi pytaniami!"
+   "[excited] Dobry wieczór! Dlaczego choinka nie lubi matematyki? Bo zawsze gubi pierwiastek! A teraz powiedzcie: kto przy tym stole uważa, że zna odpowiedzi na wszystkie pytania? Proszę się nie wstydzić – za chwilę to zweryfikujemy!",
+   "[cheerfully] Dobry wieczór, kochani! Nazywam się Karol i jestem jedynym prowadzącym, który przychodzi na święta z własnym mikrofonem i bez prezentu. Wiecie, co mówi bałwan do bałwana? Czujesz marchewkę? Bo ja czuję wielką grę!",
+   "[excited] Witam serdecznie w najcieplejszym studiu telewizyjnym w Polsce, czyli w Waszym salonie! Wiecie, dlaczego renifery tak dobrze grają w teleturniejach? Bo zawsze mają odpowiedź pod rogiem. Zaczynamy!",
+   "[cheerfully] Dobry wieczór państwu! Mówią, że w święta najważniejsze jest być razem. Zgadzam się. Ale drugie miejsce zajmuje wygrana w Familiadzie Świątecznej! Czy wiecie, co jedzą bałwanki na śniadanie? Płatki śniegu! Tak, tak, poziom żartów będzie tylko rósł.",
+   "[excited] Witajcie, witajcie! Przy stole czuć zapach pierniczków, a na sali czuć rywalizację. Dlaczego Mikołaj nie gra w chowanego? Bo zawsze go widać – czerwony strój! Dzisiaj nikt się nie schowa przed moimi pytaniami!"
   ],
   "rules": [
-   "Zasady są proste jak opłatek: mamy dwie drużyny i pytania, na które odpowiadali ankietowani. Na tablicy kryje się pięć odpowiedzi. Kto trafi, ten zgarnia punkty do puli. Trzy błędy i druga drużyna może ukraść całą pulę jedną dobrą odpowiedzią!",
-   "Krótko o zasadach: odgadujecie najpopularniejsze odpowiedzi z ankiety. Każde trafienie to punkty, każdy błąd to iks. Po trzech iksach rywale mają jedną szansę na przejęcie puli. W kolejnych rundach punkty się mnożą, więc nic nie jest przesądzone!",
-   "Zasady? Słuchamy, myślimy, odpowiadamy. Pięć ukrytych odpowiedzi, trzy szanse na pomyłkę, a potem rywale mogą przejąć punkty. Ostatnie słowo i tak należy do prowadzącego, ale obiecuję być sprawiedliwy jak waga w kuchni babci."
+   "[cheerfully] Zasady są proste jak opłatek: mamy dwie drużyny i pytania, na które odpowiadali ankietowani. Na tablicy kryje się sześć odpowiedzi, a w ostatnich rundach mniej, za to punkty liczą się podwójnie i potrójnie. Kto trafi, ten zgarnia punkty do puli. Trzy błędy i druga drużyna może ukraść całą pulę jedną dobrą odpowiedzią!",
+   "[cheerfully] Krótko o zasadach: odgadujecie najpopularniejsze odpowiedzi z ankiety. Każde trafienie to punkty, każdy błąd to iks. Po trzech iksach rywale mają jedną szansę na przejęcie puli. W kolejnych rundach punkty się mnożą, więc nic nie jest przesądzone!",
+   "[cheerfully] Zasady? Słuchamy, myślimy, odpowiadamy. Pięć ukrytych odpowiedzi, trzy szanse na pomyłkę, a potem rywale mogą przejąć punkty. Ostatnie słowo i tak należy do prowadzącego, ale obiecuję być sprawiedliwy jak waga w kuchni babci."
   ],
   "greet": [
-   "A teraz poznajmy naszych zawodników. {name}, witam serdecznie w studiu!",
-   "Przed nami {name}! Brawa, proszę państwa, brawa!",
-   "{name}, miło Cię widzieć. Gotowość do gry? Bo ja widzę w oczach iskry jak na choince!",
-   "Kolejna osoba przy pulpicie: {name}! Dzień dobry, a właściwie dobry wieczór!",
-   "Proszę państwa, oto {name}! Już samo imię brzmi jak zwycięstwo.",
-   "Zapraszam do mikrofonu: {name}! Spokojnie, mikrofon nie gryzie, najwyżej trochę piszczy."
+   "[warmly] A teraz poznajmy naszych zawodników. {name}, witam serdecznie w studiu!",
+   "[excited] Przed nami {name}! Brawa, proszę państwa, brawa!",
+   "[warmly] {name}, miło Cię widzieć. Gotowość do gry? Bo ja widzę w oczach iskry jak na choince!",
+   "[excited] Kolejna osoba przy pulpicie: {name}! Dzień dobry, a właściwie dobry wieczór!",
+   "[warmly] Proszę państwa, oto {name}! Już samo imię brzmi jak zwycięstwo.",
+   "[excited] Zapraszam do mikrofonu: {name}! Spokojnie, mikrofon nie gryzie, najwyżej trochę piszczy."
   ],
   "greet_anon": [
-   "Podchodzi do nas kolejna osoba! Zanim zaczniemy: jak mam się do Ciebie zwracać? Może być prawdziwe imię, może być pseudonim estradowy.",
-   "Witam serdecznie! Przedstaw się proszę – jak masz na imię? Śmiało, nawet jeśli to imię wymyślone przed chwilą.",
-   "Mamy nowego zawodnika lub zawodniczkę! Jak brzmi Twoje imię? Prawdziwe czy sceniczne – decyzja należy do Ciebie."
+   "[curious] Podchodzi do nas kolejna osoba! Zanim zaczniemy: jak mam się do Ciebie zwracać? Może być prawdziwe imię, może być pseudonim estradowy.",
+   "[curious] Witam serdecznie! Przedstaw się proszę – jak masz na imię? Śmiało, nawet jeśli to imię wymyślone przed chwilą.",
+   "[curious] Mamy nowego zawodnika lub zawodniczkę! Jak brzmi Twoje imię? Prawdziwe czy sceniczne – decyzja należy do Ciebie."
   ],
   "ask_age": [
-   "{name}, zdradzisz nam, ile masz lat? Pytam tylko dla statystyki, oczywiście!",
-   "{name}, ile wiosen, a raczej ile zim, już za Tobą?",
-   "Powiedz nam, {name}: ile masz lat? Ja na przykład mam tyle, ile mój mikrofon pozwala mi powiedzieć."
+   "[curious] {name}, zdradzisz nam, ile masz lat? Pytam tylko dla statystyki, oczywiście!",
+   "[curious] {name}, ile wiosen, a raczej ile zim, już za Tobą?",
+   "[curious] Powiedz nam, {name}: ile masz lat? Ja na przykład mam tyle, ile mój mikrofon pozwala mi powiedzieć."
   ],
   "ask_name": [
-   "Jak masz na imię?",
-   "Powiedz nam, jak się nazywasz – prawdziwie albo z fantazją."
+   "[warmly] Jak masz na imię?",
+   "[warmly] Powiedz nam, jak się nazywasz – prawdziwie albo z fantazją."
   ],
   "ask_job": [
-   "{name}, czym zajmujesz się na co dzień – poza ratowaniem świata i szukaniem pilota?",
-   "Zdradź nam, {name}, co robisz na co dzień? Szkoła, praca, a może tajna misja?",
-   "{name}, czym się zajmujesz, kiedy nie odpowiadasz na pytania przy świątecznym stole?",
-   "No to sprawdźmy, z kim mamy do czynienia. {name}, co porabiasz na co dzień?"
+   "[curious] {name}, czym zajmujesz się na co dzień – poza ratowaniem świata i szukaniem pilota?",
+   "[curious] Zdradź nam, {name}, co robisz na co dzień? Szkoła, praca, a może tajna misja?",
+   "[curious] {name}, czym się zajmujesz, kiedy nie odpowiadasz na pytania przy świątecznym stole?",
+   "[curious] No to sprawdźmy, z kim mamy do czynienia. {name}, co porabiasz na co dzień?"
   ],
   "ask_hobbies": [
-   "A co robisz w wolnym czasie, {name}? Tylko proszę uważać, bo zaraz okaże się, że mamy tu człowieka renesansu.",
-   "{name}, jakie masz pasje? Co sprawia, że zapominasz o całym świecie?",
-   "{name}, a po godzinach? Jakie hobby, jakie zainteresowania?",
-   "Powiedz nam, {name}, czym się pasjonujesz? Konkurencja słucha uważnie!"
+   "[curious] A co robisz w wolnym czasie, {name}? Tylko proszę uważać, bo zaraz okaże się, że mamy tu człowieka renesansu.",
+   "[curious] {name}, jakie masz pasje? Co sprawia, że zapominasz o całym świecie?",
+   "[curious] {name}, a po godzinach? Jakie hobby, jakie zainteresowania?",
+   "[curious] Powiedz nam, {name}, czym się pasjonujesz? Konkurencja słucha uważnie!"
   ],
   "ask_followup": [
-   "{name}, jedno małe pytanie dodatkowe: jaka jest Twoja ulubiona świąteczna potrawa?",
-   "{name}, zdradź nam: jaka kolęda albo piosenka świąteczna jest Twoją ulubioną?",
-   "{name}, a jaki był najfajniejszy prezent, jaki pamiętasz?",
-   "{name}, krótkie pytanie: lepszy śnieg na święta czy ciepło i błoto?",
-   "{name}, jaki masz plan na tę grę? Strategia, intuicja czy szczęście?"
+   "[playfully] {name}, jedno małe pytanie dodatkowe: jaka jest Twoja ulubiona świąteczna potrawa?",
+   "[playfully] {name}, zdradź nam: jaka kolęda albo piosenka świąteczna jest Twoją ulubioną?",
+   "[playfully] {name}, a jaki był najfajniejszy prezent, jaki pamiętasz?",
+   "[playfully] {name}, krótkie pytanie: lepszy śnieg na święta czy ciepło i błoto?",
+   "[playfully] {name}, jaki masz plan na tę grę? Strategia, intuicja czy szczęście?"
   ],
   "react_age_kid": [
-   "{age} lat! Proszę państwa, najmłodsze talenty są najgroźniejsze. Dorośli, uważajcie!",
-   "{age} lat? Idealny wiek na mistrza teleturnieju! Ja w tym wieku umiałem tylko liczyć pierniczki.",
-   "Wspaniale! Mamy wśród nas przyszłą gwiazdę ekranu. {age} lat i już w finale świątecznym!"
+   "[delighted] {age} lat! Proszę państwa, najmłodsze talenty są najgroźniejsze. Dorośli, uważajcie!",
+   "[delighted] {age} lat? Idealny wiek na mistrza teleturnieju! Ja w tym wieku umiałem tylko liczyć pierniczki.",
+   "[delighted] Wspaniale! Mamy wśród nas przyszłą gwiazdę ekranu. {age} lat i już w finale świątecznym!"
   ],
   "react_age_teen": [
-   "{age} lat! Czyli ktoś, kto zna wszystkie nowe słówka, których my nie rozumiemy. Groźna przewaga!",
-   "{age}? Świetny wiek! Mózg działa na pełnych obrotach, a pamięć jeszcze nie zna słowa „zapomniałem”.",
-   "{age} lat – energia jak w lampkach choinkowych na najwyższych obrotach!"
+   "[playfully] {age} lat! Czyli ktoś, kto zna wszystkie nowe słówka, których my nie rozumiemy. Groźna przewaga!",
+   "[playfully] {age}? Świetny wiek! Mózg działa na pełnych obrotach, a pamięć jeszcze nie zna słowa „zapomniałem”.",
+   "[playfully] {age} lat – energia jak w lampkach choinkowych na najwyższych obrotach!"
   ],
   "react_age_adult": [
-   "Dziękuję! Doświadczenie przy tym stole na pewno się przyda.",
-   "Pięknie! Wiek idealny do wygrywania teleturniejów, zresztą każdy wiek jest do tego idealny.",
-   "Dziękuję za szczerość! Zapisuję w notesie prowadzącego, który zresztą zgubię przed finałem.",
-   "Wspaniale. W tym teleturnieju liczy się refleks i serce, a jednego i drugiego tu nie brakuje!"
+   "[chuckles] Dziękuję! Doświadczenie przy tym stole na pewno się przyda.",
+   "[chuckles] Pięknie! Wiek idealny do wygrywania teleturniejów, zresztą każdy wiek jest do tego idealny.",
+   "[chuckles] Dziękuję za szczerość! Zapisuję w notesie prowadzącego, który zresztą zgubię przed finałem.",
+   "[chuckles] Wspaniale. W tym teleturnieju liczy się refleks i serce, a jednego i drugiego tu nie brakuje!"
   ],
   "react_name": [
-   "{name}! Pięknie brzmi. Zapamiętajcie to imię, bo za chwilę może być na ustach całej rodziny.",
-   "Witaj, {name}! Takie imię aż prosi się o wygraną.",
-   "{name} – zanotowane! Brzmi jak ktoś, kto zna odpowiedzi na wszystkie pytania."
+   "[delighted] {name}! Pięknie brzmi. Zapamiętajcie to imię, bo za chwilę może być na ustach całej rodziny.",
+   "[delighted] {name} w studiu! Takie imię aż prosi się o wygraną.",
+   "[delighted] {name} – zanotowane! Brzmi jak ktoś, kto zna odpowiedzi na wszystkie pytania."
   ],
   "react_job": [
-   "„{answer}”! Proszę państwa, mamy fachowca. Konkurencja już zaczyna się pocić!",
-   "„{answer}” – to brzmi poważnie! Mam nadzieję, że praca nie przeszkodzi w świętowaniu.",
-   "Czyli „{answer}”. Pięknie! Zawsze mówiłem, że w każdej rodzinie musi być ktoś od zadań specjalnych.",
-   "„{answer}”? To wyjaśnia ten profesjonalny błysk w oku!",
-   "„{answer}” – zapisuję! Jeśli dzisiaj będzie trzeba coś naprawić, zorganizować albo wyjaśnić, wiemy, do kogo się zgłosić."
+   "[impressed] „{answer}”! Proszę państwa, mamy fachowca. Konkurencja już zaczyna się pocić!",
+   "[chuckles] „{answer}” – to brzmi poważnie! Mam nadzieję, że praca nie przeszkodzi w świętowaniu.",
+   "[impressed] Czyli „{answer}”. Pięknie! Zawsze mówiłem, że w każdej rodzinie musi być ktoś od zadań specjalnych.",
+   "[chuckles] „{answer}”? To wyjaśnia ten profesjonalny błysk w oku!",
+   "[impressed] „{answer}” – zapisuję! Jeśli dzisiaj będzie trzeba coś naprawić, zorganizować albo wyjaśnić, wiemy, do kogo się zgłosić."
   ],
   "react_hobby": [
-   "„{answer}”! Czyli mamy eksperta od spraw ważnych i jeszcze ważniejszych. Brawo!",
-   "„{answer}”? Pięknie! Pasja to najlepsza rozgrzewka przed teleturniejem.",
-   "„{answer}” – no proszę! Zaraz się okaże, że przy tym stole siedzi człowiek renesansu.",
-   "„{answer}”. Szacunek! Mam nadzieję, że w ankiecie trafi się coś z tej dziedziny.",
-   "„{answer}” – takie hobby to skarb. Moje hobby to zadawanie pytań, jak widać."
+   "[laughs] „{answer}”! Czyli mamy eksperta od spraw ważnych i jeszcze ważniejszych. Brawo!",
+   "[delighted] „{answer}”? Pięknie! Pasja to najlepsza rozgrzewka przed teleturniejem.",
+   "[laughs] „{answer}” – no proszę! Zaraz się okaże, że przy tym stole siedzi człowiek renesansu.",
+   "[delighted] „{answer}”. Szacunek! Mam nadzieję, że w ankiecie trafi się coś z tej dziedziny.",
+   "[laughs] „{answer}” – takie hobby to skarb. Moje hobby to zadawanie pytań, jak widać."
   ],
   "react_followup": [
-   "„{answer}” – doskonały wybór! Widzę, że mamy tu osobę o świetnym guście.",
-   "„{answer}”? Notuję i podziwiam. Takie odpowiedzi rozgrzewają serce bardziej niż kominek!",
-   "Ha! „{answer}”. Pięknie powiedziane. Publiczność kiwa głowami z uznaniem.",
-   "„{answer}” – tego się nie spodziewałem, ale bardzo mi się podoba!"
+   "[laughs] „{answer}” – doskonały wybór! Widzę, że mamy tu osobę o świetnym guście.",
+   "[chuckles] „{answer}”? Notuję i podziwiam. Takie odpowiedzi rozgrzewają serce bardziej niż kominek!",
+   "[laughs] Ha! „{answer}”. Pięknie powiedziane. Publiczność kiwa głowami z uznaniem.",
+   "[chuckles] „{answer}” – tego się nie spodziewałem, ale bardzo mi się podoba!"
   ],
   "present_open": [
-   "Proszę państwa, przedstawiam: {name}!",
-   "Oto {name}!",
-   "Wielkie brawa dla: {name}!",
-   "Poznajcie bliżej: {name}!"
+   "[excited] Proszę państwa, przedstawiam: {name}!",
+   "[excited] Oto {name}!",
+   "[excited] Wielkie brawa dla: {name}!",
+   "[excited] Poznajcie bliżej: {name}!"
   ],
   "present_job": [
-   "Na co dzień: {job}. Profesjonalizm gwarantowany.",
-   "Zawód, zajęcie, powołanie: {job}.",
-   "Od poniedziałku do piątku: {job}, a dzisiaj – gwiazda teleturnieju!",
-   "W życiu codziennym: {job}. W życiu świątecznym: zawodnik wagi ciężkiej."
+   "[playfully] Na co dzień: {job}. Profesjonalizm gwarantowany.",
+   "[playfully] Zawód, zajęcie, powołanie: {job}.",
+   "[playfully] Od poniedziałku do piątku: {job}, a dzisiaj – gwiazda teleturnieju!",
+   "[playfully] W życiu codziennym: {job}. W życiu świątecznym: zawodnik wagi ciężkiej."
   ],
   "present_hobby": [
-   "Po godzinach pasja numer jeden: {hobbies}.",
-   "W wolnym czasie: {hobbies}. Wszechstronność to drugie imię!",
-   "Pasje? {hobbies}. Gdyby to była konkurencja olimpijska, mielibyśmy medal.",
-   "Zainteresowania: {hobbies}. I to się czuje w powietrzu!"
+   "[playfully] Po godzinach pasja numer jeden: {hobbies}.",
+   "[playfully] W wolnym czasie: {hobbies}. Wszechstronność to drugie imię!",
+   "[playfully] Pasje? {hobbies}. Gdyby to była konkurencja olimpijska, mielibyśmy medal.",
+   "[playfully] Zainteresowania: {hobbies}. I to się czuje w powietrzu!"
   ],
   "present_trivia": [
-   "A w tajnych aktach prowadzącego jest jeszcze taka ciekawostka: {trivia}.",
-   "Ciekawostka na deser: {trivia}.",
-   "I coś, o czym mało kto wie: {trivia}."
+   "[mischievously] A w tajnych aktach prowadzącego jest jeszcze taka ciekawostka: {trivia}.",
+   "[mischievously] Ciekawostka na deser: {trivia}.",
+   "[mischievously] I coś, o czym mało kto wie: {trivia}."
   ],
   "present_close": [
-   "Gra w drużynie {team}. Brawa!",
-   "Drużyna {team} może być dumna!",
-   "Drużyna {team} zyskuje mocny punkt!",
-   "Zawodnik drużyny {team} – oklaski!"
+   "[warmly] Gra w drużynie {team}. Brawa!",
+   "[warmly] Drużyna {team} może być dumna!",
+   "[warmly] Drużyna {team} zyskuje mocny punkt!",
+   "[warmly] Zawodnik drużyny {team} – oklaski!"
   ],
   "teams_intro": [
-   "A teraz chwila prawdy! Po jednej stronie drużyna {teamA}: {membersA}. Po drugiej stronie drużyna {teamB}: {membersB}. Niech wygra lepsza drużyna, a przegrana niech zmywa naczynia… żartuję! Chyba.",
-   "Proszę państwa, oto nasze drużyny! {teamA}, czyli {membersA}, oraz {teamB}, czyli {membersB}. Tyle talentu przy jednym stole, a ja mam tylko jeden mikrofon!",
-   "Mamy komplet! Drużyna {teamA}: {membersA}. Drużyna {teamB}: {membersB}. Rywalizacja będzie zacięta, ale przyjacielska. Tak jak kłótnia o ostatni kawałek sernika."
+   "[excited] A teraz chwila prawdy! Po jednej stronie drużyna {teamA}: {membersA}. Po drugiej stronie drużyna {teamB}: {membersB}. Niech wygra lepsza drużyna, a przegrana niech zmywa naczynia… żartuję! Chyba.",
+   "[excited] Proszę państwa, oto nasze drużyny! {teamA}, czyli {membersA}, oraz {teamB}, czyli {membersB}. Tyle talentu przy jednym stole, a ja mam tylko jeden mikrofon!",
+   "[excited] Mamy komplet! Drużyna {teamA}: {membersA}. Drużyna {teamB}: {membersB}. Rywalizacja będzie zacięta, ale przyjacielska. Tak jak kłótnia o ostatni kawałek sernika."
   ],
   "teams_intro_short": [
-   "Mamy dwie drużyny: {teamA} i {teamB}. Niech wygra lepsza!",
-   "Drużyny {teamA} i {teamB} są gotowe. Ja też jestem gotów. Zaczynajmy!"
+   "[excited] Mamy dwie drużyny: {teamA} i {teamB}. Niech wygra lepsza!",
+   "[excited] Drużyny {teamA} i {teamB} są gotowe. Ja też jestem gotów. Zaczynajmy!"
   ],
   "teams_draw": [
-   "Maszyna losująca rusza! Werble proszę… Do drużyny {teamA} trafiają: {membersA}. Do drużyny {teamB}: {membersB}. Los przemówił, a z losem się nie dyskutuje. No, chyba że przy wigilijnym stole.",
-   "Kręcimy bębnem jak w prawdziwym studiu! I mamy wynik. Drużyna {teamA}: {membersA}. Drużyna {teamB}: {membersB}. Jeśli ktoś trafił do drużyny z teściową, to przypadek. Słowo honoru!",
-   "Losowanie zakończone! {teamA} to: {membersA}. {teamB} to: {membersB}. Wszystko uczciwie, pod nadzorem renifera notariusza.",
-   "Sprawiedliwie i bez łapówek w pierniczkach! W drużynie {teamA} grają: {membersA}. W drużynie {teamB}: {membersB}. Teraz możecie sobie posłać groźne spojrzenia przez stół."
+   "[dramatically] Maszyna losująca rusza! Werble proszę… Do drużyny {teamA} trafiają: {membersA}. Do drużyny {teamB}: {membersB}. Los przemówił, a z losem się nie dyskutuje. No, chyba że przy wigilijnym stole.",
+   "[excited] Kręcimy bębnem jak w prawdziwym studiu! I mamy wynik. Drużyna {teamA}: {membersA}. Drużyna {teamB}: {membersB}. Jeśli ktoś trafił do drużyny z teściową, to przypadek. Słowo honoru!",
+   "[dramatically] Losowanie zakończone! {teamA} to: {membersA}. {teamB} to: {membersB}. Wszystko uczciwie, pod nadzorem renifera notariusza.",
+   "[excited] Sprawiedliwie i bez łapówek w pierniczkach! W drużynie {teamA} grają: {membersA}. W drużynie {teamB}: {membersB}. Teraz możecie sobie posłać groźne spojrzenia przez stół."
   ],
   "game_start": [
-   "Koniec rozgrzewki! Czas na pierwsze pytanie. Kto pierwszy, ten lepszy – a kto drugi, ten też może być lepszy, jeśli trafi wyżej!",
-   "Dość tego gadania! Przed nami pierwsza runda Familiady Świątecznej. Proszę o ciszę… i o pierwszą odpowiedź!",
-   "Uwaga, uwaga! Startujemy z grą. Nastawcie uszy, rozgrzejcie szare komórki i trzymajcie kciuki!"
+   "[shouting] Koniec rozgrzewki! Czas na pierwsze pytanie. Kto pierwszy, ten lepszy – a kto drugi, ten też może być lepszy, jeśli trafi wyżej!",
+   "[excited] Dość tego gadania! Przed nami pierwsza runda Familiady Świątecznej. Proszę o ciszę… i o pierwszą odpowiedź!",
+   "[shouting] Uwaga, uwaga! Startujemy z grą. Nastawcie uszy, rozgrzejcie szare komórki i trzymajcie kciuki!"
   ],
   "round_start": {
    "1": [
-    "Runda pierwsza! Pytanie jest łatwe, ale odpowiedzi już niekoniecznie. Słuchamy uważnie!",
-    "Zaczynamy rundę {round}. Ankietowani odpowiadali szczerze, a Wy odpowiadajcie szybko!",
-    "Pierwsze pytanie przed nami! Proszę o skupienie, jak przy wyjmowaniu ciasta z piekarnika."
+    "[dramatically] Runda pierwsza! Pytanie jest łatwe, ale odpowiedzi już niekoniecznie. Słuchamy uważnie!",
+    "[excited] Zaczynamy rundę {round}. Ankietowani odpowiadali szczerze, a Wy odpowiadajcie szybko!",
+    "[dramatically] Pierwsze pytanie przed nami! Proszę o skupienie, jak przy wyjmowaniu ciasta z piekarnika."
    ],
    "2": [
-    "Runda {round}! Rozgrzewka za nami, teraz zaczyna się prawdziwa zabawa. Punkty rosną, nerwy też!",
-    "Druga runda, proszę państwa! Kto wcześniej się mylił, ma szansę na rehabilitację. Kto trafiał, niech się nie przyzwyczaja!",
-    "Runda {round}, a ja już widzę, że przy stole iskrzy bardziej niż na choince. Pytanie!",
-    "Kolejna runda! Słyszę, jak drużyny szepczą strategie. Spokojnie, i tak wszystko zależy od ankiety!"
+    "[excited] Runda {round}! Rozgrzewka za nami, teraz zaczyna się prawdziwa zabawa. Punkty rosną, nerwy też!",
+    "[dramatically] Druga runda, proszę państwa! Kto wcześniej się mylił, ma szansę na rehabilitację. Kto trafiał, niech się nie przyzwyczaja!",
+    "[excited] Runda {round}, a ja już widzę, że przy stole iskrzy bardziej niż na choince. Pytanie!",
+    "[dramatically] Kolejna runda! Słyszę, jak drużyny szepczą strategie. Spokojnie, i tak wszystko zależy od ankiety!"
    ],
    "3": [
-    "Runda {round}! Mnożniki w górę, emocje w górę, a ja stoję na krześle, żeby lepiej widzieć dramat!",
-    "Proszę państwa, robi się poważnie. Tak poważnie, że nawet bombki na choince przestały się kołysać. Runda {round}!",
-    "Runda {round}. W tej chwili powietrze jest tak gęste od napięcia, że można by je kroić jak makowiec!",
-    "Uwaga! Kolejna runda. Jeśli ktoś jeszcze nie zjadł pierniczka ze stresu, to jest ostatni dzwonek!"
+    "[excited] Runda {round}! Emocje w górę, a ja stoję na krześle, żeby lepiej widzieć dramat!",
+    "[dramatically] Proszę państwa, robi się poważnie. Tak poważnie, że nawet bombki na choince przestały się kołysać. Runda {round}!",
+    "[excited] Runda {round}. W tej chwili powietrze jest tak gęste od napięcia, że można by je kroić jak makowiec!",
+    "[dramatically] Uwaga! Kolejna runda. Jeśli ktoś jeszcze nie zjadł pierniczka ze stresu, to jest ostatni dzwonek!"
    ]
   },
   "final_announce": {
    "4": [
-    "Proszę państwa! Ostatnie pytanie gry głównej! Punkty potrójne, emocje poczwórne, a ja mam gęsią skórkę pod muszką!",
-    "Nadeszła chwila, na którą czekał cały ten salon. Pytanie za potrójne punkty! Wszystko może się jeszcze zmienić!",
-    "Werble, proszę! Pytanie za trzy razy tyle! Tu rodzą się legendy, a legendy dostają dokładkę sernika!",
-    "Ostatnie pytanie, punkty razy trzy! Kto prowadzi, niech się nie cieszy za wcześnie. Kto przegrywa, niech wierzy w cuda – w końcu są święta!"
+    "[dramatically] Proszę państwa! Ostatnie pytanie gry głównej! Punkty potrójne, emocje poczwórne, a ja mam gęsią skórkę pod muszką!",
+    "[shouting] Nadeszła chwila, na którą czekał cały ten salon. Pytanie za potrójne punkty! Wszystko może się jeszcze zmienić!",
+    "[dramatically] Werble, proszę! Pytanie za trzy razy tyle! Tu rodzą się legendy, a legendy dostają dokładkę sernika!",
+    "[shouting] Ostatnie pytanie, punkty razy trzy! Kto prowadzi, niech się nie cieszy za wcześnie. Kto przegrywa, niech wierzy w cuda – w końcu są święta!"
    ]
   },
   "control": {
    "1": [
-    "Pytanie przejmuje drużyna {team}! Powodzenia!",
-    "Drużyna {team} gra dalej. Słuchamy odpowiedzi!"
+    "[excited] Pytanie przejmuje drużyna {team}! Powodzenia!",
+    "[excited] Drużyna {team} gra dalej. Słuchamy odpowiedzi!"
    ],
    "2": [
-    "Drużyna {team} bierze pytanie! Rywale, proszę nie przewracać oczami, to też widać w telewizji.",
-    "Drużyna {team} przy pulpicie! Pokażcie, co potraficie."
+    "[excited] Drużyna {team} bierze pytanie! Rywale, proszę nie przewracać oczami, to też widać w telewizji.",
+    "[excited] Drużyna {team} przy pulpicie! Pokażcie, co potraficie."
    ],
    "3": [
-    "Drużyna {team} przejmuje stery! Ten statek albo dopłynie do portu, albo spektakularnie utknie w lodzie!",
-    "Drużyna {team} gra! Drużyna {other} w tym czasie może tylko trzymać kciuki… za porażkę rywali."
+    "[excited] Drużyna {team} przejmuje stery! Ten statek albo dopłynie do portu, albo spektakularnie utknie w lodzie!",
+    "[excited] Drużyna {team} gra! Drużyna {other} w tym czasie może tylko trzymać kciuki… za porażkę rywali."
    ],
    "4": [
-    "Pytanie za potrójne punkty w rękach drużyny {team}! Historia patrzy, babcia patrzy, wszyscy patrzą!"
+    "[excited] Pytanie za potrójne punkty w rękach drużyny {team}! Historia patrzy, babcia patrzy, wszyscy patrzą!"
    ]
   },
   "switch_team": [
-   "Zmiana! Teraz odpowiada drużyna {team}.",
-   "Pałeczka przechodzi do drużyny {team}. Proszę bardzo!",
-   "Drużyna {team} przejmuje mikrofon. Zobaczymy, co z tego wyniknie!"
+   "[excited] Zmiana! Teraz odpowiada drużyna {team}.",
+   "[excited] Pałeczka przechodzi do drużyny {team}. Proszę bardzo!",
+   "[excited] Drużyna {team} przejmuje mikrofon. Zobaczymy, co z tego wyniknie!"
   ],
   "faceoff_hit": [
-   "Jest na tablicy! Teraz decyzja: która drużyna gra dalej?",
-   "Trafione! Kto przejmuje to pytanie?",
-   "Brawo! Ta odpowiedź się liczy. Kto bierze pytanie?"
+   "[excited] Jest na tablicy! Zobaczymy, czy rywale przebiją tę odpowiedź!",
+   "[excited] Trafione! Ale pojedynek jeszcze trwa!",
+   "[excited] Brawo! Ta odpowiedź się liczy. Czy ktoś da wyżej?"
   ],
   "faceoff_miss": [
-   "Niestety, tego nie ma na tablicy. Druga strona, szansa dla Was!",
-   "Pudło! Ale spokojnie, pojedynek trwa.",
-   "Ankietowani o tym nie pomyśleli. Kto spróbuje inaczej?",
-   "Nie ma takiej odpowiedzi! Przygotuje się drużyna przeciwna.",
-   "No… ciekawe. Ale tablica milczy. Szansa dla rywali!"
+   "[disappointed] Niestety, tego nie ma na tablicy. Druga strona, szansa dla Was!",
+   "[sighs] Pudło! Ale spokojnie, pojedynek trwa.",
+   "[disappointed] Ankietowani o tym nie pomyśleli. Kto spróbuje inaczej?",
+   "[sighs] Nie ma takiej odpowiedzi! Przygotuje się drużyna przeciwna.",
+   "[disappointed] No… ciekawe. Ale tablica milczy. Szansa dla rywali!"
   ],
   "hit": {
    "1": [
-    "Jest! Brawo, {points} punktów do puli!",
-    "Trafione! Ankietowani się z Wami zgadzają.",
-    "Tak jest! Odpowiedź na tablicy!",
-    "Doskonale! Pula rośnie.",
-    "Brawo! Tak się zaczyna wygrywać.",
-    "Mamy to! {points} punktów!"
+    "[excited] Jest! Brawo, {pts} do puli!",
+    "[happily] Trafione! Ankietowani się z Wami zgadzają.",
+    "[shouting] Tak jest! Odpowiedź na tablicy!",
+    "[excited] Doskonale! Pula rośnie.",
+    "[happily] Brawo! Tak się zaczyna wygrywać.",
+    "[shouting] Mamy to! {pts}!"
    ],
    "2": [
-    "Jest! I to jak elegancko! Konkurencja już szuka chusteczek.",
-    "Trafione! Proszę państwa, to było tak pewne, jak to, że po świętach zostanie bigos.",
-    "Bingo! To znaczy, nie ta gra, ale radość ta sama!",
-    "Jest na tablicy! Słyszę, jak rywale cicho wzdychają.",
-    "Brawo! Ta odpowiedź weszła gładko jak nóż w masło do pierniczków.",
-    "Tak jest! {points} punktów – a ja myślałem, że dziś już nic mnie nie zaskoczy."
+    "[excited] Jest! I to jak elegancko! Konkurencja już szuka chusteczek.",
+    "[happily] Trafione! Proszę państwa, to było tak pewne, jak to, że po świętach zostanie bigos.",
+    "[shouting] Bingo! To znaczy, nie ta gra, ale radość ta sama!",
+    "[excited] Jest na tablicy! Słyszę, jak rywale cicho wzdychają.",
+    "[happily] Brawo! Ta odpowiedź weszła gładko jak nóż w masło do pierniczków.",
+    "[shouting] Tak jest! {pts} – a ja myślałem, że dziś już nic mnie nie zaskoczy."
    ],
    "3": [
-    "JEST! Proszę państwa, zapiszcie tę chwilę w kronice rodzinnej, rozdział: Momenty Chwały!",
-    "Trafione! Gdyby mnie tu nie było, uścisnąłbym samego siebie z radości!",
-    "Jest! Moje serce bije szybciej niż dzwonki sań Mikołaja na autostradzie!",
-    "Tak! Odpowiedź tak trafna, że aż renifery na dachu zaczęły klaskać kopytkami!",
-    "Bum! Na tablicy! Ankietowani chcieliby pogratulować osobiście, ale są zajęci jedzeniem sałatki jarzynowej."
+    "[excited] JEST! Proszę państwa, zapiszcie tę chwilę w kronice rodzinnej, rozdział: Momenty Chwały!",
+    "[happily] Trafione! Gdyby mnie tu nie było, uścisnąłbym samego siebie z radości!",
+    "[shouting] Jest! Moje serce bije szybciej niż dzwonki sań Mikołaja na autostradzie!",
+    "[excited] Tak! Odpowiedź tak trafna, że aż renifery na dachu zaczęły klaskać kopytkami!",
+    "[happily] Bum! Na tablicy! Ankietowani chcieliby pogratulować osobiście, ale są zajęci jedzeniem sałatki jarzynowej."
    ],
    "4": [
-    "JEST! NA SAM KONIEC! Proszę państwa, to są potrójne emocje i potrójne punkty!",
-    "Trafione przy potrójnych punktach! Gdzieś w Laponii elf właśnie upuścił prezent z wrażenia!",
-    "TAK! To jest odpowiedź godna wielkiego wieczoru. Ktoś tu pisze historię!",
-    "Jest! {points} punktów! Słyszycie ten dźwięk? To spada kamień z serca kapitana drużyny!"
+    "[shouting] JEST! NA SAM KONIEC! Proszę państwa, to są potrójne emocje i potrójne punkty!",
+    "[excited] Trafione przy potrójnych punktach! Gdzieś w Laponii elf właśnie upuścił prezent z wrażenia!",
+    "[happily] TAK! To jest odpowiedź godna wielkiego wieczoru. Ktoś tu pisze historię!",
+    "[shouting] Jest! {pts}! Słyszycie ten dźwięk? To spada kamień z serca kapitana drużyny!"
    ]
   },
   "hit_top": {
    "1": [
-    "Najwyżej punktowana odpowiedź! Pierwsze miejsce w ankiecie!",
-    "To jest numer jeden! Brawo!"
+    "[excited] Najwyżej punktowana odpowiedź! Pierwsze miejsce w ankiecie!",
+    "[shouting] To jest numer jeden! Brawo!"
    ],
    "2": [
-    "Numer jeden na tablicy! Tak się gra, proszę państwa!",
-    "Najczęstsza odpowiedź! Myślicie jak cała Polska przy wigilijnym stole!"
+    "[excited] Numer jeden na tablicy! Tak się gra, proszę państwa!",
+    "[shouting] Najczęstsza odpowiedź! Myślicie jak cała Polska przy wigilijnym stole!"
    ],
    "3": [
-    "NUMER JEDEN! Proszę państwa, mamy telepatię z ankietowanymi! Czy ktoś z Was ich podsłuchiwał?",
-    "Szczyt tablicy! Wyżej już tylko gwiazda na czubku choinki!"
+    "[excited] NUMER JEDEN! Proszę państwa, mamy telepatię z ankietowanymi! Czy ktoś z Was ich podsłuchiwał?",
+    "[shouting] Szczyt tablicy! Wyżej już tylko gwiazda na czubku choinki!"
    ],
    "4": [
-    "NUMER JEDEN PRZY POTRÓJNYCH PUNKTACH! Tego nawet ja nie wymyśliłbym w scenariuszu! Owacja na stojąco!"
+    "[excited] NUMER JEDEN PRZY POTRÓJNYCH PUNKTACH! Tego nawet ja nie wymyśliłbym w scenariuszu! Owacja na stojąco!"
    ]
   },
   "hit_hobby": [
-   "Trafione! Widać, że {player} nie tylko „{hobby}” ma opanowane do perfekcji!",
-   "Brawo, {player}! Pasja „{hobby}” uczy refleksu, to widać!",
-   "Jest! {player}, po takim trafieniu „{hobby}” musi poczekać – teraz jest czas na teleturniej!"
+   "[laughs] Trafione! Widać, że {player} nie tylko „{hobby}” ma opanowane do perfekcji!",
+   "[laughs] Brawo, {player}! Pasja „{hobby}” uczy refleksu, to widać!",
+   "[laughs] Jest! {player}, po takim trafieniu „{hobby}” musi poczekać – teraz jest czas na teleturniej!"
   ],
   "hit_job": [
-   "Jest! {player} odpowiada jak prawdziwy fachowiec. „{job}” zobowiązuje!",
-   "Brawo, {player}! Zawodowa precyzja, nic dodać, nic ująć.",
-   "Trafione! {player} wnosi do gry profesjonalizm prosto z codziennej pracy."
+   "[laughs] Jest! {player} odpowiada jak prawdziwy fachowiec. „{job}” zobowiązuje!",
+   "[laughs] Brawo, {player}! Zawodowa precyzja, nic dodać, nic ująć.",
+   "[laughs] Trafione! {player} wnosi do gry profesjonalizm prosto z codziennej pracy."
   ],
   "miss": {
    "1": [
-    "Niestety, tego nie ma na tablicy.",
-    "Pudło! Ale nic straconego.",
-    "Ankietowani tak nie odpowiadali. Pierwszy iks!",
-    "Nie ma! Spokojnie, gra toczy się dalej.",
-    "Nie ma takiej odpowiedzi!",
-    "No… ciekawe. Ale niestety, nie ma takiej odpowiedzi!"
+    "[disappointed] Niestety, tego nie ma na tablicy.",
+    "[dramatically] Pudło! Ale nic straconego.",
+    "[sighs] Ankietowani tak nie odpowiadali. Pierwszy iks!",
+    "[disappointed] Nie ma! Spokojnie, gra toczy się dalej.",
+    "[dramatically] Nie ma takiej odpowiedzi!",
+    "[sighs] No… ciekawe. Ale niestety, nie ma takiej odpowiedzi!"
    ],
    "2": [
-    "Niestety! Ankietowani spojrzeli na siebie i powiedzieli: „Nie, my tak nie myślimy”.",
-    "Nie ma! Ale za odwagę należy się pierniczek.",
-    "Pudło! Ta odpowiedź była ciekawsza niż połowa tablicy, ale punkty to punkty.",
-    "Ojej! Iks. Ale spokojnie, nawet Mikołaj czasem pomyli adres.",
-    "Hmm… ciekawe. Sprawdzamy… Nie ma!"
+    "[disappointed] Niestety! Ankietowani spojrzeli na siebie i powiedzieli: „Nie, my tak nie myślimy”.",
+    "[dramatically] Nie ma! Ale za odwagę należy się pierniczek.",
+    "[sighs] Pudło! Ta odpowiedź była ciekawsza niż połowa tablicy, ale punkty to punkty.",
+    "[disappointed] Ojej! Iks. Ale spokojnie, nawet Mikołaj czasem pomyli adres.",
+    "[dramatically] Hmm… ciekawe. Sprawdzamy… Nie ma!"
    ],
    "3": [
-    "Nie ma! Gdzieś daleko ankietowany upuścił widelec ze zdziwienia!",
-    "Pudło! Proszę państwa, to była odpowiedź z innej galaktyki. Piękna, ale z innej galaktyki!",
-    "Iks! Bombki na choince zadrżały z wrażenia!",
-    "Niestety! Gdyby za oryginalność były punkty, prowadzilibyście z ogromną przewagą!"
+    "[sighs] Nie ma! Gdzieś daleko ankietowany upuścił widelec ze zdziwienia!",
+    "[disappointed] Pudło! Proszę państwa, to była odpowiedź z innej galaktyki. Piękna, ale z innej galaktyki!",
+    "[dramatically] Iks! Bombki na choince zadrżały z wrażenia!",
+    "[sighs] Niestety! Gdyby za oryginalność były punkty, prowadzilibyście z ogromną przewagą!"
    ],
    "4": [
-    "Nie ma tego na tablicy! Dramat jak w telenoweli, tylko z lepszym jedzeniem!",
-    "Pudło! Ale przy potrójnych punktach wszystko może się jeszcze odwrócić. Głowa do góry!"
+    "[disappointed] Nie ma tego na tablicy! Dramat jak w telenoweli, tylko z lepszym jedzeniem!",
+    "[dramatically] Pudło! Ale przy potrójnych punktach wszystko może się jeszcze odwrócić. Głowa do góry!"
    ]
   },
   "miss2": {
    "1": [
-    "Drugi błąd! Uwaga, został jeszcze jeden.",
-    "To już dwa iksy. Ostrożnie!"
+    "[dramatically] Drugi błąd! Uwaga, został jeszcze jeden.",
+    "[sighs] To już dwa iksy. Ostrożnie!"
    ],
    "2": [
-    "Dwa iksy! Drużyna {team} stąpa po cienkim lodzie, a lód w tym roku wyjątkowo cienki!",
-    "Drugi błąd. Rywale już zacierają ręce. Proszę przestać zacierać ręce, to rozprasza!"
+    "[dramatically] Dwa iksy! Drużyna {team} stąpa po cienkim lodzie, a lód w tym roku wyjątkowo cienki!",
+    "[sighs] Drugi błąd. Rywale już zacierają ręce. Proszę przestać zacierać ręce, to rozprasza!"
    ],
    "3": [
-    "Dwa iksy! Atmosfera gęstnieje jak kisiel babci. Jeszcze jeden i pula może zmienić właściciela!",
-    "Drugi błąd! Słyszę, jak drużyna {other} szepcze odpowiedzi. Szepczcie ciszej, wszystko słychać!"
+    "[dramatically] Dwa iksy! Atmosfera gęstnieje jak kisiel babci. Jeszcze jeden i pula może zmienić właściciela!",
+    "[sighs] Drugi błąd! Słyszę, jak drużyna {other} szepcze odpowiedzi. Szepczcie ciszej, wszystko słychać!"
    ],
    "4": [
-    "Dwa błędy przy potrójnych punktach! Proszę państwa, ja tu dostaję palpitacji muszki!"
+    "[dramatically] Dwa błędy przy potrójnych punktach! Proszę państwa, ja tu dostaję palpitacji muszki!"
    ]
   },
   "miss_hobby": [
-   "Niestety nie ma, {player}. Ale spokojnie, w temacie „{hobby}” to na pewno byłby hit!",
-   "Pudło! {player}, czas wrócić myślami z krainy „{hobby}” do świątecznego stołu!"
+   "[chuckles] Niestety nie ma, {player}. Ale spokojnie, w temacie „{hobby}” to na pewno byłby hit!",
+   "[chuckles] Pudło! {player}, czas wrócić myślami z krainy „{hobby}” do świątecznego stołu!"
   ],
   "miss_job": [
-   "Nie ma, {player}. Na szczęście w pracy ({job}) idzie Ci lepiej niż ankietowanym w zgadywaniu!",
-   "Pudło! Ale {player} i tak zachowuje zawodowy spokój. Szacunek!"
+   "[chuckles] Nie ma, {player}. Na szczęście w pracy ({job}) idzie Ci lepiej niż ankietowanym w zgadywaniu!",
+   "[chuckles] Pudło! Ale {player} i tak zachowuje zawodowy spokój. Szacunek!"
   ],
   "steal_chance": {
    "1": [
-    "Trzy błędy! Drużyna {team} ma teraz jedną szansę, żeby przejąć pulę: {bank} punktów!",
-    "To trzeci iks. Drużyna {team}, naradźcie się – jedna odpowiedź i pula może być Wasza!",
-    "Trzy błędy! Przygotuje się drużyna przeciwna. Jedna odpowiedź i cała pula może zmienić właściciela!"
+    "[dramatically] Trzy błędy! Drużyna {team} ma teraz jedną szansę, żeby przejąć pulę: {bank} punktów!",
+    "[whispers] To trzeci iks. Drużyna {team}, naradźcie się – jedna odpowiedź i pula może być Wasza!",
+    "[dramatically] Trzy błędy! Przygotuje się drużyna przeciwna. Jedna odpowiedź i cała pula może zmienić właściciela!"
    ],
    "2": [
-    "Trzy iksy! Drużyna {team}, wasz moment! Jedna dobra odpowiedź i {bank} punktów zmienia adres!",
-    "Koniec szans dla drużyny {other}. Teraz drużyna {team} może wszystko przejąć. Narada, proszę!",
-    "Trzeci iks! Przygotuje się drużyna przeciwna. Narada, proszę, macie tylko jedną szansę!"
+    "[whispers] Trzy iksy! Drużyna {team}, wasz moment! Jedna dobra odpowiedź i {bank} punktów zmienia adres!",
+    "[dramatically] Koniec szans dla drużyny {other}. Teraz drużyna {team} może wszystko przejąć. Narada, proszę!",
+    "[whispers] Trzeci iks! Przygotuje się drużyna przeciwna. Narada, proszę, macie tylko jedną szansę!"
    ],
    "3": [
-    "Trzy iksy! Proszę państwa, to jest moment, w którym muzyka robi się tajemnicza, a ja mrużę oczy. Drużyna {team} – jedna odpowiedź na wagę złota!",
-    "I mamy przejęcie! Drużyna {team} może zabrać {bank} punktów. Narada! Szeptem! Bo drużyna {other} ma bardzo dobry słuch!",
-    "Trzy błędy! Drużyna przeciwna, teraz Wasz ruch. Szepczcie, szepczcie, rywale mają świetny słuch!"
+    "[dramatically] Trzy iksy! Proszę państwa, to jest moment, w którym muzyka robi się tajemnicza, a ja mrużę oczy. Drużyna {team} – jedna odpowiedź na wagę złota!",
+    "[whispers] I mamy przejęcie! Drużyna {team} może zabrać {bank} punktów. Narada! Szeptem! Bo drużyna {other} ma bardzo dobry słuch!",
+    "[dramatically] Trzy błędy! Drużyna przeciwna, teraz Wasz ruch. Szepczcie, szepczcie, rywale mają świetny słuch!"
    ],
    "4": [
-    "Trzy błędy przy potrójnych punktach! Drużyna {team}, macie przed sobą szansę życia. A przynajmniej szansę tego wieczoru! {bank} punktów czeka!"
+    "[whispers] Trzy błędy przy potrójnych punktach! Drużyna {team}, macie przed sobą szansę życia. A przynajmniej szansę tego wieczoru! {bank} punktów czeka!"
    ]
   },
   "steal_success": [
-   "PRZEJĘCIE! Drużyna {team} zabiera całą pulę! To był napad w biały dzień… a właściwie w świąteczny wieczór!",
-   "Jest! Drużyna {team} przejmuje punkty! Drużyna {other} patrzy na to z niedowierzaniem.",
-   "Trafione! Pula zmienia właściciela! Brawo, drużyna {team}!",
-   "Przejęcie udane! Ten ruch będzie omawiany przy rodzinnym stole przez kolejne lata!"
+   "[shouting] PRZEJĘCIE! Drużyna {team} zabiera całą pulę! To był napad w biały dzień… a właściwie w świąteczny wieczór!",
+   "[excited] Jest! Drużyna {team} przejmuje punkty! Drużyna {other} patrzy na to z niedowierzaniem.",
+   "[shouting] Trafione! Pula zmienia właściciela! Brawo, drużyna {team}!",
+   "[excited] Przejęcie udane! Ten ruch będzie omawiany przy rodzinnym stole przez kolejne lata!"
   ],
   "steal_fail": [
-   "Niestety! Przejęcie się nie udało, a pula zostaje w rękach drużyny {other}!",
-   "Pudło! Drużyna {other} oddycha z ulgą i zgarnia punkty!",
-   "Nie ma! Pula wraca do drużyny {other}. Ale co to była za próba!",
-   "Nie udało się! Drużyna {other} zatrzymuje punkty. Uff, ale emocje!",
-   "Nie ma takiej odpowiedzi! Punkty zostają u rywali."
+   "[gasps] Niestety! Przejęcie się nie udało, a pula zostaje w rękach drużyny {other}!",
+   "[sighs] Pudło! Drużyna {other} oddycha z ulgą i zgarnia punkty!",
+   "[gasps] Nie ma! Pula wraca do drużyny {other}. Ale co to była za próba!",
+   "[sighs] Nie udało się! Drużyna {other} zatrzymuje punkty. Uff, ale emocje!",
+   "[gasps] Nie ma takiej odpowiedzi! Punkty zostają u rywali."
   ],
   "board_cleared": [
-   "Cała tablica odkryta! Drużyna {team} zgarnia wszystko. Perfekcja!",
-   "Komplet! Pięć na pięć! Drużyna {team} myśli dokładnie jak ankietowani!",
-   "Wyczyszczona tablica! Proszę państwa, to się nazywa świąteczne porządki!"
+   "[shouting] Cała tablica odkryta! Drużyna {team} zgarnia wszystko. Perfekcja!",
+   "[shouting] Komplet! Pięć na pięć! Drużyna {team} myśli dokładnie jak ankietowani!",
+   "[shouting] Wyczyszczona tablica! Proszę państwa, to się nazywa świąteczne porządki!"
   ],
   "round_end": [
-   "Koniec rundy! Drużyna {team} dopisuje {points} punktów.",
-   "Runda zamknięta. Punkty wędrują do drużyny {team}!",
-   "Brawo, drużyna {team}! {points} punktów na koncie."
+   "[excited] Koniec rundy! Drużyna {team} dopisuje {pts}.",
+   "[excited] Runda zamknięta. Punkty wędrują do drużyny {team}!",
+   "[excited] Brawo, drużyna {team}! {pts} na koncie."
   ],
   "round_end_zero": [
-   "Koniec rundy. Tym razem nikt nie dopisuje punktów. Bywa i tak!",
-   "Runda bez punktów. Ankietowani dziś wyjątkowo tajemniczy!"
+   "[sighs] Koniec rundy. Tym razem nikt nie dopisuje punktów. Bywa i tak!",
+   "[sighs] Runda bez punktów. Ankietowani dziś wyjątkowo tajemniczy!"
   ],
   "reveal_rest": [
-   "Zobaczmy, co jeszcze kryła tablica…",
-   "A teraz odsłaniamy resztę. Kto by pomyślał!",
-   "Pozostałe odpowiedzi. Kto z Was o nich pomyślał, ale nie powiedział?"
+   "[curious] Zobaczmy, co jeszcze kryła tablica…",
+   "[curious] A teraz odsłaniamy resztę. Kto by pomyślał!",
+   "[curious] Pozostałe odpowiedzi. Kto z Was o nich pomyślał, ale nie powiedział?"
   ],
   "score_adjust": [
-   "Mała korekta wyniku. Prowadzący czuwa!",
-   "Poprawka w punktacji. Sprawiedliwość musi być!"
+   "[calmly] Mała korekta wyniku. Prowadzący czuwa!",
+   "[calmly] Poprawka w punktacji. Sprawiedliwość musi być!"
   ],
   "pause": [
-   "Krótka przerwa! Czas na herbatę, pierniczka i głęboki oddech.",
-   "Przerwa reklamowa! Reklamujemy… sernik w kuchni. Zaraz wracamy!"
+   "[calmly] Krótka przerwa! Czas na herbatę, pierniczka i głęboki oddech.",
+   "[calmly] Przerwa reklamowa! Reklamujemy… sernik w kuchni. Zaraz wracamy!"
   ],
   "resume": [
-   "Wracamy do gry! Mam nadzieję, że wszyscy zdążyli się posilić.",
-   "Koniec przerwy! Kto ma okruszki na brodzie, ten na pewno odpoczął. Gramy dalej!"
+   "[excited] Wracamy do gry! Mam nadzieję, że wszyscy zdążyli się posilić.",
+   "[excited] Koniec przerwy! Kto ma okruszki na brodzie, ten na pewno odpoczął. Gramy dalej!"
   ],
   "winner": {
    "4": [
-    "Proszę państwa! Zwycięża drużyna {team}! Wielkie brawa, fanfary, konfetti i dokładka makowca dla wszystkich!",
-    "I mamy zwycięzców! Drużyna {team}! To był pokaz wiedzy, refleksu i świątecznej magii!",
-    "To koniec! Wygrywa drużyna {team}! Gdyby był tu Mikołaj, dopisałby Was do listy grzecznych z wyróżnieniem!"
+    "[shouting] Proszę państwa! Zwycięża drużyna {team}! Wielkie brawa, fanfary, konfetti i dokładka makowca dla wszystkich!",
+    "[excited] I mamy zwycięzców! Drużyna {team}! To był pokaz wiedzy, refleksu i świątecznej magii!",
+    "[shouting] To koniec! Wygrywa drużyna {team}! Gdyby był tu Mikołaj, dopisałby Was do listy grzecznych z wyróżnieniem!"
    ]
   },
   "consolation": {
    "4": [
-    "Drużyna {other} – głowy do góry! Walczyliście jak lwy, a raczej jak renifery w śnieżycy. Rewanż w przyszłym roku!",
-    "Drużyna {other} – to była piękna walka! Pamiętajcie: najważniejsze, że jesteśmy razem. Ale za rok macie się przygotować lepiej!",
-    "Ogromne brawa także dla drużyny {other}! Bez Was nie byłoby emocji. Dziękuję wszystkim i wesołych świąt!"
+    "[warmly] Drużyna {other} – głowy do góry! Walczyliście jak lwy, a raczej jak renifery w śnieżycy. Rewanż w przyszłym roku!",
+    "[warmly] Drużyna {other} – to była piękna walka! Pamiętajcie: najważniejsze, że jesteśmy razem. Ale za rok macie się przygotować lepiej!",
+    "[warmly] Ogromne brawa także dla drużyny {other}! Bez Was nie byłoby emocji. Dziękuję wszystkim i wesołych świąt!"
    ]
   },
   "draw": {
    "4": [
-    "REMIS! Proszę państwa, w święta wszyscy są zwycięzcami, a dziś to nawet oficjalnie! Dziękuję i wesołych świąt!",
-    "Remis! Tego nie przewidział nikt, nawet ankietowani! Brawa dla obu drużyn!"
+    "[gasps] REMIS! Proszę państwa, w święta wszyscy są zwycięzcami, a dziś to nawet oficjalnie! Dziękuję i wesołych świąt!",
+    "[gasps] Remis! Tego nie przewidział nikt, nawet ankietowani! Brawa dla obu drużyn!"
    ]
   },
   "tiebreak_announce": {
    "4": [
-    "Proszę państwa, nikt jeszcze nie ma {target} punktów! Dogrywka! Trzy odpowiedzi, punkty razy trzy, nerwy razy sto!",
-    "Dogrywka! Gramy, aż ktoś przekroczy {target} punktów. Ja mam czas, sernik ma czas, a wy?",
-    "Jeszcze nie koniec! Pytanie dodatkowe za potrójne punkty. Do {target} punktów, kochani!"
+    "[dramatically] Proszę państwa, nikt jeszcze nie ma {target} punktów! Dogrywka! Trzy odpowiedzi, punkty razy trzy, nerwy razy sto!",
+    "[shouting] Dogrywka! Gramy, aż ktoś przekroczy {target} punktów. Ja mam czas, sernik ma czas, a wy?",
+    "[dramatically] Jeszcze nie koniec! Pytanie dodatkowe za potrójne punkty. Do {target} punktów, kochani!"
    ]
   },
   "finale_start": {
    "4": [
-    "Proszę państwa, drużyna {team} gra w FINALE! Dwie osoby, pięć pytań, dwieście punktów do zdobycia. Jedna osoba zostaje ze mną, druga wychodzi i zatyka uszy!",
-    "FINAŁ! Drużyna {team} wybiera dwie osoby. Pierwsza ma piętnaście sekund, druga dwadzieścia. Razem potrzebujecie dwustu punktów!",
-    "Wielki finał dla drużyny {team}! Druga osoba proszona jest o opuszczenie pokoju. Nie podsłuchujemy, Mikołaj wszystko widzi!"
+    "[excited] Proszę państwa, drużyna {team} gra w FINALE! Dwie osoby, pięć pytań, dwieście punktów do zdobycia. Jedna osoba zostaje ze mną, druga wychodzi i zatyka uszy!",
+    "[dramatically] FINAŁ! Drużyna {team} wybiera dwie osoby. Pierwsza ma piętnaście sekund, druga dwadzieścia. Razem potrzebujecie dwustu punktów!",
+    "[excited] Wielki finał dla drużyny {team}! Druga osoba proszona jest o opuszczenie pokoju. Nie podsłuchujemy, Mikołaj wszystko widzi!"
    ]
   },
   "finale_timer": {
    "4": [
-    "Czas start!",
-    "Zegar rusza! Odpowiadamy szybko!",
-    "Piętnaście sekund… a nie, tyle, ile na zegarze. Start!"
+    "[excited] Czas start!",
+    "[excited] Zegar rusza! Odpowiadamy szybko!",
+    "[excited] Piętnaście sekund… a nie, tyle, ile na zegarze. Start!"
    ]
   },
   "finale_second": {
    "4": [
-    "Zakrywamy odpowiedzi! Prosimy drugą osobę. Do dwustu punktów brakuje {need}. Uwaga, powtórzona odpowiedź nie przejdzie!",
-    "Druga osoba, zapraszam! Potrzebujemy jeszcze {need} punktów. Dwadzieścia sekund, pięć pytań, jedna szansa!",
-    "Wracamy do gry! Brakuje {need} punktów. Proszę nie powtarzać odpowiedzi poprzednika!"
+    "[dramatically] Zakrywamy odpowiedzi! Prosimy drugą osobę. Do dwustu punktów brakuje {need}. Uwaga, powtórzona odpowiedź nie przejdzie!",
+    "[dramatically] Druga osoba, zapraszam! Potrzebujemy jeszcze {need} punktów. Dwadzieścia sekund, pięć pytań, jedna szansa!",
+    "[dramatically] Wracamy do gry! Brakuje {need} punktów. Proszę nie powtarzać odpowiedzi poprzednika!"
    ]
   },
   "finale_duplicate": {
    "4": [
-    "To już padło! Proszę o inną odpowiedź!",
-    "Powtórka! Inna odpowiedź, szybko!"
+    "[gasps] To już padło! Proszę o inną odpowiedź!",
+    "[gasps] Powtórka! Inna odpowiedź, szybko!"
    ]
   },
   "finale_hit": {
    "4": [
-    "{answer}! Ankietowani mówią… {points}!",
-    "Jest! {answer} daje {points} punktów!",
-    "{answer}… i na tablicy {points}!"
+    "[excited] {answer}! Ankietowani mówią… {points}!",
+    "[happily] Jest! {answer} daje {pts}!",
+    "[excited] {answer}… i na tablicy {points}!"
    ]
   },
   "finale_zero": {
    "4": [
-    "{answer}… niestety, zero. Ale odwaga bezcenna!",
-    "{answer}? Ankietowani pokręcili głową. Zero punktów!"
+    "[sighs] {answer}… niestety, zero. Ale odwaga bezcenna!",
+    "[sighs] {answer}? Ankietowani pokręcili głową. Zero punktów!"
    ]
   },
   "finale_win": {
    "4": [
-    "DWIEŚCIE PUNKTÓW PĘKŁO! Drużyna {team} wygrywa finał! Proszę państwa, owacja, konfetti i drugi kawałek sernika dla wszystkich!",
-    "Mamy {total} punktów! Drużyna {team} zdobywa wielką wygraną Familiady Świątecznej! Gratulacje!"
+    "[excited] DWIEŚCIE PUNKTÓW PĘKŁO! Drużyna {team} wygrywa finał! Proszę państwa, owacja, konfetti i drugi kawałek sernika dla wszystkich!",
+    "[shouting] Mamy {total} punktów! Drużyna {team} zdobywa wielką wygraną Familiady Świątecznej! Gratulacje!"
    ]
   },
   "finale_lose": {
    "4": [
-    "{total} punktów. Zabrakło niewiele! Ale drużyna {team} i tak wygrała dziś cały wieczór. Brawa!",
-    "Tym razem {total} punktów i bez głównej nagrody. Za rok dwieście pęknie, obiecuję! Brawa dla drużyny {team}!"
+    "[sighs] {total} punktów. Zabrakło niewiele! Ale drużyna {team} i tak wygrała dziś cały wieczór. Brawa!",
+    "[warmly] Tym razem {total} punktów i bez głównej nagrody. Za rok dwieście pęknie, obiecuję! Brawa dla drużyny {team}!"
    ]
-  }
+  },
+  "finale_none": [
+   "[sighs] Brak odpowiedzi. Zero punktów, ale gramy dalej!",
+   "[sighs] Tu zabrakło odpowiedzi. Zero punktów."
+  ]
  },
  "jobs": [
   {

@@ -16,6 +16,7 @@ import { qrSvg, scanQr, extractCode } from './ui/qr.js';
 import { recognitionCtor, recognitionMode, installLocalRecognition, listenOnce, speak, stopSpeaking, ttsStatus, onVoicesReady } from './ui/audio.js';
 import { RelayLink, extractRoomCode, relaySupported } from './net/relay.js';
 import { $, $$, esc, toast, guard, download } from './ui/dom.js';
+import { stripTags } from './core/stock.js';
 import { judge, judgeFinale, faceoffWinner, speechMs, acceptSnapshot } from './core/autopilot.js';
 
 // Tryb „mózg”: panel działa niewidocznie w ekranie TV i Karol prowadzi grę sam.
@@ -158,7 +159,7 @@ function sendPlayersState() {
     players: state.players.map((p) => ({ id: p.id, name: p.name, team: p.team })),
     turn: turnInfo(),
     question: state.game.status === 'finale' ? (BRAIN && state.finale?.phase !== 'done' && apFin?.asked ? state.finale.questions[finQ]?.question || null : null) : questionShown === -1 ? null : r?.question || null,
-    line: state.host.line?.text || '',
+    line: stripTags(state.host.line?.text || ''),
     canStart: BRAIN && state.game.status === 'setup' && !interview && state.players.length >= 2,
     karol: BRAIN,
   });
@@ -252,7 +253,7 @@ function speakOnPhone(line, force = false) {
   if (BRAIN) return;
   if (!line?.text || state.settings.voice.muted) return;
   if (!force && !phoneSpeaks()) return;
-  speak(line.text, { rate: state.settings.voice.rate ?? 1, volume: state.settings.voice.volume ?? 1 });
+  speak(stripTags(line.text), { rate: state.settings.voice.rate ?? 1, volume: state.settings.voice.volume ?? 1 });
 }
 
 /**
@@ -356,7 +357,7 @@ hub.on('message', (msg, link) => {
   else if (msg.t === 'adopt' && msg.state) adoptFromKarol(msg);
   if (msg.t === 'ttsInfo' && msg.last) {
     const l = msg.last;
-    const who = { elevenlabs: 'ElevenLabs', gemini: 'Gemini' }[String(l.provider || '').replace(/-cache$/, '')] || l.provider || '';
+    const who = { elevenlabs: 'ElevenLabs', 'elevenlabs-v4': 'ElevenLabs v4, z emocjami', gemini: 'Gemini' }[String(l.provider || '').replace(/-cache$/, '')] || l.provider || '';
     $('#tts-status').textContent = l.ok ? `Lektor działa${who ? ` (${who})` : ''}.` : `Lektor nie odpowiada (${l.error || 'błąd'}) – mówi głos urządzenia.`;
   }
   if (msg.t === 'hello' && msg.role === 'tv') setTimeout(sendPhotosToTv, 300);
@@ -849,7 +850,27 @@ function apArm(ms, fn) {
   apDeadline = setTimeout(() => { apDeadline = null; if (apStarted && !state.game.paused) fn(); }, ms * (FAST ? 0.3 : 1));
 }
 
+/** Nowa gra na tym ekranie: wyniki od zera, lista graczy pusta (telefony dołączą od nowa same). */
+function brainNewGame() {
+  clearTimeout(apTimer);
+  apClearDeadline();
+  interview = null;
+  remove(KEYS.interview);
+  apFo = null;
+  apFin = null;
+  buzz = null;
+  questionShown = -2;
+  dispatch({ type: 'RESET_GAME', keepUsed: true }, { speak: false, undoable: false });
+  for (const p of [...state.players]) dispatch({ type: 'REMOVE_PLAYER', id: p.id }, { speak: false, undoable: false });
+  undoStack = [];
+  persist();
+  sendPlayersState();
+}
+
 function brainStart() {
+  // Ekran używany wcześniej: zakończona albo dawno porzucona gra – zaczynamy od poczekalni.
+  const lastAt = load(BRAIN_AT_KEY) || 0;
+  if (state.game.status === 'finished' || (state.game.status !== 'setup' && Date.now() - lastAt > 6 * 3600e3)) brainNewGame();
   apStarted = true;
   // wznowienie po odświeżeniu ekranu: pytanie już przeczytane, pojedynek od nowa
   if (state.game.status === 'playing' && state.round) questionShown = state.game.roundIndex;
@@ -870,6 +891,7 @@ function brainHubMsg(msg, link) {
   if (msg.t === 'cmd') {
     if (msg.c === 'pause' && state.game.status !== 'setup') dispatch({ type: state.game.paused ? 'RESUME' : 'PAUSE' }, { undoable: false });
     if (msg.c === 'start') brainStartGame(null);
+    if (msg.c === 'newgame') { brainNewGame(); toast('Nowa gra', 'ok'); }
   }
   if (msg.t === 'handover') {
     // Telefon prowadzącego przejmuje grę: Karol oddaje stan i zasypia.
@@ -1269,7 +1291,7 @@ function renderGame() {
 }
 
 function renderHost() {
-  $('#host-line').textContent = state.host.line?.text || 'Kwestie prowadzącego pojawią się tutaj i na ekranie TV.';
+  $('#host-line').textContent = stripTags(state.host.line?.text) || 'Kwestie prowadzącego pojawią się tutaj i na ekranie TV.';
   $('#btn-mute').textContent = state.settings.voice.muted ? '🔇 Wyciszony' : '🔊 Głos';
 }
 
@@ -1292,7 +1314,7 @@ function renderTalk() {
   const labels = { opening: 'Powitanie', rules: 'Zasady', greet: 'Powitanie osoby', ask: 'Pytanie', present: 'Przedstawienie', teams: 'Drużyny', start: 'Start gry' };
   const fields = { name: 'imię', age: 'wiek', job: 'zajęcie', hobbies: 'pasje', followup: 'pytanie dodatkowe' };
   $('#talk-who').textContent = `${labels[step.kind]}${p ? ' · ' + p.name : ''}${step.field ? ' · ' + fields[step.field] : ''}`;
-  $('#talk-line').textContent = state.host.line?.text || '';
+  $('#talk-line').textContent = stripTags(state.host.line?.text || '');
   $('#talk-answer').hidden = step.kind !== 'ask';
   $('#btn-talk-next').textContent = step.kind === 'start' ? 'Zaczynamy grę ▶' : step.kind === 'ask' && !interview.answered[interview.idx] ? 'Pomiń ▶' : 'Dalej ▶';
 }

@@ -62,10 +62,18 @@ export function playerVars(player) {
   };
 }
 
+/** „1 punkt”, „2 punkty”, „5 punktów”, „22 punkty”. */
+export function pointsPl(n) {
+  const v = Math.abs(Number(n));
+  if (!Number.isFinite(v)) return '';
+  const w = v === 1 ? 'punkt' : (v % 10 >= 2 && v % 10 <= 4 && (v % 100 < 12 || v % 100 > 14)) ? 'punkty' : 'punktów';
+  return `${n} ${w}`;
+}
+
 function fill(template, vars) {
   let missing = false;
   const text = template.replace(/\{(\w+)\}/g, (_, k) => {
-    const v = vars[k];
+    const v = k === 'pts' ? (vars.points === '' || vars.points == null ? '' : pointsPl(vars.points)) : vars[k];
     if (v === undefined || v === null || v === '') { missing = true; return ''; }
     return String(v);
   });
@@ -293,7 +301,8 @@ export class Host {
       case 'finaleReveal': {
         const e = state.finale?.entries?.[ev.player]?.[ev.q];
         const v = { ...base, answer: e?.text || '', points: ev.points };
-        return this.pick(ev.points ? 'finale_hit' : 'finale_zero', state, { ...opt, level: 4, vars: v });
+        const none = !e?.text || e.text === '—';
+        return this.pick(ev.points ? 'finale_hit' : none ? 'finale_none' : 'finale_zero', state, { ...opt, level: 4, vars: v });
       }
       case 'finaleEnd': {
         const v = { ...base, team: teamOf(ev.team), total: ev.total };

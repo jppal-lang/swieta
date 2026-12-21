@@ -240,3 +240,15 @@ body.fullscreen .conn:hover { opacity: 1; }
 .splash.lobby .splash-teams { order: 4; }
 .splash .lobby-list { display: flex; flex-wrap: wrap; gap: .6cqw 1.4cqw; align-items: center; justify-content: center; max-width: 70cqw; }
 .splash .lobby-list h3 { width: 100%; }
+
+/* Finał mieści się nad dymkiem Karola */
+.stage.mode-finale .finale { gap: .8cqh; }
+.stage.mode-finale .fin-board { padding: 1cqh 1.4cqw; gap: .7cqh; min-height: 0; }
+.stage.mode-finale .fin-board li { font-size: 2.1cqw; }
+.stage.mode-finale .fin-board li > span { padding: .35cqh .8cqw; }
+.stage.mode-finale .fin-clock { font-size: 4cqw; }
+.stage.mode-finale .fin-sum b { font-size: 3.6cqw; }
+.stage.mode-finale .fin-result { font-size: 2.3cqw; }
+/* Co powiedział gracz: niżej i mniejsze, żeby nie zasłaniać punktów na tablicy */
+.buzz-banner.said { top: auto; bottom: 21%; transform: translateX(-50%); font-size: 2.2cqw; padding: 1cqw 2.4cqw; }
+.buzz-banner.said img { width: 4.5cqw; height: 4.5cqw; }

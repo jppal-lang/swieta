@@ -747,7 +747,7 @@ await step('Lektor AI i ustawienia dźwięku: głos z pośrednika, pytanie osobn
   await t.click('#btn-start');
   await a.waitForSelector('text=TV w tym urządzeniu', { timeout: 8000 });
   await a.click('#btn-test-tts');
-  await a.waitForFunction(() => /Lektor działa \(ElevenLabs\)/.test(document.getElementById('tts-status').textContent), null, { timeout: 8000 });
+  await a.waitForFunction(() => /Lektor działa \(ElevenLabs/.test(document.getElementById('tts-status').textContent), null, { timeout: 8000 });
   ok(aiProxy.ttsLog.some((x) => /Próba mikrofonu/.test(x)), 'test lektora poszedł przez pośrednika do ElevenLabs');
   // Stała kwestia z nagrania: bez pośrednika i bez kosztów.
   const { audioKey } = await import('../../assets/js/core/stock.js');

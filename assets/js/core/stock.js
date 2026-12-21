@@ -23,3 +23,8 @@ export async function audioKey(text) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normalizeLine(text)));
   return Array.from(new Uint8Array(d).slice(0, 8), (b) => b.toString(16).padStart(2, '0')).join('');
 }
+
+/** Znaczniki emocji dla lektora ElevenLabs, np. [excited], [laughs] – czytane tylko przez lektora AI. */
+export const TAG_RE = /\[[a-z][a-z '-]{1,30}\]/gi;
+/** Tekst bez znaczników: do wyświetlania i dla głosu urządzenia. */
+export const stripTags = (t) => String(t || '').replace(TAG_RE, '').replace(/\s+([,.!?…])/g, '$1').replace(/\s{2,}/g, ' ').trim();

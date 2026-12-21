@@ -94,7 +94,7 @@ function render() {
   const t = s?.turn || { mode: 'idle', pids: [] };
   const mine = t.pids?.includes(pid);
   const key = `${t.mode}:${(t.pids || []).join(',')}:${s?.question || ''}`;
-  if (key !== lastTurnKey) { lastTurnKey = key; sentFor = ''; if (mine && t.mode !== 'idle') { navigator.vibrate?.(200); playSfx('switch', 0.5); } }
+  if (key !== lastTurnKey) { lastTurnKey = key; sentFor = ''; $('j-live').textContent = ''; if (mine && t.mode !== 'idle') { navigator.vibrate?.(200); playSfx('switch', 0.5); } }
   $('j-buzz').hidden = !(t.mode === 'buzz' && mine);
   $('j-start').hidden = !(s?.canStart && me);
   const canAnswer = mine && ['answer', 'talk', 'finale'].includes(t.mode) && sentFor !== key;
