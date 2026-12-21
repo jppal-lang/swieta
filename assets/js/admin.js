@@ -5,6 +5,7 @@ import { Host, HOST_NAME } from './core/host.js';
 import { matchAnswer } from './core/normalize.js';
 import { QuestionBank, CATEGORIES, loadOverrides, saveOverrides } from './core/questions.js';
 import { requirePin, isUnlocked } from './ui/gate.js';
+import { drawTeams, ageGroupOf } from './core/teams.js';
 import { loadGame, saveGame, load, save, remove, KEYS, buildExport, parseImport, wipeAll } from './core/storage.js';
 import { Hub, PeerLink, deviceSettings, saveDeviceSettings, webrtcSupported } from './net/link.js';
 import { qrSvg, scanQr, extractCode } from './ui/qr.js';
@@ -867,13 +868,44 @@ function quickAdd(text, assign) {
   toast(`Dodano osób: ${added}`, 'ok');
 }
 
-function shuffleTeams() {
-  const ids = state.players.map((p) => p.id).sort(() => Math.random() - 0.5);
-  ids.forEach((id, i) => {
-    const p = state.players.find((x) => x.id === id);
-    dispatch({ type: 'UPSERT_PLAYER', player: { ...p, team: i % 2 ? 'B' : 'A' } }, { speak: false, undoable: false });
-  });
-  toast('Wylosowano drużyny');
+// ——— Losowanie drużyn ———
+let drawResult = null;
+const AGE_SHORT = { kid: 'dziecko', teen: 'nastolatek', adult: 'dorosły', senior: 'senior', unknown: 'wiek ?' };
+
+function openDraw() {
+  if (state.players.length < 2) return toast('Dodaj co najmniej dwie osoby.', 'err');
+  if (!['setup', 'intro'].includes(state.game.status)) return toast('Drużyny można losować tylko przed pierwszym pytaniem. Zacznij nową grę, żeby wylosować od nowa.', 'err');
+  drawResult = null;
+  $('#draw-pins').innerHTML = state.players.map((p) => `<label><input type="checkbox" value="${p.id}" ${p.team ? '' : 'disabled'}> 📌 ${esc(p.name)} ${p.team ? `<span class="tm">${esc(teamName(p.team))}</span>` : ''}</label>`).join('');
+  const noAge = state.players.filter((p) => p.age == null).length;
+  $('#draw-age-info').textContent = noAge ? `Bez podanego wieku: ${noAge} ${noAge === 1 ? 'osoba' : 'os.'} – te osoby też rozkładam po równo.` : '';
+  $('#draw-a-name').textContent = teamName('A');
+  $('#draw-b-name').textContent = teamName('B');
+  $('#dlg-draw').showModal();
+  rollDraw();
+}
+
+function rollDraw() {
+  const pinned = $$('#draw-pins input:checked').map((i) => i.value);
+  $$('#draw-pins label').forEach((l) => l.classList.toggle('on', l.querySelector('input').checked));
+  drawResult = drawTeams(state.players, { mode: $('#draw-mode').value, pinned }, Math.random);
+  const byId = new Map(state.players.map((p) => [p.id, p]));
+  const li = (o) => { const p = byId.get(o.id); return `<li>${esc(p.name)} <small>${AGE_SHORT[ageGroupOf(p.age)]}</small></li>`; };
+  const a = drawResult.order.filter((o) => o.team === 'A');
+  const b = drawResult.order.filter((o) => o.team === 'B');
+  $('#draw-a').innerHTML = a.map(li).join('');
+  $('#draw-b').innerHTML = b.map(li).join('');
+  $('#draw-result').hidden = false;
+  $('#draw-note').textContent = Math.abs(a.length - b.length) > 1
+    ? `Uwaga: ${a.length} na ${b.length} – za dużo osób przypiętych do jednej drużyny.`
+    : 'Kolejność na liście to kolejność gry w drużynie. Nie pasuje? Losuj jeszcze raz.';
+  $('#btn-draw-ok').disabled = false;
+}
+
+function confirmDraw() {
+  if (!drawResult) return;
+  if (dispatch({ type: 'DRAW_TEAMS', order: drawResult.order })) toast('Drużyny wylosowane – patrzcie na TV!', 'ok');
+  drawResult = null;
 }
 
 // ——— Zakładki ———
@@ -967,7 +999,11 @@ function bindUi() {
   $('#btn-add-player').addEventListener('click', () => openPlayer(null));
   $('#btn-quick-add').addEventListener('click', () => { $('#quick-text').value = ''; $('#dlg-quick').showModal(); });
   $('#dlg-quick').addEventListener('close', () => { if ($('#dlg-quick').returnValue === 'ok') quickAdd($('#quick-text').value, $('#quick-assign').checked); });
-  $('#btn-shuffle').addEventListener('click', () => { if (state.players.length < 2) return toast('Za mało osób'); if (confirm('Wylosować skład drużyn od nowa?')) shuffleTeams(); });
+  $('#btn-shuffle').addEventListener('click', openDraw);
+  $('#btn-draw-roll').addEventListener('click', rollDraw);
+  $('#draw-mode').addEventListener('change', rollDraw);
+  $('#draw-pins').addEventListener('change', rollDraw);
+  $('#dlg-draw').addEventListener('close', () => { if ($('#dlg-draw').returnValue === 'ok') confirmDraw(); else drawResult = null; });
   $('#player-form').addEventListener('submit', (e) => {
     if (e.submitter?.value !== 'save') return;
     const f = e.target;

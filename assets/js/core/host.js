@@ -279,6 +279,10 @@ export class Host {
         if (!a || !b) return a || b;
         return { id: `${a.id}+${b.id}`, parts: [a.id, b.id], text: `${a.text} ${b.text}`, at: Date.now() };
       }
+      case 'teamsDraw': {
+        const vars = this.teamVars(state);
+        return this.pick(vars.membersA && vars.membersB ? 'teams_draw' : 'teams_intro_short', state, { vars, players: state.players, level: 0 });
+      }
       // ——— finał ———
       case 'finaleStart': return this.pick('finale_start', state, { ...opt, level: 4 });
       case 'finaleTimer': return this.pick('finale_timer', state, { ...opt, level: 4 });

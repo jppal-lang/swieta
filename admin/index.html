@@ -302,6 +302,32 @@
     </form>
   </dialog>
 
+  <!-- Dialog: losowanie drużyn -->
+  <dialog id="dlg-draw">
+    <form class="card" method="dialog" id="draw-form">
+      <h2>🎲 Losowanie drużyn</h2>
+      <label><span>Sposób losowania</span>
+        <select id="draw-mode">
+          <option value="balanced">Wyrównaj wiek: dzieci, młodzież, dorośli i seniorzy po równo</option>
+          <option value="random">Całkiem losowo</option>
+        </select></label>
+      <p class="small muted" id="draw-age-info"></p>
+      <p class="small">Zaznacz 📌 osoby, które mają zostać w swojej obecnej drużynie (np. rodzice w osobnych drużynach).</p>
+      <div class="draw-pins" id="draw-pins"></div>
+      <div class="draw-result" id="draw-result" hidden>
+        <div class="draw-col" style="--tc: var(--team-a)"><h3 id="draw-a-name"></h3><ol id="draw-a"></ol></div>
+        <div class="draw-col" style="--tc: var(--team-b)"><h3 id="draw-b-name"></h3><ol id="draw-b"></ol></div>
+      </div>
+      <p class="small muted" id="draw-note"></p>
+      <div class="row">
+        <button class="btn ghost" value="cancel" type="submit">Anuluj</button>
+        <span class="grow"></span>
+        <button class="btn" id="btn-draw-roll" type="button">🎲 Losuj</button>
+        <button class="btn gold" id="btn-draw-ok" value="ok" type="submit" disabled>📺 Pokaż na TV i zatwierdź</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Dialog: pytanie -->
   <dialog id="dlg-question">
     <form class="card" method="dialog" id="question-form">

@@ -121,6 +121,12 @@
    "Mamy dwie drużyny: {teamA} i {teamB}. Niech wygra lepsza!",
    "Drużyny {teamA} i {teamB} są gotowe. Ja też jestem gotów. Zaczynajmy!"
   ],
+  "teams_draw": [
+   "Maszyna losująca rusza! Werble proszę… Do drużyny {teamA} trafiają: {membersA}. Do drużyny {teamB}: {membersB}. Los przemówił, a z losem się nie dyskutuje. No, chyba że przy wigilijnym stole.",
+   "Kręcimy bębnem jak w prawdziwym studiu! I mamy wynik. Drużyna {teamA}: {membersA}. Drużyna {teamB}: {membersB}. Jeśli ktoś trafił do drużyny z teściową, to przypadek. Słowo honoru!",
+   "Losowanie zakończone! {teamA} to: {membersA}. {teamB} to: {membersB}. Wszystko uczciwie, pod nadzorem renifera notariusza.",
+   "Sprawiedliwie i bez łapówek w pierniczkach! W drużynie {teamA} grają: {membersA}. W drużynie {teamB}: {membersB}. Teraz możecie sobie posłać groźne spojrzenia przez stół."
+  ],
   "game_start": [
    "Koniec rozgrzewki! Czas na pierwsze pytanie. Kto pierwszy, ten lepszy – a kto drugi, ten też może być lepszy, jeśli trafi wyżej!",
    "Dość tego gadania! Przed nami pierwsza runda Familiady Świątecznej. Proszę o ciszę… i o pierwszą odpowiedź!",

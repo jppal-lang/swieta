@@ -275,6 +275,8 @@ function applyView(v, events) {
   const prev = view;
   view = v;
   save(KEYS.tvCache, v);
+  const draw = events.find((e) => e.type === 'teamsDraw');
+  if (draw) startDrawAnimation(draw.order, v);
   render(prev, v);
   if (events.length) playEvents(events, v);
 }
@@ -373,7 +375,40 @@ function renderBoard(prevRound, r) {
   });
 }
 
+// ——— Losowanie drużyn: nazwiska wpadają po kolei do kolumn ———
+let drawAnim = null;
+function startDrawAnimation(order, v) {
+  if (drawAnim) clearInterval(drawAnim.timer);
+  const sfxOn = v.sfx !== false;
+  const names = new Map(v.players.map((p) => [p.id, p.name]));
+  const el = $('splash-teams');
+  el.innerHTML = v.teams.map((t) => `<div class="st" style="--tc: var(--team-${t.id.toLowerCase()})"><h3>${esc(t.name)}</h3><div class="draw-list" data-team="${t.id}"></div></div>`).join('');
+  $('splash-sub').textContent = '🎲 Losujemy drużyny…';
+  el.classList.add('drawing');
+  let i = 0;
+  drawAnim = { timer: null };
+  const step = () => {
+    if (i >= order.length) {
+      clearInterval(drawAnim.timer);
+      drawAnim = null;
+      el.classList.remove('drawing');
+      if (sfxOn) playSfx('bells');
+      if (view) renderSplash(view);
+      return;
+    }
+    const o = order[i++];
+    const list = el.querySelector(`.draw-list[data-team="${o.team}"]`);
+    const d = document.createElement('div');
+    d.className = 'drop';
+    d.textContent = names.get(o.id) || '';
+    list?.appendChild(d);
+    if (sfxOn) playSfx('tick');
+  };
+  drawAnim.timer = setInterval(step, 900);
+}
+
 function renderSplash(v) {
+  if (drawAnim) return;
   const sub = $('splash-sub');
   sub.textContent = v.game.status === 'intro' ? 'Poznajmy naszych zawodników!' : v.game.status === 'setup' ? 'Czekamy na prowadzącego…' : 'Za chwilę kolejne pytanie…';
   const now = v.host?.player || null;

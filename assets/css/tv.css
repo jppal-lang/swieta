@@ -203,3 +203,8 @@ body.fullscreen .conn:hover { opacity: 1; }
 .fin-result { text-align: center; font: 800 3cqw var(--font-ui); min-height: 1em; }
 .fin-result.win { color: var(--gold-300); }
 .fin-result.lose { color: #ffb3b3; }
+
+/* Losowanie drużyn */
+.splash-teams .draw-list { min-height: 4cqh; }
+.splash-teams .drop { animation: drop-in .6s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-6cqh) scale(1.6); color: var(--gold-300); } to { opacity: 1; transform: none; } }

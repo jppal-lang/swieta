@@ -202,6 +202,34 @@ await step('Parowanie TV–telefon przez kody WebRTC (QR + kod odpowiedzi)', asy
   ok(await tv.textContent('#conn-text') === 'Telefon połączony', 'TV pokazuje połączenie');
 });
 
+await step('Losowanie drużyn: podgląd, przypięcie, animacja na TV, Karol ogłasza', async () => {
+  await admin.click('[data-go="people"]');
+  await admin.click('#btn-shuffle');
+  await admin.waitForSelector('#dlg-draw[open]');
+  await admin.waitForSelector('#draw-result:not([hidden])');
+  const n = await admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || 'null')?.players?.length ?? document.querySelectorAll('#draw-pins input').length);
+  const shown = await admin.evaluate(() => document.querySelectorAll('#draw-a li, #draw-b li').length);
+  ok(shown === n && n >= 2, `podgląd obejmuje wszystkich (${shown}/${n})`);
+  const a = await admin.evaluate(() => document.querySelectorAll('#draw-a li').length);
+  ok(Math.abs(a - (shown - a)) <= 1, `drużyny po równo (${a}:${shown - a})`);
+  // przypinamy pierwszą osobę z drużyną i losujemy ponownie
+  const pin = await admin.$('#draw-pins input:not([disabled])');
+  const pinInfo = await pin.evaluate((i) => ({ id: i.value, team: i.closest('label').querySelector('.tm')?.textContent }));
+  await pin.check();
+  await admin.click('#btn-draw-roll');
+  await admin.click('#btn-draw-ok');
+  await admin.waitForSelector('#dlg-draw', { state: 'hidden' });
+  await tv.waitForFunction(() => document.getElementById('splash-teams').classList.contains('drawing'), null, { timeout: 5000 });
+  ok(true, 'TV pokazuje animację losowania');
+  await tv.waitForFunction(() => !document.getElementById('splash-teams').classList.contains('drawing'), null, { timeout: 20000 });
+  const tvNames = await tv.evaluate(() => document.querySelectorAll('#splash-teams .st div').length);
+  ok(tvNames >= n, 'po animacji TV pokazuje pełne składy');
+  const line = await tv.textContent('#host-bubble').catch(() => '');
+  ok(/drużyn|Drużyna|Los/i.test(line || ''), 'Karol ogłasza wynik: ' + (line || '').slice(0, 80));
+  const team = await admin.evaluate((id) => document.querySelector(`[data-assign].on[data-id="${id}"]`)?.title, pinInfo.id);
+  ok(team === pinInfo.team, 'przypięta osoba została w swojej drużynie');
+});
+
 await step('Rozmowa prowadzącego: powitanie, pytania o brakujące dane, przedstawienie, drużyny', async () => {
   await admin.click('[data-go="talk"]');
   await admin.click('#btn-talk-start');

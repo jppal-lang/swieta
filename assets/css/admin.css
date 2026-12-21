@@ -142,3 +142,15 @@ dialog .card { max-height: 90vh; overflow: auto; display: grid; gap: 10px; }
 .fin-row .fa .pts { font-weight: 700; color: #ffd54a; }
 .fin-row .fa .muted { opacity: .6; }
 .fin-row .fa .hid { opacity: .55; font-style: italic; }
+
+/* Losowanie drużyn */
+.draw-pins { display: flex; flex-wrap: wrap; gap: 6px; }
+.draw-pins label { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.05); font-size: .9em; cursor: pointer; }
+.draw-pins label.on { border-color: var(--gold-400); background: rgba(255,213,74,.14); }
+.draw-pins input { width: 18px; height: 18px; margin: 0; }
+.draw-pins .tm { font-weight: 800; font-size: .8em; color: var(--muted); }
+.draw-result { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.draw-col { border: 2px solid var(--tc); border-radius: 12px; padding: 8px 10px; background: rgba(10,17,40,.5); }
+.draw-col h3 { margin: 0 0 4px; color: var(--tc); font-size: 1em; text-transform: uppercase; }
+.draw-col ol { margin: 0; padding-left: 1.3em; }
+.draw-col li small { color: var(--muted); }

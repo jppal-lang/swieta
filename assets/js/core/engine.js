@@ -423,6 +423,18 @@ export function reduce(prev, action) {
       (action.names || []).forEach((n, i) => { if (n && state.teams[i]) state.teams[i].name = String(n).slice(0, 30); });
       break;
 
+    case 'DRAW_TEAMS': {
+      if (!['setup', 'intro'].includes(state.game.status)) throw new Error('Drużyny można losować tylko przed pierwszym pytaniem.');
+      const order = (action.order || []).filter((o) => (o.team === 'A' || o.team === 'B') && state.players.some((p) => p.id === o.id));
+      if (order.length < 2) throw new Error('Za mało osób do losowania.');
+      const pos = new Map(order.map((o, i) => [o.id, i]));
+      state.players = state.players
+        .map((p) => (pos.has(p.id) ? { ...p, team: order[pos.get(p.id)].team } : p))
+        .sort((a, b) => (pos.get(a.id) ?? 1e9) - (pos.get(b.id) ?? 1e9));
+      events.push({ type: 'teamsDraw', order: order.map((o) => ({ id: o.id, team: o.team })) });
+      break;
+    }
+
     case 'UPSERT_PLAYER': {
       const p = sanitizePlayer(action.player);
       if (!p.name) throw new Error('Imię lub pseudonim jest wymagane.');
