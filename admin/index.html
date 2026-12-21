@@ -252,7 +252,18 @@
       <label class="check"><input type="checkbox" id="s-mic"> <span id="s-mic-label">Używaj rozpoznawania mowy</span></label>
       <button class="btn small" id="btn-mic-install" type="button" hidden>Pobierz polski model do pracy lokalnej</button>
       <p class="small muted">Mikrofon RØDE podłączony do telefonu działa jak zwykły mikrofon systemowy. Strona nie wybiera wejścia audio – robi to system telefonu. Wpisywanie ręczne działa zawsze.</p>
-    </div>
+      <div class="stereo-test">
+        <h3>🎚️ Dwa mikrofony: czerwoni (L) i niebiescy (P)</h3>
+        <p class="small muted">RØDE ustaw w tryb <b>Split</b> (nadajnik 1 → lewy kanał, nadajnik 2 → prawy). Podłącz odbiornik do telefonu, wybierz go poniżej i mów po kolei do każdego nadajnika.</p>
+        <label><span>Wejście audio</span><select id="st-device"><option value="">Domyślne</option></select></label>
+        <div class="meters">
+          <div class="meter red"><span>L · czerwoni</span><i id="st-l"></i></div>
+          <div class="meter blue"><span>P · niebiescy</span><i id="st-r"></i></div>
+        </div>
+        <p class="small" id="st-verdict"></p>
+        <button class="btn small" id="btn-stereo" type="button">▶ Test dwóch mikrofonów</button>
+      </div>
+</div>
     <div class="card pad">
       <h2>Połączenie z TV</h2>
       <label class="check"><input type="checkbox" id="s-stun"> <span>Używaj publicznego serwera STUN (pomaga, gdy urządzenia są w różnych sieciach)</span></label>

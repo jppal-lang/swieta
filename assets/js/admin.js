@@ -7,6 +7,7 @@ import { QuestionBank, CATEGORIES, loadOverrides, saveOverrides } from './core/q
 import { requirePin, isUnlocked } from './ui/gate.js';
 import { drawTeams, ageGroupOf } from './core/teams.js';
 import { AiClient } from './net/ai.js';
+import { startStereoMeter, listInputs } from './ui/stereo.js';
 import { stepSituation, answerSituation, eventSituation } from './core/aiprompts.js';
 import { loadGame, saveGame, load, save, remove, KEYS, buildExport, parseImport, wipeAll } from './core/storage.js';
 import { Hub, PeerLink, deviceSettings, saveDeviceSettings, webrtcSupported } from './net/link.js';
@@ -994,6 +995,36 @@ function confirmDraw() {
   drawResult = null;
 }
 
+// ——— Test dwóch mikrofonów (L/P) ———
+let stereo = null;
+async function fillInputs() {
+  const sel = $('#st-device');
+  const cur = sel.value;
+  const ins = await listInputs().catch(() => []);
+  sel.innerHTML = '<option value="">Domyślne</option>' + ins.map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || 'Mikrofon ' + (i + 1))}</option>`).join('');
+  sel.value = cur;
+}
+async function toggleStereoTest() {
+  const btn = $('#btn-stereo');
+  if (stereo) { stereo.stop(); stereo = null; btn.textContent = '▶ Test dwóch mikrofonów'; return; }
+  try {
+    stereo = await startStereoMeter($('#st-device').value, ({ l, r, channels, separated, mono, label }) => {
+      $('#st-l').style.width = Math.round(l * 100) + '%';
+      $('#st-r').style.width = Math.round(r * 100) + '%';
+      const ch = channels == null ? 'nieznana liczba kanałów' : `${channels} ${channels === 1 ? 'kanał' : 'kanały'}`;
+      $('#st-verdict').textContent = separated
+        ? `✅ Kanały są rozdzielone (${ch}${label ? ', ' + label : ''}). Można przypisać mikrofony drużynom.`
+        : mono
+          ? `❌ Oba kanały są identyczne (${ch}) – telefon lub przeglądarka zlewa dźwięk do mono. Sprawdź tryb Split w RØDE albo użyj Chrome na Androidzie.`
+          : `Mów do jednego nadajnika… (${ch}${label ? ', ' + label : ''})`;
+    });
+    btn.textContent = '⏹ Zatrzymaj test';
+    fillInputs();
+  } catch (e) {
+    toast('Nie udało się otworzyć mikrofonu: ' + e.message, 'err');
+  }
+}
+
 // ——— Zakładki ———
 function showTab(name) {
   $$('.tab').forEach((t) => { t.hidden = t.dataset.tab !== name; });
@@ -1103,6 +1134,7 @@ function bindUi() {
     try { const h = await ai.health(); toast(`Pośrednik działa. Gemini: ${h.gemini ? 'tak' : 'brak klucza'}, OpenRouter: ${h.openrouter ? 'tak' : 'brak klucza'}.`, 'ok'); } catch (e) { toast('Brak połączenia z pośrednikiem: ' + e.message, 'err'); }
   });
   $('#btn-ai-questions').addEventListener('click', aiTailorQuestions);
+  $('#btn-stereo').addEventListener('click', toggleStereoTest);
   $('#btn-draw-roll').addEventListener('click', rollDraw);
   $('#draw-mode').addEventListener('change', rollDraw);
   $('#draw-pins').addEventListener('change', rollDraw);

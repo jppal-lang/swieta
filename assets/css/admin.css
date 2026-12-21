@@ -158,3 +158,13 @@ dialog .card { max-height: 90vh; overflow: auto; display: grid; gap: 10px; }
 /* AI */
 #host-line.thinking::after { content: ' …'; animation: blink 1s infinite; }
 @keyframes blink { 50% { opacity: .2; } }
+
+/* Test dwóch mikrofonów */
+.stereo-test { margin-top: 12px; border-top: 1px solid rgba(255,255,255,.1); padding-top: 10px; display: grid; gap: 8px; }
+.stereo-test h3 { margin: 0; font-size: 1em; }
+.meters { display: grid; gap: 6px; }
+.meter { position: relative; height: 28px; border-radius: 8px; background: rgba(255,255,255,.06); overflow: hidden; }
+.meter span { position: absolute; left: 8px; top: 4px; font-size: .85em; font-weight: 700; z-index: 1; }
+.meter i { position: absolute; inset: 0 auto 0 0; width: 0; transition: width .06s linear; }
+.meter.red i { background: linear-gradient(90deg, #a3191e, #f0565b); }
+.meter.blue i { background: linear-gradient(90deg, #17407e, #4c8dff); }

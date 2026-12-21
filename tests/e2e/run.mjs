@@ -662,6 +662,33 @@ await step('Karol z AI: gracze przedstawiają się sami, kwestie na żywo, pytan
   await ctx.close();
 });
 
+await step('Dwa mikrofony: wskaźniki L/P rozpoznają rozdzielone kanały (atrapa stereo)', async () => {
+  // plik WAV: 1 s tonu tylko w lewym kanale, 1 s tylko w prawym
+  const rate = 48000, n = rate * 2;
+  const buf = Buffer.alloc(44 + n * 4);
+  buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * 4, 4); buf.write('WAVE', 8); buf.write('fmt ', 12);
+  buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(2, 22); buf.writeUInt32LE(rate, 24);
+  buf.writeUInt32LE(rate * 4, 28); buf.writeUInt16LE(4, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(n * 4, 40);
+  for (let i = 0; i < n; i++) {
+    const v = Math.round(Math.sin(2 * Math.PI * 440 * i / rate) * 12000);
+    buf.writeInt16LE(i < rate ? v : 0, 44 + i * 4);
+    buf.writeInt16LE(i < rate ? 0 : v, 46 + i * 4);
+  }
+  const wav = path.join(OUT, 'stereo-test.wav');
+  fs.writeFileSync(wav, buf);
+  const b2 = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${wav}`, '--autoplay-policy=no-user-gesture-required'] });
+  const ctx = await prepCtx(await b2.newContext({ viewport: PHONE, permissions: ['microphone'] }));
+  const ph = await ctx.newPage();
+  await ph.goto(BASE + 'admin/');
+  await ph.waitForSelector('#loading', { state: 'hidden' });
+  await ph.click('[data-go="settings"]');
+  await ph.click('#btn-stereo');
+  await ph.waitForFunction(() => /rozdzielone/.test(document.getElementById('st-verdict').textContent), null, { timeout: 8000 });
+  ok(true, await ph.textContent('#st-verdict'));
+  await ph.click('#btn-stereo');
+  await b2.close();
+});
+
 await step('Konsola i sieć bez błędów', async () => {
   const filtered = consoleErrors.filter((e) => !/favicon|about:blank/.test(e));
   ok(filtered.length === 0, filtered.join('\n'));
