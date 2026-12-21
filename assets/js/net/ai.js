@@ -81,6 +81,16 @@ export class AiClient {
     return d.questions || [];
   }
 
+  /** Zamienia nagranie (Blob) na tekst przez Gemini. */
+  async transcribe(blob, hint = '') {
+    if (!this.url) throw new Error('Brak pośrednika AI.');
+    const buf = new Uint8Array(await blob.arrayBuffer());
+    let bin = '';
+    for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+    const d = await this.call('transcribe', { mime: blob.type || 'audio/webm', audio: btoa(bin), hint }, 20000);
+    return String(d.text || '').trim();
+  }
+
   async health() {
     const res = await fetch(this.url + '/health', { headers: { 'x-familiada-code': PIN_HASH } });
     if (!res.ok) throw new Error('HTTP ' + res.status);

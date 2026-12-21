@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1430">
+  <meta name="robots" content="noindex">
+  <title>Dołącz do gry · Familiada Świąteczna</title>
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/common.css">
+  <link rel="stylesheet" href="../assets/css/join.css">
+</head>
+<body class="join">
+  <header class="j-top"><span class="brand-title">Familiada</span><span class="j-conn" id="j-conn">łączę…</span></header>
+
+  <main class="j-main">
+    <p class="j-err card pad" id="j-bad" hidden>Ten link do gry jest niepełny. Zeskanuj jeszcze raz kod QR z telewizora.</p>
+
+    <!-- Profil -->
+    <form class="card pad j-form" id="j-form" autocomplete="off" hidden>
+      <h1>Przedstaw się Karolowi 🎄</h1>
+      <label class="j-photo">
+        <input type="file" id="j-photo" accept="image/*" capture="user" hidden>
+        <span class="j-avatar" id="j-avatar">📸<small>Zrób selfie</small></span>
+      </label>
+      <label><span>Imię (prawdziwe albo wymyślone)</span><input name="name" maxlength="40" required placeholder="np. Dorota albo Śnieżynka"></label>
+      <label><span>Wiek</span><input name="age" type="number" min="5" max="119" inputmode="numeric"></label>
+      <label><span>Czym się zajmujesz?</span><input name="job" maxlength="80" placeholder="np. lekarka, uczeń, emeryt"></label>
+      <label><span>Pasje</span><input name="hobbies" maxlength="160" placeholder="np. bieganie, kryminały"></label>
+      <label><span>O czym Karol ma NIE żartować? (opcjonalnie)</span><input name="taboo" maxlength="200"></label>
+      <button class="btn gold block big" type="submit">Dołącz do gry</button>
+      <p class="small muted">Profil i zdjęcie trafiają tylko do panelu prowadzącego i na ekran TV (szyfrowane połączenie). Do AI Karola trafiają imię, wiek, zajęcie i pasje – bez zdjęcia.</p>
+    </form>
+
+    <!-- Gra -->
+    <section class="j-game" id="j-game" hidden>
+      <div class="j-me card pad"><span class="j-avatar small" id="j-me-avatar"></span><div><b id="j-me-name"></b><br><span class="small" id="j-me-team"></span></div><button class="btn small ghost" id="j-edit" type="button">✎</button></div>
+      <div class="j-score small" id="j-score"></div>
+      <div class="card pad j-q" id="j-q" hidden></div>
+      <div class="j-status" id="j-status">Czekaj na Karola…</div>
+      <button class="j-buzz" id="j-buzz" type="button" hidden>🔔<br>ZNAM!</button>
+      <div class="j-answer" id="j-answer" hidden>
+        <button class="j-mic" id="j-mic" type="button">🎤<br><span>Mów odpowiedź</span></button>
+        <div class="j-live" id="j-live"></div>
+        <div class="j-type"><input id="j-text" maxlength="120" placeholder="…albo wpisz"><button class="btn gold" id="j-send" type="button">Wyślij</button></div>
+      </div>
+      <p class="small muted j-line" id="j-line"></p>
+    </section>
+  </main>
+  <script type="module" src="../assets/js/join.js"></script>
+</body>
+</html>

@@ -10,6 +10,11 @@ Wszystkie wyniki poniżej pochodzą z faktycznie uruchomionych testów. Pozycje 
 - ✔ Skan sekretów: brak kluczy API, tokenów i haseł w plikach.
 - ✔ `dist/`: 30 plików, ok. 660 KB (w tym 250 KB czytnika QR ładowanego tylko przy skanowaniu).
 
+## Aktualizacja 2026-12-21 (wieczór): 64/64 jednostkowych, 23/23 scenariuszy e2e
+
+- Nowy scenariusz „Telefony graczy”: druga przeglądarka jako telefon skanuje link z QR, wypełnia profil z selfie (zdjęcie widać w panelu), po przeczytaniu pytania przez Karola naciska „Znam!”, panel pokazuje, kto pierwszy, odpowiedź z telefonu trafia do panelu i odsłania hasło na tablicy.
+- Nie sprawdzono na prawdziwych telefonach (iOS/Android) ani na prawdziwym telewizorze.
+
 ## Aktualizacja 2026-12-21 (po południu): 62/62 jednostkowych, 20/20 scenariuszy e2e
 
 - ✔ kod dostępu 7309 na stronie głównej, TV i w panelu (jeden kod dla urządzenia, zły kod nie wpuszcza, skrót P na TV nie działa przed kodem);

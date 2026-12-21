@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
-const INCLUDE = ['index.html', 'tv', 'admin', 'assets', 'data/questions.json', 'data/host-lines.json', '.nojekyll', '404.html'];
+const INCLUDE = ['index.html', 'tv', 'admin', 'join', 'assets', 'data/questions.json', 'data/host-lines.json', '.nojekyll', '404.html'];
 const problems = [];
 
 // 1. Baza pytań aktualna względem źródła

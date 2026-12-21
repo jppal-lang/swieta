@@ -1,0 +1,34 @@
+body.join { min-height: 100dvh; }
+.j-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; }
+.j-top .brand-title { font-size: 1.4em; }
+.j-conn { font-size: .8em; color: var(--muted); }
+.j-conn.on { color: #45d79b; }
+.j-main { padding: 0 12px 24px; max-width: 520px; margin: 0 auto; display: grid; gap: 12px; }
+.j-form { display: grid; gap: 10px; }
+.j-form h1 { margin: 0; font-size: 1.3em; text-align: center; }
+.j-form label > span { display: block; font-size: .85em; color: var(--muted); margin-bottom: 3px; }
+.j-form input { width: 100%; font-size: 1.05em; padding: .55em .7em; border-radius: 10px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.07); color: inherit; box-sizing: border-box; }
+.j-photo { justify-self: center; cursor: pointer; }
+.j-avatar { width: 120px; height: 120px; border-radius: 50%; display: grid; place-content: center; text-align: center; font-size: 2.4em;
+  background: rgba(255,255,255,.08) center / cover no-repeat; border: 3px solid var(--gold-400, #ffd54a); }
+.j-avatar small { font-size: .35em; }
+.j-avatar.small { width: 54px; height: 54px; font-size: 1.4em; border-width: 2px; }
+.j-me { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+.j-me.team-A { border-color: var(--team-a); }
+.j-me.team-B { border-color: var(--team-b); }
+.j-score { text-align: center; color: var(--muted); }
+.j-q { font-size: 1.15em; font-weight: 700; text-align: center; }
+.j-status { text-align: center; font-size: 1.2em; font-weight: 700; min-height: 1.5em; }
+.j-buzz { width: min(72vw, 300px); aspect-ratio: 1; justify-self: center; border-radius: 50%; border: 6px solid #ff9a9d; font: 900 2.2em var(--font-display, sans-serif);
+  color: #fff; background: radial-gradient(circle at 35% 30%, #ff6b70, #a3191e); box-shadow: 0 12px 40px rgba(240,86,91,.5); animation: pulse 1s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 12px 56px rgba(255,200,90,.85); filter: brightness(1.12); } }
+.j-answer { display: grid; gap: 10px; }
+.j-mic { width: min(60vw, 240px); aspect-ratio: 1; justify-self: center; border-radius: 50%; border: 5px solid var(--gold-200, #ffe9a0); font-size: 3em; color: #2a1b04;
+  background: radial-gradient(circle at 35% 30%, #ffe08a, #e0a419); }
+.j-mic span { font-size: .3em; font-weight: 800; }
+.j-mic.on { background: radial-gradient(circle at 35% 30%, #7dffbf, #1f8c5f); animation: pulse .8s infinite; }
+.j-live { text-align: center; min-height: 1.4em; font-size: 1.1em; }
+.j-type { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.j-type input { font-size: 1.05em; padding: .55em .7em; border-radius: 10px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.07); color: inherit; }
+.j-line { text-align: center; font-style: italic; }
+.j-err { color: #ff8a8a; }

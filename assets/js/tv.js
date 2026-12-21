@@ -20,6 +20,18 @@ let pairing = null; // bieżący PeerLink oczekujący na odpowiedź
 let relay = null;   // łącze przez przekaźnik (tryb „sam telewizor”)
 const RELAY_KEY = 'familiada.swieta.relay.tv.v1';
 let scanner = null;
+const PHOTOS_KEY = 'familiada.swieta.tvphotos.v1';
+let photos = load(PHOTOS_KEY) || {};
+let joinShown = '';
+function showBuzz(m) {
+  const el = $('buzz-banner');
+  el.innerHTML = `${photos[m.pid] ? `<img src="${photos[m.pid]}" alt="">` : '🔔'} <span>Pierwsza ręka: <b>${esc(m.name)}</b></span>`;
+  el.style.setProperty('--tc', `var(--team-${String(m.team || 'a').toLowerCase()})`);
+  el.hidden = false;
+  if (view?.sfx !== false) playSfx('switch');
+  clearTimeout(showBuzz.t);
+  showBuzz.t = setTimeout(() => { el.hidden = true; }, 3500);
+}
 
 startSnow($('snow'));
 
@@ -266,6 +278,8 @@ hub.on('message', (msg) => {
     case 'stopSpeech': stopSpeaking(); setSpeaking(false); break;
     case 'testSound': playSfx('hit'); say({ id: 'test', text: 'Próba mikrofonu! Raz, dwa, trzy. Proszę państwa, słychać mnie?' }, view?.voice, true); break;
     case 'fullscreen': requestFullscreen(); break;
+    case 'photos': photos = msg.map || {}; save(PHOTOS_KEY, photos); if (view) renderSplash(view); break;
+    case 'buzz': showBuzz(msg); break;
     default: break;
   }
 });
@@ -287,7 +301,7 @@ function render(prev, v) {
   const r = v.round;
   const g = v.game;
   const mode = v.finale && (g.status === 'finale' || g.status === 'finished') ? 'finale' : g.status === 'finished' ? 'summary' : r && (g.status === 'playing' || g.status === 'roundEnd') ? 'board' : 'splash';
-  stage.className = 'stage mode-' + mode;
+  stage.className = 'stage mode-' + mode + (stage.classList.contains('q-hidden') ? ' q-hidden' : '');
 
   v.teams.forEach((t) => {
     setText(`team${t.id}-name`, t.name);
@@ -407,14 +421,22 @@ function startDrawAnimation(order, v) {
   drawAnim.timer = setInterval(step, 900);
 }
 
+function renderJoin(v) {
+  const box = $('join-box');
+  const show = !!v.join && ['setup', 'intro'].includes(v.game.status);
+  box.hidden = !show;
+  if (show && joinShown !== v.join) { $('join-qr').replaceChildren(qrSvg(v.join, { ecc: 'M' })); joinShown = v.join; }
+}
+
 function renderSplash(v) {
+  renderJoin(v);
   if (drawAnim) return;
   const sub = $('splash-sub');
   sub.textContent = v.game.status === 'intro' ? 'Poznajmy naszych zawodników!' : v.game.status === 'setup' ? 'Czekamy na prowadzącego…' : 'Za chwilę kolejne pytanie…';
   const now = v.host?.player || null;
   const teams = v.teams.map((t) => {
     const names = v.players.filter((p) => p.team === t.id);
-    return `<div class="st" style="--tc: var(--team-${t.id.toLowerCase()})"><h3>${esc(t.name)}</h3>${names.map((p) => `<div class="${p.id === now ? 'now' : ''}">${esc(p.name)}</div>`).join('') || '<div class="muted">—</div>'}</div>`;
+    return `<div class="st" style="--tc: var(--team-${t.id.toLowerCase()})"><h3>${esc(t.name)}</h3>${names.map((p) => `<div class="${p.id === now ? 'now' : ''}">${photos[p.id] ? `<img class="ph" src="${photos[p.id]}" alt="">` : ''}${esc(p.name)}</div>`).join('') || '<div class="muted">—</div>'}</div>`;
   }).join('');
   const el = $('splash-teams');
   if (el.innerHTML !== teams) el.innerHTML = teams;
@@ -550,12 +572,16 @@ function say(line, voice = {}, force = false) {
   if (!force && lastLine && lastLine.id === line.id && lastLine.at === line.at) return;
   lastLine = line;
   showLine(line);
-  if (muted || voice?.muted || !started) return;
+  // Pytanie pojawia się na ekranie dopiero, gdy Karol skończy je czytać.
+  const reveal = line.reveal === 'question';
+  if (reveal) stage.classList.add('q-hidden');
+  const done = () => { if (reveal) stage.classList.remove('q-hidden'); };
+  if (muted || voice?.muted || !started) { done(); if (reveal) hub.send({ t: 'speech', state: 'end', reveal }); return; }
   speak(line.text, {
     rate: voice?.rate ?? 1,
     volume: voice?.volume ?? 1,
     onStart: () => { setSpeaking(true); hub.send({ t: 'speech', state: 'start' }); },
-    onEnd: () => { setSpeaking(false); hub.send({ t: 'speech', state: 'end' }); },
+    onEnd: () => { setSpeaking(false); done(); hub.send({ t: 'speech', state: 'end', reveal }); },
   });
 }
 

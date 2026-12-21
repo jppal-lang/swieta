@@ -492,6 +492,7 @@ export function sanitizePlayer(p = {}) {
     taboo: str(p.taboo, 200),
     team: p.team === 'A' || p.team === 'B' ? p.team : null,
     ...(p.anon ? { anon: true } : {}),
+    ...(p.phone ? { phone: true } : {}),
   };
 }
 

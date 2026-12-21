@@ -208,3 +208,16 @@ body.fullscreen .conn:hover { opacity: 1; }
 .splash-teams .draw-list { min-height: 4cqh; }
 .splash-teams .drop { animation: drop-in .6s cubic-bezier(.2,1.4,.4,1) both; }
 @keyframes drop-in { from { opacity: 0; transform: translateY(-6cqh) scale(1.6); color: var(--gold-300); } to { opacity: 1; transform: none; } }
+
+/* Telefony graczy */
+.join-box { display: flex; gap: 2cqw; align-items: center; justify-content: center; font-size: 1.6cqw; text-align: left; }
+.join-box .qr-holder { width: 14cqw; background: #fff; padding: .5cqw; border-radius: .8cqw; }
+.join-box .qr-holder svg { width: 100%; height: auto; display: block; }
+.splash-teams .ph { width: 2.6cqw; height: 2.6cqw; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: .6cqw; border: .15cqw solid var(--tc); }
+.buzz-banner { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 30; display: flex; align-items: center; gap: 1.5cqw;
+  padding: 1.5cqw 3cqw; border-radius: 2cqw; background: rgba(10,17,40,.92); border: .4cqw solid var(--tc); font-size: 3cqw; animation: drop-in .5s both; }
+.buzz-banner img { width: 7cqw; height: 7cqw; border-radius: 50%; object-fit: cover; }
+
+/* Karol czyta pytanie – tekst pojawia się po przeczytaniu */
+.stage.q-hidden #question-text { visibility: hidden; }
+.stage.q-hidden #question::after { content: '🎙️ Karol czyta pytanie…'; opacity: .8; }

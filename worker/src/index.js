@@ -16,6 +16,7 @@ const DEFAULTS = {
   DAILY_LIMIT: '600',
 };
 const MAX_BODY = 12000;
+const MAX_AUDIO_BODY = 700000; // ok. 15 s nagrania z telefonu gracza
 let http = (...a) => fetch(...a);
 const cfg = (env, k) => (env[k] ?? DEFAULTS[k]);
 
@@ -91,6 +92,16 @@ const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 /** Buduje polecenie dla modelu z opisu sytuacji przysłanego przez stronę. */
 export function buildPrompt(task, data) {
+  if (task === 'transcribe') {
+    const mime = /^audio\/[a-z0-9.+-]+(;.*)?$/i.test(data.mime || '') ? String(data.mime).split(';')[0] : 'audio/webm';
+    const audio = String(data.audio || '').replace(/[^A-Za-z0-9+/=]/g, '');
+    return {
+      system: 'Jesteś narzędziem do transkrypcji. Przepisujesz krótką odpowiedź gracza w teleturnieju, mówioną po polsku.',
+      user: `Przepisz dokładnie, co powiedziała osoba w nagraniu${data.hint ? ` (kontekst: pytanie „${clip(data.hint, 160)}”)` : ''}. Zwróć wyłącznie przepisany tekst, bez komentarzy i bez cudzysłowów. Jeśli nic nie słychać, zwróć pusty tekst.`,
+      audio: { mime, data: audio },
+      maxTokens: 120,
+    };
+  }
   if (task === 'questions') {
     const players = (data.players || []).slice(0, 16).map((p) => `- ${clip(p.name, 30)}${p.age ? `, ${Number(p.age)} lat` : ''}${p.job ? `, zajęcie: ${clip(p.job, 60)}` : ''}${p.hobbies ? `, pasje: ${clip(p.hobbies, 80)}` : ''}${p.taboo ? ` (tabu: ${clip(p.taboo, 60)})` : ''}`).join('\n');
     const n = Math.max(3, Math.min(12, Number(data.count) || 8));
@@ -122,7 +133,7 @@ async function callGemini(env, p, ms) {
   if (!secret(env, 'GEMINI_API_KEY')) throw new Error('brak klucza Gemini');
   const body = {
     systemInstruction: { parts: [{ text: p.system }] },
-    contents: [{ role: 'user', parts: [{ text: p.user }] }],
+    contents: [{ role: 'user', parts: [...(p.audio ? [{ inlineData: { mimeType: p.audio.mime, data: p.audio.data } }] : []), { text: p.user }] }],
     generationConfig: { maxOutputTokens: p.maxTokens, ...(p.json ? { responseMimeType: 'application/json' } : {}) },
   };
   const level = cfg(env, 'GEMINI_THINKING');
@@ -187,17 +198,19 @@ export async function handle(request, env, fetchImpl) {
   const code = secret(env, 'ACCESS_CODE');
   if (code && request.headers.get('x-familiada-code') !== await codeHash(code)) return json({ error: 'Zły kod dostępu.' }, 401, ok);
   const raw = await request.text();
-  if (raw.length > MAX_BODY) return json({ error: 'Za duże zapytanie.' }, 413, ok);
+  if (raw.length > MAX_AUDIO_BODY || (raw.length > MAX_BODY && !raw.includes('"task":"transcribe"'))) return json({ error: 'Za duże zapytanie.' }, 413, ok);
   let body;
   try { body = JSON.parse(raw); } catch { return json({ error: 'Zły JSON.' }, 400, ok); }
-  const task = body.task === 'questions' ? 'questions' : 'line';
+  const task = ['questions', 'transcribe'].includes(body.task) ? body.task : 'line';
   if (await overLimit(env)) return json({ error: 'Dzienny limit AI wyczerpany – Karol mówi z szablonów.' }, 429, ok);
 
   const p = buildPrompt(task, body.data || {});
-  const ms = task === 'questions' ? 45000 : 8000;
+  const ms = task === 'questions' ? 45000 : task === 'transcribe' ? 12000 : 8000;
   const errors = [];
   // Na żywo (kwestie) pomijamy darmowy router – bywa wolny; przy pytaniach czas nie jest krytyczny.
-  const chain = String(cfg(env, 'PROVIDERS')).split(',').map((s) => s.trim()).filter((x) => task === 'questions' || x !== 'openrouter-free');
+  const chain = String(cfg(env, 'PROVIDERS')).split(',').map((s) => s.trim())
+    .filter((x) => task === 'questions' || x !== 'openrouter-free')
+    .filter((x) => task !== 'transcribe' || x === 'gemini'); // nagrania obsługuje tylko Gemini
   for (const prov of chain) {
     try {
       let r;
@@ -206,6 +219,7 @@ export async function handle(request, env, fetchImpl) {
       else if (prov === 'openrouter') r = await callOpenRouter(env, p, ms, cfg(env, 'OPENROUTER_MODEL'));
       else continue;
       if (task === 'questions') return json({ questions: parseQuestions(r.text), provider: prov, model: r.model }, 200, ok);
+      if (task === 'transcribe') return json({ text: cleanLine(r.text).slice(0, 200), provider: prov, model: r.model }, 200, ok);
       const text = cleanLine(r.text);
       if (!text) throw new Error('pusta kwestia');
       return json({ text, provider: prov, model: r.model }, 200, ok);

@@ -64,3 +64,12 @@ test('worker: przyjmuje sekrety wpisane pod innymi nazwami (access_code, Gemini-
   assert.equal(key, 'g2');
   assert.equal((await handle(req({ task: 'line' }, { code: 'zly' }), env2, f)).status, 401);
 });
+
+test('worker: transkrypcja nagrania – tylko Gemini, nagranie jako inlineData', async () => {
+  let body;
+  const f = async (url, init) => { body = JSON.parse(init.body); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '„Karp.”' }] } }] })); };
+  const r = await handle(req({ task: 'transcribe', data: { mime: 'audio/mp4', audio: 'AAAA'.repeat(5000), hint: 'Co jemy w Wigilię?' } }), env, f);
+  const d = await r.json();
+  assert.equal(d.text, 'Karp.');
+  assert.equal(body.contents[0].parts[0].inlineData.mimeType, 'audio/mp4');
+});

@@ -89,7 +89,7 @@ class Emitter {
  * 'open' = druga strona odezwała się; 'close' = przestała (Hub wykrywa ciszę). Łącze samo wznawia połączenie.
  */
 export class RelayLink extends Emitter {
-  constructor(role, code) {
+  constructor(role, code, topics = null) {
     super();
     const p = parseRoomCode(code);
     if (!p) throw new Error('Nieprawidłowy kod połączenia.');
@@ -98,8 +98,10 @@ export class RelayLink extends Emitter {
     this.role = role;
     this.code = p.code;
     this.url = brokers()[p.broker] || brokers()[0];
-    this.inTopic = TOPIC_PREFIX + p.room + (role === 'tv' ? '/a' : '/t');
-    this.outTopic = TOPIC_PREFIX + p.room + (role === 'tv' ? '/t' : '/a');
+    // topics: własne kanały (np. telefony graczy: '/p' gracze→panel, '/b' panel→gracze)
+    this.inTopic = TOPIC_PREFIX + p.room + (topics?.in || (role === 'tv' ? '/a' : '/t'));
+    this.outTopic = TOPIC_PREFIX + p.room + (topics?.out || (role === 'tv' ? '/t' : '/a'));
+    this.broker = p.broker;
     this.keyRaw = p.key;
     this.open = false;
     this.brokerUp = false;

@@ -168,3 +168,7 @@ dialog .card { max-height: 90vh; overflow: auto; display: grid; gap: 10px; }
 .meter i { position: absolute; inset: 0 auto 0 0; width: 0; transition: width .06s linear; }
 .meter.red i { background: linear-gradient(90deg, #a3191e, #f0565b); }
 .meter.blue i { background: linear-gradient(90deg, #17407e, #4c8dff); }
+
+.phone-answer { margin: 6px 0; padding: 8px 10px; border-radius: 10px; background: rgba(76,141,255,.15); border: 1px solid #4c8dff; font-weight: 700; }
+.players-join a { color: var(--gold-300); }
+.person .ph { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 6px; }

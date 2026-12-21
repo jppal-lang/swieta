@@ -8,6 +8,7 @@ import { requirePin, isUnlocked } from './ui/gate.js';
 import { drawTeams, ageGroupOf } from './core/teams.js';
 import { AiClient } from './net/ai.js';
 import { startStereoMeter, listInputs } from './ui/stereo.js';
+import { PlayersChannel, joinUrl, validPhoto } from './net/players.js';
 import { stepSituation, answerSituation, eventSituation } from './core/aiprompts.js';
 import { loadGame, saveGame, load, save, remove, KEYS, buildExport, parseImport, wipeAll } from './core/storage.js';
 import { Hub, PeerLink, deviceSettings, saveDeviceSettings, webrtcSupported } from './net/link.js';
@@ -52,6 +53,7 @@ async function boot() {
   bindUi();
   renderAll();
   if (wantDemo) startDemo();
+  ensurePlayersChannel();
   const saved = pendingRelay || load(RELAY_KEY);
   pendingRelay = null;
   if (!relay && saved && extractRoomCode(saved)) connectRelay(extractRoomCode(saved));
@@ -65,8 +67,143 @@ function persist() {
 }
 
 function broadcast(events = [], say = null) {
-  hub.send({ t: 'update', view: tvView(state), events, say });
+  const view = tvView(state);
+  view.join = playersCh ? joinUrl(playersCh.code) : null;
+  hub.send({ t: 'update', view, events, say });
   if (say) speakOnPhone(say);
+  sendPlayersState();
+}
+
+// ———————————————————— Telefony graczy ————————————————————
+const PLAYERS_CODE_KEY = 'familiada.swieta.players.code.v1';
+const PHOTOS_KEY = 'familiada.swieta.photos.v1';
+let playersCh = null;
+let photos = load(PHOTOS_KEY) || {};
+let buzz = null; // { pid, round } – kto pierwszy nacisnął w pojedynku
+let questionShown = -2; // runda, której pytanie Karol już przeczytał (-1 = czyta)
+let revealTimer = null;
+function markQuestionShown() {
+  clearTimeout(revealTimer);
+  if (questionShown !== -1) return;
+  questionShown = state.game.roundIndex;
+  sendPlayersState();
+}
+
+async function ensurePlayersChannel() {
+  if (playersCh || !PlayersChannel.supported()) return;
+  let code = load(PLAYERS_CODE_KEY);
+  if (!code) { code = PlayersChannel.create(relay?.broker ?? 0); save(PLAYERS_CODE_KEY, code); }
+  try {
+    playersCh = new PlayersChannel(code);
+    playersCh.onMessage(onPlayerMsg);
+    await playersCh.start();
+  } catch (e) { console.warn('kanał graczy', e); playersCh = null; return; }
+  broadcast();
+  renderPeople();
+}
+
+function turnInfo() {
+  const g = state.game;
+  const r = state.round;
+  const id = (p) => p?.id || null;
+  if (interview) {
+    const s = currentStep();
+    if (s?.kind === 'ask' && s.pid) return { mode: 'talk', pids: [s.pid] };
+    return { mode: 'idle', pids: [] };
+  }
+  if (state.finale && g.status === 'finale') {
+    const f = state.finale;
+    const pid = f.players?.[f.phase === 'p2' ? 1 : 0];
+    return pid ? { mode: 'finale', pids: [pid] } : { mode: 'idle', pids: [] };
+  }
+  if (r && g.status === 'playing' && !g.paused) {
+    if (questionShown === -1) return { mode: 'listen', pids: [] };
+    if (r.phase === 'faceoff') {
+      const both = [id(currentPlayer(state, 'A')), id(currentPlayer(state, 'B'))].filter(Boolean);
+      if (state.settings.faceoff !== false && (!buzz || buzz.round !== g.roundIndex)) return { mode: 'buzz', pids: both };
+      return { mode: 'answer', pids: both, first: buzz?.pid || null };
+    }
+    if (r.phase === 'play') return { mode: 'answer', pids: [id(currentPlayer(state, r.controlling))].filter(Boolean) };
+    if (r.phase === 'steal') return { mode: 'answer', pids: teamPlayers(state, other(r.controlling)).map((p) => p.id) };
+  }
+  return { mode: 'idle', pids: [] };
+}
+
+function sendPlayersState() {
+  if (!playersCh) return;
+  const r = state.round;
+  playersCh.send({
+    t: 'pstate',
+    status: state.game.status,
+    teams: state.teams.map((t) => ({ id: t.id, name: t.name, score: t.score })),
+    players: state.players.map((p) => ({ id: p.id, name: p.name, team: p.team })),
+    turn: turnInfo(),
+    question: state.game.status === 'finale' || questionShown === -1 ? null : r?.question || null,
+    line: state.host.line?.text || '',
+  });
+}
+
+function sendPhotosToTv() {
+  const map = {};
+  for (const p of state.players) if (photos[p.id]) map[p.id] = photos[p.id];
+  hub.send({ t: 'photos', map });
+}
+
+function onPlayerMsg(msg) {
+  const pid = String(msg.pid || '');
+  if (!/^p[a-z0-9]{6,40}$/.test(pid)) return;
+  const p = state.players.find((x) => x.id === pid);
+  switch (msg.t) {
+    case 'hello': sendPlayersState(); break;
+    case 'join': {
+      const prof = msg.profile || {};
+      const name = String(prof.name || '').trim().slice(0, 40);
+      if (!name) return;
+      const team = p?.team ?? (state.settings.teamsAfterTalk === false ? autoTeam() : null);
+      if (validPhoto(msg.photo)) { photos[pid] = msg.photo; save(PHOTOS_KEY, photos); }
+      dispatch({ type: 'UPSERT_PLAYER', player: sanitizePlayer({ ...(p || {}), id: pid, name, age: prof.age, job: prof.job, hobbies: prof.hobbies, taboo: prof.taboo, team, phone: true }) }, { speak: false, undoable: false });
+      sendPhotosToTv();
+      if (!p) toast(`📱 ${name} dołącza do gry`, 'ok');
+      sendPlayersState();
+      break;
+    }
+    case 'buzz': {
+      const t = turnInfo();
+      if (t.mode !== 'buzz' || !t.pids.includes(pid) || !p) return;
+      buzz = { pid, round: state.game.roundIndex };
+      const tn = teamName(p.team);
+      toast(`🔔 Pierwsza ręka: ${p.name} (${tn})`, 'ok');
+      setHostLine({ id: 'buzz-' + Date.now(), text: `Pierwsza ręka w górze: ${p.name}! Słuchamy, drużyna ${tn}.`, at: Date.now() }, { player: pid });
+      hub.send({ t: 'buzz', pid, name: p.name, team: p.team });
+      sendPlayersState();
+      break;
+    }
+    case 'answer': {
+      const text = String(msg.text || '').trim().slice(0, 120);
+      const t = turnInfo();
+      if (!text || !t.pids.includes(pid) || !p) { playersCh?.send({ t: 'nope', pid }); return; }
+      if (t.mode === 'talk') { $('#talk-input').value = text; saveTalkAnswer(); break; }
+      if (t.mode === 'finale') { $('#fin-input').value = text; finCheck(); toast(`📱 ${p.name}: „${text}”`); break; }
+      if (t.mode === 'answer' || t.mode === 'buzz') {
+        showTab('game');
+        $('#answer-input').value = text;
+        checkAnswer();
+        $('#phone-answer').textContent = `📱 ${p.name} (${teamName(p.team)}): „${text}” – zatwierdź trafienie albo błąd`;
+        $('#phone-answer').hidden = false;
+      }
+      break;
+    }
+    default: break;
+  }
+}
+
+function renderPlayersJoin() {
+  const box = $('#players-join');
+  if (!box) return;
+  const n = state.players.filter((p) => p.phone).length;
+  box.innerHTML = playersCh
+    ? `📱 Gracze dołączają swoim telefonem: QR „Dołącz do gry” na ekranie TV${n ? ` · dołączyło: <b>${n}</b>` : ''}. <a href="${esc(joinUrl(playersCh.code))}" target="_blank" rel="noopener">link</a>`
+    : '📱 Telefony graczy: połącz najpierw TV z panelem (przekaźnik).';
 }
 
 // ——— Głos Karola: na TV, na telefonie albo na obu ———
@@ -116,6 +253,12 @@ function dispatch(action, { undoable = true, speak = true } = {}) {
     line = lineForEvents(res.events);
     aiSit = line && ai.available ? eventSituation(res.events, state) : null;
     if (aiSit) { aiSit.fallback = line; line = null; }
+    if (line && res.events.some((e) => e.type === 'roundStart') && state.round?.question) {
+      line = { ...line, text: `${line.text} Pytanie: ${state.round.question}`, reveal: 'question' };
+      questionShown = -1;
+      clearTimeout(revealTimer);
+      revealTimer = setTimeout(() => markQuestionShown(), 2500 + line.text.length * 75);
+    }
     if (line) { aiToken++; state = reduce(state, { type: 'HOST_LINE', line }).state; }
   }
   persist();
@@ -177,6 +320,8 @@ addEventListener('storage', (e) => {
 
 // ———————————————————— Połączenie ————————————————————
 hub.on('message', (msg, link) => {
+  if (msg.t === 'speech' && msg.state === 'end' && msg.reveal) markQuestionShown();
+  if (msg.t === 'hello' && msg.role === 'tv') setTimeout(sendPhotosToTv, 300);
   if (msg.t === 'hello' && msg.role === 'tv') {
     if (msg.tts) { tvTts = msg.tts; renderVoiceInfo(); }
     link.send({ t: 'update', view: tvView(state), events: [], say: null });
@@ -449,6 +594,7 @@ function strike() {
 
 function clearAnswerInput() {
   $('#answer-input').value = '';
+  if ($('#phone-answer')) $('#phone-answer').hidden = true;
   $('#suggest').innerHTML = '';
   $$('.ans.suggested').forEach((el) => el.classList.remove('suggested'));
 }
@@ -735,6 +881,7 @@ function renderHost() {
 }
 
 function renderTalk() {
+  sendPlayersState();
   const step = currentStep();
   $('#talk-progress').textContent = interview ? `krok ${interview.idx + 1}/${interview.steps.length}` : '';
   $('#btn-talk-start').textContent = interview ? 'Zacznij rozmowę od początku' : '▶ Zacznij rozmowę';
@@ -767,6 +914,7 @@ function playerDetails(p) {
 }
 
 function renderPeople() {
+  renderPlayersJoin();
   $('#team-a').value = state.teams[0].name;
   $('#team-b').value = state.teams[1].name;
   const block = (id, title, list) => `
@@ -774,7 +922,7 @@ function renderPeople() {
       <h3>${esc(title)} (${list.length})</h3>
       ${list.map((p) => `
         <div class="person card">
-          <div class="nm">${esc(p.name)}</div>
+          <div class="nm">${photos[p.id] ? `<img class="ph" src="${photos[p.id]}" alt="">` : ''}${p.phone ? '📱 ' : ''}${esc(p.name)}</div>
           <div class="det">${esc(playerDetails(p))}</div>
           <div class="acts">
             <button class="btn small ${p.team === 'A' ? 'on' : ''}" data-assign="A" data-id="${p.id}" type="button" title="${esc(teamName('A'))}">A</button>

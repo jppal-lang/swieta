@@ -19,6 +19,7 @@ function ok(cond, msg) {
   if (!cond) throw new Error(msg);
 }
 async function step(name, fn) {
+  if (process.env.ONLY && !name.includes(process.env.ONLY)) return; // uruchom tylko wybrane scenariusze
   current = name;
   const t = Date.now();
   try {
@@ -700,6 +701,56 @@ await step('Tryb demo: przykładowa rodzina i od razu pierwsze pytanie', async (
   ok(st.game.status === 'playing', 'gra trwa: ' + await ph.textContent('#q-text'));
   ok(!(await ph.evaluate(() => location.hash)), 'adres bez #demo (odświeżenie nie resetuje gry)');
   await ctx.close();
+});
+
+await step('Telefony graczy: QR, profil z selfie, „Znam!” w pojedynku, odpowiedź do panelu', async () => {
+  const actx = await prepCtx(await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true }));
+  const ad = await newPage(actx, 'admin-players', PHONE);
+  await ad.goto(BASE + 'admin/');
+  await ad.waitForSelector('#loading', { state: 'hidden' });
+  await ad.click('[data-go="people"]');
+  await ad.waitForSelector('#players-join a', { timeout: 10000 });
+  const url = await ad.getAttribute('#players-join a', 'href');
+  ok(/\/join\/#j=\d\./.test(url), 'link dla graczy: ' + url.slice(0, 60));
+  // zdjęcie testowe (PNG 2x2)
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==', 'base64');
+  const phones = [];
+  for (const [name, job] of [['Dorota', 'lekarka'], ['Kuba', 'uczeń']]) {
+    const ctx = await prepCtx(await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true }), { unlock: false });
+    const pg = await newPage(ctx, 'player-' + name, PHONE);
+    await pg.goto(url);
+    ok(!(await pg.isVisible('#lock')), 'gracz nie potrzebuje kodu dostępu');
+    await pg.setInputFiles('#j-photo', { name: 'me.png', mimeType: 'image/png', buffer: png });
+    await pg.waitForFunction(() => /data:image\/jpeg/.test(document.getElementById('j-avatar').style.backgroundImage));
+    await pg.fill('[name="name"]', name);
+    await pg.fill('[name="job"]', job);
+    await pg.waitForFunction(() => document.getElementById('j-conn').classList.contains('on'), null, { timeout: 10000 }).catch(async () => { throw new Error('telefon gracza nie połączył się: ' + await pg.textContent('#j-conn')); });
+    await pg.click('#j-form button[type="submit"]');
+    phones.push({ ctx, pg, name });
+  }
+  await ad.waitForFunction(() => document.querySelectorAll('#people-list .person .ph').length === 2, null, { timeout: 10000 }).catch(async () => { throw new Error('panel: ' + await ad.textContent('#people-list')); });
+  ok(true, 'panel widzi obu graczy ze zdjęciami');
+  const ids = await ad.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).players.map((p) => p.id));
+  await ad.click(`[data-assign="A"][data-id="${ids[0]}"]`);
+  await ad.click(`[data-assign="B"][data-id="${ids[1]}"]`);
+  await phones[0].pg.waitForFunction(() => /Drużyna/.test(document.getElementById('j-me-team').textContent), null, { timeout: 8000 });
+  await ad.click('[data-go="game"]');
+  await ad.click('#btn-go-round');
+  await phones[0].pg.waitForFunction(() => /Karol czyta/.test(document.getElementById('j-status').textContent), null, { timeout: 8000 });
+  ok(await phones[0].pg.isHidden('#j-q'), 'pytanie ukryte, dopóki Karol czyta');
+  await phones[0].pg.waitForSelector('#j-buzz', { state: 'visible', timeout: 25000 });
+  ok(await phones[0].pg.isVisible('#j-q'), 'po przeczytaniu pytanie widać na telefonie');
+  await phones[0].pg.click('#j-buzz');
+  await ad.waitForFunction(() => /Pierwsza ręka/.test(document.getElementById('toasts').textContent), null, { timeout: 8000 });
+  ok(true, 'Karol ogłasza, kto był pierwszy');
+  await phones[1].pg.waitForSelector('#j-buzz', { state: 'hidden', timeout: 8000 });
+  await phones[0].pg.waitForSelector('#j-answer', { state: 'visible', timeout: 8000 });
+  await phones[0].pg.fill('#j-text', 'karp');
+  await phones[0].pg.click('#j-send');
+  await ad.waitForFunction(() => document.getElementById('answer-input').value === 'karp', null, { timeout: 8000 });
+  ok(/Dorota/.test(await ad.textContent('#phone-answer')), 'odpowiedź z telefonu w panelu: ' + await ad.textContent('#phone-answer'));
+  for (const ph of phones) await ph.ctx.close();
+  await actx.close();
 });
 
 await step('Konsola i sieć bez błędów', async () => {
