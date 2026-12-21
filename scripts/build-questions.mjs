@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { auditQuestion } from '../assets/js/core/qcheck.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PREFIX = { swieta: 'sw', rodzina: 'ro', jedzenie: 'je', szkola: 'sz', zwierzeta: 'zw', podroze: 'po', kultura: 'ku', sport: 'sp' };
@@ -34,7 +35,8 @@ export function parseQuestions(text) {
     const sum = answers.reduce((s, a) => s + a.points, 0);
     if (sum > 100) errors.push(`${id}: suma punktów ${sum} > 100`);
     answers.forEach((a, k) => { if (k && a.points > answers[k - 1].points) errors.push(`${id}: punkty nie są malejące`); });
-    if (/\?.*\?/.test(q)) errors.push(`${id}: dwa pytania w jednym`);
+    const audit = auditQuestion({ question: q, answers });
+    audit.errors.forEach((e) => errors.push(`${id}: ${e}`));
     out.push({ id, category: cat, question: q, answers });
   });
   return { questions: out, errors };

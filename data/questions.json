@@ -253,11 +253,11 @@
      ]
     },
     {
-     "text": "komin",
+     "text": "samochodem",
      "points": 7,
      "synonyms": [
-      "przez komin",
-      "kominem"
+      "autem",
+      "samochód"
      ]
     },
     {
@@ -324,10 +324,11 @@
      "synonyms": []
     },
     {
-     "text": "obrazek",
+     "text": "ziarno",
      "points": 2,
      "synonyms": [
-      "święty obrazek"
+      "zboże",
+      "ziarna"
      ]
     }
    ]
@@ -814,8 +815,7 @@
      "text": "Santa Claus",
      "points": 18,
      "synonyms": [
-      "santa",
-      "mikołaj"
+      "santa"
      ]
     },
     {
@@ -1661,8 +1661,7 @@
      "points": 34,
      "synonyms": [
       "karmi",
-      "obiad",
-      "piecze"
+      "obiad"
      ]
     },
     {
@@ -3110,11 +3109,11 @@
      "synonyms": []
     },
     {
-     "text": "cytryną",
+     "text": "stewią",
      "points": 1,
      "synonyms": [
-      "cytryna",
-      "z cytryną"
+      "stewia",
+      "ksylitol"
      ]
     }
    ]
@@ -3454,7 +3453,8 @@
      "text": "ciasto",
      "points": 1,
      "synonyms": [
-      "rogaliki"
+      "ciastka",
+      "sernik"
      ]
     }
    ]
@@ -3544,10 +3544,10 @@
      ]
     },
     {
-     "text": "grzanki",
+     "text": "naleśniki",
      "points": 9,
      "synonyms": [
-      "tosty z serem"
+      "naleśnik"
      ]
     }
    ]
@@ -3855,15 +3855,17 @@
      "synonyms": []
     },
     {
-     "text": "słomka",
+     "text": "kubek",
      "points": 2,
-     "synonyms": []
+     "synonyms": [
+      "z kubka"
+     ]
     },
     {
-     "text": "widelec",
+     "text": "chochla",
      "points": 1,
      "synonyms": [
-      "widelca"
+      "chochlę"
      ]
     }
    ]
@@ -3902,15 +3904,19 @@
      "synonyms": []
     },
     {
-     "text": "oddajemy",
+     "text": "wąchamy",
      "points": 2,
-     "synonyms": []
+     "synonyms": [
+      "sprawdzamy",
+      "czy dobre"
+     ]
     },
     {
-     "text": "mrozimy",
+     "text": "reklamujemy",
      "points": 1,
      "synonyms": [
-      "zamrażamy"
+      "reklamacja",
+      "oddajemy do sklepu"
      ]
     }
    ]
@@ -4385,11 +4391,10 @@
      "synonyms": []
     },
     {
-     "text": "książkę",
+     "text": "dyplom",
      "points": 2,
      "synonyms": [
-      "książki",
-      "nagrodę książkową"
+      "dyplomy"
      ]
     }
    ]
@@ -4682,10 +4687,10 @@
      "synonyms": []
     },
     {
-     "text": "nieobecności",
+     "text": "spóźnienia",
      "points": 1,
      "synonyms": [
-      "spóźnienia"
+      "spóźnienie"
      ]
     }
    ]
@@ -4840,7 +4845,7 @@
   {
    "id": "sz-020",
    "category": "szkola",
-   "question": "Jaki język obcy uczymy się w szkole?",
+   "question": "Jakiego języka obcego uczymy się w szkole?",
    "answers": [
     {
      "text": "angielski",
@@ -5010,7 +5015,7 @@
      "text": "przerwa świąteczna",
      "points": 5,
      "synonyms": [
-      "ferie"
+      "wolne"
      ]
     },
     {
@@ -5055,14 +5060,18 @@
      ]
     },
     {
-     "text": "dzwonek",
+     "text": "trzaskanie drzwiami",
      "points": 8,
-     "synonyms": []
+     "synonyms": [
+      "drzwi"
+     ]
     },
     {
-     "text": "tupanie",
+     "text": "nauczyciel",
      "points": 2,
-     "synonyms": []
+     "synonyms": [
+      "uwagi nauczyciela"
+     ]
     }
    ]
   },
@@ -5667,29 +5676,36 @@
     },
     {
      "text": "jeżozwierz",
-     "points": 17,
-     "synonyms": []
-    },
-    {
-     "text": "kaktus",
-     "points": 5,
-     "synonyms": []
-    },
-    {
-     "text": "ryba",
-     "points": 3,
+     "points": 14,
      "synonyms": []
     },
     {
      "text": "kolczatka",
-     "points": 2,
+     "points": 5,
      "synonyms": []
     },
     {
-     "text": "róża",
-     "points": 1,
+     "text": "najeżka",
+     "points": 4,
      "synonyms": [
-      "kwiat"
+      "ryba",
+      "fugu",
+      "ryba najeżka"
+     ]
+    },
+    {
+     "text": "jeżowiec",
+     "points": 3,
+     "synonyms": [
+      "jeżowce"
+     ]
+    },
+    {
+     "text": "jaszczurka",
+     "points": 2,
+     "synonyms": [
+      "moloch",
+      "diabeł ciernisty"
      ]
     }
    ]
@@ -5947,9 +5963,11 @@
      "synonyms": []
     },
     {
-     "text": "komar",
+     "text": "nosacz",
      "points": 1,
-     "synonyms": []
+     "synonyms": [
+      "małpa nosacz"
+     ]
     },
     {
      "text": "słoń morski",
@@ -6042,10 +6060,10 @@
      "synonyms": []
     },
     {
-     "text": "płaszczka",
+     "text": "flądra",
      "points": 1,
      "synonyms": [
-      "flądra"
+      "płastuga"
      ]
     }
    ]
@@ -6257,7 +6275,7 @@
      "synonyms": []
     },
     {
-     "text": "anioł",
+     "text": "żuraw",
      "points": 2,
      "synonyms": []
     },
@@ -6904,10 +6922,11 @@
      "synonyms": []
     },
     {
-     "text": "Pilica",
+     "text": "Narew",
      "points": 1,
      "synonyms": [
-      "Narew"
+      "Pilica",
+      "Dunajec"
      ]
     }
    ]
@@ -6966,38 +6985,51 @@
   {
    "id": "po-015",
    "category": "podroze",
-   "question": "Jaka pora roku jest najlepsza na wakacje?",
+   "question": "Dokąd jeździmy na majówkę?",
    "answers": [
     {
-     "text": "lato",
-     "points": 79,
-     "synonyms": []
-    },
-    {
-     "text": "wiosna",
-     "points": 9,
-     "synonyms": []
-    },
-    {
-     "text": "zima",
-     "points": 6,
-     "synonyms": []
-    },
-    {
-     "text": "jesień",
-     "points": 4,
-     "synonyms": []
-    },
-    {
-     "text": "każda",
-     "points": 1,
-     "synonyms": []
-    },
-    {
-     "text": "długi weekend",
-     "points": 1,
+     "text": "nad jezioro",
+     "points": 30,
      "synonyms": [
-      "majówka"
+      "jezioro",
+      "mazury"
+     ]
+    },
+    {
+     "text": "w góry",
+     "points": 25,
+     "synonyms": [
+      "góry"
+     ]
+    },
+    {
+     "text": "nad morze",
+     "points": 18,
+     "synonyms": [
+      "morze"
+     ]
+    },
+    {
+     "text": "na działkę",
+     "points": 13,
+     "synonyms": [
+      "działka",
+      "ogródek"
+     ]
+    },
+    {
+     "text": "do rodziny",
+     "points": 9,
+     "synonyms": [
+      "do babci",
+      "na grilla"
+     ]
+    },
+    {
+     "text": "za granicę",
+     "points": 5,
+     "synonyms": [
+      "zagranica"
      ]
     }
    ]
@@ -7005,7 +7037,7 @@
   {
    "id": "po-016",
    "category": "podroze",
-   "question": "Co zabieramy na narty?",
+   "question": "Co zabieramy na stok?",
    "answers": [
     {
      "text": "narty",
@@ -7262,9 +7294,12 @@
      "synonyms": []
     },
     {
-     "text": "tęcza",
+     "text": "zamieć",
      "points": 1,
-     "synonyms": []
+     "synonyms": [
+      "śnieżyca",
+      "zawieja"
+     ]
     },
     {
      "text": "sople",
@@ -7819,9 +7854,12 @@
      "synonyms": []
     },
     {
-     "text": "scenarzysta",
+     "text": "naukowiec",
      "points": 8,
-     "synonyms": []
+     "synonyms": [
+      "profesor",
+      "uczony"
+     ]
     },
     {
      "text": "bloger",
@@ -7877,10 +7915,10 @@
      ]
     },
     {
-     "text": "Kot w butach",
+     "text": "Shrek",
      "points": 2,
      "synonyms": [
-      "Shrek"
+      "szrek"
      ]
     }
    ]
@@ -8060,7 +8098,7 @@
      "text": "krakowiak",
      "points": 10,
      "synonyms": [
-      "polka"
+      "krakowiaczek"
      ]
     },
     {
@@ -8426,10 +8464,11 @@
      "synonyms": []
     },
     {
-     "text": "gwiazda betlejemska",
+     "text": "diabeł",
      "points": 1,
      "synonyms": [
-      "gwiazda"
+      "diabełek",
+      "śmierć"
      ]
     }
    ]
@@ -8437,40 +8476,49 @@
   {
    "id": "ku-021",
    "category": "kultura",
-   "question": "Jaką piosenkę śpiewamy na urodzinach?",
+   "question": "Co robimy na przyjęciu urodzinowym?",
    "answers": [
     {
-     "text": "Sto lat",
-     "points": 81,
-     "synonyms": []
-    },
-    {
-     "text": "Happy birthday",
-     "points": 12,
+     "text": "śpiewamy Sto lat",
+     "points": 34,
      "synonyms": [
-      "happy birthday to you"
+      "sto lat",
+      "śpiewamy"
      ]
     },
     {
-     "text": "Niech żyje nam",
-     "points": 4,
-     "synonyms": []
-    },
-    {
-     "text": "Jubilat",
-     "points": 1,
-     "synonyms": []
-    },
-    {
-     "text": "Wesołych",
-     "points": 1,
-     "synonyms": []
-    },
-    {
-     "text": "Plurimos annos",
-     "points": 1,
+     "text": "zdmuchujemy świeczki",
+     "points": 24,
      "synonyms": [
-      "plurimos"
+      "świeczki"
+     ]
+    },
+    {
+     "text": "jemy tort",
+     "points": 18,
+     "synonyms": [
+      "tort"
+     ]
+    },
+    {
+     "text": "dajemy prezenty",
+     "points": 12,
+     "synonyms": [
+      "prezenty"
+     ]
+    },
+    {
+     "text": "składamy życzenia",
+     "points": 8,
+     "synonyms": [
+      "życzenia"
+     ]
+    },
+    {
+     "text": "tańczymy",
+     "points": 4,
+     "synonyms": [
+      "taniec"
      ]
     }
    ]
@@ -8510,10 +8558,11 @@
      ]
     },
     {
-     "text": "było sobie",
+     "text": "dawno, dawno temu",
      "points": 10,
      "synonyms": [
-      "dawno dawno temu"
+      "było sobie",
+      "za górami za lasami"
      ]
     },
     {
@@ -8745,7 +8794,7 @@
   {
    "id": "sp-002",
    "category": "sport",
-   "question": "Co jest potrzebne do gry w piłkę nożną?",
+   "question": "Co jest potrzebne do rozegrania meczu piłkarskiego?",
    "answers": [
     {
      "text": "piłka",
@@ -8905,9 +8954,11 @@
      "synonyms": []
     },
     {
-     "text": "trener",
+     "text": "stoper",
      "points": 2,
-     "synonyms": []
+     "synonyms": [
+      "środkowy obrońca"
+     ]
     },
     {
      "text": "skrzydłowy",
@@ -9087,10 +9138,11 @@
      "synonyms": []
     },
     {
-     "text": "skaczemy z trampoliny",
+     "text": "siedzimy w jacuzzi",
      "points": 1,
      "synonyms": [
-      "trampolina"
+      "jacuzzi",
+      "sauna"
      ]
     }
    ]
@@ -9131,10 +9183,11 @@
      "synonyms": []
     },
     {
-     "text": "jazda szybka na lodzie",
+     "text": "wędkarstwo podlodowe",
      "points": 1,
      "synonyms": [
-      "łyżwiarstwo szybkie"
+      "wędkowanie",
+      "łowienie ryb"
      ]
     }
    ]
@@ -9285,41 +9338,44 @@
   {
    "id": "sp-014",
    "category": "sport",
-   "question": "Co ma rowerzysta?",
+   "question": "Co zakłada rowerzysta?",
    "answers": [
     {
      "text": "kask",
-     "points": 40,
-     "synonyms": []
-    },
-    {
-     "text": "rower",
-     "points": 30,
+     "points": 44,
      "synonyms": []
     },
     {
      "text": "rękawiczki",
-     "points": 12,
-     "synonyms": []
-    },
-    {
-     "text": "bidon",
-     "points": 10,
-     "synonyms": [
-      "picie",
-      "woda"
-     ]
-    },
-    {
-     "text": "dzwonek",
-     "points": 6,
+     "points": 16,
      "synonyms": []
     },
     {
      "text": "kamizelkę odblaskową",
-     "points": 2,
+     "points": 12,
      "synonyms": [
-      "odblask"
+      "odblask",
+      "kamizelka"
+     ]
+    },
+    {
+     "text": "okulary",
+     "points": 10,
+     "synonyms": []
+    },
+    {
+     "text": "strój kolarski",
+     "points": 10,
+     "synonyms": [
+      "spodenki",
+      "koszulka"
+     ]
+    },
+    {
+     "text": "buty",
+     "points": 4,
+     "synonyms": [
+      "buty sportowe"
      ]
     }
    ]
@@ -9746,42 +9802,49 @@
   {
    "id": "sp-024",
    "category": "sport",
-   "question": "Czym gramy w tenisa?",
+   "question": "Co jest potrzebne do gry w tenisa?",
    "answers": [
     {
-     "text": "rakietą",
-     "points": 59,
+     "text": "rakieta",
+     "points": 50,
      "synonyms": [
-      "rakieta"
+      "rakietą",
+      "rakiety"
      ]
     },
     {
-     "text": "piłką",
-     "points": 30,
+     "text": "piłka",
+     "points": 28,
      "synonyms": [
-      "piłeczką"
+      "piłeczka",
+      "piłki"
      ]
     },
     {
-     "text": "siatką",
-     "points": 6,
-     "synonyms": []
-    },
-    {
-     "text": "butami",
-     "points": 2,
-     "synonyms": []
-    },
-    {
-     "text": "ręką",
-     "points": 2,
-     "synonyms": []
-    },
-    {
-     "text": "paletką",
-     "points": 1,
+     "text": "kort",
+     "points": 10,
      "synonyms": [
-      "paletka"
+      "boisko"
+     ]
+    },
+    {
+     "text": "siatka",
+     "points": 7,
+     "synonyms": []
+    },
+    {
+     "text": "przeciwnik",
+     "points": 3,
+     "synonyms": [
+      "partner",
+      "druga osoba"
+     ]
+    },
+    {
+     "text": "buty",
+     "points": 2,
+     "synonyms": [
+      "buty sportowe"
      ]
     }
    ]

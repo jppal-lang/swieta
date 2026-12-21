@@ -62,6 +62,13 @@ const QUESTIONS_PROMPT = `Ułóż pytania do rodzinnej gry w stylu „ankieta: c
 Pytania mają nawiązywać do zawodów, pasji i świata graczy (ale grać w nie może cała rodzina od 7 do 107 lat – zrozumiałe dla dziecka, bez wiedzy specjalistycznej). Część pytań ogólnoświątecznych.
 Każde pytanie: dokładnie 6 odpowiedzi, to co ludzie mówią najczęściej, od najpopularniejszej. Punkty to szacunek „na 100 ankietowanych”: liczby całkowite malejące, suma 60–100, każda ≥ 2.
 Odpowiedzi krótkie (1–3 słowa), bez powtórzeń, z 1–4 synonimami (inne słowa, które gracz może powiedzieć).
+Logika (sprawdź każde pytanie przed oddaniem):
+- Pytanie otwarte, jednoznaczne, z wieloma typowymi odpowiedziami – nie pytanie o fakt z jedną poprawną odpowiedzią (np. NIE „Ile nóg ma pająk?”).
+- Każda odpowiedź naprawdę odpowiada na pytanie i jest tego samego rodzaju (pytanie „gdzie” → miejsca, „co robimy” → czynności).
+- Odpowiedź nie może powtarzać słowa z pytania (pytanie „Co zabieramy na narty?” nie ma odpowiedzi „narty”).
+- Odpowiedzi się nie pokrywają: żadne dwie nie znaczą tego samego, a synonim pasuje tylko do swojej odpowiedzi.
+- Kolejność i punkty realistyczne: na pierwszym miejscu to, co ludzie powiedzą najczęściej, bez remisu na pierwszym miejscu, bez dziwactw i odpowiedzi „z czapy”.
+- Bez pytań o zawód lub sprawy, których dziecko albo senior nie zna; bez pytań przykrych dla gracza.
 Kategoria jedna z: swieta, rodzina, jedzenie, szkola, zwierzeta, podroze, kultura, sport, praca, pasje.
 Zwróć WYŁĄCZNIE JSON: {"questions":[{"question":"…?","category":"…","for":"imię gracza lub pusty","answers":[{"text":"…","points":30,"synonyms":["…"]}]}]}`;
 

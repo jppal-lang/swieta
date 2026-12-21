@@ -2,7 +2,8 @@
 // i wysyłana do ekranu TV jako pełny widok (spójność wyników na obu urządzeniach).
 import { reduce, createInitialState, tvView, currentPlayer, other, isFinalRound, isTiebreak, sanitizePlayer, newId, nextStep, answersFor, leadingTeam, teamPlayers } from './core/engine.js';
 import { Host, HOST_NAME } from './core/host.js';
-import { matchAnswer } from './core/normalize.js';
+import { matchAnswer, normalizeText } from './core/normalize.js';
+import { repairQuestion } from './core/qcheck.js';
 import { QuestionBank, CATEGORIES, loadOverrides, saveOverrides } from './core/questions.js';
 import { requirePin, isUnlocked } from './ui/gate.js';
 import { drawTeams, ageGroupOf } from './core/teams.js';
@@ -1671,19 +1672,26 @@ async function aiTailorQuestions() {
     const avoid = bank.all().filter((q) => q.ai).map((q) => q.question);
     const raw = await ai.questions({ players, count, avoid });
     const ids = [];
+    let rejected = 0;
+    let fixed = 0;
+    const known = new Set(bank.all().map((q) => normalizeText(q.question)));
     for (const q of raw) {
       try {
         const cat = ['swieta', 'rodzina', 'jedzenie', 'szkola', 'zwierzeta', 'podroze', 'kultura', 'sport'].includes(q.category) ? q.category : 'rodzina';
-        const answers = (q.answers || []).slice(0, 6).map((a) => ({ text: String(a.text || '').trim(), points: Math.max(1, Math.round(Number(a.points) || 1)), synonyms: Array.isArray(a.synonyms) ? a.synonyms : [] }));
-        const saved = bank.upsert({ question: String(q.question || '').trim(), category: cat, answers, ai: true });
+        // Sprawdzenie sensowności: odpowiedzi w pytaniu, powtórzenia, mylące synonimy, punkty.
+        const r = repairQuestion(q);
+        if (!r.question || known.has(normalizeText(r.question.question))) { rejected++; console.info('[AI] odrzucone pytanie:', q.question, r.reason || 'powtórka'); continue; }
+        if (r.fixes.length) { fixed++; console.info('[AI] poprawione:', r.question.question, r.fixes); }
+        const saved = bank.upsert({ question: r.question.question, category: cat, answers: r.question.answers, ai: true });
+        known.add(normalizeText(saved.question));
         ids.push(saved.id);
-      } catch { /* pytanie z błędem – pomijamy */ }
+      } catch { rejected++; }
     }
     if (!ids.length) throw new Error('AI nie zwróciło poprawnych pytań.');
     const set = bank.saveSet('Pod graczy (AI) ' + new Date().toLocaleDateString('pl-PL'), ids);
     saveOverrides(bank.o);
     dispatch({ type: 'SET_SETTINGS', patch: { questionSource: 'set:' + set.id } }, { speak: false, undoable: false });
-    toast(`Gotowe: ${ids.length} pytań pod graczy. Gra użyje ich jako pierwszych.`, 'ok');
+    toast(`Gotowe: ${ids.length} pytań pod graczy${fixed ? `, ${fixed} poprawionych` : ''}${rejected ? `, ${rejected} odrzuconych jako bez sensu` : ''}. Gra użyje ich jako pierwszych.`, 'ok');
   } catch (e) {
     toast('Nie udało się ułożyć pytań: ' + e.message, 'err');
   } finally {
