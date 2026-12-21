@@ -4,6 +4,7 @@ import { reduce, createInitialState, tvView, currentPlayer, other, isFinalRound,
 import { Host, HOST_NAME } from './core/host.js';
 import { matchAnswer } from './core/normalize.js';
 import { QuestionBank, CATEGORIES, loadOverrides, saveOverrides } from './core/questions.js';
+import { requirePin, isUnlocked } from './ui/gate.js';
 import { loadGame, saveGame, load, save, remove, KEYS, buildExport, parseImport, wipeAll } from './core/storage.js';
 import { Hub, PeerLink, deviceSettings, saveDeviceSettings, webrtcSupported } from './net/link.js';
 import { qrSvg, scanQr, extractCode } from './ui/qr.js';
@@ -25,31 +26,6 @@ let tvTts = null;      // czy ekran TV ma polski głos ('ok' | 'no-polish-voice'
 const RELAY_KEY = 'familiada.swieta.relay.admin.v1';
 let pendingRelay = null;
 
-// ——— Kod dostępu do panelu ———
-// Uwaga: to tylko lekka zapora na stronie statycznej (4 cyfry da się odgadnąć). Prawdziwą ochroną
-// połączenia jest losowy klucz w kodzie QR wyświetlanym na TV.
-const PIN_HASH = 'fe54ce07a18b1cf710c8ac822c198a337d890039cca73e9252b427e189b77738';
-const UNLOCK_KEY = 'familiada.swieta.unlocked.v1';
-const unlocked = () => load(UNLOCK_KEY) === PIN_HASH;
-async function sha256hex(text) {
-  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('');
-}
-function showLock() {
-  return new Promise((resolve) => {
-    const box = $('#lock');
-    box.hidden = false;
-    const inp = $('#lock-pin');
-    setTimeout(() => inp.focus(), 50);
-    $('#lock-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const h = crypto.subtle ? await sha256hex('familiada-swieta:' + inp.value.trim()) : '';
-      if (h === PIN_HASH) { save(UNLOCK_KEY, PIN_HASH); box.hidden = true; resolve(); }
-      else { $('#lock-err').textContent = 'Nieprawidłowy kod.'; inp.value = ''; inp.focus(); }
-    });
-  });
-}
-
 // ———————————————————— Start ————————————————————
 async function boot() {
   try {
@@ -63,7 +39,7 @@ async function boot() {
   }
   $('#loading').hidden = true;
   handlePairHash();
-  if (!unlocked()) await showLock();
+  await requirePin();
   bindUi();
   renderAll();
   const saved = pendingRelay || load(RELAY_KEY);
@@ -245,7 +221,7 @@ function handlePairHash() {
   const m = /[#&]p=([A-Za-z0-9_-]+)/.exec(location.hash);
   if (!r && !m) return;
   history.replaceState(null, '', location.pathname + location.search); // nie zostawiamy kodu w historii
-  if (r) { if (unlocked()) connectRelay(r); else pendingRelay = r; return; }
+  if (r) { if (isUnlocked()) connectRelay(r); else pendingRelay = r; return; }
   acceptOfferCode(m[1]);
 }
 addEventListener('hashchange', handlePairHash);

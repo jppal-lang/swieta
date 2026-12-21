@@ -6,6 +6,7 @@ import { playSfx, speak, stopSpeaking, ttsStatus, onVoicesReady, audioContext } 
 import { load, save, KEYS } from './core/storage.js';
 import { startSnow, confetti } from './ui/effects.js';
 import { toast } from './ui/dom.js';
+import { requirePin } from './ui/gate.js';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
@@ -34,7 +35,7 @@ function updateTtsInfo() {
 }
 onVoicesReady(updateTtsInfo);
 updateTtsInfo();
-$('btn-start').focus(); // pilot TV: OK od razu uruchamia ekran
+requirePin().then(() => $('btn-start').focus()); // pilot TV: po kodzie OK od razu uruchamia ekran
 
 $('btn-start').addEventListener('click', () => {
   started = true;
@@ -54,7 +55,7 @@ document.addEventListener('fullscreenchange', () => document.body.classList.togg
 $('btn-fs').addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : requestFullscreen()));
 
 document.addEventListener('keydown', (e) => {
-  if (e.target.matches('input, textarea')) return;
+  if (e.target.matches('input, textarea') || document.documentElement.classList.contains('locked')) return;
   if (e.key === 'f' || e.key === 'F') $('btn-fs').click();
   if (e.key === 'p' || e.key === 'P') openPairing();
   if (e.key === 'm' || e.key === 'M') { muted = !muted; if (muted) stopSpeaking(); toast(muted ? 'Głos wyciszony na tym ekranie' : 'Głos włączony'); }

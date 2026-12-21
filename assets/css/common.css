@@ -100,3 +100,18 @@ label { display: grid; gap: .3em; font-size: .92em; color: var(--muted); }
 label > span { color: var(--text); font-weight: 600; }
 
 .snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+/* Kod dostępu (wspólny dla wszystkich ekranów) */
+html.locked body > :not(.lock) { visibility: hidden !important; }
+.lock { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 1em;
+  background: radial-gradient(ellipse at top, #16306b, #0b1530 70%); color: #fff; }
+.lock[hidden] { display: none; }
+.lock-card { width: min(360px, 100%); display: grid; gap: .7em; text-align: center; padding: 1.6em 1.4em;
+  border-radius: 18px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
+.lock-card h1 { margin: 0; font-size: 1.5em; color: var(--gold-300, #ffd54a); }
+.lock-card p { margin: 0; }
+.lock-icon { font-size: 2.4em; }
+.lock-card input { font-size: 1.8em; text-align: center; letter-spacing: .3em; padding: .4em; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); color: inherit; }
+.lock-card input:focus, .lock-card .btn:focus { outline: 3px solid var(--gold-300, #ffd54a); outline-offset: 2px; }
+.lock-err { color: #ff8a8a; min-height: 1.2em; }

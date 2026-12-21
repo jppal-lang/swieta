@@ -1,3 +1,4 @@
+import { requirePin } from './ui/gate.js';
 import { hasSavedGame } from './core/storage.js';
 import { startSnow } from './ui/effects.js';
 
@@ -12,3 +13,5 @@ if (saved && (saved.players || saved.status !== 'setup')) {
 
 const dlg = document.getElementById('dlg-rules');
 document.getElementById('btn-rules').addEventListener('click', () => dlg.showModal());
+
+requirePin();

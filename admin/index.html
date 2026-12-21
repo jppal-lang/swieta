@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl">
+<html lang="pl" class="locked">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,15 +18,6 @@
 
   <div class="loading" id="loading">Wczytuję pytania i kwestie prowadzącego…</div>
 
-  <div class="lock" id="lock" hidden>
-    <form class="card pad lock-card" id="lock-form" autocomplete="off">
-      <h2>Panel prowadzącego</h2>
-      <p class="small">Podaj kod dostępu.</p>
-      <input type="password" id="lock-pin" inputmode="numeric" pattern="[0-9]*" maxlength="8" aria-label="Kod dostępu">
-      <p class="small err-text" id="lock-err" role="alert"></p>
-      <button class="btn gold" type="submit">Wejdź</button>
-    </form>
-  </div>
 
   <!-- ================= GRA ================= -->
   <section class="tab" id="tab-game" data-tab="game">

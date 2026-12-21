@@ -90,6 +90,16 @@ const tv = await newPage(tvCtx, 'tv', TV);
 await step('Strona startowa: nawigacja i zasady', async () => {
   const p = await newPage(adminCtx, 'home', PHONE);
   await p.goto(BASE);
+  await p.waitForSelector('#lock', { state: 'visible' });
+  ok(!(await p.isVisible('text=Rozpocznij grę')), 'przed kodem strona główna jest ukryta');
+  await p.fill('#lock-pin', '1234');
+  await p.press('#lock-pin', 'Enter');
+  await p.waitForFunction(() => /Nieprawidłowy/.test(document.getElementById('lock-err').textContent));
+  ok(await p.isVisible('#lock'), 'zły kod nie wpuszcza');
+  await p.fill('#lock-pin', '7309');
+  await p.press('#lock-pin', 'Enter');
+  await p.waitForSelector('#lock', { state: 'hidden' });
+  ok(await p.isVisible('text=od 7 do 107 lat'), 'stopka: gra dla graczy od 7 do 107 lat');
   ok(await p.isVisible('text=Rozpocznij grę'), 'przycisk Rozpocznij grę');
   ok(await p.isVisible('text=Ekran TV'), 'link Ekran TV');
   await p.click('#btn-rules');
@@ -98,20 +108,28 @@ await step('Strona startowa: nawigacja i zasady', async () => {
   await p.close();
 });
 
-await step('Kod dostępu do panelu prowadzącego', async () => {
+await step('Kod dostępu: wspólny dla panelu i TV, pamiętany po odświeżeniu', async () => {
   await admin.goto(BASE + 'admin/');
-  await admin.waitForSelector('#lock', { state: 'visible' });
-  await admin.fill('#lock-pin', '1234');
-  await admin.press('#lock-pin', 'Enter');
-  await admin.waitForFunction(() => /Nieprawidłowy/.test(document.getElementById('lock-err').textContent));
-  ok(await admin.isVisible('#lock'), 'zły kod nie wpuszcza');
-  await admin.fill('#lock-pin', '7309');
-  await admin.press('#lock-pin', 'Enter');
-  await admin.waitForSelector('#lock', { state: 'hidden' });
+  await admin.waitForSelector('#loading', { state: 'hidden' });
+  await admin.waitForTimeout(200);
+  ok(!(await admin.isVisible('#lock')), 'panel nie pyta drugi raz na tym samym telefonie');
   await admin.reload();
   await admin.waitForSelector('#loading', { state: 'hidden' });
   await admin.waitForTimeout(200);
-  ok(await admin.isHidden('#lock'), 'po odświeżeniu nie pyta drugi raz');
+  ok(!(await admin.isVisible('#lock')), 'po odświeżeniu nie pyta drugi raz');
+  const ctx = await prepCtx(await browser.newContext({ viewport: TV }), { unlock: false });
+  const t = await ctx.newPage();
+  await t.goto(BASE + 'tv/');
+  await t.waitForSelector('#lock', { state: 'visible' });
+  ok(!(await t.isVisible('#btn-start')), 'TV przed kodem nic nie pokazuje');
+  await t.keyboard.press('p');
+  ok(!(await t.isVisible('#relay-qr')), 'skrót P nie otwiera parowania przed kodem');
+  await t.fill('#lock-pin', '7309');
+  await t.press('#lock-pin', 'Enter');
+  await t.waitForSelector('#lock', { state: 'hidden' });
+  await t.waitForTimeout(100);
+  ok(await t.evaluate(() => document.activeElement?.id === 'btn-start'), 'po kodzie fokus na „Uruchom” (pilot)');
+  await ctx.close();
 });
 
 await step('Profile: dodawanie, szybkie dodawanie, edycja, usuwanie, drużyny', async () => {
