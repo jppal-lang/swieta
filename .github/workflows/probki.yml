@@ -1,0 +1,19 @@
+name: Próbki głosu Karola
+on:
+  push:
+    branches: [probki-glosu]
+    paths: [probki/teksty.json]
+permissions:
+  contents: write
+jobs:
+  probki:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node probki/nagraj.mjs
+      - run: |
+          git add probki
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Próbki głosu Karola" && git push || true
