@@ -6,10 +6,12 @@ import { load, save } from './core/storage.js';
 
 const $ = (id) => document.getElementById(id);
 const code = extractJoinCode(location.hash);
-const PROFILE_KEY = 'familiada.swieta.myprofile.v1';
-const PID_KEY = 'familiada.swieta.pid.v1';
+// ?gracz=N: osobny profil na tym samym urządzeniu (np. dwie osoby na jednym telefonie albo test w kilku kartach)
+const SLOT = (/[?&]gracz=(\d{1,2})\b/.exec(location.search) || [])[1] || '';
+const PROFILE_KEY = 'familiada.swieta.myprofile.v1' + (SLOT ? '.' + SLOT : '');
+const PID_KEY = 'familiada.swieta.pid.v1' + (SLOT ? '.' + SLOT : '');
 // Kopia stanu gry od Karola: gdy telewizor padnie, nowy ekran przejmie grę z tego telefonu.
-const SNAP_KEY = 'familiada.swieta.snap.v1';
+const SNAP_KEY = 'familiada.swieta.snap.v1' + (SLOT ? '.' + SLOT : '');
 function snapMeta() {
   const s = load(SNAP_KEY);
   return s?.snap?.state ? { rev: s.snap.state.rev || 0, age: Date.now() - s.at, status: s.snap.state.game?.status || '' } : null;
