@@ -1,0 +1,96 @@
+# Raport z testów
+
+Data: 21 grudnia 2026. Środowisko: Linux, Node.js 22, Google Chrome for Testing 158 (headless), sterowany przez playwright-core 1.63.
+Wszystkie wyniki poniżej pochodzą z faktycznie uruchomionych testów. Pozycje z sekcji „Czego nie przetestowano” nie były sprawdzane.
+
+## Build produkcyjny (`npm run build`)
+- ✔ Baza pytań wygenerowana i zwalidowana: 208 pytań, 1040 odpowiedzi, 8 kategorii po 26 pytań.
+- ✔ Pliki JSON poprawne.
+- ✔ Brak ścieżek absolutnych w HTML/CSS/JS (aplikacja działa pod `/swieta/`).
+- ✔ Skan sekretów: brak kluczy API, tokenów i haseł w plikach.
+- ✔ `dist/`: 30 plików, ok. 660 KB (w tym 250 KB czytnika QR ładowanego tylko przy skanowaniu).
+
+## Testy jednostkowe (`npm test`): 42/42 zaliczone
+- ✔ baza pytań: min. 200 pytań, po 5 odpowiedzi, stabilne ID, wszystkie kategorie
+- ✔ każda odpowiedź i każdy synonim dopasowuje się do własnej odpowiedzi
+- ✔ bank pytań: edycja, własne pytania, ukrywanie, zestawy, losowanie bez powtórzeń
+- ✔ eksport/import konfiguracji JSON z wersją formatu
+- ✔ migracja stanu: nieznana wersja nie psuje gry
+- ✔ cleanQuestion przycina i porządkuje dane
+- ✔ trafienie odsłania pole i dodaje punkty do puli, wygrana trafia do drużyny
+- ✔ odsłonięcie całej tablicy kończy rundę automatycznie
+- ✔ trzy błędy -> przejęcie; udane przejęcie zabiera pulę
+- ✔ nieudane przejęcie oddaje pulę drużynie grającej
+- ✔ błąd po zakończeniu rundy jest ignorowany
+- ✔ ochrona przed podwójnym kliknięciem: to samo id akcji i ponowne odsłonięcie
+- ✔ mnożniki rund i finał
+- ✔ pojedynek: punkty do puli, potem wybór drużyny; błędy w pojedynku nie liczą się jako X
+- ✔ ręczna korekta wyniku i zmiana drużyny
+- ✔ pauza i wznowienie
+- ✔ statystyki graczy i rotacja odpowiadających
+- ✔ zmiana pytania tylko przed pierwszą odpowiedzią
+- ✔ widok TV nie zawiera treści zakrytych odpowiedzi ani danych z profili
+- ✔ walidacja profilu
+- ✔ rev rośnie przy każdej zmianie, a nie przy akcji bez skutku
+- ✔ biblioteka: wszystkie kategorie używane w kodzie istnieją i są niepuste
+- ✔ rozmowa pyta tylko o brakujące dane
+- ✔ kwestie zwracają się po imieniu i nie zostawiają pustych zmiennych
+- ✔ przedstawienie nie wymyśla faktów: bez zawodu i pasji nie ma o nich mowy
+- ✔ reakcja na zawód z biblioteki słów kluczowych
+- ✔ tematy tabu: pole z tabu nie trafia do żartów
+- ✔ humor narasta: w finale używane są kwestie z poziomu 4
+- ✔ unikanie powtórzeń w jednej rozgrywce
+- ✔ reakcje na zdarzenia gry nie zostawiają pustych zmiennych
+- ✔ normalizacja: wielkość liter, polskie znaki, interpunkcja, spacje
+- ✔ stemming: typowe odmiany sprowadzane do wspólnego tematu
+- ✔ dokładne trafienie i synonim
+- ✔ odmiana i literówka
+- ✔ odpowiedź z wypełniaczami
+- ✔ nie zalicza na podstawie jednego przypadkowego wspólnego słowa
+- ✔ wielowyrazowa odpowiedź wymaga wszystkich słów
+- ✔ brak dopasowania dla innej odpowiedzi
+- ✔ etykieta pewności
+- ✔ kod jest krótki i odtwarza wszystkie istotne pola
+- ✔ odtworzone SDP da się ponownie sparsować
+- ✔ uszkodzony kod daje czytelny błąd
+
+## Testy end-to-end w Chrome (`npm run e2e`): 15/15 zaliczone
+TV i telefon działały w dwóch oddzielnych profilach przeglądarki (bez wspólnej pamięci), więc połączenie szło prawdziwym kanałem WebRTC zestawionym z kodów, a nie przez kanał lokalny.
+
+- ✔ Ścieżki pod /swieta/ zwracają 200
+- ✔ Strona startowa: nawigacja i zasady
+- ✔ Profile: dodawanie, szybkie dodawanie, edycja, usuwanie, drużyny
+- ✔ Parowanie TV–telefon przez kody WebRTC (QR + kod odpowiedzi)
+- ✔ Rozmowa prowadzącego: powitanie, pytania o brakujące dane, przedstawienie, drużyny
+- ✔ Runda: pojedynek, trafienia, błędy, przejęcie, synchronizacja z TV
+- ✔ Cofnięcie ostatniej operacji (spójne na TV)
+- ✔ Odświeżenie telefonu i TV odtwarza stan
+- ✔ Utrata połączenia i ponowne parowanie (nowy kod)
+- ✔ Kolejne rundy, mnożniki, finał i podsumowanie
+- ✔ Tryb jednego urządzenia: panel i TV w jednej przeglądarce (bez WebRTC)
+- ✔ Bez mikrofonu i bez syntezy mowy gra działa (pole ręczne, tekst prowadzącego)
+- ✔ Panel w układzie telefonu: brak poziomego przewijania, duże przyciski
+- ✔ Ekran TV w proporcji 16:9 i w innym oknie (1366×768)
+- ✔ Konsola i sieć bez błędów
+
+Zmierzone wartości:
+- link w QR z TV: 160 znaków, QR wersja 9 (poprawnie odczytany przez jsQR z wyrenderowanego obrazu),
+- kod odpowiedzi z telefonu: 122 znaki,
+- wykrycie zerwania połączenia: do 7 s, po czym TV sam pokazuje nowy kod.
+
+Co dokładnie sprawdzają scenariusze:
+- **Profile:** dodanie, szybkie dodanie 4 osób, edycja (tabu), usunięcie, przydział do drużyn, nazwy drużyn.
+- **Rozmowa:** powitanie, pytania tylko o brakujące dane (osoba z pełnym profilem dostaje jedno pytanie dodatkowe), zapis odpowiedzi do profilu (wiek z tekstu „mam 34 lata”), riposta do zawodu, przedstawienie drużyn, kwestie widoczne na TV.
+- **Punktacja:** podpowiedź z pola tekstowego, pojedynek i wybór drużyny, podwójne kliknięcie nie dubluje punktów, 3 błędy → przejęcie widoczne na TV, udane przejęcie, cofnięcie, nieudane przejęcie, zgodność wyników na TV i telefonie, zakryte odpowiedzi nieobecne w HTML ekranu TV.
+- **Odtwarzanie stanu:** odświeżenie telefonu i TV.
+- **Połączenie:** parowanie, odrzucenie kodu do nieaktualnego QR, ponowne parowanie, wykrycie zamknięcia panelu i ponowne połączenie.
+- **Rundy:** 5 rund bez powtórzeń pytań, mnożniki 1,1,2,2,3, plansza finałowa, podsumowanie ze zwycięzcą i kwestią prowadzącego.
+- **Tryby awaryjne:** dwa okna jednej przeglądarki bez WebRTC; brak rozpoznawania i syntezy mowy (ukryty mikrofon, komunikat o ręcznym wpisywaniu, kwestie jako tekst, gra działa).
+- **Układ:** telefon 390×844 bez poziomego przewijania, przyciski akcji ≥ 56 px; TV 16:9 przy 1920×1080 i 1366×768.
+- **Konsola i sieć:** brak błędów JavaScript i odpowiedzi HTTP ≥ 400 we wszystkich scenariuszach.
+
+## Czego nie przetestowano
+- Fizyczny telefon (Android/iOS), Safari, Firefox, prawdziwy telewizor i kamera laptopa (skanowanie kamerą sprawdzono tylko pośrednio: QR dekoduje się poprawnie przez jsQR).
+- Połączenie między dwoma fizycznymi urządzeniami w domowym Wi-Fi i przez STUN (w środowisku testowym serwer STUN był niedostępny, połączenie szło po kandydatach lokalnych).
+- Rozpoznawanie mowy z prawdziwym mikrofonem (RØDE) i jakość polskiego głosu syntezy.
+- Publikacja na GitHub Pages i domena prografit.pl (jeszcze nie wykonane).

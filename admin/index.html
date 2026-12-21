@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1430">
+  <meta name="robots" content="noindex">
+  <title>Panel prowadzącego · Familiada Świąteczna</title>
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/common.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body class="admin">
+  <header class="topbar">
+    <a class="logo brand-title" href="../">Familiada</a>
+    <button class="conn-btn" id="conn-btn" type="button"><span class="status-dot off" id="conn-dot"></span><span id="conn-text">TV niepołączony</span></button>
+  </header>
+
+  <div class="loading" id="loading">Wczytuję pytania i kwestie prowadzącego…</div>
+
+  <!-- ================= GRA ================= -->
+  <section class="tab" id="tab-game" data-tab="game">
+    <div class="scores">
+      <button class="sc" data-team="A" type="button"><span class="sc-name" id="a-name">A</span><b id="a-score">0</b><span class="sc-x" id="a-x"></span><span class="sc-player" id="a-player"></span></button>
+      <div class="sc-mid"><div id="round-label">—</div><div class="bank">pula <b id="bank">0</b></div></div>
+      <button class="sc" data-team="B" type="button"><span class="sc-name" id="b-name">B</span><b id="b-score">0</b><span class="sc-x" id="b-x"></span><span class="sc-player" id="b-player"></span></button>
+    </div>
+    <div class="phase-line" id="phase-line"></div>
+
+    <div id="game-setup" class="card pad" hidden>
+      <h2>Gotowi do gry?</h2>
+      <p class="muted small" id="setup-summary"></p>
+      <div class="stack">
+        <button class="btn gold block" id="btn-go-interview" type="button">🎙️ Zacznij od rozmowy z uczestnikami</button>
+        <button class="btn block" id="btn-go-round" type="button">▶ Od razu pierwsza runda</button>
+      </div>
+    </div>
+
+    <div id="game-live" hidden>
+      <div class="qcard card">
+        <div class="qmeta"><span id="q-cat"></span><span id="q-id" class="muted"></span></div>
+        <div class="qtext" id="q-text"></div>
+      </div>
+
+      <div class="faceoff" id="faceoff" hidden>
+        <span>Pojedynek: kto przejmuje pytanie?</span>
+        <div class="row"><button class="btn small" data-control="A" type="button"></button><button class="btn small" data-control="B" type="button"></button></div>
+      </div>
+
+      <ol class="answers" id="answers"></ol>
+
+      <div class="say card">
+        <div class="say-row">
+          <input type="text" id="answer-input" placeholder="Wpisz lub podyktuj odpowiedź…" autocomplete="off" enterkeyhint="search">
+          <button class="btn mic" id="btn-mic" type="button" aria-label="Mikrofon">🎤</button>
+        </div>
+        <div class="suggest" id="suggest"></div>
+        <div class="small muted" id="mic-info"></div>
+      </div>
+
+      <details class="more card">
+        <summary>Więcej opcji</summary>
+        <div class="grid2">
+          <button class="btn small" id="btn-switch" type="button">⇄ Zmień drużynę</button>
+          <button class="btn small" id="btn-replace" type="button">🎲 Inne pytanie</button>
+          <button class="btn small" id="btn-next-a" type="button">Następny gracz A</button>
+          <button class="btn small" id="btn-next-b" type="button">Następny gracz B</button>
+          <button class="btn small" id="btn-award-a" type="button">Pula dla A</button>
+          <button class="btn small" id="btn-award-b" type="button">Pula dla B</button>
+          <button class="btn small" id="btn-reveal-rest" type="button">Odsłoń pozostałe</button>
+          <button class="btn small" id="btn-pause" type="button">⏸ Pauza</button>
+        </div>
+        <h4>Korekta wyniku</h4>
+        <div class="adjust">
+          <span id="adj-a-name">A</span>
+          <button class="btn small" data-adj="A" data-d="-10" type="button">−10</button><button class="btn small" data-adj="A" data-d="-1" type="button">−1</button><button class="btn small" data-adj="A" data-d="1" type="button">+1</button><button class="btn small" data-adj="A" data-d="10" type="button">+10</button>
+          <span id="adj-b-name">B</span>
+          <button class="btn small" data-adj="B" data-d="-10" type="button">−10</button><button class="btn small" data-adj="B" data-d="-1" type="button">−1</button><button class="btn small" data-adj="B" data-d="1" type="button">+1</button><button class="btn small" data-adj="B" data-d="10" type="button">+10</button>
+        </div>
+        <div class="grid2">
+          <button class="btn small red" id="btn-end-game" type="button">Zakończ grę</button>
+          <button class="btn small" id="btn-new-game" type="button">Nowa gra (te same osoby)</button>
+        </div>
+      </details>
+    </div>
+
+    <div class="host-card card" id="host-card">
+      <div class="host-line" id="host-line">Kwestie prowadzącego pojawią się tutaj i na ekranie TV.</div>
+      <div class="row host-tools">
+        <button class="btn small" id="btn-replay" type="button">🔁 Powtórz</button>
+        <button class="btn small" id="btn-reroll" type="button">🎲 Inna kwestia</button>
+        <button class="btn small" id="btn-mute" type="button">🔊 Głos</button>
+      </div>
+    </div>
+
+    <div class="actionbar" id="actionbar">
+      <button class="btn red big" id="btn-strike" type="button">✕ Błąd</button>
+      <button class="btn big" id="btn-undo" type="button">↶ Cofnij</button>
+      <button class="btn gold big" id="btn-next" type="button">Dalej ▶</button>
+    </div>
+  </section>
+
+  <!-- ================= ROZMOWA ================= -->
+  <section class="tab" id="tab-talk" data-tab="talk" hidden>
+    <div class="card pad">
+      <div class="row"><h2 class="grow">Rozmowa prowadzącego</h2><span class="muted small" id="talk-progress"></span></div>
+      <p class="small muted" id="talk-hint">Prowadzący wita gości, poznaje każdą osobę i przedstawia drużyny. Pyta tylko o to, czego nie ma w profilach.</p>
+      <div class="talk-who" id="talk-who"></div>
+      <div class="talk-line" id="talk-line"></div>
+      <div id="talk-answer" hidden>
+        <div class="say-row">
+          <input type="text" id="talk-input" placeholder="Odpowiedź uczestnika…" autocomplete="off">
+          <button class="btn mic" id="btn-talk-mic" type="button" aria-label="Mikrofon">🎤</button>
+        </div>
+        <button class="btn green block" id="btn-talk-save" type="button">Zapisz i niech prowadzący zareaguje</button>
+      </div>
+      <div class="row talk-nav">
+        <button class="btn" id="btn-talk-back" type="button">◀</button>
+        <button class="btn small" id="btn-talk-reroll" type="button">🎲 Inaczej</button>
+        <button class="btn small" id="btn-talk-replay" type="button">🔁</button>
+        <span class="grow"></span>
+        <button class="btn gold" id="btn-talk-next" type="button">Dalej ▶</button>
+      </div>
+      <div class="row">
+        <button class="btn block" id="btn-talk-start" type="button">Zacznij rozmowę od początku</button>
+        <button class="btn ghost block" id="btn-talk-skip" type="button">Pomiń i przejdź do gry</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= UCZESTNICY ================= -->
+  <section class="tab" id="tab-people" data-tab="people" hidden>
+    <div class="card pad">
+      <h2>Drużyny</h2>
+      <div class="grid2">
+        <label><span>Drużyna A</span><input type="text" id="team-a" maxlength="30"></label>
+        <label><span>Drużyna B</span><input type="text" id="team-b" maxlength="30"></label>
+      </div>
+    </div>
+    <div class="row pad-x">
+      <button class="btn gold grow" id="btn-add-player" type="button">+ Dodaj osobę</button>
+      <button class="btn" id="btn-quick-add" type="button">+ Kilka naraz</button>
+      <button class="btn" id="btn-shuffle" type="button">🎲 Losuj drużyny</button>
+    </div>
+    <div id="people-list"></div>
+    <p class="small muted pad-x">🔒 Profile są zapisane tylko w tej przeglądarce. Na ekran TV trafia wyłącznie imię i kwestie prowadzącego.</p>
+  </section>
+
+  <!-- ================= PYTANIA ================= -->
+  <section class="tab" id="tab-questions" data-tab="questions" hidden>
+    <div class="card pad">
+      <h2>Źródło pytań</h2>
+      <label><span>Pytania w grze</span><select id="q-source"></select></label>
+      <div class="cats" id="q-cats"></div>
+    </div>
+    <div class="card pad">
+      <div class="row">
+        <input type="search" id="q-search" class="grow" placeholder="Szukaj pytania…">
+        <select id="q-filter" style="max-width:45%"></select>
+      </div>
+      <div class="row q-tools">
+        <button class="btn small gold" id="btn-q-new" type="button">+ Nowe pytanie</button>
+        <button class="btn small" id="btn-q-set" type="button">Zapisz zaznaczone jako zestaw (<span id="q-sel-count">0</span>)</button>
+      </div>
+      <div class="small muted" id="q-count"></div>
+      <ul class="qlist" id="q-list"></ul>
+    </div>
+    <div class="card pad" id="sets-card">
+      <h3>Własne zestawy</h3>
+      <ul class="sets" id="sets"></ul>
+    </div>
+  </section>
+
+  <!-- ================= USTAWIENIA ================= -->
+  <section class="tab" id="tab-settings" data-tab="settings" hidden>
+    <div class="card pad">
+      <h2>Rozgrywka</h2>
+      <div class="grid2">
+        <label><span>Liczba rund</span><input type="number" id="s-rounds" min="1" max="12"></label>
+        <label><span>Mnożniki rund</span><input type="text" id="s-mult" placeholder="1,1,2,2,3"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="s-faceoff"> <span>Pojedynek na początku rundy</span></label>
+      <label class="check"><input type="checkbox" id="s-sfx"> <span>Efekty dźwiękowe na TV</span></label>
+    </div>
+    <div class="card pad">
+      <h2>Głos prowadzącego (na TV)</h2>
+      <label class="check"><input type="checkbox" id="s-muted"> <span>Wycisz głos (tylko tekst)</span></label>
+      <label><span>Szybkość mowy: <b id="s-rate-val">1.0</b></span><input type="range" id="s-rate" min="0.7" max="1.4" step="0.05"></label>
+      <label><span>Głośność mowy</span><input type="range" id="s-vol" min="0.2" max="1" step="0.1"></label>
+      <button class="btn small" id="btn-test-sound" type="button">Test dźwięku i głosu na TV</button>
+      <p class="small muted">Głos zależy od urządzenia z ekranem TV. Gdy nie ma polskiego głosu, kwestie są tylko wyświetlane.</p>
+    </div>
+    <div class="card pad">
+      <h2>Mikrofon (rozpoznawanie mowy)</h2>
+      <p class="small" id="mic-status">Sprawdzam…</p>
+      <label class="check"><input type="checkbox" id="s-mic"> <span id="s-mic-label">Używaj rozpoznawania mowy</span></label>
+      <button class="btn small" id="btn-mic-install" type="button" hidden>Pobierz polski model do pracy lokalnej</button>
+      <p class="small muted">Mikrofon RØDE podłączony do telefonu działa jak zwykły mikrofon systemowy. Strona nie wybiera wejścia audio – robi to system telefonu. Wpisywanie ręczne działa zawsze.</p>
+    </div>
+    <div class="card pad">
+      <h2>Połączenie z TV</h2>
+      <label class="check"><input type="checkbox" id="s-stun"> <span>Używaj publicznego serwera STUN (pomaga, gdy urządzenia są w różnych sieciach)</span></label>
+      <div class="stack">
+        <button class="btn" id="btn-open-tv" type="button">🖥️ Otwórz ekran TV w nowym oknie (tryb jednego urządzenia)</button>
+        <button class="btn" id="btn-scan-tv" type="button">📷 Zeskanuj kod z TV w aplikacji</button>
+      </div>
+    </div>
+    <div class="card pad">
+      <h2>Dane i prywatność</h2>
+      <p class="small">Wszystkie dane (profile, pytania, stan gry) są zapisane <b>tylko lokalnie w tej przeglądarce</b>. Aplikacja nie wysyła ich na żaden serwer. Połączenie z TV jest bezpośrednie (WebRTC, szyfrowane).</p>
+      <div class="stack">
+        <button class="btn" id="btn-export" type="button">⬇ Eksportuj konfigurację (JSON)</button>
+        <label class="btn" for="import-file">⬆ Importuj konfigurację<input type="file" id="import-file" accept="application/json,.json" hidden></label>
+        <button class="btn" id="btn-reset-history" type="button">Wyczyść historię i wyniki gry</button>
+        <button class="btn red" id="btn-wipe" type="button">Usuń wszystkie dane z tego urządzenia</button>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs" id="tabs">
+    <button data-go="game" class="on" type="button"><i>🎯</i>Gra</button>
+    <button data-go="talk" type="button"><i>🎙️</i>Rozmowa</button>
+    <button data-go="people" type="button"><i>👪</i>Osoby</button>
+    <button data-go="questions" type="button"><i>❓</i>Pytania</button>
+    <button data-go="settings" type="button"><i>⚙️</i>Opcje</button>
+  </nav>
+
+  <!-- Dialog: profil osoby -->
+  <dialog id="dlg-player">
+    <form class="card" method="dialog" id="player-form">
+      <h2 id="player-title">Nowa osoba</h2>
+      <input type="hidden" name="id">
+      <label><span>Imię lub pseudonim *</span><input type="text" name="name" required maxlength="40"></label>
+      <div class="grid2">
+        <label><span>Wiek</span><input type="number" name="age" min="1" max="119" inputmode="numeric"></label>
+        <label><span>Drużyna</span><select name="team"><option value="">bez drużyny</option><option value="A">A</option><option value="B">B</option></select></label>
+      </div>
+      <label><span>Zajęcie / zawód</span><input type="text" name="job" maxlength="80" placeholder="np. nauczycielka, uczeń, programista"></label>
+      <label><span>Pasje i zainteresowania</span><input type="text" name="hobbies" maxlength="160" placeholder="np. piłka nożna, pieczenie, gry planszowe"></label>
+      <label><span>Ciekawostki (opcjonalnie)</span><textarea name="trivia" maxlength="200" rows="2" placeholder="np. zna wszystkie kolędy na pamięć"></textarea></label>
+      <label><span>Tematy, z których NIE żartujemy (opcjonalnie)</span><input type="text" name="taboo" maxlength="200" placeholder="np. praca, wzrost"></label>
+      <p class="small muted">Puste pola prowadzący uzupełni w rozmowie, pytając uczestnika.</p>
+      <div class="row">
+        <button class="btn ghost" value="cancel" formnovalidate type="submit">Anuluj</button>
+        <span class="grow"></span>
+        <button class="btn gold" value="save" type="submit">Zapisz</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog: szybkie dodawanie -->
+  <dialog id="dlg-quick">
+    <form class="card" method="dialog">
+      <h2>Dodaj kilka osób</h2>
+      <label><span>Jedna osoba w linii. Opcjonalnie: imię; wiek; zajęcie; pasje</span>
+        <textarea id="quick-text" rows="8" placeholder="Ania; 12; uczennica; konie, rysowanie&#10;Tomek; 41; kierowca; wędkarstwo&#10;Babcia Zosia"></textarea></label>
+      <label class="check"><input type="checkbox" id="quick-assign" checked> <span>Od razu przydziel na zmianę do drużyn</span></label>
+      <div class="row"><button class="btn ghost" value="cancel" type="submit">Anuluj</button><span class="grow"></span><button class="btn gold" value="ok" type="submit">Dodaj</button></div>
+    </form>
+  </dialog>
+
+  <!-- Dialog: pytanie -->
+  <dialog id="dlg-question">
+    <form class="card" method="dialog" id="question-form">
+      <h2 id="question-title">Pytanie</h2>
+      <input type="hidden" name="id"><input type="hidden" name="custom">
+      <label><span>Kategoria</span><select name="category" id="qf-cat"></select></label>
+      <label><span>Treść pytania</span><textarea name="question" rows="2" maxlength="160" required></textarea></label>
+      <div class="qf-answers" id="qf-answers"></div>
+      <p class="small muted">Punkty to redakcyjna symulacja ankiety. Synonimy oddziel przecinkami.</p>
+      <div class="row">
+        <button class="btn ghost" value="cancel" formnovalidate type="submit">Anuluj</button>
+        <button class="btn ghost small" value="restore" formnovalidate type="submit" id="qf-restore">Przywróć oryginał</button>
+        <button class="btn red small" value="delete" formnovalidate type="submit" id="qf-delete">Usuń</button>
+        <span class="grow"></span>
+        <button class="btn gold" value="save" type="submit">Zapisz</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog: połączenie z TV (kod odpowiedzi) -->
+  <dialog id="dlg-pair">
+    <div class="card pair">
+      <h2>Połącz z ekranem TV</h2>
+      <div id="pair-busy" class="muted">Przygotowuję kod odpowiedzi…</div>
+      <div id="pair-answer" hidden>
+        <p><b>Pokaż ten kod kamerze laptopa</b> (przycisk „Włącz kamerę” na TV).</p>
+        <div class="qr-big" id="answer-qr"></div>
+        <details class="small"><summary>Kod tekstowy (gdy laptop nie ma kamery)</summary>
+          <div class="code-box" id="answer-code"></div>
+          <div class="row"><button class="btn small" id="btn-copy-answer" type="button">Kopiuj</button><button class="btn small" id="btn-share-answer" type="button">Udostępnij</button></div>
+          <p class="muted">Przenieś kod na laptop (np. wiadomością do siebie) i wklej w polu na TV.</p>
+        </details>
+      </div>
+      <p class="pair-status" id="pair-status"></p>
+      <div class="row"><span class="grow"></span><button class="btn" id="btn-pair-close" type="button">Zamknij</button></div>
+    </div>
+  </dialog>
+
+  <!-- Dialog: połączenie (menu) -->
+  <dialog id="dlg-conn">
+    <div class="card">
+      <h2>Połączenie z TV</h2>
+      <p class="small" id="conn-detail"></p>
+      <ol class="small steps">
+        <li>Na laptopie podłączonym do TV otwórz <b>Ekran TV</b> i kliknij „Włącz ekran TV”.</li>
+        <li>Zeskanuj aparatem telefonu kod QR z TV – otworzy się ten panel.</li>
+        <li>Pokaż kamerze laptopa kod, który wyświetli telefon.</li>
+      </ol>
+      <div class="stack">
+        <button class="btn gold" id="btn-conn-scan" type="button">📷 Zeskanuj kod z TV</button>
+        <button class="btn" id="btn-conn-paste" type="button">Wklej kod z TV</button>
+        <button class="btn" id="btn-conn-local" type="button">🖥️ Ekran TV w nowym oknie (to samo urządzenie)</button>
+      </div>
+      <div class="row"><span class="grow"></span><button class="btn" id="btn-conn-close" type="button">Zamknij</button></div>
+    </div>
+  </dialog>
+
+  <!-- Dialog: skaner QR -->
+  <dialog id="dlg-scan">
+    <div class="card">
+      <h2>Zeskanuj kod z TV</h2>
+      <div class="scan-box"><video id="scan-video" muted playsinline></video></div>
+      <p class="small muted" id="scan-hint">Skieruj aparat na kod QR wyświetlony na TV.</p>
+      <div class="row"><span class="grow"></span><button class="btn" id="btn-scan-close" type="button">Zamknij</button></div>
+    </div>
+  </dialog>
+
+  <!-- Dialog: zgoda na rozpoznawanie mowy -->
+  <dialog id="dlg-mic">
+    <form class="card" method="dialog">
+      <h2>Rozpoznawanie mowy</h2>
+      <p id="mic-consent-text"></p>
+      <div class="row"><button class="btn ghost" value="no" type="submit">Nie, wpiszę ręcznie</button><span class="grow"></span><button class="btn gold" value="yes" type="submit">Zgadzam się</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast-wrap" id="toasts"></div>
+  <script type="module" src="../assets/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ekran TV · Familiada Świąteczna</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/common.css">
+  <link rel="stylesheet" href="../assets/css/tv.css">
+</head>
+<body class="tv">
+  <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+
+  <main class="stage" id="stage" aria-live="polite">
+    <header class="scorebar">
+      <section class="team" data-team="A">
+        <div class="team-name" id="teamA-name">Drużyna A</div>
+        <div class="team-score" id="teamA-score">0</div>
+        <div class="team-player" id="teamA-player"></div>
+        <div class="strikes" id="teamA-strikes"><i></i><i></i><i></i></div>
+      </section>
+      <section class="round-info">
+        <div class="round-label" id="round-label">Familiada Świąteczna</div>
+        <div class="bank"><span>PULA</span><b id="bank">0</b></div>
+        <div class="phase" id="phase"></div>
+      </section>
+      <section class="team" data-team="B">
+        <div class="team-name" id="teamB-name">Drużyna B</div>
+        <div class="team-score" id="teamB-score">0</div>
+        <div class="team-player" id="teamB-player"></div>
+        <div class="strikes" id="teamB-strikes"><i></i><i></i><i></i></div>
+      </section>
+    </header>
+
+    <section class="board-wrap" id="board-wrap">
+      <div class="question" id="question"><span class="cat" id="category"></span><span id="question-text"></span></div>
+      <ol class="board" id="board"></ol>
+    </section>
+
+    <section class="splash" id="splash">
+      <div class="splash-title brand-title">Familiada<br><small>Świąteczna</small></div>
+      <div class="splash-sub" id="splash-sub">Czekamy na prowadzącego…</div>
+      <div class="splash-teams" id="splash-teams"></div>
+    </section>
+
+    <section class="summary" id="summary">
+      <div class="summary-title brand-title" id="summary-title">Wielki finał!</div>
+      <div class="summary-scores" id="summary-scores"></div>
+      <ul class="summary-stats" id="summary-stats"></ul>
+    </section>
+
+    <footer class="host" id="host">
+      <img class="host-avatar" src="../assets/images/host.svg" alt="" id="host-avatar">
+      <div class="host-bubble" id="host-bubble">
+        <div class="host-name">Gwidon Gwiazdor</div>
+        <div class="host-text" id="host-text">Dobry wieczór! Za chwilę zaczynamy.</div>
+      </div>
+    </footer>
+
+    <div class="big-x" id="big-x" aria-hidden="true"></div>
+    <div class="flash" id="flash" aria-hidden="true"></div>
+    <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+    <div class="pause-overlay" id="pause" hidden><div>PAUZA</div><small>Gra wstrzymana przez prowadzącego</small></div>
+  </main>
+
+  <div class="conn" id="conn" title="Stan połączenia (P – parowanie, F – pełny ekran, M – wycisz)">
+    <span class="status-dot off" id="conn-dot"></span><span id="conn-text">Brak telefonu</span>
+    <button class="btn small ghost" id="btn-pair">Połącz telefon</button>
+    <button class="btn small ghost" id="btn-fs">Pełny ekran</button>
+  </div>
+
+  <!-- Start: wymagany gest użytkownika dla dźwięku i pełnego ekranu -->
+  <div class="overlay" id="start-overlay">
+    <div class="card start-card">
+      <h1 class="brand-title">Familiada Świąteczna</h1>
+      <p>Ekran teleturnieju. Kliknij, aby włączyć dźwięk i głos prowadzącego.</p>
+      <button class="btn gold" id="btn-start">Włącz ekran TV</button>
+      <p class="small muted" id="tts-info"></p>
+    </div>
+  </div>
+
+  <!-- Parowanie z telefonem -->
+  <div class="overlay" id="pair-overlay" hidden>
+    <div class="card pair-card">
+      <div class="pair-grid">
+        <div class="pair-step">
+          <h2><b>1</b> Zeskanuj telefonem</h2>
+          <div class="qr-holder" id="offer-qr"><div class="muted">Przygotowuję kod…</div></div>
+          <p class="small muted">Aparat w telefonie otworzy panel prowadzącego. Oba urządzenia najlepiej w tej samej sieci Wi-Fi.</p>
+          <details class="small"><summary>Kod tekstowy (gdy QR nie działa)</summary>
+            <div class="code-box" id="offer-code"></div>
+            <button class="btn small" id="btn-copy-offer">Kopiuj link</button>
+          </details>
+        </div>
+        <div class="pair-step">
+          <h2><b>2</b> Pokaż kod z telefonu kamerze</h2>
+          <div class="cam-holder"><video id="cam" muted playsinline></video><div class="cam-hint" id="cam-hint">Kamera wyłączona</div></div>
+          <div class="row">
+            <button class="btn gold" id="btn-scan">Włącz kamerę</button>
+          </div>
+          <label class="paste"><span>…albo wklej kod z telefonu</span>
+            <div class="row"><input type="text" id="answer-input" autocomplete="off" spellcheck="false" placeholder="kod odpowiedzi"><button class="btn" id="btn-answer">Połącz</button></div>
+          </label>
+        </div>
+      </div>
+      <p class="pair-status" id="pair-status"></p>
+      <div class="row pair-foot">
+        <span class="small muted">Bez drugiego urządzenia? Otwórz <a href="../admin/" target="_blank" rel="noopener">panel prowadzącego</a> w nowym oknie tej przeglądarki – połączy się sam.</span>
+        <span class="grow"></span>
+        <button class="btn small ghost" id="btn-new-offer">Nowy kod</button>
+        <button class="btn small" id="btn-close-pair">Zamknij</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toasts"></div>
+  <script type="module" src="../assets/js/tv.js"></script>
+</body>
+</html>

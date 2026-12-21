@@ -1,0 +1,374 @@
+// Ekran TV: wyświetla stan otrzymany z panelu prowadzącego, odtwarza efekty i czyta kwestie.
+import { Hub, PeerLink, webrtcSupported } from './net/link.js';
+import { qrSvg, scanQr, extractCode } from './ui/qr.js';
+import { playSfx, speak, stopSpeaking, ttsStatus, onVoicesReady, audioContext } from './ui/audio.js';
+import { load, save, KEYS } from './core/storage.js';
+import { startSnow, confetti } from './ui/effects.js';
+import { toast } from './ui/dom.js';
+
+const $ = (id) => document.getElementById(id);
+const stage = $('stage');
+let view = load(KEYS.tvCache);
+let started = false;
+let muted = false;
+let lastLine = null;
+
+const hub = new Hub('tv');
+let pairing = null; // bieżący PeerLink oczekujący na odpowiedź
+let scanner = null;
+
+startSnow($('snow'));
+
+// ——— Start (gest użytkownika) ———
+function updateTtsInfo() {
+  const s = ttsStatus();
+  $('tts-info').textContent = s === 'ok'
+    ? 'Głos prowadzącego: dostępny polski głos syntezy mowy.'
+    : s === 'no-polish-voice'
+      ? 'To urządzenie nie ma polskiego głosu syntezy mowy — kwestie prowadzącego będą wyświetlane jako tekst.'
+      : 'Przeglądarka nie obsługuje syntezy mowy — kwestie prowadzącego będą wyświetlane jako tekst.';
+}
+onVoicesReady(updateTtsInfo);
+updateTtsInfo();
+
+$('btn-start').addEventListener('click', () => {
+  started = true;
+  audioContext();
+  playSfx('bells', 0.5);
+  $('start-overlay').hidden = true;
+  requestFullscreen();
+  if (!hub.isConnected()) openPairing();
+});
+
+function requestFullscreen() {
+  const el = document.documentElement;
+  if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+}
+document.addEventListener('fullscreenchange', () => document.body.classList.toggle('fullscreen', !!document.fullscreenElement));
+$('btn-fs').addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : requestFullscreen()));
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.matches('input, textarea')) return;
+  if (e.key === 'f' || e.key === 'F') $('btn-fs').click();
+  if (e.key === 'p' || e.key === 'P') openPairing();
+  if (e.key === 'm' || e.key === 'M') { muted = !muted; if (muted) stopSpeaking(); toast(muted ? 'Głos wyciszony na tym ekranie' : 'Głos włączony'); }
+  if (e.key === 'Escape') closePairing();
+});
+
+// ——— Parowanie ———
+const adminUrl = (code) => new URL(`../admin/#p=${code}`, location.href).href;
+
+async function newOffer() {
+  if (!webrtcSupported()) {
+    pairStatus('Ta przeglądarka nie obsługuje WebRTC. Użyj trybu jednego urządzenia (panel w nowym oknie).', 'err');
+    return;
+  }
+  if (pairing && !pairing.open) pairing.close();
+  const peer = new PeerLink();
+  pairing = peer;
+  $('offer-qr').innerHTML = '<div class="muted">Przygotowuję kod…</div>';
+  $('offer-code').textContent = '';
+  pairStatus('');
+  try {
+    const code = await peer.createOffer();
+    if (pairing !== peer) return;
+    const url = adminUrl(code);
+    const svg = qrSvg(url, { ecc: 'M' });
+    $('offer-qr').replaceChildren(svg);
+    $('offer-code').textContent = url;
+    $('offer-qr').dataset.code = code;
+    hub.addPeer(peer);
+    peer.on('open', () => {
+      pairStatus('Połączono!', 'ok');
+      toast('Telefon prowadzącego połączony', 'ok');
+      setTimeout(closePairing, 700);
+    });
+  } catch (e) {
+    console.error(e);
+    pairStatus('Nie udało się przygotować połączenia: ' + e.message, 'err');
+  }
+}
+
+function pairStatus(text, cls = '') {
+  const el = $('pair-status');
+  el.textContent = text;
+  el.className = 'pair-status ' + cls;
+}
+
+function openPairing() {
+  $('pair-overlay').hidden = false;
+  if (!pairing || pairing.open || pairing._dead) newOffer();
+}
+function closePairing() {
+  $('pair-overlay').hidden = true;
+  stopScan();
+}
+
+async function submitAnswer(raw) {
+  const code = extractCode(raw);
+  if (!code) return;
+  if (!pairing) await newOffer();
+  try {
+    pairStatus('Łączę…');
+    await pairing.acceptAnswer(code);
+    setTimeout(() => {
+      if (pairing && !pairing.open) pairStatus('Wciąż łączę… Jeśli to trwa długo, sprawdź, czy oba urządzenia są w tej samej sieci Wi-Fi, i wygeneruj nowy kod.', 'err');
+    }, 9000);
+  } catch (e) {
+    pairStatus(e.message, 'err');
+  }
+}
+
+function startScan() {
+  stopScan();
+  $('cam-hint').textContent = 'Pokaż kamerze kod QR z telefonu…';
+  scanner = scanQr($('cam'), { facingMode: 'user', accept: (t) => /^[A-Za-z0-9_-]{40,}$/.test(extractCode(t)) });
+  $('btn-scan').textContent = 'Wyłącz kamerę';
+  scanner.result
+    .then((text) => { $('cam-hint').textContent = 'Odczytano kod ✔'; submitAnswer(text); })
+    .catch((e) => { if (e.message !== 'Przerwano.') $('cam-hint').textContent = e.message; })
+    .finally(() => { $('btn-scan').textContent = 'Włącz kamerę'; scanner = null; });
+}
+function stopScan() { scanner?.stop(); scanner = null; }
+
+$('btn-pair').addEventListener('click', openPairing);
+$('btn-close-pair').addEventListener('click', closePairing);
+$('btn-new-offer').addEventListener('click', newOffer);
+$('btn-scan').addEventListener('click', () => (scanner ? stopScan() : startScan()));
+$('btn-answer').addEventListener('click', () => submitAnswer($('answer-input').value));
+$('answer-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitAnswer(e.target.value); });
+$('btn-copy-offer').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('offer-code').textContent); toast('Skopiowano link'); } catch { toast('Zaznacz i skopiuj ręcznie', 'err'); }
+});
+
+// ——— Stan połączenia ———
+function renderConn() {
+  const s = hub.status();
+  const on = s.webrtc + s.local > 0;
+  $('conn-dot').className = 'status-dot ' + (on ? 'on' : 'off');
+  $('conn-text').textContent = on ? (s.webrtc ? 'Telefon połączony' : 'Panel w tym urządzeniu') : 'Brak połączenia z panelem';
+  $('conn').classList.toggle('alert', !on);
+}
+hub.on('status', renderConn);
+hub.on('connected', (link) => {
+  link.send({ t: 'hello', role: 'tv', rev: view?.rev ?? -1 });
+  if (link.kind === 'local' && !$('pair-overlay').hidden && !pairing?.open) {
+    toast('Panel prowadzącego połączony w tym urządzeniu', 'ok');
+    closePairing();
+  }
+  renderConn();
+});
+hub.on('disconnected', (link, reason) => {
+  renderConn();
+  if (link.kind === 'webrtc') {
+    toast('Utracono połączenie z telefonem. Zeskanuj nowy kod.', 'err');
+    if (pairing === link) pairing = null;
+    if (started && !hub.isConnected()) setTimeout(openPairing, 800);
+  }
+  console.info('rozłączono', link.kind, reason);
+});
+renderConn();
+
+// ——— Wiadomości z panelu ———
+hub.on('message', (msg) => {
+  switch (msg.t) {
+    case 'hello': hub.send({ t: 'hello', role: 'tv', rev: view?.rev ?? -1 }); break;
+    case 'update':
+      if (msg.view) applyView(msg.view, msg.events || []);
+      if (msg.say) say(msg.say, msg.view?.voice);
+      break;
+    case 'replay': if (lastLine) say(lastLine, view?.voice, true); break;
+    case 'stopSpeech': stopSpeaking(); setSpeaking(false); break;
+    case 'testSound': playSfx('hit'); say({ id: 'test', text: 'Próba mikrofonu! Raz, dwa, trzy. Proszę państwa, słychać mnie?' }, view?.voice, true); break;
+    case 'fullscreen': requestFullscreen(); break;
+    default: break;
+  }
+});
+
+// ——— Renderowanie ———
+function applyView(v, events) {
+  const prev = view;
+  view = v;
+  save(KEYS.tvCache, v);
+  render(prev, v);
+  if (events.length) playEvents(events, v);
+}
+
+function setText(id, text) { const el = $(id); if (el.textContent !== String(text)) el.textContent = text; }
+
+function render(prev, v) {
+  const r = v.round;
+  const g = v.game;
+  const mode = g.status === 'finished' ? 'summary' : r && (g.status === 'playing' || g.status === 'roundEnd') ? 'board' : 'splash';
+  stage.className = 'stage mode-' + mode;
+
+  v.teams.forEach((t) => {
+    setText(`team${t.id}-name`, t.name);
+    const sc = $(`team${t.id}-score`);
+    if (sc.textContent !== String(t.score)) {
+      sc.textContent = t.score;
+      if (prev) { sc.classList.remove('bump'); void sc.offsetWidth; sc.classList.add('bump'); }
+    }
+    const el = document.querySelector(`.team[data-team="${t.id}"]`);
+    const active = r && r.phase !== 'done' && r.controlling === t.id && r.phase !== 'steal';
+    const stealing = r && r.phase === 'steal' && r.controlling !== t.id;
+    el.classList.toggle('active', !!active);
+    el.classList.toggle('stealing', !!stealing);
+    setText(`team${t.id}-player`, r && r.phase !== 'done' ? (r.current?.[t.id] || '') : '');
+    const strikes = r && r.controlling === t.id ? r.strikes : 0;
+    $(`team${t.id}-strikes`).querySelectorAll('i').forEach((x, i) => x.classList.toggle('on', i < strikes));
+  });
+
+  const label = $('round-label');
+  if (g.status === 'finished') label.textContent = 'Koniec gry';
+  else if (r && g.roundIndex >= 0) label.textContent = g.final ? `Finał · ×${r.multiplier}` : `Runda ${g.roundIndex + 1}${r.multiplier > 1 ? ` · ×${r.multiplier}` : ''}`;
+  else label.textContent = g.status === 'intro' ? 'Poznajmy się!' : 'Familiada Świąteczna';
+  label.classList.toggle('final', !!g.final && g.status !== 'finished');
+  setText('bank', r && g.status !== 'finished' ? r.bank : 0);
+  setText('phase', phaseText(v));
+
+  if (r) {
+    setText('category', categoryName(r.category));
+    setText('question-text', r.question);
+    renderBoard(prev?.round, r);
+  }
+
+  if (mode === 'splash') renderSplash(v);
+  if (mode === 'summary') renderSummary(v);
+  $('pause').hidden = !g.paused;
+
+  if (v.host && (!prev || prev.host?.id !== v.host.id || prev.host?.at !== v.host.at)) showLine(v.host);
+}
+
+const CATS = { swieta: 'Święta', rodzina: 'Rodzina', jedzenie: 'Jedzenie', szkola: 'Szkoła', zwierzeta: 'Zwierzęta', podroze: 'Podróże i przyroda', kultura: 'Kultura', sport: 'Sport i rozrywka' };
+const categoryName = (c) => CATS[c] || '';
+
+function teamName(v, id) { return v.teams.find((t) => t.id === id)?.name || ''; }
+
+function phaseText(v) {
+  const r = v.round;
+  if (!r || v.game.status === 'finished') return '';
+  if (r.phase === 'faceoff') return 'Pojedynek o przejęcie pytania';
+  if (r.phase === 'play') return `Odpowiada: ${teamName(v, r.controlling)}`;
+  if (r.phase === 'steal') return `Drużyna ${teamName(v, r.controlling === 'A' ? 'B' : 'A')} może przejąć pulę!`;
+  if (r.phase === 'done') return r.awardedTo ? `Drużyna ${teamName(v, r.awardedTo)} zdobywa ${r.awarded} pkt` : 'Runda zakończona';
+  return '';
+}
+
+function renderBoard(prevRound, r) {
+  const board = $('board');
+  const sameQuestion = prevRound && prevRound.question === r.question && board.children.length === r.answers.length;
+  if (!sameQuestion) {
+    board.replaceChildren(...r.answers.map((a) => {
+      const li = document.createElement('li');
+      li.className = 'slot';
+      li.innerHTML = `<div class="tile"><div class="face front"><span class="num">${a.n}</span><span class="dots"></span></div><div class="face back"><span class="num">${a.n}</span><span class="txt"></span><span class="pts"></span></div></div>`;
+      return li;
+    }));
+  }
+  r.answers.forEach((a, i) => {
+    const li = board.children[i];
+    const was = li.classList.contains('revealed');
+    if (a.revealed) {
+      li.querySelector('.txt').textContent = a.text;
+      li.querySelector('.pts').textContent = a.points;
+      li.classList.toggle('by-A', a.by === 'A');
+      li.classList.toggle('by-B', a.by === 'B');
+      li.classList.toggle('free', !!a.free);
+      if (!was) {
+        li.classList.add('revealed', 'just');
+        setTimeout(() => li.classList.remove('just'), 1800);
+      }
+    } else if (was) {
+      li.className = 'slot';
+    }
+  });
+}
+
+function renderSplash(v) {
+  const sub = $('splash-sub');
+  sub.textContent = v.game.status === 'intro' ? 'Poznajmy naszych zawodników!' : v.game.status === 'setup' ? 'Czekamy na prowadzącego…' : 'Za chwilę kolejne pytanie…';
+  const now = v.host?.player || null;
+  const teams = v.teams.map((t) => {
+    const names = v.players.filter((p) => p.team === t.id);
+    return `<div class="st" style="--tc: var(--team-${t.id.toLowerCase()})"><h3>${esc(t.name)}</h3>${names.map((p) => `<div class="${p.id === now ? 'now' : ''}">${esc(p.name)}</div>`).join('') || '<div class="muted">—</div>'}</div>`;
+  }).join('');
+  const el = $('splash-teams');
+  if (el.innerHTML !== teams) el.innerHTML = teams;
+}
+
+function renderSummary(v) {
+  const [A, B] = v.teams;
+  const w = v.game.winner;
+  $('summary-title').textContent = w ? `Wygrywa: ${teamName(v, w)}!` : 'Remis! Wszyscy wygrywają!';
+  $('summary-scores').innerHTML = [A, B].map((t) => `<div class="${w === t.id ? 'win' : ''}">${esc(t.name)}<b>${t.score}</b></div>`).join('');
+  const stats = v.stats || {};
+  const items = v.players
+    .map((p) => ({ p, s: stats[p.id] || { hits: 0, points: 0 } }))
+    .filter((x) => x.s.hits > 0)
+    .sort((a, b) => b.s.points - a.s.points)
+    .slice(0, 6)
+    .map((x, i) => `<li>${i === 0 ? '⭐ ' : ''}${esc(x.p.name)}: ${x.s.hits} traf. · ${x.s.points} pkt</li>`);
+  $('summary-stats').innerHTML = items.join('');
+}
+
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+
+// ——— Efekty ———
+function playEvents(events, v) {
+  const sfxOn = v.sfx !== false;
+  for (const ev of events) {
+    switch (ev.type) {
+      case 'hit': if (sfxOn) playSfx(ev.top ? 'top' : 'hit'); flash('gold'); break;
+      case 'strike': showX(ev.strikes); if (sfxOn) playSfx('miss'); flash('red'); break;
+      case 'faceoffMiss': case 'stealFail': showX(1); if (sfxOn) playSfx('miss'); flash('red'); break;
+      case 'stealChance': if (sfxOn) setTimeout(() => playSfx('steal'), 900); break;
+      case 'control': if (sfxOn) playSfx('switch'); break;
+      case 'roundStart': if (sfxOn) playSfx('round'); break;
+      case 'revealRest': case 'revealFree': if (sfxOn) playSfx('reveal'); break;
+      case 'roundEnd': if (ev.team && ev.points && sfxOn) setTimeout(() => playSfx('bells'), 600); break;
+      case 'gameEnd': if (sfxOn) playSfx('win'); confetti($('confetti')); break;
+      default: break;
+    }
+  }
+}
+
+function showX(n) {
+  const el = $('big-x');
+  el.innerHTML = Array.from({ length: Math.min(3, n) }, () => '<span>✕</span>').join('');
+  setTimeout(() => { el.innerHTML = ''; }, 1200);
+}
+function flash(color) {
+  const el = $('flash');
+  el.className = 'flash';
+  void el.offsetWidth;
+  el.className = 'flash ' + color;
+}
+
+// ——— Prowadzący ———
+function showLine(line) {
+  const t = $('host-text');
+  t.textContent = line.text;
+  t.classList.toggle('long', line.text.length > 160 && line.text.length <= 260);
+  t.classList.toggle('xlong', line.text.length > 260);
+  const b = $('host-bubble');
+  b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+}
+
+function setSpeaking(on) { $('host').classList.toggle('speaking', on); }
+
+function say(line, voice = {}, force = false) {
+  if (!line?.text) return;
+  if (!force && lastLine && lastLine.id === line.id && lastLine.at === line.at) return;
+  lastLine = line;
+  showLine(line);
+  if (muted || voice?.muted || !started) return;
+  speak(line.text, {
+    rate: voice?.rate ?? 1,
+    volume: voice?.volume ?? 1,
+    onStart: () => { setSpeaking(true); hub.send({ t: 'speech', state: 'start' }); },
+    onEnd: () => { setSpeaking(false); hub.send({ t: 'speech', state: 'end' }); },
+  });
+}
+
+if (view) render(null, view);

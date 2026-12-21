@@ -1,0 +1,912 @@
+// Panel prowadzącego: źródło prawdy o stanie gry. Każda zmiana jest zapisywana lokalnie
+// i wysyłana do ekranu TV jako pełny widok (spójność wyników na obu urządzeniach).
+import { reduce, createInitialState, tvView, currentPlayer, other, isFinalRound, sanitizePlayer, newId } from './core/engine.js';
+import { Host, HOST_NAME } from './core/host.js';
+import { matchAnswer } from './core/normalize.js';
+import { QuestionBank, CATEGORIES, loadOverrides, saveOverrides } from './core/questions.js';
+import { loadGame, saveGame, load, save, remove, KEYS, buildExport, parseImport, wipeAll } from './core/storage.js';
+import { Hub, PeerLink, deviceSettings, saveDeviceSettings, webrtcSupported } from './net/link.js';
+import { qrSvg, scanQr, extractCode } from './ui/qr.js';
+import { recognitionCtor, recognitionMode, installLocalRecognition, listenOnce } from './ui/audio.js';
+import { $, $$, esc, toast, guard, download } from './ui/dom.js';
+
+const UNDO_LIMIT = 25;
+
+let state = loadGame() || createInitialState();
+let undoStack = load(KEYS.undo) || [];
+let bank;
+let host;
+let lastEvents = [];
+let interview = load(KEYS.interview) || null;
+const hub = new Hub('admin');
+
+// ———————————————————— Start ————————————————————
+async function boot() {
+  try {
+    const [qRes, hRes] = await Promise.all([fetch('../data/questions.json'), fetch('../data/host-lines.json')]);
+    if (!qRes.ok || !hRes.ok) throw new Error('HTTP ' + qRes.status + '/' + hRes.status);
+    bank = new QuestionBank(await qRes.json(), loadOverrides());
+    host = new Host(await hRes.json());
+  } catch (e) {
+    $('#loading').textContent = 'Nie udało się wczytać danych gry (' + e.message + '). Odśwież stronę.';
+    return;
+  }
+  $('#loading').hidden = true;
+  bindUi();
+  renderAll();
+  handlePairHash();
+  showTab(sessionStorage.getItem('familiada.tab') || 'game');
+}
+
+// ———————————————————— Akcje i synchronizacja ————————————————————
+function persist() {
+  saveGame(state);
+  save(KEYS.undo, undoStack);
+}
+
+function broadcast(events = [], say = null) {
+  hub.send({ t: 'update', view: tvView(state), events, say });
+}
+
+/**
+ * Wykonuje akcję silnika, dobiera kwestię prowadzącego, zapisuje i wysyła na TV.
+ * @returns {boolean} czy stan się zmienił
+ */
+function dispatch(action, { undoable = true, speak = true } = {}) {
+  let res;
+  try {
+    res = reduce(state, { id: action.id || newId('a'), ...action });
+  } catch (e) {
+    toast(e.message, 'err');
+    return false;
+  }
+  if (res.ignored) return false;
+  if (undoable) {
+    undoStack.push(state);
+    if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+  }
+  state = res.state;
+  let line = null;
+  if (speak && res.events.length) {
+    lastEvents = res.events;
+    line = lineForEvents(res.events);
+    if (line) state = reduce(state, { type: 'HOST_LINE', line }).state;
+  }
+  persist();
+  broadcast(res.events, line);
+  renderAll();
+  return true;
+}
+
+function lineForEvents(events) {
+  for (const ev of events) {
+    const l = host.lineForEvent(ev, state);
+    if (l) return l;
+  }
+  return null;
+}
+
+function setHostLine(line, extra = {}) {
+  if (!line) return;
+  const l = { ...line, ...extra, at: Date.now() };
+  state = reduce(state, { type: 'HOST_LINE', line: l }).state;
+  persist();
+  broadcast([], l);
+  renderHost();
+}
+
+function undo() {
+  const prev = undoStack.pop();
+  if (!prev) { toast('Nie ma czego cofnąć'); return; }
+  const rev = state.rev + 1;
+  state = { ...prev, rev };
+  persist();
+  broadcast([], null);
+  renderAll();
+  toast('Cofnięto ostatnią operację');
+}
+
+// Inna karta z panelem w tej samej przeglądarce zmieniła stan
+addEventListener('storage', (e) => {
+  if (e.key === KEYS.game && e.newValue) {
+    const s = loadGame();
+    if (s && s.rev > state.rev) { state = s; undoStack = load(KEYS.undo) || []; renderAll(); }
+  }
+});
+
+// ———————————————————— Połączenie ————————————————————
+hub.on('message', (msg, link) => {
+  if (msg.t === 'hello' && msg.role === 'tv') {
+    link.send({ t: 'update', view: tvView(state), events: [], say: null });
+  }
+});
+hub.on('connected', (link) => {
+  link.send({ t: 'update', view: tvView(state), events: [], say: null });
+  renderConn();
+  if (link.kind === 'webrtc') { toast('Połączono z ekranem TV ✔', 'ok'); $('#dlg-pair').close(); }
+});
+hub.on('disconnected', (link) => {
+  renderConn();
+  if (link.kind === 'webrtc') toast('Utracono połączenie z TV. Stan gry jest bezpieczny — połącz ponownie (kod na TV).', 'err', 6000);
+});
+hub.on('status', renderConn);
+
+function renderConn() {
+  const s = hub.status();
+  const on = s.webrtc + s.local > 0;
+  $('#conn-dot').className = 'status-dot ' + (on ? 'on' : 'off');
+  $('#conn-text').textContent = s.webrtc ? 'TV połączony' : s.local ? 'TV w tym urządzeniu' : 'TV niepołączony';
+  const d = $('#conn-detail');
+  if (d) d.textContent = on ? 'Połączenie aktywne. Wyniki są synchronizowane na bieżąco.' : 'Brak połączenia. Gra działa dalej na telefonie, a po połączeniu TV dostanie aktualny stan.';
+}
+
+async function acceptOfferCode(code) {
+  if (!webrtcSupported()) { toast('Ta przeglądarka nie obsługuje WebRTC.', 'err'); return; }
+  const dlg = $('#dlg-pair');
+  if (!dlg.open) dlg.showModal();
+  $('#pair-busy').hidden = false;
+  $('#pair-answer').hidden = true;
+  $('#pair-status').textContent = '';
+  try {
+    const peer = new PeerLink();
+    const answer = await peer.acceptOffer(code);
+    hub.addPeer(peer);
+    $('#answer-qr').replaceChildren(qrSvg(answer, { ecc: 'M' }));
+    $('#answer-code').textContent = answer;
+    $('#pair-busy').hidden = true;
+    $('#pair-answer').hidden = false;
+    $('#pair-status').textContent = 'Czekam, aż TV odczyta kod…';
+    $('#pair-status').className = 'pair-status';
+    peer.on('open', () => { $('#pair-status').textContent = 'Połączono!'; $('#pair-status').className = 'pair-status ok'; });
+  } catch (e) {
+    $('#pair-busy').hidden = true;
+    $('#pair-status').textContent = e.message;
+    $('#pair-status').className = 'pair-status err';
+  }
+}
+
+function handlePairHash() {
+  const m = /[#&]p=([A-Za-z0-9_-]+)/.exec(location.hash);
+  if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search); // nie zostawiamy kodu w historii
+  acceptOfferCode(m[1]);
+}
+addEventListener('hashchange', handlePairHash);
+
+let scanner = null;
+function openScanner() {
+  const dlg = $('#dlg-scan');
+  dlg.showModal();
+  scanner = scanQr($('#scan-video'), { facingMode: 'environment', accept: (t) => /p=|^[A-Za-z0-9_-]{40,}$/.test(t.trim()) });
+  scanner.result
+    .then((text) => { dlg.close(); acceptOfferCode(extractCode(text)); })
+    .catch((e) => { if (e.message !== 'Przerwano.') $('#scan-hint').textContent = e.message; });
+}
+function closeScanner() { scanner?.stop(); scanner = null; $('#dlg-scan').close(); }
+
+function openLocalTv() {
+  window.open(new URL('../tv/', location.href).href, 'familiada-tv', 'popup,width=1280,height=720');
+  toast('Przeciągnij okno TV na ekran telewizora i włącz pełny ekran (F).');
+}
+
+// ———————————————————— Rozgrywka ————————————————————
+function startRound() {
+  const q = bank.pickNext(state.settings, state.game.usedQuestionIds);
+  if (!q) { toast('Brak pytań do wylosowania', 'err'); return; }
+  dispatch({ type: 'START_ROUND', question: q });
+  clearAnswerInput();
+}
+
+function nextAction() {
+  const g = state.game;
+  const r = state.round;
+  if (g.status === 'finished') return;
+  if (g.status === 'setup' || g.status === 'intro') return startRound();
+  if (r && r.phase === 'done') {
+    if (isFinalRound(state)) return dispatch({ type: 'END_GAME' });
+    return startRound();
+  }
+  if (r && r.phase !== 'done') {
+    if (!confirm('Zakończyć rundę teraz? Pula trafi do drużyny, która ma pytanie.')) return;
+    dispatch({ type: 'AWARD', team: r.controlling });
+  }
+}
+
+function reveal(index) {
+  const r = state.round;
+  if (!r || r.answers[index]?.revealed) return;
+  // W pojedynku punkty trafiają do puli, a prowadzący potem wskazuje drużynę, która gra.
+  dispatch({ type: 'REVEAL', index });
+  clearAnswerInput();
+}
+
+function strike() {
+  const r = state.round;
+  if (!r || r.phase === 'done') return;
+  dispatch({ type: 'STRIKE' });
+  clearAnswerInput();
+}
+
+function clearAnswerInput() {
+  $('#answer-input').value = '';
+  $('#suggest').innerHTML = '';
+  $$('.ans.suggested').forEach((el) => el.classList.remove('suggested'));
+}
+
+function checkAnswer() {
+  const text = $('#answer-input').value.trim();
+  const box = $('#suggest');
+  $$('.ans.suggested').forEach((el) => el.classList.remove('suggested'));
+  if (!text || !state.round) { box.innerHTML = ''; return; }
+  const r = state.round;
+  const sugg = matchAnswer(text, r.answers).filter((s) => !r.answers[s.index].revealed).slice(0, 3);
+  const already = matchAnswer(text, r.answers).filter((s) => r.answers[s.index].revealed && s.score >= 0.85);
+  const chips = sugg.map((s) => `<button class="chip ok" data-reveal="${s.index}" type="button">✔ ${esc(r.answers[s.index].text)} <small>${s.label}</small></button>`);
+  if (!sugg.length) chips.push(`<span class="chip none">${already.length ? 'Ta odpowiedź jest już odsłonięta' : 'Brak dopasowania – oceń sam'}</span>`);
+  chips.push('<button class="chip no" data-strike type="button">✕ Błąd</button>');
+  box.innerHTML = chips.join('');
+  sugg.forEach((s) => $(`.ans[data-i="${s.index}"]`)?.classList.add('suggested'));
+}
+
+// ———————————————————— Mikrofon ————————————————————
+let micMode = 'unsupported';
+let listening = null;
+
+async function initMic() {
+  micMode = await recognitionMode();
+  const dev = deviceSettings();
+  const status = {
+    unsupported: 'Ta przeglądarka nie obsługuje rozpoznawania mowy. Wpisuj odpowiedzi ręcznie.',
+    local: 'Dostępne rozpoznawanie mowy na urządzeniu (dźwięk nie opuszcza telefonu).',
+    'local-downloadable': 'Można pobrać polski model do rozpoznawania lokalnego. Bez niego przeglądarka wysyła dźwięk do usługi dostawcy (np. Google, Apple).',
+    cloud: 'Rozpoznawanie mowy w tej przeglądarce działa przez serwery dostawcy przeglądarki (np. Google lub Apple). Nagranie odpowiedzi trafia do tej usługi.',
+  }[micMode];
+  $('#mic-status').textContent = status;
+  $('#btn-mic-install').hidden = micMode !== 'local-downloadable';
+  const consent = dev.mic === 'cloud' || (dev.mic === 'local' && micMode === 'local');
+  $('#s-mic').checked = !!dev.mic && consent;
+  $('#s-mic').disabled = micMode === 'unsupported';
+  const show = micMode !== 'unsupported';
+  $('#btn-mic').hidden = !show;
+  $('#btn-talk-mic').hidden = !show;
+  $('#mic-info').textContent = show ? '' : 'Mikrofon niedostępny w tej przeglądarce – wpisz odpowiedź.';
+}
+
+function micAllowed() {
+  const dev = deviceSettings();
+  if (micMode === 'local') return dev.mic === 'local' || dev.mic === 'cloud';
+  return dev.mic === 'cloud';
+}
+
+async function askMicConsent() {
+  const text = micMode === 'local'
+    ? 'Rozpoznawanie mowy będzie działać lokalnie na tym telefonie. Przeglądarka poprosi o dostęp do mikrofonu.'
+    : 'Rozpoznawanie mowy w tej przeglądarce wysyła nagranie wypowiedzi do serwerów dostawcy przeglądarki (np. Google lub Apple), które zwracają tekst. Aplikacja sama niczego nie zapisuje ani nie wysyła. Czy chcesz włączyć mikrofon?';
+  $('#mic-consent-text').textContent = text;
+  const dlg = $('#dlg-mic');
+  dlg.showModal();
+  return new Promise((resolve) => {
+    dlg.addEventListener('close', () => {
+      const ok = dlg.returnValue === 'yes';
+      if (ok) saveDeviceSettings({ mic: micMode === 'local' ? 'local' : 'cloud' });
+      $('#s-mic').checked = ok;
+      resolve(ok);
+    }, { once: true });
+  });
+}
+
+async function toggleMic(input, button, onDone) {
+  if (listening) { listening.stop(); return; }
+  if (!recognitionCtor()) { toast('Mikrofon niedostępny – wpisz odpowiedź.', 'err'); return; }
+  if (!micAllowed() && !(await askMicConsent())) return;
+  button.classList.add('listening');
+  const before = input.value;
+  listening = listenOnce({ local: micMode === 'local', onInterim: (t) => { input.value = t; } });
+  try {
+    const text = await listening.result;
+    input.value = text || before;
+    if (text) onDone?.(text);
+  } catch (e) {
+    toast(e.message, 'err');
+  } finally {
+    button.classList.remove('listening');
+    listening = null;
+  }
+}
+
+// ———————————————————— Rozmowa ————————————————————
+function startInterview() {
+  if (!state.players.length) { toast('Najpierw dodaj uczestników w zakładce „Osoby”.', 'err'); showTab('people'); return; }
+  interview = { steps: host.interviewSteps(state), idx: 0, answered: {} };
+  save(KEYS.interview, interview);
+  if (state.game.status === 'setup') dispatch({ type: 'START_INTRO' }, { speak: false });
+  showStep();
+  showTab('talk');
+}
+
+function currentStep() { return interview?.steps[interview.idx] || null; }
+
+function showStep(reroll = false) {
+  const step = currentStep();
+  if (!step) return renderTalk();
+  const line = host.lineForStep(step, state);
+  if (line) setHostLine(line, { player: step.pid || null });
+  else if (!reroll && step.kind === 'ask' && step.optional) { /* brak pytania dodatkowego */ }
+  renderTalk();
+}
+
+function talkNext() {
+  if (!interview) return startInterview();
+  const step = currentStep();
+  if (step?.kind === 'start') {
+    interview = null;
+    remove(KEYS.interview);
+    showTab('game');
+    startRound();
+    return;
+  }
+  interview.idx = Math.min(interview.steps.length - 1, interview.idx + 1);
+  // pomiń pytania o dane, które w międzyczasie zostały uzupełnione
+  let s = currentStep();
+  while (s && s.kind === 'ask' && s.field !== 'followup') {
+    const p = state.players.find((x) => x.id === s.pid);
+    const val = p?.[s.field === 'hobbies' ? 'hobbies' : s.field];
+    if (!p || (val !== null && val !== '' && val !== undefined)) { interview.idx++; s = currentStep(); } else break;
+  }
+  save(KEYS.interview, interview);
+  showStep();
+}
+
+function talkBack() {
+  if (!interview || interview.idx === 0) return;
+  interview.idx -= 1;
+  save(KEYS.interview, interview);
+  showStep();
+}
+
+function parseAge(text) {
+  const m = /(\d{1,3})/.exec(text);
+  if (m) return Number(m[1]);
+  const words = { jeden: 1, dwa: 2, trzy: 3, cztery: 4, piec: 5, szesc: 6, siedem: 7, osiem: 8, dziewiec: 9, dziesiec: 10, jedenascie: 11, dwanascie: 12, trzynascie: 13, czternascie: 14, pietnascie: 15, szesnascie: 16, siedemnascie: 17, osiemnascie: 18, dziewietnascie: 19, dwadziescia: 20 };
+  const n = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
+  for (const [w, v] of Object.entries(words)) if (n.includes(w)) return v;
+  return null;
+}
+
+function saveTalkAnswer() {
+  const step = currentStep();
+  const text = $('#talk-input').value.trim();
+  if (!step || step.kind !== 'ask' || !text) { toast('Wpisz lub podyktuj odpowiedź.'); return; }
+  const p = state.players.find((x) => x.id === step.pid);
+  if (!p) return;
+  if (step.field === 'age') {
+    const age = parseAge(text);
+    if (!age) { toast('Nie rozpoznałem liczby – wpisz wiek cyframi.', 'err'); return; }
+    dispatch({ type: 'UPSERT_PLAYER', player: { ...p, age } }, { speak: false });
+  } else if (step.field === 'job' || step.field === 'hobbies') {
+    dispatch({ type: 'UPSERT_PLAYER', player: { ...p, [step.field]: text } }, { speak: false });
+  }
+  const updated = state.players.find((x) => x.id === step.pid);
+  const line = host.reactToAnswer(step.field, text, updated, state);
+  if (line) setHostLine(line, { player: step.pid });
+  interview.answered[interview.idx] = text;
+  save(KEYS.interview, interview);
+  $('#talk-input').value = '';
+  renderTalk();
+}
+
+// ———————————————————— Renderowanie ————————————————————
+function teamName(id) { return state.teams.find((t) => t.id === id)?.name || id; }
+
+function renderAll() {
+  renderScores();
+  renderGame();
+  renderHost();
+  renderTalk();
+  renderPeople();
+  renderSettings();
+  if (!$('#tab-questions').hidden) renderQuestions();
+}
+
+function renderScores() {
+  const r = state.round;
+  state.teams.forEach((t) => {
+    const k = t.id.toLowerCase();
+    $(`#${k}-name`).textContent = t.name;
+    $(`#${k}-score`).textContent = t.score;
+    const controls = r && r.controlling === t.id;
+    $(`#${k}-x`).textContent = controls && r.strikes ? '✕'.repeat(r.strikes) : '';
+    $(`#${k}-player`).textContent = r && r.phase !== 'done' ? (currentPlayer(state, t.id)?.name ? '🎤 ' + currentPlayer(state, t.id).name : '') : '';
+    const el = $(`.sc[data-team="${t.id}"]`);
+    el.classList.toggle('active', !!(r && r.phase === 'play' && controls));
+    el.classList.toggle('stealing', !!(r && r.phase === 'steal' && !controls));
+  });
+  const g = state.game;
+  $('#round-label').textContent = g.status === 'finished' ? 'Koniec' : g.roundIndex >= 0 ? (isFinalRound(state) ? 'FINAŁ' : `Runda ${g.roundIndex + 1}/${state.settings.rounds}`) + (r ? ` ×${r.multiplier}` : '') : 'Start';
+  $('#bank').textContent = r ? r.bank : 0;
+  $('#adj-a-name').textContent = state.teams[0].name;
+  $('#adj-b-name').textContent = state.teams[1].name;
+}
+
+function phaseText() {
+  const r = state.round;
+  const g = state.game;
+  if (g.status === 'finished') return g.winner ? `🏆 Wygrywa ${teamName(g.winner)}!` : 'Remis!';
+  if (g.paused) return '⏸ Pauza';
+  if (!r) return g.status === 'intro' ? 'Trwa rozmowa z uczestnikami' : '';
+  if (r.phase === 'faceoff') return 'Pojedynek – stuknij trafioną odpowiedź, potem wybierz drużynę';
+  if (r.phase === 'play') return `Gra: ${teamName(r.controlling)} · błędy ${r.strikes}/3`;
+  if (r.phase === 'steal') return `Przejęcie! ${teamName(other(r.controlling))} ma jedną szansę`;
+  if (r.phase === 'done') return r.awardedTo ? `${teamName(r.awardedTo)} +${r.awarded} pkt` : 'Runda bez punktów';
+  return '';
+}
+
+function renderGame() {
+  const g = state.game;
+  const r = state.round;
+  const live = !!r && (g.status === 'playing' || g.status === 'roundEnd' || g.status === 'finished');
+  $('#game-setup').hidden = live;
+  $('#game-live').hidden = !live;
+  $('#phase-line').textContent = phaseText();
+
+  if (!live) {
+    const n = state.players.length;
+    const a = state.players.filter((p) => p.team === 'A').length;
+    const b = state.players.filter((p) => p.team === 'B').length;
+    $('#setup-summary').textContent = n
+      ? `Uczestnicy: ${n} (${teamName('A')}: ${a}, ${teamName('B')}: ${b}). Rund: ${state.settings.rounds}.`
+      : 'Dodaj uczestników w zakładce „Osoby” – prowadzący pozna ich w rozmowie. Możesz też grać bez profili.';
+    $('#btn-go-interview').textContent = g.status === 'intro' && interview ? '🎙️ Wróć do rozmowy' : '🎙️ Zacznij od rozmowy z uczestnikami';
+  } else {
+    $('#q-cat').textContent = CATEGORIES[r.category] || '';
+    $('#q-id').textContent = r.qid;
+    $('#q-text').textContent = r.question;
+    $('#faceoff').hidden = r.phase !== 'faceoff';
+    $$('#faceoff [data-control]').forEach((b) => { b.textContent = `Gra: ${teamName(b.dataset.control)}`; });
+    $('#answers').innerHTML = r.answers.map((a, i) => `
+      <li><button class="ans ${a.revealed ? 'revealed' : ''}" data-i="${i}" type="button" ${a.revealed ? 'aria-disabled="true"' : ''}>
+        <span class="n">${a.revealed ? '✓' : i + 1}</span>
+        <span class="t">${esc(a.text)}${a.synonyms?.length ? `<span class="syn">${esc(a.synonyms.slice(0, 6).join(', '))}</span>` : ''}</span>
+        <span class="p">${a.points * r.multiplier}</span>
+      </button></li>`).join('');
+  }
+
+  // pasek akcji
+  const strikeBtn = $('#btn-strike');
+  strikeBtn.disabled = !r || r.phase === 'done' || g.status === 'finished';
+  strikeBtn.textContent = r?.phase === 'steal' ? '✕ Przejęcie nieudane' : '✕ Błąd';
+  $('#btn-undo').disabled = !undoStack.length;
+  const next = $('#btn-next');
+  next.disabled = g.status === 'finished';
+  if (g.status === 'finished') next.textContent = 'Koniec gry';
+  else if (!r) next.textContent = 'Runda 1 ▶';
+  else if (r.phase === 'done') next.textContent = isFinalRound(state) ? '🏆 Podsumowanie' : (isFinalRound(state, g.roundIndex + 1) ? 'Finał ▶' : 'Następne pytanie ▶');
+  else next.textContent = 'Koniec rundy';
+  $('#btn-pause').textContent = g.paused ? '▶ Wznów' : '⏸ Pauza';
+  $('#btn-replace').disabled = !r || r.phase === 'done' || r.answers.some((a) => a.revealed) || r.strikes > 0;
+}
+
+function renderHost() {
+  $('#host-line').textContent = state.host.line?.text || 'Kwestie prowadzącego pojawią się tutaj i na ekranie TV.';
+  $('#btn-mute').textContent = state.settings.voice.muted ? '🔇 Wyciszony' : '🔊 Głos';
+}
+
+function renderTalk() {
+  const step = currentStep();
+  $('#talk-progress').textContent = interview ? `krok ${interview.idx + 1}/${interview.steps.length}` : '';
+  $('#btn-talk-start').textContent = interview ? 'Zacznij rozmowę od początku' : '▶ Zacznij rozmowę';
+  $('#btn-talk-next').hidden = !interview;
+  $('#btn-talk-back').hidden = !interview;
+  $('#btn-talk-reroll').hidden = !interview;
+  $('#btn-talk-replay').hidden = !interview;
+  if (!interview || !step) {
+    $('#talk-who').textContent = '';
+    $('#talk-line').textContent = state.players.length ? `${HOST_NAME} czeka na sygnał.` : 'Dodaj uczestników w zakładce „Osoby”.';
+    $('#talk-answer').hidden = true;
+    return;
+  }
+  const p = step.pid ? state.players.find((x) => x.id === step.pid) : null;
+  const labels = { opening: 'Powitanie', rules: 'Zasady', greet: 'Powitanie osoby', ask: 'Pytanie', present: 'Przedstawienie', teams: 'Drużyny', start: 'Start gry' };
+  const fields = { age: 'wiek', job: 'zajęcie', hobbies: 'pasje', followup: 'pytanie dodatkowe' };
+  $('#talk-who').textContent = `${labels[step.kind]}${p ? ' · ' + p.name : ''}${step.field ? ' · ' + fields[step.field] : ''}`;
+  $('#talk-line').textContent = state.host.line?.text || '';
+  $('#talk-answer').hidden = step.kind !== 'ask';
+  $('#btn-talk-next').textContent = step.kind === 'start' ? 'Zaczynamy grę ▶' : step.kind === 'ask' && !interview.answered[interview.idx] ? 'Pomiń ▶' : 'Dalej ▶';
+}
+
+function playerDetails(p) {
+  const bits = [];
+  if (p.age) bits.push(`${p.age} l.`);
+  if (p.job) bits.push(p.job);
+  if (p.hobbies) bits.push(p.hobbies);
+  if (p.taboo) bits.push(`🚫 ${p.taboo}`);
+  return bits.length ? bits.join(' · ') : 'brak szczegółów – prowadzący zapyta';
+}
+
+function renderPeople() {
+  $('#team-a').value = state.teams[0].name;
+  $('#team-b').value = state.teams[1].name;
+  const block = (id, title, list) => `
+    <div class="team-block" style="--tc: ${id === 'A' ? 'var(--team-a)' : id === 'B' ? 'var(--team-b)' : 'var(--muted)'}">
+      <h3>${esc(title)} (${list.length})</h3>
+      ${list.map((p) => `
+        <div class="person card">
+          <div class="nm">${esc(p.name)}</div>
+          <div class="det">${esc(playerDetails(p))}</div>
+          <div class="acts">
+            <button class="btn small ${p.team === 'A' ? 'on' : ''}" data-assign="A" data-id="${p.id}" type="button" title="${esc(teamName('A'))}">A</button>
+            <button class="btn small ${p.team === 'B' ? 'on' : ''}" data-assign="B" data-id="${p.id}" type="button" title="${esc(teamName('B'))}">B</button>
+            <button class="btn small" data-edit="${p.id}" type="button" aria-label="Edytuj">✎</button>
+            <button class="btn small" data-del="${p.id}" type="button" aria-label="Usuń">🗑</button>
+          </div>
+        </div>`).join('') || '<div class="empty small">—</div>'}
+    </div>`;
+  const A = state.players.filter((p) => p.team === 'A');
+  const B = state.players.filter((p) => p.team === 'B');
+  const N = state.players.filter((p) => !p.team);
+  $('#people-list').innerHTML = state.players.length
+    ? block('A', teamName('A'), A) + block('B', teamName('B'), B) + (N.length ? block('', 'Bez drużyny', N) : '')
+    : '<div class="empty">Nikogo jeszcze nie ma. Dodaj uczestników – imię wystarczy.</div>';
+}
+
+function renderSettings() {
+  const s = state.settings;
+  $('#s-rounds').value = s.rounds;
+  $('#s-mult').value = s.multipliers.join(',');
+  $('#s-faceoff').checked = !!s.faceoff;
+  $('#s-sfx').checked = s.sfx !== false;
+  $('#s-muted').checked = !!s.voice.muted;
+  $('#s-rate').value = s.voice.rate;
+  $('#s-rate-val').textContent = Number(s.voice.rate).toFixed(2);
+  $('#s-vol').value = s.voice.volume ?? 1;
+  $('#s-stun').checked = deviceSettings().stun;
+}
+
+// ——— Pytania ———
+const selected = new Set();
+function renderQuestions() {
+  const src = $('#q-source');
+  const sets = bank.o.sets;
+  src.innerHTML = `<option value="random">Losowo z wybranych kategorii</option>${sets.map((s) => `<option value="set:${s.id}">Zestaw: ${esc(s.name)} (${s.ids.length})</option>`).join('')}`;
+  src.value = state.settings.questionSource || 'random';
+  if (src.value !== state.settings.questionSource) src.value = 'random';
+  const cats = state.settings.categories || [];
+  $('#q-cats').innerHTML = Object.entries(CATEGORIES).map(([k, v]) => `<label><input type="checkbox" data-cat="${k}" ${!cats.length || cats.includes(k) ? 'checked' : ''}> ${esc(v)}</label>`).join('');
+  $('#q-cats').hidden = src.value !== 'random';
+
+  const filter = $('#q-filter');
+  if (!filter.options.length) filter.innerHTML = `<option value="">Wszystkie</option>${Object.entries(CATEGORIES).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}<option value="custom">Własne</option>`;
+  const term = $('#q-search').value.trim().toLowerCase();
+  const fcat = filter.value;
+  const used = new Set(state.game.usedQuestionIds);
+  const list = bank.all().filter((q) => (!fcat || (fcat === 'custom' ? q.custom : q.category === fcat)) && (!term || q.question.toLowerCase().includes(term) || q.answers.some((a) => a.text.toLowerCase().includes(term))));
+  $('#q-count').textContent = `${list.length} pytań${used.size ? ` · w tej grze użyto: ${used.size}` : ''}`;
+  $('#q-list').innerHTML = list.slice(0, 400).map((q) => `
+    <li class="${used.has(q.id) ? 'used' : ''}">
+      <input type="checkbox" data-sel="${q.id}" ${selected.has(q.id) ? 'checked' : ''} aria-label="Zaznacz">
+      <div><div class="qc">${esc(CATEGORIES[q.category] || '')}${q.custom ? ' · własne' : bank.o.edited[q.id] ? ' · zmienione' : ''}</div><div class="qq">${esc(q.question)}</div></div>
+      <button class="btn small" data-qedit="${q.id}" type="button">✎</button>
+    </li>`).join('');
+  $('#q-sel-count').textContent = selected.size;
+  $('#sets').innerHTML = sets.length ? sets.map((s) => `<li><span class="grow">${esc(s.name)} <span class="muted small">(${s.ids.length})</span></span><button class="btn small" data-set-use="${s.id}" type="button">Graj tym</button><button class="btn small" data-set-del="${s.id}" type="button">🗑</button></li>`).join('') : '<li class="muted small">Zaznacz pytania na liście i zapisz je jako zestaw – zagrasz nimi po kolei.</li>';
+}
+
+function openQuestion(q) {
+  const f = $('#question-form');
+  $('#qf-cat').innerHTML = Object.entries(CATEGORIES).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  f.elements.id.value = q?.id || '';
+  f.elements.custom.value = q?.custom ? '1' : (q ? '' : '1');
+  f.elements.category.value = q?.category || 'swieta';
+  f.elements.question.value = q?.question || '';
+  const answers = q?.answers || [];
+  $('#qf-answers').innerHTML = Array.from({ length: 5 }, (_, i) => {
+    const a = answers[i] || {};
+    return `<div class="qf-row"><input type="text" name="text${i}" placeholder="Odpowiedź ${i + 1}" value="${esc(a.text || '')}" maxlength="40"><input type="number" name="pts${i}" min="1" max="100" placeholder="pkt" value="${a.points || ''}"><input type="text" name="syn${i}" placeholder="synonimy, po przecinku" value="${esc((a.synonyms || []).join(', '))}"></div>`;
+  }).join('');
+  $('#question-title').textContent = q ? 'Edytuj pytanie' : 'Nowe pytanie';
+  $('#qf-restore').hidden = !q || q.custom || !bank.o.edited[q.id];
+  $('#qf-delete').hidden = !q;
+  $('#dlg-question').showModal();
+}
+
+function saveQuestionForm(value) {
+  const f = $('#question-form');
+  const id = f.elements.id.value;
+  if (value === 'restore') { bank.restore(id); saveOverrides(bank.o); toast('Przywrócono oryginał'); renderQuestions(); return; }
+  if (value === 'delete') {
+    if (!confirm('Usunąć to pytanie z gry? (Wbudowane pytanie można przywrócić, importując konfigurację lub czyszcząc dane.)')) return;
+    bank.hide(id); saveOverrides(bank.o); toast('Usunięto pytanie'); renderQuestions(); return;
+  }
+  if (value !== 'save') return;
+  const q = {
+    id: id || null,
+    custom: f.elements.custom.value === '1',
+    category: f.elements.category.value,
+    question: f.elements.question.value,
+    answers: Array.from({ length: 5 }, (_, i) => ({ text: f.elements[`text${i}`].value, points: f.elements[`pts${i}`].value, synonyms: f.elements[`syn${i}`].value })),
+  };
+  try {
+    bank.upsert(q);
+    saveOverrides(bank.o);
+    toast('Zapisano pytanie', 'ok');
+    renderQuestions();
+  } catch (e) {
+    toast(e.message, 'err', 5000);
+    $('#dlg-question').showModal();
+  }
+}
+
+// ——— Osoby ———
+function openPlayer(p) {
+  const f = $('#player-form');
+  f.reset();
+  f.elements.id.value = p?.id || '';
+  ['name', 'age', 'job', 'hobbies', 'trivia', 'taboo'].forEach((k) => { f.elements[k].value = p?.[k] ?? ''; });
+  f.elements.team.value = p?.team || autoTeam();
+  f.elements.team.options[1].textContent = teamName('A');
+  f.elements.team.options[2].textContent = teamName('B');
+  $('#player-title').textContent = p ? 'Edytuj osobę' : 'Nowa osoba';
+  $('#dlg-player').showModal();
+}
+
+function autoTeam() {
+  const a = state.players.filter((p) => p.team === 'A').length;
+  const b = state.players.filter((p) => p.team === 'B').length;
+  return a <= b ? 'A' : 'B';
+}
+
+function quickAdd(text, assign) {
+  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+  let added = 0;
+  for (const l of lines) {
+    const [name, age, job, hobbies] = l.split(';').map((x) => x?.trim());
+    if (!name) continue;
+    dispatch({ type: 'UPSERT_PLAYER', player: sanitizePlayer({ name, age, job, hobbies, team: assign ? autoTeam() : null }) }, { speak: false, undoable: false });
+    added++;
+  }
+  toast(`Dodano osób: ${added}`, 'ok');
+}
+
+function shuffleTeams() {
+  const ids = state.players.map((p) => p.id).sort(() => Math.random() - 0.5);
+  ids.forEach((id, i) => {
+    const p = state.players.find((x) => x.id === id);
+    dispatch({ type: 'UPSERT_PLAYER', player: { ...p, team: i % 2 ? 'B' : 'A' } }, { speak: false, undoable: false });
+  });
+  toast('Wylosowano drużyny');
+}
+
+// ——— Zakładki ———
+function showTab(name) {
+  $$('.tab').forEach((t) => { t.hidden = t.dataset.tab !== name; });
+  $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.go === name));
+  document.body.className = 'admin tab-' + name;
+  sessionStorage.setItem('familiada.tab', name);
+  if (name === 'questions') renderQuestions();
+  scrollTo(0, 0);
+}
+
+// ———————————————————— Zdarzenia UI ————————————————————
+function bindUi() {
+  $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) showTab(b.dataset.go); });
+
+  // Gra
+  $('#btn-go-interview').addEventListener('click', () => (interview ? (showTab('talk'), showStep()) : startInterview()));
+  $('#btn-go-round').addEventListener('click', (e) => guard(e.currentTarget) && startRound());
+  $('#btn-next').addEventListener('click', (e) => guard(e.currentTarget, 800) && nextAction());
+  $('#btn-strike').addEventListener('click', (e) => guard(e.currentTarget, 900) && strike());
+  $('#btn-undo').addEventListener('click', (e) => guard(e.currentTarget, 400) && undo());
+  $('#answers').addEventListener('click', (e) => {
+    const b = e.target.closest('.ans');
+    if (!b || b.classList.contains('revealed') || !guard(b, 1000)) return;
+    reveal(Number(b.dataset.i));
+  });
+  $('#suggest').addEventListener('click', (e) => {
+    const ok = e.target.closest('[data-reveal]');
+    if (ok && guard(ok, 1000)) reveal(Number(ok.dataset.reveal));
+    const no = e.target.closest('[data-strike]');
+    if (no && guard(no, 900)) strike();
+  });
+  $('#answer-input').addEventListener('input', checkAnswer);
+  $('#answer-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); checkAnswer(); } });
+  $('#btn-mic').addEventListener('click', () => toggleMic($('#answer-input'), $('#btn-mic'), checkAnswer));
+  $('#faceoff').addEventListener('click', (e) => { const b = e.target.closest('[data-control]'); if (b && guard(b)) dispatch({ type: 'SET_CONTROL', team: b.dataset.control }); });
+  $$('.sc').forEach((b) => b.addEventListener('click', () => {
+    if (state.round?.phase === 'faceoff' && guard(b)) dispatch({ type: 'SET_CONTROL', team: b.dataset.team });
+  }));
+  $('#btn-switch').addEventListener('click', (e) => guard(e.currentTarget) && dispatch({ type: 'SWITCH_TEAM' }));
+  $('#btn-replace').addEventListener('click', (e) => {
+    if (!guard(e.currentTarget)) return;
+    const q = bank.pickNext(state.settings, state.game.usedQuestionIds);
+    if (q) dispatch({ type: 'REPLACE_QUESTION', question: q });
+  });
+  $('#btn-next-a').addEventListener('click', () => dispatch({ type: 'NEXT_PLAYER', team: 'A' }, { speak: false }));
+  $('#btn-next-b').addEventListener('click', () => dispatch({ type: 'NEXT_PLAYER', team: 'B' }, { speak: false }));
+  $('#btn-award-a').addEventListener('click', (e) => guard(e.currentTarget) && dispatch({ type: 'AWARD', team: 'A' }));
+  $('#btn-award-b').addEventListener('click', (e) => guard(e.currentTarget) && dispatch({ type: 'AWARD', team: 'B' }));
+  $('#btn-reveal-rest').addEventListener('click', (e) => guard(e.currentTarget) && dispatch({ type: 'REVEAL_REST' }));
+  $('#btn-pause').addEventListener('click', (e) => guard(e.currentTarget) && dispatch({ type: state.game.paused ? 'RESUME' : 'PAUSE' }));
+  $$('[data-adj]').forEach((b) => b.addEventListener('click', () => guard(b, 250) && dispatch({ type: 'ADJUST_SCORE', team: b.dataset.adj, delta: Number(b.dataset.d) }, { speak: false })));
+  $('#btn-end-game').addEventListener('click', () => { if (confirm('Zakończyć grę i pokazać podsumowanie?')) dispatch({ type: 'END_GAME' }); });
+  $('#btn-new-game').addEventListener('click', () => {
+    if (!confirm('Zacząć nową grę? Wyniki zostaną wyzerowane, uczestnicy zostają. Pytania z tej gry nie powtórzą się.')) return;
+    dispatch({ type: 'RESET_GAME', keepUsed: true }, { speak: false });
+    interview = null; remove(KEYS.interview);
+  });
+
+  // Prowadzący
+  $('#btn-replay').addEventListener('click', () => hub.send({ t: 'replay' }));
+  $('#btn-reroll').addEventListener('click', () => {
+    const line = lastEvents.length ? lineForEvents(lastEvents) : null;
+    if (line) setHostLine(line); else toast('Brak kwestii do zamiany');
+  });
+  $('#btn-mute').addEventListener('click', () => {
+    dispatch({ type: 'SET_SETTINGS', patch: { voice: { muted: !state.settings.voice.muted } } }, { speak: false, undoable: false });
+    if (state.settings.voice.muted) hub.send({ t: 'stopSpeech' });
+  });
+
+  // Rozmowa
+  $('#btn-talk-start').addEventListener('click', startInterview);
+  $('#btn-talk-next').addEventListener('click', (e) => guard(e.currentTarget, 500) && talkNext());
+  $('#btn-talk-back').addEventListener('click', talkBack);
+  $('#btn-talk-reroll').addEventListener('click', () => showStep(true));
+  $('#btn-talk-replay').addEventListener('click', () => hub.send({ t: 'replay' }));
+  $('#btn-talk-save').addEventListener('click', saveTalkAnswer);
+  $('#talk-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveTalkAnswer(); });
+  $('#btn-talk-mic').addEventListener('click', () => toggleMic($('#talk-input'), $('#btn-talk-mic')));
+  $('#btn-talk-skip').addEventListener('click', () => {
+    interview = null; remove(KEYS.interview);
+    showTab('game');
+    if (!state.round) startRound();
+  });
+
+  // Osoby
+  const setTeams = () => dispatch({ type: 'SET_TEAMS', names: [$('#team-a').value || 'Drużyna A', $('#team-b').value || 'Drużyna B'] }, { speak: false, undoable: false });
+  $('#team-a').addEventListener('change', setTeams);
+  $('#team-b').addEventListener('change', setTeams);
+  $('#btn-add-player').addEventListener('click', () => openPlayer(null));
+  $('#btn-quick-add').addEventListener('click', () => { $('#quick-text').value = ''; $('#dlg-quick').showModal(); });
+  $('#dlg-quick').addEventListener('close', () => { if ($('#dlg-quick').returnValue === 'ok') quickAdd($('#quick-text').value, $('#quick-assign').checked); });
+  $('#btn-shuffle').addEventListener('click', () => { if (state.players.length < 2) return toast('Za mało osób'); if (confirm('Wylosować skład drużyn od nowa?')) shuffleTeams(); });
+  $('#player-form').addEventListener('submit', (e) => {
+    if (e.submitter?.value !== 'save') return;
+    const f = e.target;
+    if (!f.elements.name.value.trim()) { e.preventDefault(); toast('Podaj imię lub pseudonim', 'err'); return; }
+    const data = Object.fromEntries(new FormData(f));
+    const player = sanitizePlayer({ ...data, id: data.id || undefined });
+    dispatch({ type: 'UPSERT_PLAYER', player }, { speak: false });
+    toast('Zapisano: ' + player.name, 'ok');
+  });
+  $('#people-list').addEventListener('click', (e) => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    const p = state.players.find((x) => x.id === (t.dataset.id || t.dataset.edit || t.dataset.del));
+    if (!p) return;
+    if (t.dataset.assign) dispatch({ type: 'UPSERT_PLAYER', player: { ...p, team: p.team === t.dataset.assign ? null : t.dataset.assign } }, { speak: false });
+    if (t.dataset.edit) openPlayer(p);
+    if (t.dataset.del && confirm(`Usunąć profil: ${p.name}?`)) dispatch({ type: 'REMOVE_PLAYER', id: p.id }, { speak: false });
+  });
+
+  // Pytania
+  $('#q-search').addEventListener('input', renderQuestions);
+  $('#q-filter').addEventListener('change', renderQuestions);
+  $('#q-source').addEventListener('change', (e) => dispatch({ type: 'SET_SETTINGS', patch: { questionSource: e.target.value } }, { speak: false, undoable: false }));
+  $('#q-cats').addEventListener('change', () => {
+    const cats = $$('#q-cats [data-cat]').filter((c) => c.checked).map((c) => c.dataset.cat);
+    if (!cats.length) { toast('Zostaw co najmniej jedną kategorię', 'err'); renderQuestions(); return; }
+    dispatch({ type: 'SET_SETTINGS', patch: { categories: cats.length === Object.keys(CATEGORIES).length ? [] : cats } }, { speak: false, undoable: false });
+  });
+  $('#q-list').addEventListener('change', (e) => {
+    const id = e.target.dataset.sel;
+    if (!id) return;
+    if (e.target.checked) selected.add(id); else selected.delete(id);
+    $('#q-sel-count').textContent = selected.size;
+  });
+  $('#q-list').addEventListener('click', (e) => { const b = e.target.closest('[data-qedit]'); if (b) openQuestion(bank.get(b.dataset.qedit)); });
+  $('#btn-q-new').addEventListener('click', () => openQuestion(null));
+  $('#dlg-question').addEventListener('close', () => saveQuestionForm($('#dlg-question').returnValue));
+  $('#btn-q-set').addEventListener('click', () => {
+    if (!selected.size) return toast('Zaznacz pytania na liście');
+    const name = prompt('Nazwa zestawu:', 'Nasz zestaw');
+    if (name === null) return;
+    const set = bank.saveSet(name, [...selected]);
+    saveOverrides(bank.o);
+    selected.clear();
+    toast(`Zapisano zestaw „${set.name}” (${set.ids.length})`, 'ok');
+    renderQuestions();
+  });
+  $('#sets').addEventListener('click', (e) => {
+    const use = e.target.closest('[data-set-use]');
+    const del = e.target.closest('[data-set-del]');
+    if (use) { dispatch({ type: 'SET_SETTINGS', patch: { questionSource: 'set:' + use.dataset.setUse } }, { speak: false, undoable: false }); toast('Gra użyje tego zestawu'); renderQuestions(); }
+    if (del && confirm('Usunąć zestaw? (Pytania zostają.)')) {
+      bank.deleteSet(del.dataset.setDel); saveOverrides(bank.o);
+      if (state.settings.questionSource === 'set:' + del.dataset.setDel) dispatch({ type: 'SET_SETTINGS', patch: { questionSource: 'random' } }, { speak: false, undoable: false });
+      renderQuestions();
+    }
+  });
+
+  // Ustawienia
+  const setS = (patch) => dispatch({ type: 'SET_SETTINGS', patch }, { speak: false, undoable: false });
+  $('#s-rounds').addEventListener('change', (e) => {
+    const n = Math.max(1, Math.min(12, Number.parseInt(e.target.value, 10) || 5));
+    setS({ rounds: Math.max(n, state.game.roundIndex + 1) });
+  });
+  $('#s-mult').addEventListener('change', (e) => {
+    const m = e.target.value.split(/[,; ]+/).map((x) => Number.parseInt(x, 10)).filter((x) => x > 0 && x < 10);
+    setS({ multipliers: m.length ? m : [1] });
+  });
+  $('#s-faceoff').addEventListener('change', (e) => setS({ faceoff: e.target.checked }));
+  $('#s-sfx').addEventListener('change', (e) => setS({ sfx: e.target.checked }));
+  $('#s-muted').addEventListener('change', (e) => { setS({ voice: { muted: e.target.checked } }); if (e.target.checked) hub.send({ t: 'stopSpeech' }); });
+  $('#s-rate').addEventListener('input', (e) => { $('#s-rate-val').textContent = Number(e.target.value).toFixed(2); });
+  $('#s-rate').addEventListener('change', (e) => setS({ voice: { rate: Number(e.target.value) } }));
+  $('#s-vol').addEventListener('change', (e) => setS({ voice: { volume: Number(e.target.value) } }));
+  $('#btn-test-sound').addEventListener('click', () => { if (!hub.send({ t: 'testSound' })) toast('TV nie jest połączony', 'err'); });
+  $('#s-mic').addEventListener('change', async (e) => {
+    if (e.target.checked) { e.target.checked = false; await askMicConsent(); } else saveDeviceSettings({ mic: null });
+  });
+  $('#btn-mic-install').addEventListener('click', async () => {
+    toast('Pobieram model mowy…');
+    const ok = await installLocalRecognition();
+    toast(ok ? 'Model pobrany' : 'Nie udało się pobrać modelu', ok ? 'ok' : 'err');
+    initMic();
+  });
+  $('#s-stun').addEventListener('change', (e) => saveDeviceSettings({ stun: e.target.checked }));
+  $('#btn-open-tv').addEventListener('click', openLocalTv);
+  $('#btn-scan-tv').addEventListener('click', openScanner);
+  $('#btn-export').addEventListener('click', () => {
+    const data = buildExport(state, bank.o);
+    download(`familiada-konfiguracja-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2));
+  });
+  $('#import-file').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const data = parseImport(await file.text());
+      if (!confirm(`Zaimportować ${data.players.length} osób${data.questions ? ' oraz pytania i zestawy' : ''}? Obecni uczestnicy zostaną zastąpieni.`)) return;
+      state.players.forEach((p) => dispatch({ type: 'REMOVE_PLAYER', id: p.id }, { speak: false, undoable: false }));
+      data.players.forEach((p) => dispatch({ type: 'UPSERT_PLAYER', player: sanitizePlayer(p) }, { speak: false, undoable: false }));
+      if (data.teams.length) dispatch({ type: 'SET_TEAMS', names: data.teams.map((t) => t.name) }, { speak: false, undoable: false });
+      if (data.settings) dispatch({ type: 'SET_SETTINGS', patch: data.settings }, { speak: false, undoable: false });
+      if (data.questions?.version === 1) { bank.o = { ...bank.o, ...data.questions }; saveOverrides(bank.o); }
+      toast('Zaimportowano konfigurację', 'ok');
+    } catch (err) { toast(err.message, 'err', 5000); }
+  });
+  $('#btn-reset-history').addEventListener('click', () => {
+    if (!confirm('Wyczyścić wyniki, historię rund i listę użytych pytań? Uczestnicy zostają.')) return;
+    dispatch({ type: 'RESET_GAME', keepUsed: false }, { speak: false });
+    undoStack = []; persist(); renderAll();
+    interview = null; remove(KEYS.interview);
+  });
+  $('#btn-wipe').addEventListener('click', () => {
+    if (!confirm('Usunąć WSZYSTKIE dane (profile, pytania własne, zestawy, stan gry) z tej przeglądarki?')) return;
+    wipeAll();
+    location.reload();
+  });
+
+  // Połączenie
+  $('#conn-btn').addEventListener('click', () => { renderConn(); $('#dlg-conn').showModal(); });
+  $('#btn-conn-close').addEventListener('click', () => $('#dlg-conn').close());
+  $('#btn-conn-scan').addEventListener('click', () => { $('#dlg-conn').close(); openScanner(); });
+  $('#btn-conn-local').addEventListener('click', () => { $('#dlg-conn').close(); openLocalTv(); });
+  $('#btn-conn-paste').addEventListener('click', () => {
+    const t = prompt('Wklej link lub kod z ekranu TV:');
+    if (t) { $('#dlg-conn').close(); acceptOfferCode(extractCode(t)); }
+  });
+  $('#btn-scan-close').addEventListener('click', closeScanner);
+  $('#dlg-scan').addEventListener('close', () => { scanner?.stop(); scanner = null; });
+  $('#btn-pair-close').addEventListener('click', () => $('#dlg-pair').close());
+  $('#btn-copy-answer').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('#answer-code').textContent); toast('Skopiowano kod'); } catch { toast('Zaznacz kod i skopiuj ręcznie', 'err'); }
+  });
+  $('#btn-share-answer').addEventListener('click', async () => {
+    const text = $('#answer-code').textContent;
+    if (navigator.share) { try { await navigator.share({ text }); } catch { /* anulowano */ } } else toast('Udostępnianie niedostępne – użyj „Kopiuj”.');
+  });
+
+  initMic();
+}
+
+boot();

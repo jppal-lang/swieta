@@ -1,0 +1,57 @@
+name: Testy i publikacja na GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalacja narzędzi testowych
+        run: npm ci
+      - name: Testy jednostkowe (punktacja, normalizacja, prowadzący, dane, kodek SDP)
+        run: npm test
+      - name: Build produkcyjny (walidacja danych, ścieżek i sekretów)
+        run: npm run build
+      - name: Testy end-to-end w Chrome
+        run: |
+          npm run serve > serve.log 2>&1 &
+          sleep 2
+          CHROME_PATH=$(which google-chrome || which chromium) npm run e2e
+      - name: Zrzuty ekranu z testów
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: tests/e2e/out/
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: dist
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

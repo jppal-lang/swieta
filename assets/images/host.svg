@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160" role="img" aria-label="Gwidon Gwiazdor">
+  <defs>
+    <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#ffe7a3"/><stop offset=".55" stop-color="#e2b34a"/><stop offset="1" stop-color="#a8741f"/>
+    </linearGradient>
+    <radialGradient id="h" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#3a4d7a"/><stop offset="1" stop-color="#111a33"/>
+    </radialGradient>
+  </defs>
+  <!-- gwiazda nad głową -->
+  <path d="M60 2l5.6 11.4 12.6 1.8-9.1 8.9 2.1 12.5L60 30.7l-11.2 5.9 2.1-12.5-9.1-8.9 12.6-1.8z" fill="url(#g)"/>
+  <!-- głowa-mikrofon -->
+  <circle cx="60" cy="62" r="27" fill="url(#h)" stroke="url(#g)" stroke-width="4"/>
+  <g stroke="#8fa3d6" stroke-opacity=".35" stroke-width="1.5">
+    <path d="M38 55h44M36 63h48M38 71h44M60 36v52M49 38v48M71 38v48"/>
+  </g>
+  <!-- oczy i uśmiech -->
+  <circle cx="51" cy="60" r="3.6" fill="#fff"/><circle cx="69" cy="60" r="3.6" fill="#fff"/>
+  <circle cx="52" cy="61" r="1.6" fill="#111a33"/><circle cx="70" cy="61" r="1.6" fill="#111a33"/>
+  <path class="mouth" d="M50 71q10 9 20 0" fill="none" stroke="#ffd36b" stroke-width="3" stroke-linecap="round"/>
+  <!-- trzon mikrofonu -->
+  <rect x="53" y="89" width="14" height="34" rx="5" fill="url(#g)"/>
+  <rect x="49" y="96" width="22" height="5" rx="2.5" fill="#a8741f"/>
+  <!-- muszka -->
+  <path d="M60 128l-18-9v18zM60 128l18-9v18z" fill="#c0392b"/>
+  <circle cx="60" cy="128" r="4.5" fill="#e74c3c"/>
+  <rect x="40" y="140" width="40" height="8" rx="4" fill="url(#g)"/>
+</svg>

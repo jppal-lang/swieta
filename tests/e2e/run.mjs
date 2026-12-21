@@ -1,0 +1,405 @@
+// Testy end-to-end w prawdziwej przeglądarce (Chrome/Chromium przez playwright-core).
+// Uruchom: npm run build && npm run serve (w drugim terminalu) && npm run e2e
+// Zmienne: BASE_URL (domyślnie http://localhost:8080/swieta/), CHROME_PATH.
+import { chromium } from 'playwright-core';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const BASE = process.env.BASE_URL || 'http://localhost:8080/swieta/';
+const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'out');
+fs.mkdirSync(OUT, { recursive: true });
+const CHROME = process.env.CHROME_PATH || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
+
+const results = [];
+let current = '';
+function ok(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+async function step(name, fn) {
+  current = name;
+  const t = Date.now();
+  try {
+    await fn();
+    results.push({ name, pass: true, ms: Date.now() - t });
+    console.log(`✔ ${name} (${Date.now() - t} ms)`);
+  } catch (e) {
+    results.push({ name, pass: false, error: e.message });
+    console.log(`✘ ${name}\n   ${e.message}`);
+  }
+}
+
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
+const consoleErrors = [];
+function watch(page, label) {
+  page.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    // Podgląd surowego JSON-a w karcie przeglądarki prosi o /favicon.ico w katalogu głównym domeny (poza aplikacją).
+    if (label === 'paths' && /Failed to load resource/.test(m.text()) && /favicon/.test(m.location()?.url || 'favicon')) return;
+    consoleErrors.push(`[${label}] ${m.text()} ${m.location()?.url || ''}`);
+  });
+  page.on('pageerror', (e) => consoleErrors.push(`[${label}] pageerror: ${e.message}`));
+  page.on('requestfailed', (r) => { if (!r.url().includes('stun')) consoleErrors.push(`[${label}] request failed: ${r.url()}`); });
+  page.on('response', (r) => { if (r.status() >= 400) consoleErrors.push(`[${label}] HTTP ${r.status()}: ${r.url()}`); });
+  page.on('dialog', (d) => d.accept(d.type() === 'prompt' ? (page._promptAnswer || '') : undefined));
+}
+
+async function newPage(ctx, label, viewport) {
+  const p = await ctx.newPage();
+  if (viewport) await p.setViewportSize(viewport);
+  watch(p, label);
+  return p;
+}
+
+const PHONE = { width: 390, height: 844 };
+const TV = { width: 1920, height: 1080 };
+
+// ———————————————————————————————————————————
+await step('Ścieżki pod /swieta/ zwracają 200', async () => {
+  const ctx = await browser.newContext();
+  const p = await newPage(ctx, 'paths');
+  for (const u of ['', 'tv/', 'admin/', 'data/questions.json', 'data/host-lines.json', 'assets/vendor/jsQR.js', 'assets/images/host.svg']) {
+    const r = await p.goto(BASE + u);
+    ok(r.status() === 200, `${u}: HTTP ${r.status()}`);
+  }
+  const r = await p.goto(BASE.replace(/swieta\/$/, 'swieta'));
+  ok(r.url().endsWith('/swieta/'), 'przekierowanie /swieta -> /swieta/');
+  await ctx.close();
+});
+
+const adminCtx = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true, permissions: [] });
+const tvCtx = await browser.newContext({ viewport: TV });
+const admin = await newPage(adminCtx, 'admin', PHONE);
+const tv = await newPage(tvCtx, 'tv', TV);
+
+await step('Strona startowa: nawigacja i zasady', async () => {
+  const p = await newPage(adminCtx, 'home', PHONE);
+  await p.goto(BASE);
+  ok(await p.isVisible('text=Rozpocznij grę'), 'przycisk Rozpocznij grę');
+  ok(await p.isVisible('text=Ekran TV'), 'link Ekran TV');
+  await p.click('#btn-rules');
+  ok(await p.isVisible('#dlg-rules >> text=Po trzech błędach'), 'zasady w oknie');
+  await p.screenshot({ path: path.join(OUT, 'home-phone.png'), fullPage: true });
+  await p.close();
+});
+
+await step('Profile: dodawanie, szybkie dodawanie, edycja, usuwanie, drużyny', async () => {
+  await admin.goto(BASE + 'admin/');
+  await admin.waitForSelector('#loading', { state: 'hidden' });
+  await admin.click('[data-go="people"]');
+  await admin.fill('#team-a', 'Bombki');
+  await admin.fill('#team-b', 'Renifery');
+  await admin.press('#team-b', 'Tab');
+  await admin.click('#btn-add-player');
+  await admin.fill('#player-form [name=name]', 'Ania');
+  await admin.click('#player-form button[value=save]');
+  await admin.click('#btn-quick-add');
+  await admin.fill('#quick-text', 'Tomek; 41; kierowca; wędkarstwo\nZosia; 9\nKuba; 15; uczeń; gry komputerowe\nUsunięty');
+  await admin.click('#dlg-quick button[value=ok]');
+  await admin.waitForTimeout(200);
+  let names = await admin.$$eval('.person .nm', (els) => els.map((e) => e.textContent));
+  ok(names.length === 5, 'liczba osób: ' + names.length);
+  // usuń
+  const delId = await admin.$eval('.person:has-text("Usunięty") [data-del]', (b) => b.dataset.del);
+  await admin.click(`[data-del="${delId}"]`);
+  names = await admin.$$eval('.person .nm', (els) => els.map((e) => e.textContent));
+  ok(!names.includes('Usunięty'), 'usunięcie profilu');
+  // edycja: dopisz tabu Kubie
+  const kubaId = await admin.$eval('.person:has-text("Kuba") [data-edit]', (b) => b.dataset.edit);
+  await admin.click(`[data-edit="${kubaId}"]`);
+  await admin.fill('#player-form [name=taboo]', 'szkoła');
+  await admin.click('#player-form button[value=save]');
+  ok(await admin.isVisible('.person:has-text("Kuba") >> text=🚫 szkoła'), 'edycja: tabu zapisane');
+  const st = await admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
+  ok(st.players.every((p) => p.team === 'A' || p.team === 'B'), 'wszyscy przypisani do drużyn');
+  ok(st.teams[0].name === 'Bombki' && st.teams[1].name === 'Renifery', 'nazwy drużyn');
+  await admin.screenshot({ path: path.join(OUT, 'admin-people.png'), fullPage: true });
+});
+
+let offerUrl;
+await step('Parowanie TV–telefon przez kody WebRTC (QR + kod odpowiedzi)', async () => {
+  await tv.goto(BASE + 'tv/');
+  await tv.click('#btn-start');
+  await tv.waitForSelector('#offer-qr svg', { timeout: 10000 });
+  offerUrl = await tv.textContent('#offer-code');
+  ok(offerUrl.startsWith(BASE + 'admin/#p='), 'link w QR wskazuje panel pod /swieta/: ' + offerUrl);
+  // QR rzeczywiście zawiera ten link (dekodowanie jsQR z wyrenderowanego SVG)
+  const decoded = await tv.evaluate(async () => {
+    const svg = document.querySelector('#offer-qr svg');
+    const img = new Image();
+    img.src = 'data:image/svg+xml;base64,' + btoa(new XMLSerializer().serializeToString(svg));
+    await img.decode();
+    const c = document.createElement('canvas'); c.width = c.height = 600;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, 600, 600);
+    await new Promise((r) => { const s = document.createElement('script'); s.src = '../assets/vendor/jsQR.js'; s.onload = r; document.head.appendChild(s); });
+    const d = g.getImageData(0, 0, 600, 600);
+    return { text: window.jsQR(d.data, 600, 600)?.data, version: svg.dataset.version };
+  });
+  ok(decoded.text === offerUrl, 'QR odczytany przez jsQR = link');
+  console.log(`   długość linku w QR: ${offerUrl.length} znaków, wersja QR: ${decoded.version}`);
+  await tv.screenshot({ path: path.join(OUT, 'tv-pairing.png') });
+
+  await admin.goto(offerUrl);
+  await admin.waitForSelector('#answer-qr svg', { timeout: 10000 });
+  ok(!admin.url().includes('#p='), 'kod usunięty z paska adresu po odczycie');
+  const answer = await admin.textContent('#answer-code');
+  console.log(`   długość kodu odpowiedzi: ${answer.length} znaków`);
+  await admin.screenshot({ path: path.join(OUT, 'admin-answer-qr.png') });
+  await tv.fill('#answer-input', answer);
+  await tv.click('#btn-answer');
+  await tv.waitForSelector('#pair-overlay', { state: 'hidden', timeout: 15000 });
+  await admin.waitForSelector('text=TV połączony', { timeout: 10000 });
+  ok(await tv.textContent('#conn-text') === 'Telefon połączony', 'TV pokazuje połączenie');
+});
+
+await step('Rozmowa prowadzącego: powitanie, pytania o brakujące dane, przedstawienie, drużyny', async () => {
+  await admin.click('[data-go="talk"]');
+  await admin.click('#btn-talk-start');
+  const opening = await admin.textContent('#talk-line');
+  ok(opening.length > 40, 'powitanie');
+  await tv.waitForFunction((t) => document.getElementById('host-text').textContent === t, opening, { timeout: 5000 });
+  const seen = [];
+  for (let i = 0; i < 40; i++) {
+    const who = await admin.textContent('#talk-who');
+    seen.push(who);
+    if (who.startsWith('Pytanie · Ania · zajęcie')) {
+      await admin.fill('#talk-input', 'nauczycielka');
+      await admin.click('#btn-talk-save');
+      const line = await admin.textContent('#talk-line');
+      ok(line.length > 20 && !/[{}]/.test(line), 'riposta do zawodu: ' + line);
+      console.log('   riposta: ' + line);
+    } else if (who.startsWith('Pytanie · Ania · wiek')) {
+      await admin.fill('#talk-input', 'mam 34 lata');
+      await admin.click('#btn-talk-save');
+    } else if (who.startsWith('Pytanie · Zosia · zajęcie')) {
+      await admin.fill('#talk-input', 'chodzę do szkoły');
+      await admin.click('#btn-talk-save');
+    }
+    if (who.startsWith('Start gry')) break;
+    await admin.click('#btn-talk-next');
+    await admin.waitForTimeout(560);
+  }
+  ok(!seen.some((w) => w.includes('Tomek · wiek') || w.includes('Tomek · zajęcie')), 'nie pyta o dane, które są w profilu');
+  ok(seen.some((w) => w.includes('Tomek · pytanie dodatkowe')), 'pełny profil -> jedno pytanie dodatkowe');
+  ok(seen.some((w) => w.startsWith('Drużyny')), 'przedstawienie drużyn');
+  const st = await admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
+  const ania = st.players.find((p) => p.name === 'Ania');
+  ok(ania.job === 'nauczycielka' && ania.age === 34, 'odpowiedzi zapisane w profilu');
+  const teams = seen.find((w) => w.startsWith('Drużyny'));
+  ok(teams, 'krok drużyn');
+  await tv.screenshot({ path: path.join(OUT, 'tv-intro.png') });
+  await admin.click('#btn-talk-next'); // Zaczynamy grę
+  await admin.waitForSelector('#game-live', { state: 'visible' });
+});
+
+let firstQuestion;
+await step('Runda: pojedynek, trafienia, błędy, przejęcie, synchronizacja z TV', async () => {
+  firstQuestion = await admin.textContent('#q-text');
+  await tv.waitForFunction((q) => document.getElementById('question-text').textContent === q, firstQuestion);
+  // TV nie zna treści zakrytych odpowiedzi
+  const hidden = await admin.$$eval('.ans .t', (els) => els.map((e) => e.childNodes[0].textContent.trim()));
+  const tvHtml = await tv.content();
+  ok(hidden.every((h) => !tvHtml.includes(`>${h}<`)), 'zakryte odpowiedzi nie trafiają na TV');
+
+  // podpowiedź dopasowania z pola tekstowego
+  await admin.fill('#answer-input', hidden[0].toUpperCase() + '!!');
+  await admin.waitForSelector('#suggest .chip.ok');
+  await admin.click('#suggest .chip.ok');
+  await tv.waitForFunction(() => document.querySelectorAll('.slot.revealed').length === 1);
+  await admin.click('#faceoff [data-control="A"]');
+  // podwójne kliknięcie w tę samą odpowiedź nie dubluje punktów
+  await admin.dblclick('.ans[data-i="1"]');
+  await admin.waitForTimeout(200);
+  let st = await admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
+  const pts = st.round.answers;
+  ok(st.round.bank === (pts[0].points + pts[1].points) * st.round.multiplier, 'pula bez podwójnego naliczenia: ' + st.round.bank);
+  // trzy błędy
+  for (let i = 0; i < 3; i++) { await admin.click('#btn-strike'); await admin.waitForTimeout(950); }
+  st = await admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
+  ok(st.round.phase === 'steal' && st.round.strikes === 3, 'faza przejęcia po 3 błędach');
+  await tv.waitForFunction(() => document.querySelectorAll('#teamA-strikes i.on').length === 3);
+  ok(await tv.isVisible('.team[data-team="B"].stealing'), 'TV pokazuje przejęcie');
+  await tv.screenshot({ path: path.join(OUT, 'tv-steal.png') });
+  // przejęcie udane
+  await admin.click('.ans[data-i="2"]');
+  await admin.waitForTimeout(300);
+  st = await admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
+  ok(st.round.phase === 'done' && st.round.awardedTo === 'B', 'pula przejęta przez B');
+  const scoreB = st.teams[1].score;
+  ok(scoreB === st.round.bank, 'wynik B = pula');
+  await tv.waitForFunction((s) => document.getElementById('teamB-score').textContent === String(s), scoreB);
+  await admin.screenshot({ path: path.join(OUT, 'admin-game.png'), fullPage: true });
+  await tv.screenshot({ path: path.join(OUT, 'tv-board.png') });
+});
+
+await step('Cofnięcie ostatniej operacji (spójne na TV)', async () => {
+  const before = await admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
+  await admin.click('#btn-undo');
+  await admin.waitForTimeout(300);
+  const after = await admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
+  ok(after.round.phase === 'steal' && after.teams[1].score === 0, 'cofnięto przejęcie');
+  ok(after.rev > before.rev, 'rewizja rośnie po cofnięciu');
+  await tv.waitForFunction(() => document.getElementById('teamB-score').textContent === '0');
+  ok(await tv.$$eval('.slot.revealed', (e) => e.length) === 2, 'TV cofnął odsłonięcie');
+  // nieudane przejęcie
+  await admin.click('#btn-strike');
+  await admin.waitForTimeout(300);
+  const st = await admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
+  ok(st.round.awardedTo === 'A' && st.teams[0].score === st.round.bank, 'nieudane przejęcie: pula dla A');
+});
+
+await step('Odświeżenie telefonu i TV odtwarza stan', async () => {
+  const st = await admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
+  await admin.reload();
+  await admin.waitForSelector('#loading', { state: 'hidden' });
+  ok(await admin.textContent('#a-score') === String(st.teams[0].score), 'telefon: wynik po odświeżeniu');
+  ok(await admin.textContent('#q-text') === firstQuestion, 'telefon: pytanie po odświeżeniu');
+  await tv.reload();
+  ok(await tv.textContent('#teamA-score') === String(st.teams[0].score), 'TV: wynik z lokalnej kopii po odświeżeniu');
+  ok(await tv.isVisible('#start-overlay'), 'TV prosi o kliknięcie (dźwięk)');
+});
+
+await step('Utrata połączenia i ponowne parowanie (nowy kod)', async () => {
+  // po odświeżeniu obu stron połączenie WebRTC zostało zerwane
+  await tv.click('#btn-start');
+  await tv.waitForSelector('#offer-qr svg', { timeout: 10000 });
+  const url2 = await tv.textContent('#offer-code');
+  ok(url2 !== offerUrl, 'nowy kod parowania');
+  await admin.waitForSelector('text=TV niepołączony', { timeout: 12000 });
+  // stary kod odpowiedzi nie zadziała: najpierw sprawdzamy komunikat o nieaktualnym kodzie
+  await admin.goto(offerUrl);
+  await admin.waitForSelector('#answer-code:not(:empty)', { state: 'attached', timeout: 10000 });
+  const stale = await admin.textContent('#answer-code');
+  await tv.fill('#answer-input', stale);
+  await tv.click('#btn-answer');
+  await tv.waitForSelector('#pair-status.err');
+  ok(/starszego QR/.test(await tv.textContent('#pair-status')), 'odrzucony kod do starego QR');
+  await admin.goto(url2);
+  await admin.waitForSelector('#answer-code:not(:empty)', { state: 'attached', timeout: 10000 });
+  await tv.fill('#answer-input', await admin.textContent('#answer-code'));
+  await tv.click('#btn-answer');
+  await tv.waitForSelector('#pair-overlay', { state: 'hidden', timeout: 15000 });
+  const st = await admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
+  await tv.waitForFunction((s) => document.getElementById('teamA-score').textContent === String(s), st.teams[0].score);
+  // zerwanie: zamknięcie panelu
+  await admin.goto('about:blank');
+  await tv.waitForSelector('#pair-overlay:not([hidden])', { timeout: 15000 });
+  ok(/Brak połączenia/.test(await tv.textContent('#conn-text')), 'TV wykrył zerwanie i pokazał nowy kod');
+  await admin.goto(BASE + 'admin/');
+  await admin.waitForSelector('#loading', { state: 'hidden' });
+  const url3 = await tv.textContent('#offer-code');
+  await admin.goto(url3);
+  await admin.waitForSelector('#answer-code:not(:empty)', { state: 'attached', timeout: 10000 });
+  await tv.fill('#answer-input', await admin.textContent('#answer-code'));
+  await tv.click('#btn-answer');
+  await tv.waitForSelector('#pair-overlay', { state: 'hidden', timeout: 15000 });
+});
+
+await step('Kolejne rundy, mnożniki, finał i podsumowanie', async () => {
+  await admin.click('#btn-dlg-close', { timeout: 300 }).catch(() => {});
+  await admin.evaluate(() => document.getElementById('dlg-pair').close());
+  let st = await admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
+  const rounds = st.settings.rounds;
+  const usedQ = new Set([st.round.qid]);
+  for (let r = st.game.roundIndex + 1; r < rounds; r++) {
+    await admin.click('#btn-next');
+    await admin.waitForTimeout(900);
+    st = await admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
+    ok(st.game.roundIndex === r, 'runda ' + (r + 1));
+    ok(!usedQ.has(st.round.qid), 'pytanie się nie powtarza');
+    usedQ.add(st.round.qid);
+    ok(st.round.multiplier === st.settings.multipliers[r], 'mnożnik rundy');
+    await admin.click('#faceoff [data-control="B"]');
+    await admin.click('.ans[data-i="0"]');
+    await admin.waitForTimeout(1050);
+    await admin.click('#btn-next'); // koniec rundy (confirm -> accept)
+    await admin.waitForTimeout(900);
+  }
+  ok(await tv.isVisible('#round-label.final'), 'TV: plansza finałowa');
+  await admin.click('#btn-next'); // podsumowanie
+  await admin.waitForTimeout(600);
+  st = await admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
+  ok(st.game.status === 'finished', 'gra zakończona');
+  await tv.waitForSelector('#summary:visible', { timeout: 5000 }).catch(() => {});
+  ok(await tv.isVisible('#summary-title'), 'TV: podsumowanie');
+  const title = await tv.textContent('#summary-title');
+  ok(title.includes(st.game.winner === 'A' ? 'Bombki' : 'Renifery') || /Remis/.test(title), 'zwycięzca: ' + title);
+  await tv.waitForTimeout(800);
+  await tv.screenshot({ path: path.join(OUT, 'tv-summary.png') });
+  const host = await tv.textContent('#host-text');
+  ok(host.length > 20, 'kwestia prowadzącego na końcu: ' + host);
+});
+
+await step('Tryb jednego urządzenia: panel i TV w jednej przeglądarce (bez WebRTC)', async () => {
+  const ctx = await browser.newContext();
+  const a = await newPage(ctx, 'local-admin', PHONE);
+  const t = await newPage(ctx, 'local-tv', { width: 1280, height: 720 });
+  await t.addInitScript(() => { delete window.RTCPeerConnection; });
+  await a.goto(BASE + 'admin/');
+  await a.waitForSelector('#loading', { state: 'hidden' });
+  await t.goto(BASE + 'tv/');
+  await t.click('#btn-start');
+  await a.waitForSelector('text=TV w tym urządzeniu', { timeout: 8000 });
+  await t.waitForFunction(() => /tym urządzeniu/.test(document.getElementById('conn-text').textContent), null, { timeout: 8000 });
+  await a.click('#btn-go-round');
+  const q = await a.textContent('#q-text');
+  await t.waitForFunction((x) => document.getElementById('question-text').textContent === x, q, { timeout: 5000 });
+  await ctx.close();
+});
+
+await step('Bez mikrofonu i bez syntezy mowy gra działa (pole ręczne, tekst prowadzącego)', async () => {
+  const ctx = await browser.newContext();
+  await ctx.addInitScript(() => {
+    delete window.SpeechRecognition; delete window.webkitSpeechRecognition;
+    Object.defineProperty(window, 'speechSynthesis', { value: undefined });
+  });
+  const a = await newPage(ctx, 'nomic-admin', PHONE);
+  const t = await newPage(ctx, 'nomic-tv', { width: 1280, height: 720 });
+  await a.goto(BASE + 'admin/');
+  await a.waitForSelector('#loading', { state: 'hidden' });
+  ok(await a.isHidden('#btn-mic'), 'przycisk mikrofonu ukryty');
+  ok(/wpisz/i.test(await a.textContent('#mic-info')), 'informacja o ręcznym wpisywaniu');
+  await t.goto(BASE + 'tv/');
+  ok(/tekst/i.test(await t.textContent('#tts-info')), 'TV: informacja, że kwestie będą tekstem');
+  await t.click('#btn-start');
+  await a.waitForSelector('text=TV w tym urządzeniu', { timeout: 8000 });
+  await a.click('#btn-go-round');
+  await t.waitForFunction(() => document.getElementById('host-text').textContent.length > 10);
+  await a.click('#faceoff [data-control="A"]');
+  await a.click('.ans[data-i="0"]');
+  await t.waitForFunction(() => document.querySelectorAll('.slot.revealed').length === 1);
+  await ctx.close();
+});
+
+await step('Panel w układzie telefonu: brak poziomego przewijania, duże przyciski', async () => {
+  const p = await newPage(adminCtx, 'layout', PHONE);
+  await p.goto(BASE + 'admin/');
+  await p.waitForSelector('#loading', { state: 'hidden' });
+  const m = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: innerWidth, btn: Math.min(...[...document.querySelectorAll('.actionbar .btn')].map((b) => b.getBoundingClientRect().height)) }));
+  ok(m.sw <= m.w, `poziome przewijanie: ${m.sw} > ${m.w}`);
+  ok(m.btn >= 56, 'wysokość przycisków akcji: ' + m.btn);
+  await p.click('[data-go="questions"]');
+  ok((await p.$$('#q-list li')).length >= 200, 'lista pytań');
+  await p.click('[data-go="settings"]');
+  await p.screenshot({ path: path.join(OUT, 'admin-settings.png'), fullPage: true });
+  await p.close();
+});
+
+await step('Ekran TV w proporcji 16:9 i w innym oknie (1366×768)', async () => {
+  const ratio = await tv.evaluate(() => { const r = document.getElementById('stage').getBoundingClientRect(); return r.width / r.height; });
+  ok(Math.abs(ratio - 16 / 9) < 0.01, 'proporcja ' + ratio);
+  await tv.setViewportSize({ width: 1366, height: 768 });
+  const fits = await tv.evaluate(() => [...document.querySelectorAll('.stage *')].every((el) => { const r = el.getBoundingClientRect(); return r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }));
+  ok(fits, 'elementy mieszczą się w oknie');
+});
+
+await step('Konsola i sieć bez błędów', async () => {
+  const filtered = consoleErrors.filter((e) => !/favicon|about:blank/.test(e));
+  ok(filtered.length === 0, filtered.join('\n'));
+});
+
+await browser.close();
+const failed = results.filter((r) => !r.pass);
+fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify({ date: new Date().toISOString(), base: BASE, results }, null, 2));
+console.log(`\n${results.length - failed.length}/${results.length} scenariuszy zaliczonych`);
+process.exit(failed.length ? 1 : 0);

@@ -1,0 +1,959 @@
+{
+ "version": 1,
+ "host": "Gwidon Gwiazdor",
+ "notes": "Kwestie autorskie. Zmienne: {name} {player} {job} {hobby} {hobbies} {trivia} {answer} {team} {other} {teamA} {teamB} {membersA} {membersB} {points} {bank} {round}. Zwroty do uczestników są neutralne płciowo (czas teraźniejszy, bez przymiotników rodzajowych). Poziomy humoru: 1 = runda 1, 2 = runda 2, 3 = runda 3+, 4 = finał.",
+ "lines": {
+  "opening": [
+   "Dobry wieczór! Dlaczego choinka nie lubi matematyki? Bo zawsze gubi pierwiastek! A teraz powiedzcie: kto przy tym stole uważa, że zna odpowiedzi na wszystkie pytania? Proszę się nie wstydzić – za chwilę to zweryfikujemy!",
+   "Dobry wieczór, kochani! Nazywam się Gwidon Gwiazdor i jestem jedynym prowadzącym, który przychodzi na święta z własnym mikrofonem i bez prezentu. Wiecie, co mówi bałwan do bałwana? Czujesz marchewkę? Bo ja czuję wielką grę!",
+   "Witam serdecznie w najcieplejszym studiu telewizyjnym w Polsce, czyli w Waszym salonie! Wiecie, dlaczego renifery tak dobrze grają w teleturniejach? Bo zawsze mają odpowiedź pod rogiem. Zaczynamy!",
+   "Dobry wieczór państwu! Mówią, że w święta najważniejsze jest być razem. Zgadzam się. Ale drugie miejsce zajmuje wygrana w Familiadzie Świątecznej! Czy wiecie, co jedzą bałwanki na śniadanie? Płatki śniegu! Tak, tak, poziom żartów będzie tylko rósł.",
+   "Witajcie, witajcie! Przy stole czuć zapach pierniczków, a na sali czuć rywalizację. Dlaczego Mikołaj nie gra w chowanego? Bo zawsze go widać – czerwony strój! Dzisiaj nikt się nie schowa przed moimi pytaniami!"
+  ],
+  "rules": [
+   "Zasady są proste jak opłatek: mamy dwie drużyny i pytania, na które odpowiadali ankietowani. Na tablicy kryje się pięć odpowiedzi. Kto trafi, ten zgarnia punkty do puli. Trzy błędy i druga drużyna może ukraść całą pulę jedną dobrą odpowiedzią!",
+   "Krótko o zasadach: odgadujecie najpopularniejsze odpowiedzi z ankiety. Każde trafienie to punkty, każdy błąd to iks. Po trzech iksach rywale mają jedną szansę na przejęcie puli. W kolejnych rundach punkty się mnożą, więc nic nie jest przesądzone!",
+   "Zasady? Słuchamy, myślimy, odpowiadamy. Pięć ukrytych odpowiedzi, trzy szanse na pomyłkę, a potem rywale mogą przejąć punkty. Ostatnie słowo i tak należy do prowadzącego, ale obiecuję być sprawiedliwy jak waga w kuchni babci."
+  ],
+  "greet": [
+   "A teraz poznajmy naszych zawodników. {name}, witam serdecznie w studiu!",
+   "Przed nami {name}! Brawa, proszę państwa, brawa!",
+   "{name}, miło Cię widzieć. Gotowość do gry? Bo ja widzę w oczach iskry jak na choince!",
+   "Kolejna osoba przy pulpicie: {name}! Dzień dobry, a właściwie dobry wieczór!",
+   "Proszę państwa, oto {name}! Już samo imię brzmi jak zwycięstwo.",
+   "Zapraszam do mikrofonu: {name}! Spokojnie, mikrofon nie gryzie, najwyżej trochę piszczy."
+  ],
+  "ask_age": [
+   "{name}, zdradzisz nam, ile masz lat? Pytam tylko dla statystyki, oczywiście!",
+   "{name}, ile wiosen, a raczej ile zim, już za Tobą?",
+   "Powiedz nam, {name}: ile masz lat? Ja na przykład mam tyle, ile mój mikrofon pozwala mi powiedzieć."
+  ],
+  "ask_job": [
+   "{name}, czym zajmujesz się na co dzień – poza ratowaniem świata i szukaniem pilota?",
+   "Zdradź nam, {name}, co robisz na co dzień? Szkoła, praca, a może tajna misja?",
+   "{name}, czym się zajmujesz, kiedy nie odpowiadasz na pytania przy świątecznym stole?",
+   "No to sprawdźmy, z kim mamy do czynienia. {name}, co porabiasz na co dzień?"
+  ],
+  "ask_hobbies": [
+   "A co robisz w wolnym czasie, {name}? Tylko proszę uważać, bo zaraz okaże się, że mamy tu człowieka renesansu.",
+   "{name}, jakie masz pasje? Co sprawia, że zapominasz o całym świecie?",
+   "{name}, a po godzinach? Jakie hobby, jakie zainteresowania?",
+   "Powiedz nam, {name}, czym się pasjonujesz? Konkurencja słucha uważnie!"
+  ],
+  "ask_followup": [
+   "{name}, jedno małe pytanie dodatkowe: jaka jest Twoja ulubiona świąteczna potrawa?",
+   "{name}, zdradź nam: jaka kolęda albo piosenka świąteczna jest Twoją ulubioną?",
+   "{name}, a jaki był najfajniejszy prezent, jaki pamiętasz?",
+   "{name}, krótkie pytanie: lepszy śnieg na święta czy ciepło i błoto?",
+   "{name}, jaki masz plan na tę grę? Strategia, intuicja czy szczęście?"
+  ],
+  "react_age_kid": [
+   "{age} lat! Proszę państwa, najmłodsze talenty są najgroźniejsze. Dorośli, uważajcie!",
+   "{age} lat? Idealny wiek na mistrza teleturnieju! Ja w tym wieku umiałem tylko liczyć pierniczki.",
+   "Wspaniale! Mamy wśród nas przyszłą gwiazdę ekranu. {age} lat i już w finale świątecznym!"
+  ],
+  "react_age_teen": [
+   "{age} lat! Czyli ktoś, kto zna wszystkie nowe słówka, których my nie rozumiemy. Groźna przewaga!",
+   "{age}? Świetny wiek! Mózg działa na pełnych obrotach, a pamięć jeszcze nie zna słowa „zapomniałem”.",
+   "{age} lat – energia jak w lampkach choinkowych na najwyższych obrotach!"
+  ],
+  "react_age_adult": [
+   "Dziękuję! Doświadczenie przy tym stole na pewno się przyda.",
+   "Pięknie! Wiek idealny do wygrywania teleturniejów, zresztą każdy wiek jest do tego idealny.",
+   "Dziękuję za szczerość! Zapisuję w notesie prowadzącego, który zresztą zgubię przed finałem.",
+   "Wspaniale. W tym teleturnieju liczy się refleks i serce, a jednego i drugiego tu nie brakuje!"
+  ],
+  "react_job": [
+   "„{answer}”! Proszę państwa, mamy fachowca. Konkurencja już zaczyna się pocić!",
+   "„{answer}” – to brzmi poważnie! Mam nadzieję, że praca nie przeszkodzi w świętowaniu.",
+   "Czyli „{answer}”. Pięknie! Zawsze mówiłem, że w każdej rodzinie musi być ktoś od zadań specjalnych.",
+   "„{answer}”? To wyjaśnia ten profesjonalny błysk w oku!",
+   "„{answer}” – zapisuję! Jeśli dzisiaj będzie trzeba coś naprawić, zorganizować albo wyjaśnić, wiemy, do kogo się zgłosić."
+  ],
+  "react_hobby": [
+   "„{answer}”! Czyli mamy eksperta od spraw ważnych i jeszcze ważniejszych. Brawo!",
+   "„{answer}”? Pięknie! Pasja to najlepsza rozgrzewka przed teleturniejem.",
+   "„{answer}” – no proszę! Zaraz się okaże, że przy tym stole siedzi człowiek renesansu.",
+   "„{answer}”. Szacunek! Mam nadzieję, że w ankiecie trafi się coś z tej dziedziny.",
+   "„{answer}” – takie hobby to skarb. Moje hobby to zadawanie pytań, jak widać."
+  ],
+  "react_followup": [
+   "„{answer}” – doskonały wybór! Widzę, że mamy tu osobę o świetnym guście.",
+   "„{answer}”? Notuję i podziwiam. Takie odpowiedzi rozgrzewają serce bardziej niż kominek!",
+   "Ha! „{answer}”. Pięknie powiedziane. Publiczność kiwa głowami z uznaniem.",
+   "„{answer}” – tego się nie spodziewałem, ale bardzo mi się podoba!"
+  ],
+  "present_open": [
+   "Proszę państwa, przedstawiam: {name}!",
+   "Oto {name}!",
+   "Wielkie brawa dla: {name}!",
+   "Poznajcie bliżej: {name}!"
+  ],
+  "present_job": [
+   "Na co dzień: {job}. Profesjonalizm gwarantowany.",
+   "Zawód, zajęcie, powołanie: {job}.",
+   "Od poniedziałku do piątku: {job}, a dzisiaj – gwiazda teleturnieju!",
+   "W życiu codziennym: {job}. W życiu świątecznym: zawodnik wagi ciężkiej."
+  ],
+  "present_hobby": [
+   "Po godzinach pasja numer jeden: {hobbies}.",
+   "W wolnym czasie: {hobbies}. Wszechstronność to drugie imię!",
+   "Pasje? {hobbies}. Gdyby to była konkurencja olimpijska, mielibyśmy medal.",
+   "Zainteresowania: {hobbies}. I to się czuje w powietrzu!"
+  ],
+  "present_trivia": [
+   "A w tajnych aktach prowadzącego jest jeszcze taka ciekawostka: {trivia}.",
+   "Ciekawostka na deser: {trivia}.",
+   "I coś, o czym mało kto wie: {trivia}."
+  ],
+  "present_close": [
+   "Gra w drużynie {team}. Brawa!",
+   "Drużyna {team} może być dumna!",
+   "Drużyna {team} zyskuje mocny punkt!",
+   "Zawodnik drużyny {team} – oklaski!"
+  ],
+  "teams_intro": [
+   "A teraz chwila prawdy! Po jednej stronie drużyna {teamA}: {membersA}. Po drugiej stronie drużyna {teamB}: {membersB}. Niech wygra lepsza drużyna, a przegrana niech zmywa naczynia… żartuję! Chyba.",
+   "Proszę państwa, oto nasze drużyny! {teamA}, czyli {membersA}, oraz {teamB}, czyli {membersB}. Tyle talentu przy jednym stole, a ja mam tylko jeden mikrofon!",
+   "Mamy komplet! Drużyna {teamA}: {membersA}. Drużyna {teamB}: {membersB}. Rywalizacja będzie zacięta, ale przyjacielska. Tak jak kłótnia o ostatni kawałek sernika."
+  ],
+  "teams_intro_short": [
+   "Mamy dwie drużyny: {teamA} i {teamB}. Niech wygra lepsza!",
+   "Drużyny {teamA} i {teamB} są gotowe. Ja też jestem gotów. Zaczynajmy!"
+  ],
+  "game_start": [
+   "Koniec rozgrzewki! Czas na pierwsze pytanie. Kto pierwszy, ten lepszy – a kto drugi, ten też może być lepszy, jeśli trafi wyżej!",
+   "Dość tego gadania! Przed nami pierwsza runda Familiady Świątecznej. Proszę o ciszę… i o pierwszą odpowiedź!",
+   "Uwaga, uwaga! Startujemy z grą. Nastawcie uszy, rozgrzejcie szare komórki i trzymajcie kciuki!"
+  ],
+  "round_start": {
+   "1": [
+    "Runda pierwsza! Pytanie jest łatwe, ale odpowiedzi już niekoniecznie. Słuchamy uważnie!",
+    "Zaczynamy rundę {round}. Ankietowani odpowiadali szczerze, a Wy odpowiadajcie szybko!",
+    "Pierwsze pytanie przed nami! Proszę o skupienie, jak przy wyjmowaniu ciasta z piekarnika."
+   ],
+   "2": [
+    "Runda {round}! Rozgrzewka za nami, teraz zaczyna się prawdziwa zabawa. Punkty rosną, nerwy też!",
+    "Druga runda, proszę państwa! Kto wcześniej się mylił, ma szansę na rehabilitację. Kto trafiał, niech się nie przyzwyczaja!",
+    "Runda {round}, a ja już widzę, że przy stole iskrzy bardziej niż na choince. Pytanie!",
+    "Kolejna runda! Słyszę, jak drużyny szepczą strategie. Spokojnie, i tak wszystko zależy od ankiety!"
+   ],
+   "3": [
+    "Runda {round}! Mnożniki w górę, emocje w górę, a ja stoję na krześle, żeby lepiej widzieć dramat!",
+    "Proszę państwa, robi się poważnie. Tak poważnie, że nawet bombki na choince przestały się kołysać. Runda {round}!",
+    "Runda {round}. W tej chwili powietrze jest tak gęste od napięcia, że można by je kroić jak makowiec!",
+    "Uwaga! Kolejna runda. Jeśli ktoś jeszcze nie zjadł pierniczka ze stresu, to jest ostatni dzwonek!"
+   ]
+  },
+  "final_announce": {
+   "4": [
+    "Proszę państwa! Gasimy światła… no dobrze, nie gasimy, bo nic nie będzie widać. Ale to jest FINAŁ! Punkty potrójne, emocje poczwórne, a ja mam gęsią skórkę pod muszką!",
+    "Nadeszła chwila, na którą czekał cały świat, a przynajmniej cały ten salon. FINAŁ Familiady Świątecznej! Wszystko może się zmienić!",
+    "Werble, proszę! Wielki FINAŁ! W tej rundzie rodzą się legendy, a legendy dostają dokładkę sernika!",
+    "To już FINAŁ! Kto prowadzi, niech się nie cieszy za wcześnie. Kto przegrywa, niech wierzy w cuda – w końcu są święta!"
+   ]
+  },
+  "control": {
+   "1": [
+    "Pytanie przejmuje drużyna {team}! Powodzenia!",
+    "Drużyna {team} gra dalej. Słuchamy odpowiedzi!"
+   ],
+   "2": [
+    "Drużyna {team} bierze pytanie! Rywale, proszę nie przewracać oczami, to też widać w telewizji.",
+    "Drużyna {team} przy pulpicie! Pokażcie, co potraficie."
+   ],
+   "3": [
+    "Drużyna {team} przejmuje stery! Ten statek albo dopłynie do portu, albo spektakularnie utknie w lodzie!",
+    "Drużyna {team} gra! Drużyna {other} w tym czasie może tylko trzymać kciuki… za porażkę rywali."
+   ],
+   "4": [
+    "Finałowe pytanie w rękach drużyny {team}! Historia patrzy, babcia patrzy, wszyscy patrzą!"
+   ]
+  },
+  "switch_team": [
+   "Zmiana! Teraz odpowiada drużyna {team}.",
+   "Pałeczka przechodzi do drużyny {team}. Proszę bardzo!",
+   "Drużyna {team} przejmuje mikrofon. Zobaczymy, co z tego wyniknie!"
+  ],
+  "faceoff_hit": [
+   "Jest na tablicy! Teraz decyzja: która drużyna gra dalej?",
+   "Trafione! Kto przejmuje to pytanie?",
+   "Brawo! Ta odpowiedź się liczy. Kto bierze pytanie?"
+  ],
+  "faceoff_miss": [
+   "Niestety, tego nie ma na tablicy. Druga strona, szansa dla Was!",
+   "Pudło! Ale spokojnie, pojedynek trwa.",
+   "Ankietowani o tym nie pomyśleli. Kto spróbuje inaczej?"
+  ],
+  "hit": {
+   "1": [
+    "Jest! Brawo, {points} punktów do puli!",
+    "Trafione! Ankietowani się z Wami zgadzają.",
+    "Tak jest! Odpowiedź na tablicy!",
+    "Doskonale! Pula rośnie.",
+    "Brawo! Tak się zaczyna wygrywać.",
+    "Mamy to! {points} punktów!"
+   ],
+   "2": [
+    "Jest! I to jak elegancko! Konkurencja już szuka chusteczek.",
+    "Trafione! Proszę państwa, to było tak pewne, jak to, że po świętach zostanie bigos.",
+    "Bingo! To znaczy, nie ta gra, ale radość ta sama!",
+    "Jest na tablicy! Słyszę, jak rywale cicho wzdychają.",
+    "Brawo! Ta odpowiedź weszła gładko jak nóż w masło do pierniczków.",
+    "Tak jest! {points} punktów – a ja myślałem, że dziś już nic mnie nie zaskoczy."
+   ],
+   "3": [
+    "JEST! Proszę państwa, zapiszcie tę chwilę w kronice rodzinnej, rozdział: Momenty Chwały!",
+    "Trafione! Gdyby mnie tu nie było, uścisnąłbym samego siebie z radości!",
+    "Jest! Moje serce bije szybciej niż dzwonki sań Mikołaja na autostradzie!",
+    "Tak! Odpowiedź tak trafna, że aż renifery na dachu zaczęły klaskać kopytkami!",
+    "Bum! Na tablicy! Ankietowani chcieliby pogratulować osobiście, ale są zajęci jedzeniem sałatki jarzynowej."
+   ],
+   "4": [
+    "JEST! W FINALE! Proszę państwa, to są potrójne emocje i potrójne punkty!",
+    "Trafione w finale! Gdzieś w Laponii elf właśnie upuścił prezent z wrażenia!",
+    "TAK! To jest odpowiedź godna wielkiego finału. Ktoś tu pisze historię!",
+    "Jest! {points} punktów! Słyszycie ten dźwięk? To spada kamień z serca kapitana drużyny!"
+   ]
+  },
+  "hit_top": {
+   "1": [
+    "Najwyżej punktowana odpowiedź! Pierwsze miejsce w ankiecie!",
+    "To jest numer jeden! Brawo!"
+   ],
+   "2": [
+    "Numer jeden na tablicy! Tak się gra, proszę państwa!",
+    "Najczęstsza odpowiedź! Myślicie jak cała Polska przy wigilijnym stole!"
+   ],
+   "3": [
+    "NUMER JEDEN! Proszę państwa, mamy telepatię z ankietowanymi! Czy ktoś z Was ich podsłuchiwał?",
+    "Szczyt tablicy! Wyżej już tylko gwiazda na czubku choinki!"
+   ],
+   "4": [
+    "NUMER JEDEN W FINALE! Tego nawet ja nie wymyśliłbym w scenariuszu! Owacja na stojąco!"
+   ]
+  },
+  "hit_hobby": [
+   "Trafione! Widać, że {player} nie tylko „{hobby}” ma opanowane do perfekcji!",
+   "Brawo, {player}! Pasja „{hobby}” uczy refleksu, to widać!",
+   "Jest! {player}, po takim trafieniu „{hobby}” musi poczekać – teraz jest czas na teleturniej!"
+  ],
+  "hit_job": [
+   "Jest! {player} odpowiada jak prawdziwy fachowiec. „{job}” zobowiązuje!",
+   "Brawo, {player}! Zawodowa precyzja, nic dodać, nic ująć.",
+   "Trafione! {player} wnosi do gry profesjonalizm prosto z codziennej pracy."
+  ],
+  "miss": {
+   "1": [
+    "Niestety, tego nie ma na tablicy.",
+    "Pudło! Ale nic straconego.",
+    "Ankietowani tak nie odpowiadali. Pierwszy iks!",
+    "Nie ma! Spokojnie, gra toczy się dalej."
+   ],
+   "2": [
+    "Niestety! Ankietowani spojrzeli na siebie i powiedzieli: „Nie, my tak nie myślimy”.",
+    "Nie ma! Ale za odwagę należy się pierniczek.",
+    "Pudło! Ta odpowiedź była ciekawsza niż połowa tablicy, ale punkty to punkty.",
+    "Ojej! Iks. Ale spokojnie, nawet Mikołaj czasem pomyli adres."
+   ],
+   "3": [
+    "Nie ma! Gdzieś daleko ankietowany upuścił widelec ze zdziwienia!",
+    "Pudło! Proszę państwa, to była odpowiedź z innej galaktyki. Piękna, ale z innej galaktyki!",
+    "Iks! Bombki na choince zadrżały z wrażenia!",
+    "Niestety! Gdyby za oryginalność były punkty, prowadzilibyście z ogromną przewagą!"
+   ],
+   "4": [
+    "Nie ma w finale! Dramat jak w telenoweli, tylko z lepszym jedzeniem!",
+    "Pudło! Ale w finale wszystko może się jeszcze odwrócić. Głowa do góry!"
+   ]
+  },
+  "miss2": {
+   "1": [
+    "Drugi błąd! Uwaga, został jeszcze jeden.",
+    "To już dwa iksy. Ostrożnie!"
+   ],
+   "2": [
+    "Dwa iksy! Drużyna {team} stąpa po cienkim lodzie, a lód w tym roku wyjątkowo cienki!",
+    "Drugi błąd. Rywale już zacierają ręce. Proszę przestać zacierać ręce, to rozprasza!"
+   ],
+   "3": [
+    "Dwa iksy! Atmosfera gęstnieje jak kisiel babci. Jeszcze jeden i pula może zmienić właściciela!",
+    "Drugi błąd! Słyszę, jak drużyna {other} szepcze odpowiedzi. Szepczcie ciszej, wszystko słychać!"
+   ],
+   "4": [
+    "Dwa błędy w finale! Proszę państwa, ja tu dostaję palpitacji muszki!"
+   ]
+  },
+  "miss_hobby": [
+   "Niestety nie ma, {player}. Ale spokojnie, w temacie „{hobby}” to na pewno byłby hit!",
+   "Pudło! {player}, czas wrócić myślami z krainy „{hobby}” do świątecznego stołu!"
+  ],
+  "miss_job": [
+   "Nie ma, {player}. Na szczęście w pracy ({job}) idzie Ci lepiej niż ankietowanym w zgadywaniu!",
+   "Pudło! Ale {player} i tak zachowuje zawodowy spokój. Szacunek!"
+  ],
+  "steal_chance": {
+   "1": [
+    "Trzy błędy! Drużyna {team} ma teraz jedną szansę, żeby przejąć pulę: {bank} punktów!",
+    "To trzeci iks. Drużyna {team}, naradźcie się – jedna odpowiedź i pula może być Wasza!"
+   ],
+   "2": [
+    "Trzy iksy! Drużyna {team}, wasz moment! Jedna dobra odpowiedź i {bank} punktów zmienia adres!",
+    "Koniec szans dla drużyny {other}. Teraz drużyna {team} może wszystko przejąć. Narada, proszę!"
+   ],
+   "3": [
+    "Trzy iksy! Proszę państwa, to jest moment, w którym muzyka robi się tajemnicza, a ja mrużę oczy. Drużyna {team} – jedna odpowiedź na wagę złota!",
+    "I mamy przejęcie! Drużyna {team} może zabrać {bank} punktów. Narada! Szeptem! Bo drużyna {other} ma bardzo dobry słuch!"
+   ],
+   "4": [
+    "Trzy błędy w finale! Drużyna {team}, macie przed sobą szansę życia. A przynajmniej szansę tego wieczoru! {bank} punktów czeka!"
+   ]
+  },
+  "steal_success": [
+   "PRZEJĘCIE! Drużyna {team} zabiera całą pulę! To był napad w biały dzień… a właściwie w świąteczny wieczór!",
+   "Jest! Drużyna {team} przejmuje punkty! Drużyna {other} patrzy na to z niedowierzaniem.",
+   "Trafione! Pula zmienia właściciela! Brawo, drużyna {team}!",
+   "Przejęcie udane! Ten ruch będzie omawiany przy rodzinnym stole przez kolejne lata!"
+  ],
+  "steal_fail": [
+   "Niestety! Przejęcie się nie udało, a pula zostaje w rękach drużyny {other}!",
+   "Pudło! Drużyna {other} oddycha z ulgą i zgarnia punkty!",
+   "Nie ma! Pula wraca do drużyny {other}. Ale co to była za próba!",
+   "Nie udało się! Drużyna {other} zatrzymuje punkty. Uff, ale emocje!"
+  ],
+  "board_cleared": [
+   "Cała tablica odkryta! Drużyna {team} zgarnia wszystko. Perfekcja!",
+   "Komplet! Pięć na pięć! Drużyna {team} myśli dokładnie jak ankietowani!",
+   "Wyczyszczona tablica! Proszę państwa, to się nazywa świąteczne porządki!"
+  ],
+  "round_end": [
+   "Koniec rundy! Drużyna {team} dopisuje {points} punktów.",
+   "Runda zamknięta. Punkty wędrują do drużyny {team}!",
+   "Brawo, drużyna {team}! {points} punktów na koncie."
+  ],
+  "round_end_zero": [
+   "Koniec rundy. Tym razem nikt nie dopisuje punktów. Bywa i tak!",
+   "Runda bez punktów. Ankietowani dziś wyjątkowo tajemniczy!"
+  ],
+  "reveal_rest": [
+   "Zobaczmy, co jeszcze kryła tablica…",
+   "A teraz odsłaniamy resztę. Kto by pomyślał!",
+   "Pozostałe odpowiedzi. Kto z Was o nich pomyślał, ale nie powiedział?"
+  ],
+  "score_adjust": [
+   "Mała korekta wyniku. Prowadzący czuwa!",
+   "Poprawka w punktacji. Sprawiedliwość musi być!"
+  ],
+  "pause": [
+   "Krótka przerwa! Czas na herbatę, pierniczka i głęboki oddech.",
+   "Przerwa reklamowa! Reklamujemy… sernik w kuchni. Zaraz wracamy!"
+  ],
+  "resume": [
+   "Wracamy do gry! Mam nadzieję, że wszyscy zdążyli się posilić.",
+   "Koniec przerwy! Kto ma okruszki na brodzie, ten na pewno odpoczął. Gramy dalej!"
+  ],
+  "winner": {
+   "4": [
+    "Proszę państwa! Zwycięża drużyna {team}! Wielkie brawa, fanfary, konfetti i dokładka makowca dla wszystkich!",
+    "I mamy zwycięzców! Drużyna {team}! To był pokaz wiedzy, refleksu i świątecznej magii!",
+    "To koniec! Wygrywa drużyna {team}! Gdyby był tu Mikołaj, dopisałby Was do listy grzecznych z wyróżnieniem!"
+   ]
+  },
+  "consolation": {
+   "4": [
+    "Drużyna {other} – głowy do góry! Walczyliście jak lwy, a raczej jak renifery w śnieżycy. Rewanż w przyszłym roku!",
+    "Drużyna {other} – to była piękna walka! Pamiętajcie: najważniejsze, że jesteśmy razem. Ale za rok macie się przygotować lepiej!",
+    "Ogromne brawa także dla drużyny {other}! Bez Was nie byłoby emocji. Dziękuję wszystkim i wesołych świąt!"
+   ]
+  },
+  "draw": {
+   "4": [
+    "REMIS! Proszę państwa, w święta wszyscy są zwycięzcami, a dziś to nawet oficjalnie! Dziękuję i wesołych świąt!",
+    "Remis! Tego nie przewidział nikt, nawet ankietowani! Brawa dla obu drużyn!"
+   ]
+  }
+ },
+ "jobs": [
+  {
+   "k": [
+    "nauczyc",
+    "pedagog",
+    "wychowawc",
+    "przedszkol"
+   ],
+   "l": [
+    "Nauczyciel przy pulpicie! Proszę państwa, dziś to my zadajemy pytania, a kartkówki nie będzie… chyba!",
+    "Ktoś, kto na co dzień sprawdza odpowiedzi innych! Ciekawe, jak to jest odpowiadać samemu?",
+    "Praca w szkole? To znaczy, że cisza na sali to dla Ciebie żaden problem. Przyda się podczas narady!"
+   ]
+  },
+  {
+   "k": [
+    "uczen",
+    "uczni",
+    "szkol",
+    "klas"
+   ],
+   "l": [
+    "Szkoła! Czyli codzienny trening z odpowiadania na pytania. Dorośli, macie problem!",
+    "Uczeń przy pulpicie! Tu nie ma ocen, tylko punkty. I nikt nie zadaje pracy domowej!",
+    "Szkoła, mówisz? To dziś wiedza ze szkolnej ławki może zdecydować o zwycięstwie!"
+   ]
+  },
+  {
+   "k": [
+    "student",
+    "studi",
+    "uczelni"
+   ],
+   "l": [
+    "Student! Mistrz nauki w ostatniej chwili. W teleturnieju to bezcenna umiejętność!",
+    "Studia? Czyli ktoś, kto potrafi zdać egzamin po jednej nocy z kawą. Ankieta to pestka!"
+   ]
+  },
+  {
+   "k": [
+    "informaty",
+    "programist",
+    "developer",
+    "tester",
+    "admin"
+   ],
+   "l": [
+    "Informatyk! Wreszcie ktoś, kto wie, co zrobić, gdy babcia mówi, że internet się zepsuł!",
+    "Programowanie? Mam nadzieję, że w odpowiedziach nie będzie żadnych błędów… ani bugów!",
+    "Ktoś od komputerów! Czy próbowałeś wyłączyć i włączyć konkurencję?"
+   ]
+  },
+  {
+   "k": [
+    "lekarz",
+    "lekark",
+    "pielegniar",
+    "ratownik",
+    "medyk",
+    "farmaceut",
+    "stomatolog",
+    "dentyst",
+    "fizjoterapeut"
+   ],
+   "l": [
+    "Ochrona zdrowia! Proszę państwa, jeśli komuś puszczą nerwy podczas finału, mamy fachowca na miejscu!",
+    "Praca, w której pomaga się innym. Pięknie! Dziś pomóż jeszcze swojej drużynie!",
+    "Ktoś, kto zachowuje spokój w trudnych sytuacjach. W rundzie przejęcia to bezcenne!"
+   ]
+  },
+  {
+   "k": [
+    "kierowc",
+    "kierowni",
+    "zawodow",
+    "taksowk",
+    "logisty",
+    "spedyt"
+   ],
+   "l": [
+    "Kierowca! Ktoś, kto zawsze zna drogę. Ciekawe, czy zna też drogę do najwyżej punktowanej odpowiedzi!",
+    "Za kółkiem na co dzień! Mam nadzieję, że w tej grze nikt nie przejedzie na czerwonym!"
+   ]
+  },
+  {
+   "k": [
+    "kuchar",
+    "szef kuchni",
+    "piekar",
+    "cukier",
+    "gastronom",
+    "kelner"
+   ],
+   "l": [
+    "Ktoś od kuchni! Proszę państwa, mamy eksperta od pytań o jedzenie. Konkurencja już traci apetyt!",
+    "Gastronomia! Czyli ktoś, kto wie, ile maku idzie do makowca. Szacunek!"
+   ]
+  },
+  {
+   "k": [
+    "ksiegow",
+    "finans",
+    "ekonomist",
+    "bankow",
+    "analityk",
+    "rachun"
+   ],
+   "l": [
+    "Liczby to Twój żywioł! Przyda się przy liczeniu punktów, bo ja czasem mylę się o jeden pierniczek.",
+    "Ktoś, kto zawsze wie, ile się zgadza w tabelce. W tej grze tabelką jest nasza tablica!"
+   ]
+  },
+  {
+   "k": [
+    "inzynier",
+    "budowla",
+    "architekt",
+    "konstrukt",
+    "elektry",
+    "hydraulik",
+    "mechanik",
+    "technik",
+    "monter",
+    "stolarz"
+   ],
+   "l": [
+    "Fachowiec od konkretów! Jak coś się zepsuje w studiu, już wiem, kogo zawołać.",
+    "Ktoś, kto potrafi zbudować, naprawić i wyjaśnić. Dziś zbudujemy przewagę punktową!",
+    "Praca techniczna! Precyzja, logika i spokój. Konkurencja powinna się bać."
+   ]
+  },
+  {
+   "k": [
+    "prawni",
+    "adwokat",
+    "radc",
+    "sedzi",
+    "notariusz"
+   ],
+   "l": [
+    "Prawnik! Uwaga, każda moja decyzja może zostać zaskarżona. Ale werdykt i tak ogłaszam ja!",
+    "Ktoś od paragrafów! Mam nadzieję, że regulamin gry przejdzie kontrolę prawną."
+   ]
+  },
+  {
+   "k": [
+    "policj",
+    "strazak",
+    "straz",
+    "zolnierz",
+    "wojsk",
+    "ratownictw"
+   ],
+   "l": [
+    "Służba! Proszę państwa, dziś w studiu będzie wyjątkowo bezpiecznie.",
+    "Ktoś, kto na co dzień pilnuje porządku. Wierzę, że przy tablicy też zapanuje porządek!"
+   ]
+  },
+  {
+   "k": [
+    "sprzedaw",
+    "handlow",
+    "kasjer",
+    "sklep",
+    "marketing",
+    "sprzedaz"
+   ],
+   "l": [
+    "Handel! Ktoś, kto potrafi przekonać do wszystkiego. Może przekona też ankietowanych?",
+    "Sprzedaż na co dzień! Mam nadzieję, że dzisiaj dobrze sprzedasz swoje odpowiedzi!"
+   ]
+  },
+  {
+   "k": [
+    "emeryt",
+    "rencist",
+    "na emerytur"
+   ],
+   "l": [
+    "Emerytura! Czyli czas na wszystko, czego wcześniej brakowało. Na przykład na wygrywanie teleturniejów!",
+    "Zasłużony odpoczynek! Doświadczenie życiowe to tajna broń w tej grze."
+   ]
+  },
+  {
+   "k": [
+    "artyst",
+    "muzyk",
+    "aktor",
+    "aktork",
+    "malar",
+    "grafik",
+    "projektant",
+    "fotograf",
+    "pisarz",
+    "dziennikar"
+   ],
+   "l": [
+    "Artystyczna dusza! Proszę państwa, dziś odpowiedzi będą nie tylko trafne, ale i piękne!",
+    "Ktoś z zawodem pełnym wyobraźni! Uwaga, ankieta wymaga myślenia jak wszyscy, a nie jak artysta!"
+   ]
+  },
+  {
+   "k": [
+    "rolnik",
+    "ogrodni",
+    "sadowni",
+    "lesnik",
+    "weterynar"
+   ],
+   "l": [
+    "Praca blisko natury! Pytania o zwierzęta i przyrodę już się boją.",
+    "Ktoś, kto wstaje wcześnie i wie, co to prawdziwa praca. Szacunek!"
+   ]
+  },
+  {
+   "k": [
+    "fryzjer",
+    "kosmetycz",
+    "stylist",
+    "krawc"
+   ],
+   "l": [
+    "Ktoś, kto potrafi zrobić z każdego gwiazdę! Ja proszę o poprawkę muszki po programie.",
+    "Branża piękna! Dziś do pięknego wyglądu dorzucimy piękne odpowiedzi."
+   ]
+  },
+  {
+   "k": [
+    "przedsiebior",
+    "wlasn firm",
+    "biznes",
+    "manager",
+    "menedzer",
+    "dyrektor",
+    "prezes",
+    "kierownik",
+    "szef"
+   ],
+   "l": [
+    "Ktoś, kto zarządza! Proszę bardzo, oto drużyna do zarządzania. Strategia mile widziana!",
+    "Biznes! Mam nadzieję, że punkty będą rosły jak najlepsze wyniki kwartalne!"
+   ]
+  },
+  {
+   "k": [
+    "dom",
+    "mama",
+    "tata",
+    "rodzic",
+    "opiek"
+   ],
+   "l": [
+    "Zarządzanie domem! Najtrudniejsza praca na świecie, czynna całą dobę. Teleturniej to przy tym urlop!",
+    "Ktoś, kto ogarnia dom i rodzinę. Mistrzostwo logistyki i cierpliwości!"
+   ]
+  },
+  {
+   "k": [
+    "naukow",
+    "badacz",
+    "chemik",
+    "fizyk",
+    "biolog",
+    "matematy"
+   ],
+   "l": [
+    "Nauka! Proszę państwa, mamy wśród nas umysł ścisły. Ankiety są jednak nieprzewidywalne jak reakcje chemiczne!",
+    "Ktoś od badań i eksperymentów! Dziś eksperymentem będzie ta gra."
+   ]
+  },
+  {
+   "k": [
+    "sportow",
+    "trener",
+    "instruktor"
+   ],
+   "l": [
+    "Sport na co dzień! Kondycja jest, refleks jest, teraz czas na wiedzę!",
+    "Trener przy pulpicie! Mam nadzieję, że drużyna jest odpowiednio rozgrzana."
+   ]
+  }
+ ],
+ "hobbies": [
+  {
+   "k": [
+    "pilk",
+    "futbol",
+    "nozn",
+    "mecz"
+   ],
+   "l": [
+    "Piłka nożna! Mam nadzieję, że w tej grze nie będzie spalonych, a odpowiedzi będą trafiać prosto w okienko!",
+    "Futbol! Ciekawe, czy po trafieniu będzie cieszynka przy narożniku stołu?"
+   ]
+  },
+  {
+   "k": [
+    "planszow",
+    "szach",
+    "karty",
+    "puzzl",
+    "krzyzowk",
+    "sudoku"
+   ],
+   "l": [
+    "Gry planszowe i łamigłówki! Strateg przy stole. Rywale, uważajcie na każdy ruch!",
+    "Ktoś, kto lubi pomyśleć! Teleturniej to dla Ciebie gra planszowa w wersji deluxe."
+   ]
+  },
+  {
+   "k": [
+    "gry komputer",
+    "gier",
+    "gry",
+    "gaming",
+    "konsol",
+    "minecraft",
+    "fortnite"
+   ],
+   "l": [
+    "Gry! Czyli ktoś, kto zna się na punktach, poziomach i bossach. Dziś bossem jest tablica!",
+    "Gracz przy pulpicie! Tu nie ma zapisywania gry, więc każda odpowiedź się liczy!"
+   ]
+  },
+  {
+   "k": [
+    "czyta",
+    "ksiaz",
+    "literat",
+    "lektur"
+   ],
+   "l": [
+    "Czytanie! Ktoś, kto zna mnóstwo słów. Może któreś z nich jest na tablicy?",
+    "Mól książkowy! Mam nadzieję, że ta gra skończy się happy endem."
+   ]
+  },
+  {
+   "k": [
+    "gotow",
+    "piecz",
+    "kulinar",
+    "ciast"
+   ],
+   "l": [
+    "Gotowanie i pieczenie! Czy po programie będzie degustacja? Pytam w imieniu całej ekipy!",
+    "Kuchnia to pasja! Pytania o jedzenie właśnie zaczęły się denerwować."
+   ]
+  },
+  {
+   "k": [
+    "biega",
+    "maraton",
+    "jogging"
+   ],
+   "l": [
+    "Bieganie! Ktoś, kto ma kondycję. Przyda się, kiedy trzeba będzie szybko podać odpowiedź!",
+    "Biegacz przy pulpicie! Mam nadzieję, że myśli biegną równie szybko jak nogi."
+   ]
+  },
+  {
+   "k": [
+    "rower",
+    "kolarst"
+   ],
+   "l": [
+    "Rower! Ktoś, kto wie, że najważniejsze to utrzymać równowagę. W tej grze też!",
+    "Kolarstwo! Mam nadzieję, że punkty pojadą pod górkę bez zadyszki."
+   ]
+  },
+  {
+   "k": [
+    "wedk",
+    "ryb"
+   ],
+   "l": [
+    "Wędkarstwo! Ktoś cierpliwy. Ankietowani może nie biorą od razu, ale w końcu złapiemy dużą rybę!",
+    "Wędkarz! Mam nadzieję, że dziś złowisz odpowiedź za sto punktów, a nie za trzy."
+   ]
+  },
+  {
+   "k": [
+    "ogrod",
+    "kwiat",
+    "dzialk",
+    "rosl"
+   ],
+   "l": [
+    "Ogród! Ktoś, kto wie, że wszystko rośnie z czasem. Jak punkty w tej grze!",
+    "Ogrodnictwo! Zielone ręce i, mam nadzieję, zielone światło dla dobrych odpowiedzi."
+   ]
+  },
+  {
+   "k": [
+    "podroz",
+    "zwiedz",
+    "wycieczk",
+    "turyst"
+   ],
+   "l": [
+    "Podróże! Ktoś, kto widział kawał świata. Pytania o przyrodę i podróże właśnie się ukłoniły.",
+    "Podróżnik! Dzisiaj podróż prowadzi prosto na szczyt tablicy."
+   ]
+  },
+  {
+   "k": [
+    "gor",
+    "wspinacz",
+    "trekking",
+    "turystyk"
+   ],
+   "l": [
+    "Góry! Ktoś, kto wie, że najpiękniejsze widoki są po wysiłku. Na przykład po trzeciej rundzie!",
+    "Miłość do gór! Wierzę, że zdobędziemy dziś szczyt tablicy."
+   ]
+  },
+  {
+   "k": [
+    "muzyk",
+    "spiew",
+    "gitar",
+    "pianin",
+    "instrument",
+    "chor",
+    "koncert"
+   ],
+   "l": [
+    "Muzyka! Wreszcie ktoś, kto zaśpiewa kolędę bez fałszowania. W razie remisu – konkurs śpiewu!",
+    "Muzyczna dusza! Mam nadzieję, że odpowiedzi będą brzmiały czysto jak dzwonki sań."
+   ]
+  },
+  {
+   "k": [
+    "taniec",
+    "tancz",
+    "balet"
+   ],
+   "l": [
+    "Taniec! W razie wygranej oczekuję tanecznego kroku zwycięstwa!",
+    "Ktoś, kto ma rytm we krwi! Dzisiaj tańczymy w rytmie trafnych odpowiedzi."
+   ]
+  },
+  {
+   "k": [
+    "rysow",
+    "malow",
+    "plastyk",
+    "rekodziel",
+    "szydel",
+    "dzierg",
+    "haft"
+   ],
+   "l": [
+    "Zdolności plastyczne! Ktoś, kto potrafi stworzyć coś z niczego. Jak odpowiedź z trzech sekund namysłu!",
+    "Prace ręczne! Precyzja i cierpliwość – dokładnie to, czego potrzeba przy tablicy."
+   ]
+  },
+  {
+   "k": [
+    "film",
+    "serial",
+    "kino"
+   ],
+   "l": [
+    "Filmy i seriale! Ktoś, kto wie, jak zbudować napięcie. Dziś to Ty jesteś w roli głównej!",
+    "Kinomaniak! Mam nadzieję, że ta gra dostanie pięć gwiazdek w recenzji."
+   ]
+  },
+  {
+   "k": [
+    "plywa",
+    "basen",
+    "nurk"
+   ],
+   "l": [
+    "Pływanie! Ktoś, kto nie boi się głębokiej wody. W finale się przyda!",
+    "Pływak przy pulpicie! Utrzymujemy się na powierzchni i płyniemy po punkty."
+   ]
+  },
+  {
+   "k": [
+    "silown",
+    "fitness",
+    "trening",
+    "joga",
+    "crossfit"
+   ],
+   "l": [
+    "Trening! Mięśnie rozgrzane, teraz czas rozgrzać szare komórki!",
+    "Ktoś, kto dba o formę. Forma intelektualna dzisiaj też musi być na szczycie!"
+   ]
+  },
+  {
+   "k": [
+    "pies",
+    "psy",
+    "kot",
+    "zwierz",
+    "kon",
+    "jezdziec",
+    "akwar"
+   ],
+   "l": [
+    "Miłość do zwierząt! Pytania o zwierzęta właśnie zamerdały ogonkiem.",
+    "Przyjaciel zwierząt! Mam nadzieję, że czworonożni domownicy trzymają kciuki… albo łapki."
+   ]
+  },
+  {
+   "k": [
+    "fotograf",
+    "zdjec"
+   ],
+   "l": [
+    "Fotografia! Ktoś, kto uchwyci każdy moment. Proszę uchwycić moment naszego zwycięstwa!",
+    "Fotograf! Uśmiech, proszę! Tablica też się uśmiecha."
+   ]
+  },
+  {
+   "k": [
+    "majsterk",
+    "naprawi",
+    "warsztat",
+    "modelar",
+    "lego",
+    "klock"
+   ],
+   "l": [
+    "Majsterkowanie! Ktoś, kto zbuduje wszystko. Dziś budujemy przewagę punktową!",
+    "Konstruktor! Każda odpowiedź to cegiełka do zwycięstwa."
+   ]
+  },
+  {
+   "k": [
+    "narciar",
+    "snowboard",
+    "lyzw",
+    "sanki",
+    "hokej"
+   ],
+   "l": [
+    "Sporty zimowe! W święta to wręcz obowiązkowe hobby. Brawo!",
+    "Zimowe szaleństwo! Mam nadzieję, że odpowiedzi pojadą gładko jak po świeżym śniegu."
+   ]
+  },
+  {
+   "k": [
+    "siatkow",
+    "koszyk",
+    "tenis",
+    "badminton",
+    "sport"
+   ],
+   "l": [
+    "Sport! Ktoś, kto wie, co to drużyna i walka do ostatniej piłki. Idealnie!",
+    "Sportowe serce! Gramy fair play, ale na wygraną!"
+   ]
+  },
+  {
+   "k": [
+    "spac",
+    "drzemk",
+    "odpoczyw",
+    "lenistw",
+    "kanap"
+   ],
+   "l": [
+    "Odpoczynek! Bardzo mądre hobby. Mam nadzieję, że ta gra nie będzie zbyt męcząca!",
+    "Specjalista od relaksu! Spokojnie, w tej grze można odpowiadać na siedząco."
+   ]
+  },
+  {
+   "k": [
+    "histor",
+    "nauk",
+    "astronom",
+    "kosmos",
+    "geograf"
+   ],
+   "l": [
+    "Pasja naukowa! Ktoś, kto wie dużo o świecie. Ale uwaga: ankieta to nie egzamin, to zgadywanie, co myślą inni!",
+    "Ciekawość świata! To najlepsza cecha uczestnika teleturnieju."
+   ]
+  }
+ ]
+}

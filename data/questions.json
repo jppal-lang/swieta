@@ -1,0 +1,8398 @@
+{
+ "version": 1,
+ "note": "Punkty są redakcyjną symulacją ankiety, nie wynikiem prawdziwego sondażu.",
+ "questions": [
+  {
+   "id": "sw-001",
+   "category": "swieta",
+   "question": "Co wieszamy na choince?",
+   "answers": [
+    {
+     "text": "bombki",
+     "points": 36,
+     "synonyms": [
+      "bombka",
+      "bańki"
+     ]
+    },
+    {
+     "text": "lampki",
+     "points": 24,
+     "synonyms": [
+      "światełka",
+      "lampki choinkowe",
+      "światła"
+     ]
+    },
+    {
+     "text": "łańcuch",
+     "points": 14,
+     "synonyms": [
+      "łańcuchy",
+      "girlandy"
+     ]
+    },
+    {
+     "text": "gwiazda",
+     "points": 10,
+     "synonyms": [
+      "gwiazdę",
+      "gwiazdka",
+      "czubek"
+     ]
+    },
+    {
+     "text": "pierniczki",
+     "points": 7,
+     "synonyms": [
+      "cukierki",
+      "słodycze",
+      "ciastka"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sw-002",
+   "category": "swieta",
+   "question": "Jaka potrawa wigilijna jest najpopularniejsza?",
+   "answers": [
+    {
+     "text": "barszcz z uszkami",
+     "points": 33,
+     "synonyms": [
+      "barszcz",
+      "uszka",
+      "barszcz czerwony"
+     ]
+    },
+    {
+     "text": "pierogi",
+     "points": 25,
+     "synonyms": [
+      "pierogi z kapustą",
+      "pierogi ruskie"
+     ]
+    },
+    {
+     "text": "karp",
+     "points": 18,
+     "synonyms": [
+      "ryba",
+      "smażony karp"
+     ]
+    },
+    {
+     "text": "kapusta z grochem",
+     "points": 9,
+     "synonyms": [
+      "kapusta",
+      "groch z kapustą"
+     ]
+    },
+    {
+     "text": "kutia",
+     "points": 6,
+     "synonyms": [
+      "kucja"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sw-003",
+   "category": "swieta",
+   "question": "Co robimy w Wigilię przed kolacją?",
+   "answers": [
+    {
+     "text": "dzielimy się opłatkiem",
+     "points": 34,
+     "synonyms": [
+      "opłatek",
+      "łamiemy się opłatkiem",
+      "opłatkiem"
+     ]
+    },
+    {
+     "text": "ubieramy choinkę",
+     "points": 20,
+     "synonyms": [
+      "choinka",
+      "dekorujemy choinkę"
+     ]
+    },
+    {
+     "text": "czekamy na pierwszą gwiazdkę",
+     "points": 17,
+     "synonyms": [
+      "pierwsza gwiazdka",
+      "gwiazdka",
+      "patrzymy w niebo"
+     ]
+    },
+    {
+     "text": "gotujemy",
+     "points": 13,
+     "synonyms": [
+      "gotowanie",
+      "przygotowujemy jedzenie"
+     ]
+    },
+    {
+     "text": "sprzątamy",
+     "points": 8,
+     "synonyms": [
+      "sprzątanie",
+      "porządki"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sw-004",
+   "category": "swieta",
+   "question": "Co Mikołaj ma na sobie?",
+   "answers": [
+    {
+     "text": "czerwony płaszcz",
+     "points": 32,
+     "synonyms": [
+      "płaszcz",
+      "kurtka",
+      "czerwony strój",
+      "kubrak"
+     ]
+    },
+    {
+     "text": "czapka",
+     "points": 27,
+     "synonyms": [
+      "czapkę",
+      "czerwona czapka"
+     ]
+    },
+    {
+     "text": "pas",
+     "points": 14,
+     "synonyms": [
+      "pasek",
+      "czarny pas"
+     ]
+    },
+    {
+     "text": "buty",
+     "points": 12,
+     "synonyms": [
+      "kozaki",
+      "czarne buty",
+      "botki"
+     ]
+    },
+    {
+     "text": "rękawiczki",
+     "points": 8,
+     "synonyms": [
+      "rękawice"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sw-005",
+   "category": "swieta",
+   "question": "Czym podróżuje Mikołaj?",
+   "answers": [
+    {
+     "text": "sanie",
+     "points": 55,
+     "synonyms": [
+      "saniami",
+      "sankami",
+      "sanki"
+     ]
+    },
+    {
+     "text": "renifery",
+     "points": 24,
+     "synonyms": [
+      "reniferami",
+      "renifer"
+     ]
+    },
+    {
+     "text": "komin",
+     "points": 7,
+     "synonyms": [
+      "przez komin",
+      "kominem"
+     ]
+    },
+    {
+     "text": "samolot",
+     "points": 5,
+     "synonyms": []
+    },
+    {
+     "text": "magia",
+     "points": 4,
+     "synonyms": [
+      "czary",
+      "teleportacja"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sw-006",
+   "category": "swieta",
+   "question": "Co kładziemy pod obrusem na wigilijnym stole?",
+   "answers": [
+    {
+     "text": "sianko",
+     "points": 64,
+     "synonyms": [
+      "siano",
+      "słoma"
+     ]
+    },
+    {
+     "text": "pieniądze",
+     "points": 14,
+     "synonyms": [
+      "pieniążek",
+      "moneta",
+      "grosik"
+     ]
+    },
+    {
+     "text": "łuska karpia",
+     "points": 9,
+     "synonyms": [
+      "łuska",
+      "łuskę"
+     ]
+    },
+    {
+     "text": "opłatek",
+     "points": 6,
+     "synonyms": []
+    },
+    {
+     "text": "nic",
+     "points": 3,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sw-007",
+   "category": "swieta",
+   "question": "Jaką kolędę śpiewamy najczęściej?",
+   "answers": [
+    {
+     "text": "Wśród nocnej ciszy",
+     "points": 30,
+     "synonyms": [
+      "wśród nocnej"
+     ]
+    },
+    {
+     "text": "Bóg się rodzi",
+     "points": 22,
+     "synonyms": [
+      "bog sie rodzi"
+     ]
+    },
+    {
+     "text": "Cicha noc",
+     "points": 20,
+     "synonyms": []
+    },
+    {
+     "text": "Lulajże Jezuniu",
+     "points": 11,
+     "synonyms": [
+      "lulajże"
+     ]
+    },
+    {
+     "text": "Dzisiaj w Betlejem",
+     "points": 10,
+     "synonyms": [
+      "w betlejem"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sw-008",
+   "category": "swieta",
+   "question": "Co dostajemy na święta, czego nie chcemy?",
+   "answers": [
+    {
+     "text": "skarpetki",
+     "points": 38,
+     "synonyms": [
+      "skarpety"
+     ]
+    },
+    {
+     "text": "kosmetyki",
+     "points": 17,
+     "synonyms": [
+      "perfumy",
+      "żel pod prysznic",
+      "zestaw kosmetyków"
+     ]
+    },
+    {
+     "text": "swetry",
+     "points": 15,
+     "synonyms": [
+      "sweter"
+     ]
+    },
+    {
+     "text": "książki",
+     "points": 11,
+     "synonyms": [
+      "książka"
+     ]
+    },
+    {
+     "text": "rózga",
+     "points": 9,
+     "synonyms": [
+      "rózgę"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sw-009",
+   "category": "swieta",
+   "question": "Gdzie chowamy prezenty przed świętami?",
+   "answers": [
+    {
+     "text": "w szafie",
+     "points": 40,
+     "synonyms": [
+      "szafa",
+      "do szafy"
+     ]
+    },
+    {
+     "text": "pod łóżkiem",
+     "points": 22,
+     "synonyms": [
+      "łóżko"
+     ]
+    },
+    {
+     "text": "na strychu",
+     "points": 12,
+     "synonyms": [
+      "strych"
+     ]
+    },
+    {
+     "text": "w piwnicy",
+     "points": 10,
+     "synonyms": [
+      "piwnica"
+     ]
+    },
+    {
+     "text": "w samochodzie",
+     "points": 8,
+     "synonyms": [
+      "samochód",
+      "bagażnik",
+      "garaż"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sw-010",
+   "category": "swieta",
+   "question": "Co jest potrzebne do ulepienia bałwana?",
+   "answers": [
+    {
+     "text": "śnieg",
+     "points": 48,
+     "synonyms": [
+      "śniegu"
+     ]
+    },
+    {
+     "text": "marchewka",
+     "points": 22,
+     "synonyms": [
+      "marchew",
+      "nos"
+     ]
+    },
+    {
+     "text": "węgielki",
+     "points": 12,
+     "synonyms": [
+      "węgiel",
+      "guziki"
+     ]
+    },
+    {
+     "text": "garnek",
+     "points": 9,
+     "synonyms": [
+      "wiadro",
+      "kapelusz"
+     ]
+    },
+    {
+     "text": "szalik",
+     "points": 6,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sw-011",
+   "category": "swieta",
+   "question": "Co robimy po wigilijnej kolacji?",
+   "answers": [
+    {
+     "text": "otwieramy prezenty",
+     "points": 42,
+     "synonyms": [
+      "prezenty",
+      "rozpakowujemy prezenty"
+     ]
+    },
+    {
+     "text": "śpiewamy kolędy",
+     "points": 23,
+     "synonyms": [
+      "kolędy",
+      "kolędujemy"
+     ]
+    },
+    {
+     "text": "idziemy na pasterkę",
+     "points": 15,
+     "synonyms": [
+      "pasterka",
+      "do kościoła"
+     ]
+    },
+    {
+     "text": "oglądamy telewizję",
+     "points": 9,
+     "synonyms": [
+      "telewizja",
+      "film",
+      "kevin"
+     ]
+    },
+    {
+     "text": "zmywamy naczynia",
+     "points": 6,
+     "synonyms": [
+      "zmywanie",
+      "sprzątamy"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sw-012",
+   "category": "swieta",
+   "question": "Jakie ciasto pieczemy na święta?",
+   "answers": [
+    {
+     "text": "makowiec",
+     "points": 38,
+     "synonyms": [
+      "makowca",
+      "ciasto makowe"
+     ]
+    },
+    {
+     "text": "sernik",
+     "points": 30,
+     "synonyms": [
+      "sernika"
+     ]
+    },
+    {
+     "text": "piernik",
+     "points": 17,
+     "synonyms": [
+      "pierniczki",
+      "piernika"
+     ]
+    },
+    {
+     "text": "keks",
+     "points": 6,
+     "synonyms": []
+    },
+    {
+     "text": "szarlotka",
+     "points": 4,
+     "synonyms": [
+      "jabłecznik"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sw-013",
+   "category": "swieta",
+   "question": "Co jest symbolem świąt Bożego Narodzenia?",
+   "answers": [
+    {
+     "text": "choinka",
+     "points": 40,
+     "synonyms": [
+      "drzewko",
+      "świerk"
+     ]
+    },
+    {
+     "text": "Mikołaj",
+     "points": 18,
+     "synonyms": [
+      "święty mikołaj"
+     ]
+    },
+    {
+     "text": "gwiazda betlejemska",
+     "points": 14,
+     "synonyms": [
+      "gwiazda",
+      "gwiazdka"
+     ]
+    },
+    {
+     "text": "szopka",
+     "points": 12,
+     "synonyms": [
+      "żłóbek"
+     ]
+    },
+    {
+     "text": "prezenty",
+     "points": 9,
+     "synonyms": [
+      "prezent"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sw-014",
+   "category": "swieta",
+   "question": "Jakie zwierzę ciągnie sanie Mikołaja?",
+   "answers": [
+    {
+     "text": "renifer",
+     "points": 78,
+     "synonyms": [
+      "renifery",
+      "rudolf"
+     ]
+    },
+    {
+     "text": "koń",
+     "points": 9,
+     "synonyms": [
+      "konie"
+     ]
+    },
+    {
+     "text": "pies",
+     "points": 5,
+     "synonyms": [
+      "psy",
+      "husky"
+     ]
+    },
+    {
+     "text": "jeleń",
+     "points": 4,
+     "synonyms": [
+      "jelenie"
+     ]
+    },
+    {
+     "text": "łoś",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sw-015",
+   "category": "swieta",
+   "question": "Co pijemy w zimowy wieczór?",
+   "answers": [
+    {
+     "text": "herbata",
+     "points": 40,
+     "synonyms": [
+      "herbatę",
+      "herbatka"
+     ]
+    },
+    {
+     "text": "kakao",
+     "points": 22,
+     "synonyms": [
+      "czekolada na gorąco",
+      "gorąca czekolada"
+     ]
+    },
+    {
+     "text": "kompot z suszu",
+     "points": 13,
+     "synonyms": [
+      "kompot",
+      "susz"
+     ]
+    },
+    {
+     "text": "grzaniec",
+     "points": 11,
+     "synonyms": [
+      "grzane wino"
+     ]
+    },
+    {
+     "text": "mleko",
+     "points": 6,
+     "synonyms": [
+      "ciepłe mleko"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sw-016",
+   "category": "swieta",
+   "question": "Jak inaczej nazywamy Świętego Mikołaja?",
+   "answers": [
+    {
+     "text": "Gwiazdor",
+     "points": 36,
+     "synonyms": [
+      "gwiazdorek"
+     ]
+    },
+    {
+     "text": "Dziadek Mróz",
+     "points": 26,
+     "synonyms": [
+      "dziadek mroz"
+     ]
+    },
+    {
+     "text": "Santa Claus",
+     "points": 18,
+     "synonyms": [
+      "santa",
+      "mikołaj"
+     ]
+    },
+    {
+     "text": "Aniołek",
+     "points": 10,
+     "synonyms": [
+      "anioł",
+      "dzieciątko"
+     ]
+    },
+    {
+     "text": "Gwiazdka",
+     "points": 6,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sw-017",
+   "category": "swieta",
+   "question": "Co wkładamy do szopki?",
+   "answers": [
+    {
+     "text": "Dzieciątko",
+     "points": 34,
+     "synonyms": [
+      "jezus",
+      "jezusek",
+      "dzieciątko jezus"
+     ]
+    },
+    {
+     "text": "Maryja",
+     "points": 22,
+     "synonyms": [
+      "maria",
+      "matka boża"
+     ]
+    },
+    {
+     "text": "Józef",
+     "points": 15,
+     "synonyms": [
+      "józefa"
+     ]
+    },
+    {
+     "text": "zwierzęta",
+     "points": 14,
+     "synonyms": [
+      "osiołek",
+      "wół",
+      "owieczki"
+     ]
+    },
+    {
+     "text": "Trzej Królowie",
+     "points": 10,
+     "synonyms": [
+      "królowie",
+      "mędrcy"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sw-018",
+   "category": "swieta",
+   "question": "Na co czekamy w Wigilię, zanim usiądziemy do stołu?",
+   "answers": [
+    {
+     "text": "pierwsza gwiazdka",
+     "points": 55,
+     "synonyms": [
+      "gwiazdka",
+      "gwiazda"
+     ]
+    },
+    {
+     "text": "goście",
+     "points": 17,
+     "synonyms": [
+      "rodzina",
+      "babcia"
+     ]
+    },
+    {
+     "text": "Mikołaj",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "zapach jedzenia",
+     "points": 7,
+     "synonyms": [
+      "jedzenie"
+     ]
+    },
+    {
+     "text": "prezenty",
+     "points": 6,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sw-019",
+   "category": "swieta",
+   "question": "Co stawiamy dla niespodziewanego gościa?",
+   "answers": [
+    {
+     "text": "talerz",
+     "points": 62,
+     "synonyms": [
+      "nakrycie",
+      "puste nakrycie",
+      "dodatkowy talerz"
+     ]
+    },
+    {
+     "text": "krzesło",
+     "points": 17,
+     "synonyms": [
+      "miejsce"
+     ]
+    },
+    {
+     "text": "sztućce",
+     "points": 10,
+     "synonyms": []
+    },
+    {
+     "text": "kieliszek",
+     "points": 6,
+     "synonyms": [
+      "szklankę"
+     ]
+    },
+    {
+     "text": "opłatek",
+     "points": 3,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sw-020",
+   "category": "swieta",
+   "question": "Co dekorujemy na święta oprócz choinki?",
+   "answers": [
+    {
+     "text": "okna",
+     "points": 33,
+     "synonyms": [
+      "okno",
+      "parapet"
+     ]
+    },
+    {
+     "text": "drzwi",
+     "points": 21,
+     "synonyms": [
+      "wieniec",
+      "wianek"
+     ]
+    },
+    {
+     "text": "stół",
+     "points": 17,
+     "synonyms": [
+      "stroik"
+     ]
+    },
+    {
+     "text": "dom",
+     "points": 14,
+     "synonyms": [
+      "cały dom",
+      "ogród",
+      "balkon"
+     ]
+    },
+    {
+     "text": "schody",
+     "points": 7,
+     "synonyms": [
+      "poręcz"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sw-021",
+   "category": "swieta",
+   "question": "Co kojarzy się z Adwentem?",
+   "answers": [
+    {
+     "text": "kalendarz adwentowy",
+     "points": 36,
+     "synonyms": [
+      "kalendarz"
+     ]
+    },
+    {
+     "text": "roraty",
+     "points": 22,
+     "synonyms": [
+      "lampion",
+      "lampiony"
+     ]
+    },
+    {
+     "text": "wieniec adwentowy",
+     "points": 18,
+     "synonyms": [
+      "wieniec",
+      "świece"
+     ]
+    },
+    {
+     "text": "czekanie",
+     "points": 13,
+     "synonyms": [
+      "oczekiwanie"
+     ]
+    },
+    {
+     "text": "post",
+     "points": 6,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sw-022",
+   "category": "swieta",
+   "question": "Co robimy w Sylwestra?",
+   "answers": [
+    {
+     "text": "fajerwerki",
+     "points": 33,
+     "synonyms": [
+      "sztuczne ognie",
+      "petardy",
+      "ognie"
+     ]
+    },
+    {
+     "text": "tańczymy",
+     "points": 24,
+     "synonyms": [
+      "bal",
+      "impreza",
+      "zabawa"
+     ]
+    },
+    {
+     "text": "odliczamy do północy",
+     "points": 19,
+     "synonyms": [
+      "odliczanie",
+      "północ"
+     ]
+    },
+    {
+     "text": "składamy życzenia",
+     "points": 12,
+     "synonyms": [
+      "życzenia"
+     ]
+    },
+    {
+     "text": "pijemy szampana",
+     "points": 8,
+     "synonyms": [
+      "szampan",
+      "toast"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sw-023",
+   "category": "swieta",
+   "question": "Co znajduje się w kalendarzu adwentowym?",
+   "answers": [
+    {
+     "text": "czekoladki",
+     "points": 55,
+     "synonyms": [
+      "czekolada",
+      "słodycze"
+     ]
+    },
+    {
+     "text": "zabawki",
+     "points": 15,
+     "synonyms": [
+      "zabawka",
+      "figurki"
+     ]
+    },
+    {
+     "text": "cukierki",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "kosmetyki",
+     "points": 8,
+     "synonyms": []
+    },
+    {
+     "text": "obrazki",
+     "points": 5,
+     "synonyms": [
+      "karteczki"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sw-024",
+   "category": "swieta",
+   "question": "Co pakujemy w papier na święta?",
+   "answers": [
+    {
+     "text": "prezenty",
+     "points": 66,
+     "synonyms": [
+      "prezent",
+      "upominki"
+     ]
+    },
+    {
+     "text": "pudełka",
+     "points": 12,
+     "synonyms": [
+      "pudełko"
+     ]
+    },
+    {
+     "text": "książki",
+     "points": 9,
+     "synonyms": []
+    },
+    {
+     "text": "słodycze",
+     "points": 6,
+     "synonyms": []
+    },
+    {
+     "text": "zabawki",
+     "points": 4,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sw-025",
+   "category": "swieta",
+   "question": "Co mówimy przy składaniu życzeń?",
+   "answers": [
+    {
+     "text": "zdrowia",
+     "points": 40,
+     "synonyms": [
+      "zdrowie"
+     ]
+    },
+    {
+     "text": "szczęścia",
+     "points": 25,
+     "synonyms": [
+      "szczęście"
+     ]
+    },
+    {
+     "text": "wesołych świąt",
+     "points": 15,
+     "synonyms": [
+      "wesołych"
+     ]
+    },
+    {
+     "text": "spełnienia marzeń",
+     "points": 11,
+     "synonyms": [
+      "marzeń"
+     ]
+    },
+    {
+     "text": "pieniędzy",
+     "points": 6,
+     "synonyms": [
+      "pieniądze",
+      "dostatku"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sw-026",
+   "category": "swieta",
+   "question": "Jaki film oglądamy w święta?",
+   "answers": [
+    {
+     "text": "Kevin sam w domu",
+     "points": 58,
+     "synonyms": [
+      "kevin",
+      "sam w domu"
+     ]
+    },
+    {
+     "text": "Grinch",
+     "points": 13,
+     "synonyms": []
+    },
+    {
+     "text": "To właśnie miłość",
+     "points": 11,
+     "synonyms": []
+    },
+    {
+     "text": "Ekspres polarny",
+     "points": 8,
+     "synonyms": []
+    },
+    {
+     "text": "Opowieść wigilijna",
+     "points": 6,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "ro-001",
+   "category": "rodzina",
+   "question": "Co robi tata w niedzielę?",
+   "answers": [
+    {
+     "text": "ogląda telewizję",
+     "points": 28,
+     "synonyms": [
+      "telewizja",
+      "tv",
+      "mecz"
+     ]
+    },
+    {
+     "text": "śpi",
+     "points": 22,
+     "synonyms": [
+      "drzemka",
+      "odpoczywa",
+      "leży"
+     ]
+    },
+    {
+     "text": "myje samochód",
+     "points": 16,
+     "synonyms": [
+      "samochód",
+      "auto"
+     ]
+    },
+    {
+     "text": "czyta gazetę",
+     "points": 12,
+     "synonyms": [
+      "gazeta"
+     ]
+    },
+    {
+     "text": "gotuje obiad",
+     "points": 10,
+     "synonyms": [
+      "gotuje",
+      "obiad",
+      "grill"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-002",
+   "category": "rodzina",
+   "question": "O co kłócą się rodzeństwa?",
+   "answers": [
+    {
+     "text": "o pilota",
+     "points": 27,
+     "synonyms": [
+      "pilot",
+      "telewizor"
+     ]
+    },
+    {
+     "text": "o zabawki",
+     "points": 24,
+     "synonyms": [
+      "zabawka"
+     ]
+    },
+    {
+     "text": "o komputer",
+     "points": 20,
+     "synonyms": [
+      "telefon",
+      "konsola",
+      "tablet"
+     ]
+    },
+    {
+     "text": "o łazienkę",
+     "points": 12,
+     "synonyms": [
+      "łazienka"
+     ]
+    },
+    {
+     "text": "o ostatni kawałek ciasta",
+     "points": 9,
+     "synonyms": [
+      "jedzenie",
+      "słodycze"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-003",
+   "category": "rodzina",
+   "question": "Co mama mówi najczęściej?",
+   "answers": [
+    {
+     "text": "posprzątaj",
+     "points": 29,
+     "synonyms": [
+      "posprzątaj pokój",
+      "sprzątaj"
+     ]
+    },
+    {
+     "text": "ubierz się ciepło",
+     "points": 19,
+     "synonyms": [
+      "czapka",
+      "ubierz czapkę",
+      "załóż czapkę"
+     ]
+    },
+    {
+     "text": "umyj ręce",
+     "points": 17,
+     "synonyms": [
+      "myj ręce"
+     ]
+    },
+    {
+     "text": "odrób lekcje",
+     "points": 16,
+     "synonyms": [
+      "lekcje",
+      "zadanie domowe"
+     ]
+    },
+    {
+     "text": "idź spać",
+     "points": 12,
+     "synonyms": [
+      "spać",
+      "do łóżka"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-004",
+   "category": "rodzina",
+   "question": "Gdzie w domu najczęściej giną rzeczy?",
+   "answers": [
+    {
+     "text": "w kanapie",
+     "points": 31,
+     "synonyms": [
+      "kanapa",
+      "sofa"
+     ]
+    },
+    {
+     "text": "pod łóżkiem",
+     "points": 24,
+     "synonyms": [
+      "łóżko"
+     ]
+    },
+    {
+     "text": "w szafie",
+     "points": 16,
+     "synonyms": [
+      "szafa"
+     ]
+    },
+    {
+     "text": "w samochodzie",
+     "points": 12,
+     "synonyms": [
+      "samochód"
+     ]
+    },
+    {
+     "text": "w kuchni",
+     "points": 9,
+     "synonyms": [
+      "szuflada"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-005",
+   "category": "rodzina",
+   "question": "Co zabieramy na rodzinny piknik?",
+   "answers": [
+    {
+     "text": "koc",
+     "points": 34,
+     "synonyms": [
+      "kocyk"
+     ]
+    },
+    {
+     "text": "kanapki",
+     "points": 26,
+     "synonyms": [
+      "jedzenie",
+      "kanapka"
+     ]
+    },
+    {
+     "text": "picie",
+     "points": 17,
+     "synonyms": [
+      "napoje",
+      "woda",
+      "sok"
+     ]
+    },
+    {
+     "text": "owoce",
+     "points": 11,
+     "synonyms": [
+      "jabłka"
+     ]
+    },
+    {
+     "text": "piłkę",
+     "points": 7,
+     "synonyms": [
+      "piłka",
+      "gry"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-006",
+   "category": "rodzina",
+   "question": "Czego najczęściej szukamy przed wyjściem z domu?",
+   "answers": [
+    {
+     "text": "kluczy",
+     "points": 45,
+     "synonyms": [
+      "klucze",
+      "klucz"
+     ]
+    },
+    {
+     "text": "telefonu",
+     "points": 24,
+     "synonyms": [
+      "telefon",
+      "komórka"
+     ]
+    },
+    {
+     "text": "portfela",
+     "points": 14,
+     "synonyms": [
+      "portfel",
+      "pieniądze"
+     ]
+    },
+    {
+     "text": "okularów",
+     "points": 9,
+     "synonyms": [
+      "okulary"
+     ]
+    },
+    {
+     "text": "butów",
+     "points": 5,
+     "synonyms": [
+      "but",
+      "rękawiczki"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-007",
+   "category": "rodzina",
+   "question": "Co robi babcia, gdy przychodzą wnuki?",
+   "answers": [
+    {
+     "text": "gotuje",
+     "points": 34,
+     "synonyms": [
+      "karmi",
+      "obiad",
+      "piecze"
+     ]
+    },
+    {
+     "text": "przytula",
+     "points": 20,
+     "synonyms": [
+      "całuje",
+      "ściska"
+     ]
+    },
+    {
+     "text": "daje pieniądze",
+     "points": 17,
+     "synonyms": [
+      "pieniążki",
+      "kieszonkowe"
+     ]
+    },
+    {
+     "text": "daje słodycze",
+     "points": 15,
+     "synonyms": [
+      "słodycze",
+      "cukierki"
+     ]
+    },
+    {
+     "text": "opowiada historie",
+     "points": 8,
+     "synonyms": [
+      "opowiada",
+      "wspomina"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-008",
+   "category": "rodzina",
+   "question": "Jaki obowiązek domowy jest najmniej lubiany?",
+   "answers": [
+    {
+     "text": "zmywanie",
+     "points": 34,
+     "synonyms": [
+      "zmywać",
+      "mycie naczyń",
+      "naczynia"
+     ]
+    },
+    {
+     "text": "prasowanie",
+     "points": 22,
+     "synonyms": [
+      "prasować"
+     ]
+    },
+    {
+     "text": "sprzątanie łazienki",
+     "points": 17,
+     "synonyms": [
+      "łazienka",
+      "mycie toalety"
+     ]
+    },
+    {
+     "text": "odkurzanie",
+     "points": 14,
+     "synonyms": [
+      "odkurzać"
+     ]
+    },
+    {
+     "text": "wynoszenie śmieci",
+     "points": 9,
+     "synonyms": [
+      "śmieci"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-009",
+   "category": "rodzina",
+   "question": "Co robimy w deszczowy weekend?",
+   "answers": [
+    {
+     "text": "oglądamy filmy",
+     "points": 35,
+     "synonyms": [
+      "film",
+      "telewizja",
+      "seriale"
+     ]
+    },
+    {
+     "text": "gramy w gry",
+     "points": 24,
+     "synonyms": [
+      "planszówki",
+      "gry planszowe"
+     ]
+    },
+    {
+     "text": "śpimy",
+     "points": 16,
+     "synonyms": [
+      "śpi",
+      "drzemka"
+     ]
+    },
+    {
+     "text": "czytamy",
+     "points": 12,
+     "synonyms": [
+      "czytanie",
+      "książka"
+     ]
+    },
+    {
+     "text": "pieczemy",
+     "points": 8,
+     "synonyms": [
+      "gotujemy",
+      "ciasto"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-010",
+   "category": "rodzina",
+   "question": "Co kupujemy codziennie w sklepie?",
+   "answers": [
+    {
+     "text": "chleb",
+     "points": 50,
+     "synonyms": [
+      "pieczywo",
+      "bułki"
+     ]
+    },
+    {
+     "text": "mleko",
+     "points": 22,
+     "synonyms": []
+    },
+    {
+     "text": "masło",
+     "points": 10,
+     "synonyms": []
+    },
+    {
+     "text": "wodę",
+     "points": 8,
+     "synonyms": [
+      "woda",
+      "napoje"
+     ]
+    },
+    {
+     "text": "jajka",
+     "points": 5,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "ro-011",
+   "category": "rodzina",
+   "question": "Co mamy w lodówce zawsze?",
+   "answers": [
+    {
+     "text": "masło",
+     "points": 27,
+     "synonyms": []
+    },
+    {
+     "text": "mleko",
+     "points": 24,
+     "synonyms": []
+    },
+    {
+     "text": "ser",
+     "points": 18,
+     "synonyms": [
+      "sery",
+      "ser żółty"
+     ]
+    },
+    {
+     "text": "jajka",
+     "points": 16,
+     "synonyms": [
+      "jajko"
+     ]
+    },
+    {
+     "text": "keczup",
+     "points": 8,
+     "synonyms": [
+      "ketchup",
+      "musztarda"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-012",
+   "category": "rodzina",
+   "question": "Na co wydajemy najwięcej pieniędzy?",
+   "answers": [
+    {
+     "text": "jedzenie",
+     "points": 42,
+     "synonyms": [
+      "zakupy",
+      "żywność"
+     ]
+    },
+    {
+     "text": "rachunki",
+     "points": 20,
+     "synonyms": [
+      "opłaty",
+      "prąd",
+      "czynsz"
+     ]
+    },
+    {
+     "text": "ubrania",
+     "points": 14,
+     "synonyms": [
+      "ciuchy"
+     ]
+    },
+    {
+     "text": "paliwo",
+     "points": 11,
+     "synonyms": [
+      "benzyna",
+      "samochód"
+     ]
+    },
+    {
+     "text": "prezenty",
+     "points": 7,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "ro-013",
+   "category": "rodzina",
+   "question": "Co robimy rano po przebudzeniu?",
+   "answers": [
+    {
+     "text": "myjemy zęby",
+     "points": 30,
+     "synonyms": [
+      "mycie zębów",
+      "zęby"
+     ]
+    },
+    {
+     "text": "pijemy kawę",
+     "points": 25,
+     "synonyms": [
+      "kawa",
+      "herbata"
+     ]
+    },
+    {
+     "text": "idziemy do łazienki",
+     "points": 18,
+     "synonyms": [
+      "łazienka",
+      "toaleta"
+     ]
+    },
+    {
+     "text": "jemy śniadanie",
+     "points": 15,
+     "synonyms": [
+      "śniadanie"
+     ]
+    },
+    {
+     "text": "sprawdzamy telefon",
+     "points": 8,
+     "synonyms": [
+      "telefon"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-014",
+   "category": "rodzina",
+   "question": "Czego nie może zabraknąć na urodzinach?",
+   "answers": [
+    {
+     "text": "tort",
+     "points": 55,
+     "synonyms": [
+      "torcik",
+      "ciasto"
+     ]
+    },
+    {
+     "text": "prezenty",
+     "points": 18,
+     "synonyms": [
+      "prezent"
+     ]
+    },
+    {
+     "text": "świeczki",
+     "points": 12,
+     "synonyms": [
+      "świeczka"
+     ]
+    },
+    {
+     "text": "balony",
+     "points": 8,
+     "synonyms": [
+      "balon"
+     ]
+    },
+    {
+     "text": "goście",
+     "points": 4,
+     "synonyms": [
+      "przyjaciele"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-015",
+   "category": "rodzina",
+   "question": "Co trzeba zrobić przed wyjazdem na wakacje?",
+   "answers": [
+    {
+     "text": "spakować się",
+     "points": 40,
+     "synonyms": [
+      "pakowanie",
+      "walizka",
+      "pakujemy"
+     ]
+    },
+    {
+     "text": "zamknąć dom",
+     "points": 17,
+     "synonyms": [
+      "zamknąć drzwi",
+      "zakręcić gaz"
+     ]
+    },
+    {
+     "text": "zatankować",
+     "points": 14,
+     "synonyms": [
+      "paliwo",
+      "benzyna"
+     ]
+    },
+    {
+     "text": "podlać kwiaty",
+     "points": 12,
+     "synonyms": [
+      "kwiaty"
+     ]
+    },
+    {
+     "text": "oddać zwierzaka",
+     "points": 10,
+     "synonyms": [
+      "pies",
+      "kot",
+      "zwierzęta"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-016",
+   "category": "rodzina",
+   "question": "Za co dzieci dostają kieszonkowe?",
+   "answers": [
+    {
+     "text": "za dobre oceny",
+     "points": 31,
+     "synonyms": [
+      "oceny",
+      "świadectwo"
+     ]
+    },
+    {
+     "text": "za sprzątanie",
+     "points": 26,
+     "synonyms": [
+      "sprzątanie",
+      "porządek"
+     ]
+    },
+    {
+     "text": "za pomoc w domu",
+     "points": 21,
+     "synonyms": [
+      "pomoc",
+      "obowiązki"
+     ]
+    },
+    {
+     "text": "za nic",
+     "points": 12,
+     "synonyms": [
+      "co tydzień",
+      "tak po prostu"
+     ]
+    },
+    {
+     "text": "za urodziny",
+     "points": 6,
+     "synonyms": [
+      "urodziny"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-017",
+   "category": "rodzina",
+   "question": "Co robimy, gdy zabraknie prądu?",
+   "answers": [
+    {
+     "text": "zapalamy świeczki",
+     "points": 45,
+     "synonyms": [
+      "świeczki",
+      "świece",
+      "świeczka"
+     ]
+    },
+    {
+     "text": "szukamy latarki",
+     "points": 22,
+     "synonyms": [
+      "latarka",
+      "telefon"
+     ]
+    },
+    {
+     "text": "dzwonimy do elektrowni",
+     "points": 12,
+     "synonyms": [
+      "dzwonimy",
+      "pogotowie"
+     ]
+    },
+    {
+     "text": "idziemy spać",
+     "points": 11,
+     "synonyms": [
+      "śpimy"
+     ]
+    },
+    {
+     "text": "gramy w gry",
+     "points": 6,
+     "synonyms": [
+      "planszówki",
+      "rozmawiamy"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-018",
+   "category": "rodzina",
+   "question": "Jakie zwierzę domowe jest najpopularniejsze?",
+   "answers": [
+    {
+     "text": "pies",
+     "points": 46,
+     "synonyms": [
+      "piesek",
+      "psy"
+     ]
+    },
+    {
+     "text": "kot",
+     "points": 36,
+     "synonyms": [
+      "kotek",
+      "koty"
+     ]
+    },
+    {
+     "text": "chomik",
+     "points": 7,
+     "synonyms": [
+      "chomiki"
+     ]
+    },
+    {
+     "text": "rybki",
+     "points": 6,
+     "synonyms": [
+      "ryba",
+      "akwarium"
+     ]
+    },
+    {
+     "text": "papuga",
+     "points": 3,
+     "synonyms": [
+      "ptak",
+      "kanarek"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-019",
+   "category": "rodzina",
+   "question": "Co robi dziadek w ogródku?",
+   "answers": [
+    {
+     "text": "kopie",
+     "points": 26,
+     "synonyms": [
+      "przekopuje",
+      "kopanie"
+     ]
+    },
+    {
+     "text": "podlewa",
+     "points": 22,
+     "synonyms": [
+      "podlewanie",
+      "podlewa kwiaty"
+     ]
+    },
+    {
+     "text": "kosi trawę",
+     "points": 20,
+     "synonyms": [
+      "koszenie",
+      "trawa"
+     ]
+    },
+    {
+     "text": "odpoczywa",
+     "points": 16,
+     "synonyms": [
+      "siedzi",
+      "czyta gazetę"
+     ]
+    },
+    {
+     "text": "zbiera owoce",
+     "points": 10,
+     "synonyms": [
+      "zbiera",
+      "owoce",
+      "warzywa"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-020",
+   "category": "rodzina",
+   "question": "Gdzie rodzina jeździ na niedzielny obiad?",
+   "answers": [
+    {
+     "text": "do babci",
+     "points": 48,
+     "synonyms": [
+      "babcia",
+      "dziadkowie"
+     ]
+    },
+    {
+     "text": "do restauracji",
+     "points": 22,
+     "synonyms": [
+      "restauracja"
+     ]
+    },
+    {
+     "text": "do teściów",
+     "points": 13,
+     "synonyms": [
+      "teściowie"
+     ]
+    },
+    {
+     "text": "do cioci",
+     "points": 9,
+     "synonyms": [
+      "ciocia",
+      "wujek"
+     ]
+    },
+    {
+     "text": "do pizzerii",
+     "points": 5,
+     "synonyms": [
+      "pizza"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-021",
+   "category": "rodzina",
+   "question": "Co nosimy w torebce lub plecaku?",
+   "answers": [
+    {
+     "text": "telefon",
+     "points": 27,
+     "synonyms": [
+      "komórka"
+     ]
+    },
+    {
+     "text": "portfel",
+     "points": 24,
+     "synonyms": [
+      "pieniądze"
+     ]
+    },
+    {
+     "text": "klucze",
+     "points": 19,
+     "synonyms": [
+      "klucz"
+     ]
+    },
+    {
+     "text": "chusteczki",
+     "points": 14,
+     "synonyms": [
+      "chusteczka"
+     ]
+    },
+    {
+     "text": "kanapkę",
+     "points": 8,
+     "synonyms": [
+      "jedzenie",
+      "drugie śniadanie"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-022",
+   "category": "rodzina",
+   "question": "Co powoduje, że rano się spóźniamy?",
+   "answers": [
+    {
+     "text": "budzik nie zadzwonił",
+     "points": 34,
+     "synonyms": [
+      "budzik",
+      "zaspanie",
+      "zaspaliśmy"
+     ]
+    },
+    {
+     "text": "korki",
+     "points": 24,
+     "synonyms": [
+      "korek",
+      "ruch"
+     ]
+    },
+    {
+     "text": "szukanie kluczy",
+     "points": 14,
+     "synonyms": [
+      "klucze"
+     ]
+    },
+    {
+     "text": "kolejka do łazienki",
+     "points": 13,
+     "synonyms": [
+      "łazienka"
+     ]
+    },
+    {
+     "text": "ubieranie się",
+     "points": 9,
+     "synonyms": [
+      "ubieranie"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-023",
+   "category": "rodzina",
+   "question": "Czym zajmujemy dzieci w podróży?",
+   "answers": [
+    {
+     "text": "bajki",
+     "points": 32,
+     "synonyms": [
+      "tablet",
+      "film",
+      "telefon"
+     ]
+    },
+    {
+     "text": "gry",
+     "points": 22,
+     "synonyms": [
+      "gra",
+      "zabawy"
+     ]
+    },
+    {
+     "text": "przekąski",
+     "points": 17,
+     "synonyms": [
+      "jedzenie",
+      "słodycze"
+     ]
+    },
+    {
+     "text": "śpiewanie",
+     "points": 13,
+     "synonyms": [
+      "piosenki",
+      "muzyka"
+     ]
+    },
+    {
+     "text": "liczenie samochodów",
+     "points": 8,
+     "synonyms": [
+      "zgadywanki"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-024",
+   "category": "rodzina",
+   "question": "Co robimy, gdy jesteśmy przeziębieni?",
+   "answers": [
+    {
+     "text": "pijemy herbatę",
+     "points": 35,
+     "synonyms": [
+      "herbata",
+      "herbatę z miodem",
+      "cytryna"
+     ]
+    },
+    {
+     "text": "leżymy w łóżku",
+     "points": 28,
+     "synonyms": [
+      "leżymy",
+      "łóżko",
+      "odpoczywamy"
+     ]
+    },
+    {
+     "text": "bierzemy leki",
+     "points": 17,
+     "synonyms": [
+      "leki",
+      "tabletki",
+      "syrop"
+     ]
+    },
+    {
+     "text": "idziemy do lekarza",
+     "points": 11,
+     "synonyms": [
+      "lekarz"
+     ]
+    },
+    {
+     "text": "jemy rosół",
+     "points": 6,
+     "synonyms": [
+      "rosół"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-025",
+   "category": "rodzina",
+   "question": "Jakie słowo słyszą dzieci najczęściej?",
+   "answers": [
+    {
+     "text": "nie",
+     "points": 40,
+     "synonyms": []
+    },
+    {
+     "text": "zaraz",
+     "points": 22,
+     "synonyms": []
+    },
+    {
+     "text": "uważaj",
+     "points": 15,
+     "synonyms": []
+    },
+    {
+     "text": "jedz",
+     "points": 12,
+     "synonyms": [
+      "zjedz"
+     ]
+    },
+    {
+     "text": "śpij",
+     "points": 7,
+     "synonyms": [
+      "idź spać"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ro-026",
+   "category": "rodzina",
+   "question": "Kto w rodzinie najczęściej opowiada żarty?",
+   "answers": [
+    {
+     "text": "tata",
+     "points": 42,
+     "synonyms": [
+      "ojciec"
+     ]
+    },
+    {
+     "text": "dziadek",
+     "points": 24,
+     "synonyms": []
+    },
+    {
+     "text": "wujek",
+     "points": 18,
+     "synonyms": []
+    },
+    {
+     "text": "brat",
+     "points": 9,
+     "synonyms": []
+    },
+    {
+     "text": "mama",
+     "points": 5,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "je-001",
+   "category": "jedzenie",
+   "question": "Co jemy na śniadanie?",
+   "answers": [
+    {
+     "text": "jajecznicę",
+     "points": 30,
+     "synonyms": [
+      "jajka",
+      "jajko",
+      "jajecznica"
+     ]
+    },
+    {
+     "text": "kanapki",
+     "points": 28,
+     "synonyms": [
+      "kanapka",
+      "chleb"
+     ]
+    },
+    {
+     "text": "płatki z mlekiem",
+     "points": 19,
+     "synonyms": [
+      "płatki",
+      "musli"
+     ]
+    },
+    {
+     "text": "owsiankę",
+     "points": 13,
+     "synonyms": [
+      "owsianka"
+     ]
+    },
+    {
+     "text": "parówki",
+     "points": 8,
+     "synonyms": [
+      "parówka"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "je-002",
+   "category": "jedzenie",
+   "question": "Co dodajemy do pizzy?",
+   "answers": [
+    {
+     "text": "ser",
+     "points": 35,
+     "synonyms": [
+      "mozzarella"
+     ]
+    },
+    {
+     "text": "szynkę",
+     "points": 22,
+     "synonyms": [
+      "szynka"
+     ]
+    },
+    {
+     "text": "pieczarki",
+     "points": 17,
+     "synonyms": [
+      "grzyby"
+     ]
+    },
+    {
+     "text": "salami",
+     "points": 12,
+     "synonyms": [
+      "pepperoni",
+      "kiełbasa"
+     ]
+    },
+    {
+     "text": "ananas",
+     "points": 8,
+     "synonyms": [
+      "ananasa"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "je-003",
+   "category": "jedzenie",
+   "question": "Jaka jest najpopularniejsza zupa w Polsce?",
+   "answers": [
+    {
+     "text": "rosół",
+     "points": 46,
+     "synonyms": [
+      "rosołek"
+     ]
+    },
+    {
+     "text": "pomidorowa",
+     "points": 28,
+     "synonyms": [
+      "zupa pomidorowa"
+     ]
+    },
+    {
+     "text": "żurek",
+     "points": 13,
+     "synonyms": [
+      "żur"
+     ]
+    },
+    {
+     "text": "ogórkowa",
+     "points": 7,
+     "synonyms": []
+    },
+    {
+     "text": "barszcz",
+     "points": 4,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "je-004",
+   "category": "jedzenie",
+   "question": "Co kładziemy na kanapkę?",
+   "answers": [
+    {
+     "text": "ser",
+     "points": 29,
+     "synonyms": [
+      "ser żółty"
+     ]
+    },
+    {
+     "text": "szynkę",
+     "points": 27,
+     "synonyms": [
+      "szynka",
+      "wędlina"
+     ]
+    },
+    {
+     "text": "pomidor",
+     "points": 18,
+     "synonyms": [
+      "pomidory"
+     ]
+    },
+    {
+     "text": "masło",
+     "points": 14,
+     "synonyms": []
+    },
+    {
+     "text": "ogórek",
+     "points": 8,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "je-005",
+   "category": "jedzenie",
+   "question": "Jakie owoce jemy najczęściej?",
+   "answers": [
+    {
+     "text": "jabłka",
+     "points": 42,
+     "synonyms": [
+      "jabłko"
+     ]
+    },
+    {
+     "text": "banany",
+     "points": 24,
+     "synonyms": [
+      "banan"
+     ]
+    },
+    {
+     "text": "mandarynki",
+     "points": 13,
+     "synonyms": [
+      "mandarynka",
+      "pomarańcze"
+     ]
+    },
+    {
+     "text": "truskawki",
+     "points": 11,
+     "synonyms": [
+      "truskawka"
+     ]
+    },
+    {
+     "text": "gruszki",
+     "points": 7,
+     "synonyms": [
+      "gruszka"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "je-006",
+   "category": "jedzenie",
+   "question": "Co jemy w kinie?",
+   "answers": [
+    {
+     "text": "popcorn",
+     "points": 72,
+     "synonyms": [
+      "prażona kukurydza"
+     ]
+    },
+    {
+     "text": "nachosy",
+     "points": 11,
+     "synonyms": [
+      "nachos",
+      "chipsy"
+     ]
+    },
+    {
+     "text": "żelki",
+     "points": 7,
+     "synonyms": [
+      "cukierki"
+     ]
+    },
+    {
+     "text": "czekolada",
+     "points": 5,
+     "synonyms": []
+    },
+    {
+     "text": "hot dog",
+     "points": 3,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "je-007",
+   "category": "jedzenie",
+   "question": "Co pieczemy w piekarniku?",
+   "answers": [
+    {
+     "text": "ciasto",
+     "points": 36,
+     "synonyms": [
+      "ciasta",
+      "ciasteczka"
+     ]
+    },
+    {
+     "text": "kurczaka",
+     "points": 24,
+     "synonyms": [
+      "kurczak",
+      "mięso"
+     ]
+    },
+    {
+     "text": "pizzę",
+     "points": 18,
+     "synonyms": [
+      "pizza"
+     ]
+    },
+    {
+     "text": "ziemniaki",
+     "points": 11,
+     "synonyms": [
+      "frytki"
+     ]
+    },
+    {
+     "text": "chleb",
+     "points": 8,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "je-008",
+   "category": "jedzenie",
+   "question": "Jakie pierogi lubimy najbardziej?",
+   "answers": [
+    {
+     "text": "ruskie",
+     "points": 45,
+     "synonyms": [
+      "z serem i ziemniakami"
+     ]
+    },
+    {
+     "text": "z mięsem",
+     "points": 21,
+     "synonyms": [
+      "mięsne"
+     ]
+    },
+    {
+     "text": "z kapustą i grzybami",
+     "points": 17,
+     "synonyms": [
+      "z kapustą",
+      "z grzybami"
+     ]
+    },
+    {
+     "text": "z owocami",
+     "points": 10,
+     "synonyms": [
+      "z jagodami",
+      "z truskawkami"
+     ]
+    },
+    {
+     "text": "leniwe",
+     "points": 5,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "je-009",
+   "category": "jedzenie",
+   "question": "Czym słodzimy herbatę?",
+   "answers": [
+    {
+     "text": "cukrem",
+     "points": 54,
+     "synonyms": [
+      "cukier"
+     ]
+    },
+    {
+     "text": "miodem",
+     "points": 30,
+     "synonyms": [
+      "miód"
+     ]
+    },
+    {
+     "text": "słodzikiem",
+     "points": 8,
+     "synonyms": [
+      "słodzik"
+     ]
+    },
+    {
+     "text": "sokiem malinowym",
+     "points": 5,
+     "synonyms": [
+      "sok",
+      "syrop"
+     ]
+    },
+    {
+     "text": "niczym",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "je-010",
+   "category": "jedzenie",
+   "question": "Co jemy na grillu?",
+   "answers": [
+    {
+     "text": "kiełbasę",
+     "points": 46,
+     "synonyms": [
+      "kiełbasa",
+      "kiełbaski"
+     ]
+    },
+    {
+     "text": "karkówkę",
+     "points": 22,
+     "synonyms": [
+      "karkówka",
+      "mięso"
+     ]
+    },
+    {
+     "text": "szaszłyki",
+     "points": 12,
+     "synonyms": [
+      "szaszłyk"
+     ]
+    },
+    {
+     "text": "kaszankę",
+     "points": 10,
+     "synonyms": [
+      "kaszanka"
+     ]
+    },
+    {
+     "text": "warzywa",
+     "points": 7,
+     "synonyms": [
+      "cukinia",
+      "papryka"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "je-011",
+   "category": "jedzenie",
+   "question": "Jaka słodycz jest najpopularniejsza?",
+   "answers": [
+    {
+     "text": "czekolada",
+     "points": 48,
+     "synonyms": [
+      "czekoladę"
+     ]
+    },
+    {
+     "text": "lody",
+     "points": 18,
+     "synonyms": [
+      "lód"
+     ]
+    },
+    {
+     "text": "cukierki",
+     "points": 14,
+     "synonyms": [
+      "cukierek"
+     ]
+    },
+    {
+     "text": "żelki",
+     "points": 12,
+     "synonyms": [
+      "żelek"
+     ]
+    },
+    {
+     "text": "ciastka",
+     "points": 6,
+     "synonyms": [
+      "ciasteczka"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "je-012",
+   "category": "jedzenie",
+   "question": "Jakie warzywo dzieci lubią najmniej?",
+   "answers": [
+    {
+     "text": "brokuły",
+     "points": 34,
+     "synonyms": [
+      "brokuł"
+     ]
+    },
+    {
+     "text": "szpinak",
+     "points": 24,
+     "synonyms": []
+    },
+    {
+     "text": "brukselka",
+     "points": 20,
+     "synonyms": []
+    },
+    {
+     "text": "cebula",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "kalafior",
+     "points": 7,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "je-013",
+   "category": "jedzenie",
+   "question": "Co dodajemy do sałatki jarzynowej?",
+   "answers": [
+    {
+     "text": "majonez",
+     "points": 33,
+     "synonyms": []
+    },
+    {
+     "text": "ziemniaki",
+     "points": 20,
+     "synonyms": [
+      "ziemniak"
+     ]
+    },
+    {
+     "text": "marchewka",
+     "points": 18,
+     "synonyms": [
+      "marchew"
+     ]
+    },
+    {
+     "text": "groszek",
+     "points": 15,
+     "synonyms": []
+    },
+    {
+     "text": "jajka",
+     "points": 10,
+     "synonyms": [
+      "jajko"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "je-014",
+   "category": "jedzenie",
+   "question": "Co jemy na obiad w niedzielę?",
+   "answers": [
+    {
+     "text": "rosół",
+     "points": 38,
+     "synonyms": [
+      "zupa"
+     ]
+    },
+    {
+     "text": "schabowy",
+     "points": 32,
+     "synonyms": [
+      "kotlet",
+      "kotlet schabowy"
+     ]
+    },
+    {
+     "text": "kurczak",
+     "points": 15,
+     "synonyms": [
+      "kurczaka",
+      "pieczeń"
+     ]
+    },
+    {
+     "text": "ziemniaki",
+     "points": 9,
+     "synonyms": [
+      "ziemniaczki"
+     ]
+    },
+    {
+     "text": "surówka",
+     "points": 4,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "je-015",
+   "category": "jedzenie",
+   "question": "Co dodajemy do naleśników?",
+   "answers": [
+    {
+     "text": "dżem",
+     "points": 31,
+     "synonyms": [
+      "konfitura"
+     ]
+    },
+    {
+     "text": "twaróg",
+     "points": 26,
+     "synonyms": [
+      "ser",
+      "ser biały"
+     ]
+    },
+    {
+     "text": "nutellę",
+     "points": 22,
+     "synonyms": [
+      "nutella",
+      "krem czekoladowy"
+     ]
+    },
+    {
+     "text": "owoce",
+     "points": 12,
+     "synonyms": [
+      "truskawki",
+      "jabłka"
+     ]
+    },
+    {
+     "text": "cukier puder",
+     "points": 6,
+     "synonyms": [
+      "cukier"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "je-016",
+   "category": "jedzenie",
+   "question": "Co najczęściej kupujemy w piekarni?",
+   "answers": [
+    {
+     "text": "chleb",
+     "points": 50,
+     "synonyms": [
+      "bochenek"
+     ]
+    },
+    {
+     "text": "bułki",
+     "points": 25,
+     "synonyms": [
+      "bułka",
+      "bułeczki"
+     ]
+    },
+    {
+     "text": "drożdżówki",
+     "points": 13,
+     "synonyms": [
+      "drożdżówka",
+      "rogal"
+     ]
+    },
+    {
+     "text": "pączki",
+     "points": 8,
+     "synonyms": [
+      "pączek"
+     ]
+    },
+    {
+     "text": "bagietkę",
+     "points": 3,
+     "synonyms": [
+      "bagietka"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "je-017",
+   "category": "jedzenie",
+   "question": "Jakie danie zamawiamy na wynos?",
+   "answers": [
+    {
+     "text": "pizzę",
+     "points": 48,
+     "synonyms": [
+      "pizza"
+     ]
+    },
+    {
+     "text": "kebab",
+     "points": 21,
+     "synonyms": []
+    },
+    {
+     "text": "sushi",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "burgera",
+     "points": 11,
+     "synonyms": [
+      "burger",
+      "hamburger"
+     ]
+    },
+    {
+     "text": "chińszczyznę",
+     "points": 6,
+     "synonyms": [
+      "chińskie"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "je-018",
+   "category": "jedzenie",
+   "question": "Co może się przypalić w kuchni?",
+   "answers": [
+    {
+     "text": "garnek",
+     "points": 22,
+     "synonyms": [
+      "dno garnka"
+     ]
+    },
+    {
+     "text": "mleko",
+     "points": 20,
+     "synonyms": []
+    },
+    {
+     "text": "tosty",
+     "points": 18,
+     "synonyms": [
+      "grzanka",
+      "chleb"
+     ]
+    },
+    {
+     "text": "ciasto",
+     "points": 17,
+     "synonyms": []
+    },
+    {
+     "text": "kotlet",
+     "points": 14,
+     "synonyms": [
+      "mięso",
+      "schabowy"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "je-019",
+   "category": "jedzenie",
+   "question": "Jakie przyprawy są w każdej kuchni?",
+   "answers": [
+    {
+     "text": "sól",
+     "points": 46,
+     "synonyms": []
+    },
+    {
+     "text": "pieprz",
+     "points": 32,
+     "synonyms": []
+    },
+    {
+     "text": "papryka",
+     "points": 10,
+     "synonyms": []
+    },
+    {
+     "text": "majeranek",
+     "points": 6,
+     "synonyms": []
+    },
+    {
+     "text": "cynamon",
+     "points": 4,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "je-020",
+   "category": "jedzenie",
+   "question": "Jaki napój dzieci piją najchętniej?",
+   "answers": [
+    {
+     "text": "sok",
+     "points": 43,
+     "synonyms": [
+      "soczek"
+     ]
+    },
+    {
+     "text": "woda",
+     "points": 18,
+     "synonyms": []
+    },
+    {
+     "text": "kakao",
+     "points": 16,
+     "synonyms": []
+    },
+    {
+     "text": "lemoniada",
+     "points": 12,
+     "synonyms": [
+      "oranżada",
+      "napój gazowany"
+     ]
+    },
+    {
+     "text": "mleko",
+     "points": 8,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "je-021",
+   "category": "jedzenie",
+   "question": "Z czego robimy kanapkę na drugie śniadanie do szkoły?",
+   "answers": [
+    {
+     "text": "chleb",
+     "points": 40,
+     "synonyms": [
+      "bułka",
+      "pieczywo"
+     ]
+    },
+    {
+     "text": "szynka",
+     "points": 22,
+     "synonyms": [
+      "wędlina"
+     ]
+    },
+    {
+     "text": "ser",
+     "points": 19,
+     "synonyms": []
+    },
+    {
+     "text": "masło",
+     "points": 11,
+     "synonyms": []
+    },
+    {
+     "text": "sałata",
+     "points": 6,
+     "synonyms": [
+      "warzywa"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "je-022",
+   "category": "jedzenie",
+   "question": "Co jemy, kiedy mamy mało czasu?",
+   "answers": [
+    {
+     "text": "kanapkę",
+     "points": 34,
+     "synonyms": [
+      "kanapki"
+     ]
+    },
+    {
+     "text": "zupkę chińską",
+     "points": 22,
+     "synonyms": [
+      "zupka",
+      "zupka chińska"
+     ]
+    },
+    {
+     "text": "owoc",
+     "points": 16,
+     "synonyms": [
+      "banan",
+      "jabłko"
+     ]
+    },
+    {
+     "text": "batonik",
+     "points": 14,
+     "synonyms": [
+      "baton"
+     ]
+    },
+    {
+     "text": "jogurt",
+     "points": 9,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "je-023",
+   "category": "jedzenie",
+   "question": "Co pachnie najładniej w kuchni?",
+   "answers": [
+    {
+     "text": "ciasto",
+     "points": 40,
+     "synonyms": [
+      "pieczone ciasto",
+      "wypieki"
+     ]
+    },
+    {
+     "text": "kawa",
+     "points": 20,
+     "synonyms": []
+    },
+    {
+     "text": "chleb",
+     "points": 17,
+     "synonyms": [
+      "świeży chleb"
+     ]
+    },
+    {
+     "text": "cynamon",
+     "points": 13,
+     "synonyms": []
+    },
+    {
+     "text": "rosół",
+     "points": 7,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "je-024",
+   "category": "jedzenie",
+   "question": "Co jemy z keczupem?",
+   "answers": [
+    {
+     "text": "frytki",
+     "points": 48,
+     "synonyms": []
+    },
+    {
+     "text": "parówki",
+     "points": 20,
+     "synonyms": [
+      "parówka"
+     ]
+    },
+    {
+     "text": "jajecznicę",
+     "points": 14,
+     "synonyms": [
+      "jajecznica"
+     ]
+    },
+    {
+     "text": "makaron",
+     "points": 10,
+     "synonyms": [
+      "spaghetti"
+     ]
+    },
+    {
+     "text": "pizzę",
+     "points": 6,
+     "synonyms": [
+      "pizza"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "je-025",
+   "category": "jedzenie",
+   "question": "Czego używamy do jedzenia zupy?",
+   "answers": [
+    {
+     "text": "łyżka",
+     "points": 76,
+     "synonyms": [
+      "łyżki"
+     ]
+    },
+    {
+     "text": "talerz",
+     "points": 12,
+     "synonyms": [
+      "miska",
+      "talerz głęboki"
+     ]
+    },
+    {
+     "text": "chleb",
+     "points": 6,
+     "synonyms": [
+      "pieczywo"
+     ]
+    },
+    {
+     "text": "serwetka",
+     "points": 3,
+     "synonyms": []
+    },
+    {
+     "text": "słomka",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "je-026",
+   "category": "jedzenie",
+   "question": "Co robimy z zepsutym jedzeniem?",
+   "answers": [
+    {
+     "text": "wyrzucamy",
+     "points": 72,
+     "synonyms": [
+      "do kosza",
+      "wyrzucić"
+     ]
+    },
+    {
+     "text": "dajemy zwierzętom",
+     "points": 11,
+     "synonyms": [
+      "psu",
+      "kotu"
+     ]
+    },
+    {
+     "text": "kompost",
+     "points": 8,
+     "synonyms": [
+      "na kompost"
+     ]
+    },
+    {
+     "text": "nic",
+     "points": 5,
+     "synonyms": []
+    },
+    {
+     "text": "oddajemy",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sz-001",
+   "category": "szkola",
+   "question": "Co nosimy w plecaku do szkoły?",
+   "answers": [
+    {
+     "text": "książki",
+     "points": 31,
+     "synonyms": [
+      "podręczniki",
+      "książka"
+     ]
+    },
+    {
+     "text": "zeszyty",
+     "points": 25,
+     "synonyms": [
+      "zeszyt"
+     ]
+    },
+    {
+     "text": "piórnik",
+     "points": 20,
+     "synonyms": [
+      "długopis",
+      "ołówek"
+     ]
+    },
+    {
+     "text": "drugie śniadanie",
+     "points": 15,
+     "synonyms": [
+      "kanapki",
+      "jedzenie"
+     ]
+    },
+    {
+     "text": "picie",
+     "points": 6,
+     "synonyms": [
+      "woda",
+      "sok"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sz-002",
+   "category": "szkola",
+   "question": "Jaki przedmiot szkolny jest najtrudniejszy?",
+   "answers": [
+    {
+     "text": "matematyka",
+     "points": 48,
+     "synonyms": [
+      "matma"
+     ]
+    },
+    {
+     "text": "fizyka",
+     "points": 18,
+     "synonyms": []
+    },
+    {
+     "text": "chemia",
+     "points": 15,
+     "synonyms": []
+    },
+    {
+     "text": "polski",
+     "points": 11,
+     "synonyms": [
+      "język polski"
+     ]
+    },
+    {
+     "text": "angielski",
+     "points": 5,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sz-003",
+   "category": "szkola",
+   "question": "Jaki przedmiot uczniowie lubią najbardziej?",
+   "answers": [
+    {
+     "text": "WF",
+     "points": 45,
+     "synonyms": [
+      "wf",
+      "wychowanie fizyczne",
+      "wuef"
+     ]
+    },
+    {
+     "text": "plastyka",
+     "points": 17,
+     "synonyms": []
+    },
+    {
+     "text": "informatyka",
+     "points": 14,
+     "synonyms": []
+    },
+    {
+     "text": "muzyka",
+     "points": 10,
+     "synonyms": []
+    },
+    {
+     "text": "przerwa",
+     "points": 8,
+     "synonyms": [
+      "przerwy"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sz-004",
+   "category": "szkola",
+   "question": "Co robimy na przerwie?",
+   "answers": [
+    {
+     "text": "jemy kanapki",
+     "points": 30,
+     "synonyms": [
+      "jemy",
+      "drugie śniadanie",
+      "jedzenie"
+     ]
+    },
+    {
+     "text": "rozmawiamy",
+     "points": 25,
+     "synonyms": [
+      "gadamy"
+     ]
+    },
+    {
+     "text": "biegamy",
+     "points": 17,
+     "synonyms": [
+      "bieganie",
+      "gramy"
+     ]
+    },
+    {
+     "text": "siedzimy w telefonie",
+     "points": 16,
+     "synonyms": [
+      "telefon"
+     ]
+    },
+    {
+     "text": "idziemy do sklepiku",
+     "points": 8,
+     "synonyms": [
+      "sklepik"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sz-005",
+   "category": "szkola",
+   "question": "Co nauczyciel mówi najczęściej?",
+   "answers": [
+    {
+     "text": "cisza",
+     "points": 34,
+     "synonyms": [
+      "proszę o ciszę",
+      "spokój"
+     ]
+    },
+    {
+     "text": "otwórzcie zeszyty",
+     "points": 21,
+     "synonyms": [
+      "zeszyty"
+     ]
+    },
+    {
+     "text": "kartkówka",
+     "points": 17,
+     "synonyms": [
+      "sprawdzian"
+     ]
+    },
+    {
+     "text": "zadanie domowe",
+     "points": 14,
+     "synonyms": [
+      "praca domowa"
+     ]
+    },
+    {
+     "text": "do tablicy",
+     "points": 10,
+     "synonyms": [
+      "tablica"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sz-006",
+   "category": "szkola",
+   "question": "Co może zastąpić zgubioną gumkę do mazania?",
+   "answers": [
+    {
+     "text": "korektor",
+     "points": 36,
+     "synonyms": []
+    },
+    {
+     "text": "palec",
+     "points": 18,
+     "synonyms": []
+    },
+    {
+     "text": "nic",
+     "points": 14,
+     "synonyms": []
+    },
+    {
+     "text": "przekreślenie",
+     "points": 13,
+     "synonyms": [
+      "skreślenie"
+     ]
+    },
+    {
+     "text": "ślina",
+     "points": 8,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sz-007",
+   "category": "szkola",
+   "question": "Jaka jest najczęstsza wymówka, gdy nie mamy zadania domowego?",
+   "answers": [
+    {
+     "text": "pies zjadł",
+     "points": 40,
+     "synonyms": [
+      "pies"
+     ]
+    },
+    {
+     "text": "zapomniałem",
+     "points": 25,
+     "synonyms": [
+      "zapomniałam",
+      "zapomniałem zeszytu"
+     ]
+    },
+    {
+     "text": "byłem chory",
+     "points": 15,
+     "synonyms": [
+      "choroba",
+      "chory"
+     ]
+    },
+    {
+     "text": "nie zrozumiałem",
+     "points": 10,
+     "synonyms": [
+      "nie rozumiałem"
+     ]
+    },
+    {
+     "text": "zostawiłem w domu",
+     "points": 8,
+     "synonyms": [
+      "w domu"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sz-008",
+   "category": "szkola",
+   "question": "Co uczeń robi w czasie wakacji?",
+   "answers": [
+    {
+     "text": "śpi",
+     "points": 29,
+     "synonyms": [
+      "śpi długo",
+      "wysypia się"
+     ]
+    },
+    {
+     "text": "wyjeżdża",
+     "points": 26,
+     "synonyms": [
+      "podróżuje",
+      "wakacje nad morzem"
+     ]
+    },
+    {
+     "text": "gra w gry",
+     "points": 20,
+     "synonyms": [
+      "gry",
+      "komputer"
+     ]
+    },
+    {
+     "text": "spotyka się ze znajomymi",
+     "points": 14,
+     "synonyms": [
+      "z przyjaciółmi",
+      "kolegami"
+     ]
+    },
+    {
+     "text": "czyta",
+     "points": 6,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sz-009",
+   "category": "szkola",
+   "question": "Co jest w piórniku?",
+   "answers": [
+    {
+     "text": "długopis",
+     "points": 35,
+     "synonyms": [
+      "długopisy"
+     ]
+    },
+    {
+     "text": "ołówek",
+     "points": 25,
+     "synonyms": [
+      "ołówki"
+     ]
+    },
+    {
+     "text": "gumka",
+     "points": 17,
+     "synonyms": []
+    },
+    {
+     "text": "kredki",
+     "points": 12,
+     "synonyms": [
+      "kredka"
+     ]
+    },
+    {
+     "text": "temperówka",
+     "points": 7,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sz-010",
+   "category": "szkola",
+   "question": "Co dostajemy na koniec roku szkolnego?",
+   "answers": [
+    {
+     "text": "świadectwo",
+     "points": 58,
+     "synonyms": []
+    },
+    {
+     "text": "nagrodę",
+     "points": 18,
+     "synonyms": [
+      "nagroda",
+      "książka"
+     ]
+    },
+    {
+     "text": "kwiaty",
+     "points": 10,
+     "synonyms": [
+      "kwiatek"
+     ]
+    },
+    {
+     "text": "czerwony pasek",
+     "points": 8,
+     "synonyms": [
+      "pasek"
+     ]
+    },
+    {
+     "text": "wakacje",
+     "points": 4,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sz-011",
+   "category": "szkola",
+   "question": "Kogo spotykamy w szkole?",
+   "answers": [
+    {
+     "text": "nauczyciela",
+     "points": 38,
+     "synonyms": [
+      "nauczyciele",
+      "pani"
+     ]
+    },
+    {
+     "text": "kolegów",
+     "points": 26,
+     "synonyms": [
+      "koleżanki",
+      "przyjaciół",
+      "uczniów"
+     ]
+    },
+    {
+     "text": "dyrektora",
+     "points": 15,
+     "synonyms": [
+      "dyrektor"
+     ]
+    },
+    {
+     "text": "woźnego",
+     "points": 12,
+     "synonyms": [
+      "woźna",
+      "pani sprzątająca"
+     ]
+    },
+    {
+     "text": "pielęgniarkę",
+     "points": 6,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sz-012",
+   "category": "szkola",
+   "question": "Co robimy na lekcji WF-u?",
+   "answers": [
+    {
+     "text": "biegamy",
+     "points": 34,
+     "synonyms": [
+      "bieganie"
+     ]
+    },
+    {
+     "text": "gramy w piłkę",
+     "points": 30,
+     "synonyms": [
+      "piłka",
+      "mecz",
+      "gry zespołowe"
+     ]
+    },
+    {
+     "text": "skaczemy",
+     "points": 13,
+     "synonyms": [
+      "skoki",
+      "skakanka"
+     ]
+    },
+    {
+     "text": "ćwiczymy",
+     "points": 12,
+     "synonyms": [
+      "rozgrzewka"
+     ]
+    },
+    {
+     "text": "robimy przewroty",
+     "points": 8,
+     "synonyms": [
+      "fikołki"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sz-013",
+   "category": "szkola",
+   "question": "Gdzie uczniowie chodzą na wycieczkę szkolną?",
+   "answers": [
+    {
+     "text": "do muzeum",
+     "points": 30,
+     "synonyms": [
+      "muzeum"
+     ]
+    },
+    {
+     "text": "do kina",
+     "points": 20,
+     "synonyms": [
+      "kino"
+     ]
+    },
+    {
+     "text": "do teatru",
+     "points": 18,
+     "synonyms": [
+      "teatr"
+     ]
+    },
+    {
+     "text": "w góry",
+     "points": 15,
+     "synonyms": [
+      "góry"
+     ]
+    },
+    {
+     "text": "do zoo",
+     "points": 13,
+     "synonyms": [
+      "zoo"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sz-014",
+   "category": "szkola",
+   "question": "Czego uczymy się w pierwszej klasie?",
+   "answers": [
+    {
+     "text": "czytać",
+     "points": 40,
+     "synonyms": [
+      "czytanie"
+     ]
+    },
+    {
+     "text": "pisać",
+     "points": 32,
+     "synonyms": [
+      "pisanie"
+     ]
+    },
+    {
+     "text": "liczyć",
+     "points": 20,
+     "synonyms": [
+      "liczenie",
+      "dodawanie"
+     ]
+    },
+    {
+     "text": "rysować",
+     "points": 5,
+     "synonyms": []
+    },
+    {
+     "text": "śpiewać",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sz-015",
+   "category": "szkola",
+   "question": "Co znajduje się w klasie?",
+   "answers": [
+    {
+     "text": "tablica",
+     "points": 36,
+     "synonyms": []
+    },
+    {
+     "text": "ławki",
+     "points": 26,
+     "synonyms": [
+      "ławka",
+      "stoliki"
+     ]
+    },
+    {
+     "text": "krzesła",
+     "points": 16,
+     "synonyms": [
+      "krzesło"
+     ]
+    },
+    {
+     "text": "biurko nauczyciela",
+     "points": 12,
+     "synonyms": [
+      "biurko"
+     ]
+    },
+    {
+     "text": "mapa",
+     "points": 7,
+     "synonyms": [
+      "mapy",
+      "globus"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sz-016",
+   "category": "szkola",
+   "question": "Co wpisujemy do dziennika?",
+   "answers": [
+    {
+     "text": "oceny",
+     "points": 50,
+     "synonyms": [
+      "stopnie",
+      "ocena"
+     ]
+    },
+    {
+     "text": "obecność",
+     "points": 20,
+     "synonyms": [
+      "nieobecność"
+     ]
+    },
+    {
+     "text": "uwagi",
+     "points": 18,
+     "synonyms": [
+      "uwaga"
+     ]
+    },
+    {
+     "text": "tematy lekcji",
+     "points": 7,
+     "synonyms": [
+      "temat"
+     ]
+    },
+    {
+     "text": "pochwały",
+     "points": 4,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sz-017",
+   "category": "szkola",
+   "question": "Jaka ocena najbardziej cieszy ucznia?",
+   "answers": [
+    {
+     "text": "szóstka",
+     "points": 45,
+     "synonyms": [
+      "6",
+      "celujący"
+     ]
+    },
+    {
+     "text": "piątka",
+     "points": 35,
+     "synonyms": [
+      "5",
+      "bardzo dobry"
+     ]
+    },
+    {
+     "text": "czwórka",
+     "points": 10,
+     "synonyms": [
+      "4"
+     ]
+    },
+    {
+     "text": "trójka",
+     "points": 5,
+     "synonyms": [
+      "3"
+     ]
+    },
+    {
+     "text": "każda",
+     "points": 3,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sz-018",
+   "category": "szkola",
+   "question": "Czego uczniowie boją się najbardziej?",
+   "answers": [
+    {
+     "text": "sprawdzianu",
+     "points": 40,
+     "synonyms": [
+      "sprawdzian",
+      "klasówka",
+      "test"
+     ]
+    },
+    {
+     "text": "odpytywania",
+     "points": 24,
+     "synonyms": [
+      "odpowiedź",
+      "do tablicy"
+     ]
+    },
+    {
+     "text": "złej oceny",
+     "points": 17,
+     "synonyms": [
+      "jedynka",
+      "pała"
+     ]
+    },
+    {
+     "text": "dyrektora",
+     "points": 10,
+     "synonyms": []
+    },
+    {
+     "text": "wywiadówki",
+     "points": 7,
+     "synonyms": [
+      "zebranie"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sz-019",
+   "category": "szkola",
+   "question": "Co trzeba mieć na lekcji plastyki?",
+   "answers": [
+    {
+     "text": "kredki",
+     "points": 30,
+     "synonyms": []
+    },
+    {
+     "text": "farby",
+     "points": 28,
+     "synonyms": [
+      "farba"
+     ]
+    },
+    {
+     "text": "pędzel",
+     "points": 18,
+     "synonyms": [
+      "pędzle"
+     ]
+    },
+    {
+     "text": "blok",
+     "points": 15,
+     "synonyms": [
+      "blok rysunkowy"
+     ]
+    },
+    {
+     "text": "klej",
+     "points": 7,
+     "synonyms": [
+      "nożyczki"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sz-020",
+   "category": "szkola",
+   "question": "Jaki język obcy uczymy się w szkole?",
+   "answers": [
+    {
+     "text": "angielski",
+     "points": 60,
+     "synonyms": []
+    },
+    {
+     "text": "niemiecki",
+     "points": 24,
+     "synonyms": []
+    },
+    {
+     "text": "hiszpański",
+     "points": 8,
+     "synonyms": []
+    },
+    {
+     "text": "francuski",
+     "points": 5,
+     "synonyms": []
+    },
+    {
+     "text": "rosyjski",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sz-021",
+   "category": "szkola",
+   "question": "Co robimy na lekcji muzyki?",
+   "answers": [
+    {
+     "text": "śpiewamy",
+     "points": 48,
+     "synonyms": [
+      "śpiew"
+     ]
+    },
+    {
+     "text": "gramy na flecie",
+     "points": 26,
+     "synonyms": [
+      "flet"
+     ]
+    },
+    {
+     "text": "słuchamy muzyki",
+     "points": 15,
+     "synonyms": [
+      "słuchamy"
+     ]
+    },
+    {
+     "text": "uczymy się nut",
+     "points": 8,
+     "synonyms": [
+      "nuty"
+     ]
+    },
+    {
+     "text": "tańczymy",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sz-022",
+   "category": "szkola",
+   "question": "Czym jeździmy do szkoły?",
+   "answers": [
+    {
+     "text": "autobusem",
+     "points": 35,
+     "synonyms": [
+      "autobus"
+     ]
+    },
+    {
+     "text": "samochodem",
+     "points": 28,
+     "synonyms": [
+      "samochód",
+      "z rodzicami"
+     ]
+    },
+    {
+     "text": "rowerem",
+     "points": 15,
+     "synonyms": [
+      "rower"
+     ]
+    },
+    {
+     "text": "pieszo",
+     "points": 14,
+     "synonyms": [
+      "na piechotę",
+      "idziemy"
+     ]
+    },
+    {
+     "text": "hulajnogą",
+     "points": 6,
+     "synonyms": [
+      "hulajnoga"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sz-023",
+   "category": "szkola",
+   "question": "Co dzieje się w szkole w grudniu?",
+   "answers": [
+    {
+     "text": "jasełka",
+     "points": 36,
+     "synonyms": []
+    },
+    {
+     "text": "wigilia klasowa",
+     "points": 30,
+     "synonyms": [
+      "wigilia",
+      "spotkanie"
+     ]
+    },
+    {
+     "text": "Mikołajki",
+     "points": 20,
+     "synonyms": [
+      "mikołaj"
+     ]
+    },
+    {
+     "text": "ozdabianie klasy",
+     "points": 8,
+     "synonyms": [
+      "dekoracje"
+     ]
+    },
+    {
+     "text": "przerwa świąteczna",
+     "points": 5,
+     "synonyms": [
+      "ferie"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sz-024",
+   "category": "szkola",
+   "question": "Co słychać na korytarzu po dzwonku?",
+   "answers": [
+    {
+     "text": "krzyki",
+     "points": 32,
+     "synonyms": [
+      "hałas",
+      "wrzawa"
+     ]
+    },
+    {
+     "text": "bieganie",
+     "points": 25,
+     "synonyms": [
+      "tupot"
+     ]
+    },
+    {
+     "text": "śmiech",
+     "points": 18,
+     "synonyms": []
+    },
+    {
+     "text": "rozmowy",
+     "points": 15,
+     "synonyms": [
+      "gadanie"
+     ]
+    },
+    {
+     "text": "dzwonek",
+     "points": 8,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sz-025",
+   "category": "szkola",
+   "question": "Co uczeń zapomina zabrać do szkoły?",
+   "answers": [
+    {
+     "text": "zadanie domowe",
+     "points": 30,
+     "synonyms": [
+      "zeszyt",
+      "pracę domową"
+     ]
+    },
+    {
+     "text": "strój na WF",
+     "points": 24,
+     "synonyms": [
+      "strój",
+      "wf"
+     ]
+    },
+    {
+     "text": "drugie śniadanie",
+     "points": 17,
+     "synonyms": [
+      "kanapki"
+     ]
+    },
+    {
+     "text": "klucze",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "podpis rodzica",
+     "points": 10,
+     "synonyms": [
+      "zgoda",
+      "podpis"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sz-026",
+   "category": "szkola",
+   "question": "Co najczęściej gubią uczniowie?",
+   "answers": [
+    {
+     "text": "długopis",
+     "points": 29,
+     "synonyms": [
+      "długopisy"
+     ]
+    },
+    {
+     "text": "gumkę",
+     "points": 22,
+     "synonyms": [
+      "gumka"
+     ]
+    },
+    {
+     "text": "czapkę",
+     "points": 18,
+     "synonyms": [
+      "czapka",
+      "rękawiczki"
+     ]
+    },
+    {
+     "text": "klucze",
+     "points": 14,
+     "synonyms": []
+    },
+    {
+     "text": "legitymację",
+     "points": 10,
+     "synonyms": [
+      "legitymacja"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zw-001",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzę jest najszybsze?",
+   "answers": [
+    {
+     "text": "gepard",
+     "points": 56,
+     "synonyms": []
+    },
+    {
+     "text": "sokół",
+     "points": 13,
+     "synonyms": [
+      "ptak"
+     ]
+    },
+    {
+     "text": "koń",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "lew",
+     "points": 9,
+     "synonyms": []
+    },
+    {
+     "text": "antylopa",
+     "points": 6,
+     "synonyms": [
+      "gazela"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zw-002",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzęta mieszkają na wsi?",
+   "answers": [
+    {
+     "text": "krowa",
+     "points": 34,
+     "synonyms": [
+      "krowy"
+     ]
+    },
+    {
+     "text": "świnia",
+     "points": 20,
+     "synonyms": [
+      "świnie"
+     ]
+    },
+    {
+     "text": "kura",
+     "points": 19,
+     "synonyms": [
+      "kury",
+      "kurczaki"
+     ]
+    },
+    {
+     "text": "koń",
+     "points": 15,
+     "synonyms": [
+      "konie"
+     ]
+    },
+    {
+     "text": "owca",
+     "points": 8,
+     "synonyms": [
+      "owce",
+      "kozy"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zw-003",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzę jest królem dżungli?",
+   "answers": [
+    {
+     "text": "lew",
+     "points": 82,
+     "synonyms": []
+    },
+    {
+     "text": "tygrys",
+     "points": 9,
+     "synonyms": []
+    },
+    {
+     "text": "goryl",
+     "points": 4,
+     "synonyms": [
+      "małpa"
+     ]
+    },
+    {
+     "text": "słoń",
+     "points": 3,
+     "synonyms": []
+    },
+    {
+     "text": "lampart",
+     "points": 1,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "zw-004",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzę jest największe?",
+   "answers": [
+    {
+     "text": "wieloryb",
+     "points": 50,
+     "synonyms": [
+      "płetwal",
+      "płetwal błękitny"
+     ]
+    },
+    {
+     "text": "słoń",
+     "points": 33,
+     "synonyms": []
+    },
+    {
+     "text": "żyrafa",
+     "points": 8,
+     "synonyms": []
+    },
+    {
+     "text": "dinozaur",
+     "points": 6,
+     "synonyms": []
+    },
+    {
+     "text": "hipopotam",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "zw-005",
+   "category": "zwierzeta",
+   "question": "Co potrafi pies?",
+   "answers": [
+    {
+     "text": "szczekać",
+     "points": 34,
+     "synonyms": [
+      "szczeka"
+     ]
+    },
+    {
+     "text": "aportować",
+     "points": 20,
+     "synonyms": [
+      "przynosić",
+      "aport"
+     ]
+    },
+    {
+     "text": "podać łapę",
+     "points": 18,
+     "synonyms": [
+      "łapa",
+      "daj łapę"
+     ]
+    },
+    {
+     "text": "pilnować domu",
+     "points": 15,
+     "synonyms": [
+      "pilnować",
+      "stróżować"
+     ]
+    },
+    {
+     "text": "merdać ogonem",
+     "points": 8,
+     "synonyms": [
+      "merdać"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zw-006",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzę śpi całą zimę?",
+   "answers": [
+    {
+     "text": "niedźwiedź",
+     "points": 60,
+     "synonyms": [
+      "miś",
+      "misie"
+     ]
+    },
+    {
+     "text": "jeż",
+     "points": 18,
+     "synonyms": [
+      "jeże"
+     ]
+    },
+    {
+     "text": "borsuk",
+     "points": 9,
+     "synonyms": []
+    },
+    {
+     "text": "świstak",
+     "points": 7,
+     "synonyms": []
+    },
+    {
+     "text": "nietoperz",
+     "points": 4,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "zw-007",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzę ma długą szyję?",
+   "answers": [
+    {
+     "text": "żyrafa",
+     "points": 86,
+     "synonyms": []
+    },
+    {
+     "text": "łabędź",
+     "points": 6,
+     "synonyms": []
+    },
+    {
+     "text": "struś",
+     "points": 4,
+     "synonyms": []
+    },
+    {
+     "text": "lama",
+     "points": 2,
+     "synonyms": []
+    },
+    {
+     "text": "wielbłąd",
+     "points": 1,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "zw-008",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzę daje mleko?",
+   "answers": [
+    {
+     "text": "krowa",
+     "points": 78,
+     "synonyms": [
+      "krowy"
+     ]
+    },
+    {
+     "text": "koza",
+     "points": 15,
+     "synonyms": [
+      "kozy"
+     ]
+    },
+    {
+     "text": "owca",
+     "points": 4,
+     "synonyms": []
+    },
+    {
+     "text": "klacz",
+     "points": 2,
+     "synonyms": [
+      "koń"
+     ]
+    },
+    {
+     "text": "wielbłąd",
+     "points": 1,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "zw-009",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzę mieszka w lesie?",
+   "answers": [
+    {
+     "text": "sarna",
+     "points": 27,
+     "synonyms": [
+      "sarny"
+     ]
+    },
+    {
+     "text": "dzik",
+     "points": 22,
+     "synonyms": [
+      "dziki"
+     ]
+    },
+    {
+     "text": "lis",
+     "points": 20,
+     "synonyms": []
+    },
+    {
+     "text": "wilk",
+     "points": 15,
+     "synonyms": []
+    },
+    {
+     "text": "wiewiórka",
+     "points": 12,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "zw-010",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzę jest symbolem mądrości?",
+   "answers": [
+    {
+     "text": "sowa",
+     "points": 80,
+     "synonyms": [
+      "puchacz"
+     ]
+    },
+    {
+     "text": "słoń",
+     "points": 8,
+     "synonyms": []
+    },
+    {
+     "text": "delfin",
+     "points": 6,
+     "synonyms": []
+    },
+    {
+     "text": "kruk",
+     "points": 3,
+     "synonyms": []
+    },
+    {
+     "text": "żółw",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "zw-011",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzęta pływają w morzu?",
+   "answers": [
+    {
+     "text": "ryby",
+     "points": 33,
+     "synonyms": [
+      "ryba"
+     ]
+    },
+    {
+     "text": "delfiny",
+     "points": 25,
+     "synonyms": [
+      "delfin"
+     ]
+    },
+    {
+     "text": "rekiny",
+     "points": 19,
+     "synonyms": [
+      "rekin"
+     ]
+    },
+    {
+     "text": "wieloryby",
+     "points": 13,
+     "synonyms": [
+      "wieloryb"
+     ]
+    },
+    {
+     "text": "meduzy",
+     "points": 7,
+     "synonyms": [
+      "meduza"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zw-012",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzę ma kolce?",
+   "answers": [
+    {
+     "text": "jeż",
+     "points": 72,
+     "synonyms": [
+      "jeże"
+     ]
+    },
+    {
+     "text": "jeżozwierz",
+     "points": 17,
+     "synonyms": []
+    },
+    {
+     "text": "kaktus",
+     "points": 5,
+     "synonyms": []
+    },
+    {
+     "text": "ryba",
+     "points": 3,
+     "synonyms": []
+    },
+    {
+     "text": "kolczatka",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "zw-013",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzę jest najbardziej leniwe?",
+   "answers": [
+    {
+     "text": "leniwiec",
+     "points": 62,
+     "synonyms": []
+    },
+    {
+     "text": "kot",
+     "points": 20,
+     "synonyms": []
+    },
+    {
+     "text": "koala",
+     "points": 10,
+     "synonyms": []
+    },
+    {
+     "text": "żółw",
+     "points": 6,
+     "synonyms": []
+    },
+    {
+     "text": "pies",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "zw-014",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzęta są w zoo?",
+   "answers": [
+    {
+     "text": "słoń",
+     "points": 27,
+     "synonyms": []
+    },
+    {
+     "text": "lew",
+     "points": 24,
+     "synonyms": []
+    },
+    {
+     "text": "żyrafa",
+     "points": 19,
+     "synonyms": []
+    },
+    {
+     "text": "małpa",
+     "points": 17,
+     "synonyms": [
+      "małpy"
+     ]
+    },
+    {
+     "text": "zebra",
+     "points": 10,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "zw-015",
+   "category": "zwierzeta",
+   "question": "Co je kot?",
+   "answers": [
+    {
+     "text": "myszy",
+     "points": 32,
+     "synonyms": [
+      "mysz"
+     ]
+    },
+    {
+     "text": "karmę",
+     "points": 29,
+     "synonyms": [
+      "karma",
+      "kocią karmę"
+     ]
+    },
+    {
+     "text": "rybę",
+     "points": 21,
+     "synonyms": [
+      "ryby"
+     ]
+    },
+    {
+     "text": "mleko",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "mięso",
+     "points": 5,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "zw-016",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzę skacze najdalej?",
+   "answers": [
+    {
+     "text": "kangur",
+     "points": 66,
+     "synonyms": []
+    },
+    {
+     "text": "żaba",
+     "points": 16,
+     "synonyms": [
+      "żabka"
+     ]
+    },
+    {
+     "text": "zając",
+     "points": 8,
+     "synonyms": [
+      "królik"
+     ]
+    },
+    {
+     "text": "pchła",
+     "points": 6,
+     "synonyms": []
+    },
+    {
+     "text": "konik polny",
+     "points": 3,
+     "synonyms": [
+      "pasikonik"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zw-017",
+   "category": "zwierzeta",
+   "question": "Jakie odgłosy zwierząt słychać na wsi?",
+   "answers": [
+    {
+     "text": "pianie koguta",
+     "points": 34,
+     "synonyms": [
+      "kogut",
+      "kukuryku"
+     ]
+    },
+    {
+     "text": "muczenie",
+     "points": 22,
+     "synonyms": [
+      "krowa",
+      "muu"
+     ]
+    },
+    {
+     "text": "szczekanie",
+     "points": 18,
+     "synonyms": [
+      "pies",
+      "hau"
+     ]
+    },
+    {
+     "text": "gdakanie",
+     "points": 14,
+     "synonyms": [
+      "kura",
+      "kury"
+     ]
+    },
+    {
+     "text": "chrumkanie",
+     "points": 10,
+     "synonyms": [
+      "świnia",
+      "kwik"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zw-018",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzę ma trąbę?",
+   "answers": [
+    {
+     "text": "słoń",
+     "points": 89,
+     "synonyms": [
+      "słonie"
+     ]
+    },
+    {
+     "text": "tapir",
+     "points": 5,
+     "synonyms": []
+    },
+    {
+     "text": "mamut",
+     "points": 4,
+     "synonyms": []
+    },
+    {
+     "text": "mrówkojad",
+     "points": 1,
+     "synonyms": []
+    },
+    {
+     "text": "komar",
+     "points": 1,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "zw-019",
+   "category": "zwierzeta",
+   "question": "Jakie owady spotykamy latem?",
+   "answers": [
+    {
+     "text": "komary",
+     "points": 34,
+     "synonyms": [
+      "komar"
+     ]
+    },
+    {
+     "text": "muchy",
+     "points": 24,
+     "synonyms": [
+      "mucha"
+     ]
+    },
+    {
+     "text": "pszczoły",
+     "points": 20,
+     "synonyms": [
+      "pszczoła"
+     ]
+    },
+    {
+     "text": "osy",
+     "points": 14,
+     "synonyms": [
+      "osa"
+     ]
+    },
+    {
+     "text": "motyle",
+     "points": 6,
+     "synonyms": [
+      "motyl"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zw-020",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzę zmienia kolor?",
+   "answers": [
+    {
+     "text": "kameleon",
+     "points": 78,
+     "synonyms": []
+    },
+    {
+     "text": "ośmiornica",
+     "points": 10,
+     "synonyms": []
+    },
+    {
+     "text": "zając",
+     "points": 5,
+     "synonyms": [
+      "zając bielak"
+     ]
+    },
+    {
+     "text": "kałamarnica",
+     "points": 4,
+     "synonyms": []
+    },
+    {
+     "text": "żaba",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "zw-021",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzę je marchewkę?",
+   "answers": [
+    {
+     "text": "królik",
+     "points": 60,
+     "synonyms": [
+      "zając"
+     ]
+    },
+    {
+     "text": "koń",
+     "points": 24,
+     "synonyms": [
+      "konie"
+     ]
+    },
+    {
+     "text": "świnka morska",
+     "points": 9,
+     "synonyms": [
+      "świnka"
+     ]
+    },
+    {
+     "text": "chomik",
+     "points": 4,
+     "synonyms": []
+    },
+    {
+     "text": "osioł",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "zw-022",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzę jest symbolem Polski?",
+   "answers": [
+    {
+     "text": "orzeł",
+     "points": 86,
+     "synonyms": [
+      "orzeł biały",
+      "bielik"
+     ]
+    },
+    {
+     "text": "żubr",
+     "points": 8,
+     "synonyms": []
+    },
+    {
+     "text": "bocian",
+     "points": 4,
+     "synonyms": []
+    },
+    {
+     "text": "niedźwiedź",
+     "points": 1,
+     "synonyms": []
+    },
+    {
+     "text": "wilk",
+     "points": 1,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "zw-023",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzę mieszka na biegunie?",
+   "answers": [
+    {
+     "text": "niedźwiedź polarny",
+     "points": 42,
+     "synonyms": [
+      "miś polarny",
+      "biały niedźwiedź"
+     ]
+    },
+    {
+     "text": "pingwin",
+     "points": 36,
+     "synonyms": [
+      "pingwiny"
+     ]
+    },
+    {
+     "text": "foka",
+     "points": 14,
+     "synonyms": [
+      "foki"
+     ]
+    },
+    {
+     "text": "mors",
+     "points": 6,
+     "synonyms": []
+    },
+    {
+     "text": "lis polarny",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "zw-024",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzęta latają, ale nie są ptakami?",
+   "answers": [
+    {
+     "text": "nietoperz",
+     "points": 52,
+     "synonyms": []
+    },
+    {
+     "text": "motyl",
+     "points": 16,
+     "synonyms": [
+      "motyle"
+     ]
+    },
+    {
+     "text": "pszczoła",
+     "points": 12,
+     "synonyms": [
+      "owady",
+      "mucha"
+     ]
+    },
+    {
+     "text": "latająca wiewiórka",
+     "points": 10,
+     "synonyms": [
+      "wiewiórka"
+     ]
+    },
+    {
+     "text": "latająca ryba",
+     "points": 8,
+     "synonyms": [
+      "ryba"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zw-025",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzę przynosi dzieci według bajek?",
+   "answers": [
+    {
+     "text": "bocian",
+     "points": 86,
+     "synonyms": []
+    },
+    {
+     "text": "sowa",
+     "points": 5,
+     "synonyms": []
+    },
+    {
+     "text": "pelikan",
+     "points": 4,
+     "synonyms": []
+    },
+    {
+     "text": "jaskółka",
+     "points": 3,
+     "synonyms": []
+    },
+    {
+     "text": "anioł",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "zw-026",
+   "category": "zwierzeta",
+   "question": "Jakie zwierzę pomaga człowiekowi w pracy?",
+   "answers": [
+    {
+     "text": "pies",
+     "points": 46,
+     "synonyms": [
+      "psy"
+     ]
+    },
+    {
+     "text": "koń",
+     "points": 34,
+     "synonyms": [
+      "konie"
+     ]
+    },
+    {
+     "text": "osioł",
+     "points": 8,
+     "synonyms": []
+    },
+    {
+     "text": "wielbłąd",
+     "points": 6,
+     "synonyms": []
+    },
+    {
+     "text": "słoń",
+     "points": 4,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "po-001",
+   "category": "podroze",
+   "question": "Co zabieramy na wakacje nad morze?",
+   "answers": [
+    {
+     "text": "strój kąpielowy",
+     "points": 30,
+     "synonyms": [
+      "kostium",
+      "kąpielówki",
+      "strój"
+     ]
+    },
+    {
+     "text": "ręcznik",
+     "points": 24,
+     "synonyms": [
+      "ręczniki"
+     ]
+    },
+    {
+     "text": "krem do opalania",
+     "points": 20,
+     "synonyms": [
+      "krem",
+      "filtr"
+     ]
+    },
+    {
+     "text": "okulary przeciwsłoneczne",
+     "points": 14,
+     "synonyms": [
+      "okulary"
+     ]
+    },
+    {
+     "text": "parawan",
+     "points": 10,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "po-002",
+   "category": "podroze",
+   "question": "Co robimy nad morzem?",
+   "answers": [
+    {
+     "text": "opalamy się",
+     "points": 34,
+     "synonyms": [
+      "opalanie"
+     ]
+    },
+    {
+     "text": "pływamy",
+     "points": 26,
+     "synonyms": [
+      "kąpiemy się",
+      "kąpiel"
+     ]
+    },
+    {
+     "text": "budujemy zamki z piasku",
+     "points": 20,
+     "synonyms": [
+      "zamki",
+      "babki z piasku"
+     ]
+    },
+    {
+     "text": "spacerujemy",
+     "points": 10,
+     "synonyms": [
+      "spacer"
+     ]
+    },
+    {
+     "text": "jemy gofry",
+     "points": 8,
+     "synonyms": [
+      "gofry",
+      "lody",
+      "ryba"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "po-003",
+   "category": "podroze",
+   "question": "Co zabieramy w góry?",
+   "answers": [
+    {
+     "text": "plecak",
+     "points": 30,
+     "synonyms": []
+    },
+    {
+     "text": "buty trekkingowe",
+     "points": 24,
+     "synonyms": [
+      "buty",
+      "wygodne buty"
+     ]
+    },
+    {
+     "text": "kurtka",
+     "points": 18,
+     "synonyms": [
+      "kurtkę",
+      "płaszcz przeciwdeszczowy"
+     ]
+    },
+    {
+     "text": "mapa",
+     "points": 14,
+     "synonyms": [
+      "mapę"
+     ]
+    },
+    {
+     "text": "kanapki",
+     "points": 12,
+     "synonyms": [
+      "jedzenie",
+      "prowiant"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "po-004",
+   "category": "podroze",
+   "question": "Jakie polskie miasto odwiedzają turyści?",
+   "answers": [
+    {
+     "text": "Kraków",
+     "points": 45,
+     "synonyms": []
+    },
+    {
+     "text": "Gdańsk",
+     "points": 18,
+     "synonyms": []
+    },
+    {
+     "text": "Zakopane",
+     "points": 14,
+     "synonyms": []
+    },
+    {
+     "text": "Warszawa",
+     "points": 13,
+     "synonyms": []
+    },
+    {
+     "text": "Wrocław",
+     "points": 7,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "po-005",
+   "category": "podroze",
+   "question": "Jakie zagraniczne miasto chcielibyśmy zobaczyć?",
+   "answers": [
+    {
+     "text": "Paryż",
+     "points": 40,
+     "synonyms": []
+    },
+    {
+     "text": "Rzym",
+     "points": 20,
+     "synonyms": []
+    },
+    {
+     "text": "Londyn",
+     "points": 15,
+     "synonyms": []
+    },
+    {
+     "text": "Nowy Jork",
+     "points": 13,
+     "synonyms": []
+    },
+    {
+     "text": "Barcelona",
+     "points": 8,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "po-006",
+   "category": "podroze",
+   "question": "Czym podróżujemy na wakacje?",
+   "answers": [
+    {
+     "text": "samochodem",
+     "points": 42,
+     "synonyms": [
+      "samochód",
+      "auto"
+     ]
+    },
+    {
+     "text": "samolotem",
+     "points": 30,
+     "synonyms": [
+      "samolot"
+     ]
+    },
+    {
+     "text": "pociągiem",
+     "points": 15,
+     "synonyms": [
+      "pociąg"
+     ]
+    },
+    {
+     "text": "autokarem",
+     "points": 8,
+     "synonyms": [
+      "autobus"
+     ]
+    },
+    {
+     "text": "rowerem",
+     "points": 3,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "po-007",
+   "category": "podroze",
+   "question": "Co możemy zobaczyć w górach?",
+   "answers": [
+    {
+     "text": "szczyty",
+     "points": 26,
+     "synonyms": [
+      "szczyt",
+      "góry"
+     ]
+    },
+    {
+     "text": "schronisko",
+     "points": 20,
+     "synonyms": []
+    },
+    {
+     "text": "jezioro",
+     "points": 18,
+     "synonyms": [
+      "morskie oko",
+      "staw"
+     ]
+    },
+    {
+     "text": "owce",
+     "points": 14,
+     "synonyms": [
+      "owieczki",
+      "baca"
+     ]
+    },
+    {
+     "text": "śnieg",
+     "points": 12,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "po-008",
+   "category": "podroze",
+   "question": "Co zbieramy w lesie?",
+   "answers": [
+    {
+     "text": "grzyby",
+     "points": 58,
+     "synonyms": []
+    },
+    {
+     "text": "jagody",
+     "points": 20,
+     "synonyms": [
+      "borówki"
+     ]
+    },
+    {
+     "text": "szyszki",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "poziomki",
+     "points": 6,
+     "synonyms": []
+    },
+    {
+     "text": "jeżyny",
+     "points": 3,
+     "synonyms": [
+      "maliny"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "po-009",
+   "category": "podroze",
+   "question": "Co pakujemy do walizki jako pierwsze?",
+   "answers": [
+    {
+     "text": "ubrania",
+     "points": 38,
+     "synonyms": [
+      "ciuchy"
+     ]
+    },
+    {
+     "text": "kosmetyczkę",
+     "points": 20,
+     "synonyms": [
+      "kosmetyki",
+      "szczoteczkę"
+     ]
+    },
+    {
+     "text": "bieliznę",
+     "points": 17,
+     "synonyms": [
+      "majtki",
+      "skarpetki"
+     ]
+    },
+    {
+     "text": "ładowarkę",
+     "points": 13,
+     "synonyms": [
+      "ładowarka"
+     ]
+    },
+    {
+     "text": "buty",
+     "points": 10,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "po-010",
+   "category": "podroze",
+   "question": "Co zabieramy na biwak?",
+   "answers": [
+    {
+     "text": "namiot",
+     "points": 40,
+     "synonyms": []
+    },
+    {
+     "text": "śpiwór",
+     "points": 25,
+     "synonyms": []
+    },
+    {
+     "text": "latarkę",
+     "points": 14,
+     "synonyms": [
+      "latarka"
+     ]
+    },
+    {
+     "text": "kiełbaski",
+     "points": 12,
+     "synonyms": [
+      "jedzenie",
+      "ognisko"
+     ]
+    },
+    {
+     "text": "zapałki",
+     "points": 8,
+     "synonyms": [
+      "zapalniczka"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "po-011",
+   "category": "podroze",
+   "question": "Co możemy kupić na pamiątkę z wakacji?",
+   "answers": [
+    {
+     "text": "magnes",
+     "points": 40,
+     "synonyms": [
+      "magnesy"
+     ]
+    },
+    {
+     "text": "pocztówkę",
+     "points": 18,
+     "synonyms": [
+      "pocztówka",
+      "widokówka"
+     ]
+    },
+    {
+     "text": "muszelki",
+     "points": 16,
+     "synonyms": [
+      "muszla"
+     ]
+    },
+    {
+     "text": "oscypek",
+     "points": 12,
+     "synonyms": [
+      "ser"
+     ]
+    },
+    {
+     "text": "kubek",
+     "points": 10,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "po-012",
+   "category": "podroze",
+   "question": "Co oglądamy w nocy na niebie?",
+   "answers": [
+    {
+     "text": "gwiazdy",
+     "points": 50,
+     "synonyms": [
+      "gwiazda"
+     ]
+    },
+    {
+     "text": "księżyc",
+     "points": 30,
+     "synonyms": []
+    },
+    {
+     "text": "spadające gwiazdy",
+     "points": 10,
+     "synonyms": [
+      "meteory"
+     ]
+    },
+    {
+     "text": "samoloty",
+     "points": 5,
+     "synonyms": []
+    },
+    {
+     "text": "zorzę",
+     "points": 3,
+     "synonyms": [
+      "zorza"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "po-013",
+   "category": "podroze",
+   "question": "Jaką polską rzekę znasz?",
+   "answers": [
+    {
+     "text": "Wisła",
+     "points": 62,
+     "synonyms": []
+    },
+    {
+     "text": "Odra",
+     "points": 22,
+     "synonyms": []
+    },
+    {
+     "text": "Warta",
+     "points": 8,
+     "synonyms": []
+    },
+    {
+     "text": "Bug",
+     "points": 4,
+     "synonyms": []
+    },
+    {
+     "text": "San",
+     "points": 3,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "po-014",
+   "category": "podroze",
+   "question": "Co robimy na lotnisku?",
+   "answers": [
+    {
+     "text": "czekamy",
+     "points": 32,
+     "synonyms": [
+      "czekanie"
+     ]
+    },
+    {
+     "text": "odprawa",
+     "points": 26,
+     "synonyms": [
+      "kontrola",
+      "bramki"
+     ]
+    },
+    {
+     "text": "nadajemy bagaż",
+     "points": 18,
+     "synonyms": [
+      "bagaż",
+      "walizka"
+     ]
+    },
+    {
+     "text": "kupujemy w strefie bezcłowej",
+     "points": 12,
+     "synonyms": [
+      "zakupy"
+     ]
+    },
+    {
+     "text": "jemy",
+     "points": 8,
+     "synonyms": [
+      "kawa"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "po-015",
+   "category": "podroze",
+   "question": "Jaka pora roku jest najlepsza na wakacje?",
+   "answers": [
+    {
+     "text": "lato",
+     "points": 80,
+     "synonyms": []
+    },
+    {
+     "text": "wiosna",
+     "points": 9,
+     "synonyms": []
+    },
+    {
+     "text": "zima",
+     "points": 6,
+     "synonyms": []
+    },
+    {
+     "text": "jesień",
+     "points": 4,
+     "synonyms": []
+    },
+    {
+     "text": "każda",
+     "points": 1,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "po-016",
+   "category": "podroze",
+   "question": "Co zabieramy na narty?",
+   "answers": [
+    {
+     "text": "narty",
+     "points": 36,
+     "synonyms": []
+    },
+    {
+     "text": "kask",
+     "points": 20,
+     "synonyms": []
+    },
+    {
+     "text": "gogle",
+     "points": 16,
+     "synonyms": []
+    },
+    {
+     "text": "ciepłą kurtkę",
+     "points": 16,
+     "synonyms": [
+      "kurtka",
+      "kombinezon"
+     ]
+    },
+    {
+     "text": "rękawice",
+     "points": 10,
+     "synonyms": [
+      "rękawiczki"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "po-017",
+   "category": "podroze",
+   "question": "Co może zepsuć wakacje?",
+   "answers": [
+    {
+     "text": "pogoda",
+     "points": 40,
+     "synonyms": [
+      "deszcz",
+      "burza"
+     ]
+    },
+    {
+     "text": "choroba",
+     "points": 20,
+     "synonyms": [
+      "przeziębienie"
+     ]
+    },
+    {
+     "text": "korki",
+     "points": 14,
+     "synonyms": [
+      "korek"
+     ]
+    },
+    {
+     "text": "komary",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "zgubienie bagażu",
+     "points": 10,
+     "synonyms": [
+      "bagaż"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "po-018",
+   "category": "podroze",
+   "question": "Co kojarzy się z Bałtykiem?",
+   "answers": [
+    {
+     "text": "plaża",
+     "points": 34,
+     "synonyms": [
+      "piasek"
+     ]
+    },
+    {
+     "text": "zimna woda",
+     "points": 24,
+     "synonyms": [
+      "zimno"
+     ]
+    },
+    {
+     "text": "parawany",
+     "points": 18,
+     "synonyms": [
+      "parawan"
+     ]
+    },
+    {
+     "text": "mewy",
+     "points": 14,
+     "synonyms": [
+      "mewa"
+     ]
+    },
+    {
+     "text": "bursztyn",
+     "points": 8,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "po-019",
+   "category": "podroze",
+   "question": "Co rośnie w lesie?",
+   "answers": [
+    {
+     "text": "drzewa",
+     "points": 36,
+     "synonyms": [
+      "drzewo",
+      "sosny",
+      "świerki"
+     ]
+    },
+    {
+     "text": "grzyby",
+     "points": 24,
+     "synonyms": []
+    },
+    {
+     "text": "krzaki",
+     "points": 16,
+     "synonyms": [
+      "krzewy",
+      "paprocie"
+     ]
+    },
+    {
+     "text": "mech",
+     "points": 14,
+     "synonyms": []
+    },
+    {
+     "text": "jagody",
+     "points": 8,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "po-020",
+   "category": "podroze",
+   "question": "Co sprawdzamy przed wycieczką?",
+   "answers": [
+    {
+     "text": "pogodę",
+     "points": 56,
+     "synonyms": [
+      "pogoda",
+      "prognoza"
+     ]
+    },
+    {
+     "text": "trasę",
+     "points": 18,
+     "synonyms": [
+      "mapę",
+      "drogę"
+     ]
+    },
+    {
+     "text": "bilety",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "paszport",
+     "points": 9,
+     "synonyms": [
+      "dokumenty"
+     ]
+    },
+    {
+     "text": "samochód",
+     "points": 4,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "po-021",
+   "category": "podroze",
+   "question": "Jakie zjawisko pogodowe jest najbardziej lubiane zimą?",
+   "answers": [
+    {
+     "text": "śnieg",
+     "points": 72,
+     "synonyms": [
+      "opady śniegu"
+     ]
+    },
+    {
+     "text": "słońce",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "mróz",
+     "points": 10,
+     "synonyms": []
+    },
+    {
+     "text": "szron",
+     "points": 4,
+     "synonyms": []
+    },
+    {
+     "text": "tęcza",
+     "points": 1,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "po-022",
+   "category": "podroze",
+   "question": "Co budujemy zimą na dworze?",
+   "answers": [
+    {
+     "text": "bałwana",
+     "points": 62,
+     "synonyms": [
+      "bałwan"
+     ]
+    },
+    {
+     "text": "igloo",
+     "points": 16,
+     "synonyms": []
+    },
+    {
+     "text": "zjeżdżalnię",
+     "points": 10,
+     "synonyms": [
+      "górka"
+     ]
+    },
+    {
+     "text": "fortecę",
+     "points": 8,
+     "synonyms": [
+      "twierdza",
+      "zamek"
+     ]
+    },
+    {
+     "text": "aniołka",
+     "points": 4,
+     "synonyms": [
+      "orzełek"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "po-023",
+   "category": "podroze",
+   "question": "Co robimy na wycieczce rowerowej?",
+   "answers": [
+    {
+     "text": "jeździmy",
+     "points": 30,
+     "synonyms": [
+      "jedziemy",
+      "pedałujemy"
+     ]
+    },
+    {
+     "text": "odpoczywamy",
+     "points": 22,
+     "synonyms": [
+      "przerwa"
+     ]
+    },
+    {
+     "text": "podziwiamy widoki",
+     "points": 20,
+     "synonyms": [
+      "widoki"
+     ]
+    },
+    {
+     "text": "pijemy wodę",
+     "points": 15,
+     "synonyms": [
+      "woda",
+      "picie"
+     ]
+    },
+    {
+     "text": "łapiemy gumę",
+     "points": 10,
+     "synonyms": [
+      "guma",
+      "przebita opona"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "po-024",
+   "category": "podroze",
+   "question": "Co zobaczymy na safari?",
+   "answers": [
+    {
+     "text": "lwy",
+     "points": 30,
+     "synonyms": [
+      "lew"
+     ]
+    },
+    {
+     "text": "słonie",
+     "points": 24,
+     "synonyms": [
+      "słoń"
+     ]
+    },
+    {
+     "text": "żyrafy",
+     "points": 20,
+     "synonyms": [
+      "żyrafa"
+     ]
+    },
+    {
+     "text": "zebry",
+     "points": 14,
+     "synonyms": [
+      "zebra"
+     ]
+    },
+    {
+     "text": "nosorożce",
+     "points": 10,
+     "synonyms": [
+      "nosorożec"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "po-025",
+   "category": "podroze",
+   "question": "Co możemy zobaczyć w parku?",
+   "answers": [
+    {
+     "text": "drzewa",
+     "points": 28,
+     "synonyms": [
+      "drzewo"
+     ]
+    },
+    {
+     "text": "ławki",
+     "points": 22,
+     "synonyms": [
+      "ławka"
+     ]
+    },
+    {
+     "text": "kaczki",
+     "points": 20,
+     "synonyms": [
+      "staw",
+      "łabędzie"
+     ]
+    },
+    {
+     "text": "plac zabaw",
+     "points": 16,
+     "synonyms": [
+      "huśtawki"
+     ]
+    },
+    {
+     "text": "wiewiórki",
+     "points": 12,
+     "synonyms": [
+      "wiewiórka"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "po-026",
+   "category": "podroze",
+   "question": "Co robimy, gdy zgubimy się w obcym mieście?",
+   "answers": [
+    {
+     "text": "pytamy o drogę",
+     "points": 40,
+     "synonyms": [
+      "pytamy",
+      "ludzi"
+     ]
+    },
+    {
+     "text": "patrzymy w telefon",
+     "points": 32,
+     "synonyms": [
+      "gps",
+      "nawigacja",
+      "mapa w telefonie"
+     ]
+    },
+    {
+     "text": "patrzymy na mapę",
+     "points": 14,
+     "synonyms": [
+      "mapa"
+     ]
+    },
+    {
+     "text": "dzwonimy",
+     "points": 8,
+     "synonyms": [
+      "telefon do kogoś"
+     ]
+    },
+    {
+     "text": "panikujemy",
+     "points": 5,
+     "synonyms": [
+      "panika"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ku-001",
+   "category": "kultura",
+   "question": "Jaką bajkę zna każde dziecko?",
+   "answers": [
+    {
+     "text": "Czerwony Kapturek",
+     "points": 36,
+     "synonyms": [
+      "kapturek"
+     ]
+    },
+    {
+     "text": "Kopciuszek",
+     "points": 24,
+     "synonyms": []
+    },
+    {
+     "text": "Królewna Śnieżka",
+     "points": 19,
+     "synonyms": [
+      "śnieżka"
+     ]
+    },
+    {
+     "text": "Jaś i Małgosia",
+     "points": 11,
+     "synonyms": []
+    },
+    {
+     "text": "Calineczka",
+     "points": 6,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "ku-002",
+   "category": "kultura",
+   "question": "Jakiego polskiego poetę znasz?",
+   "answers": [
+    {
+     "text": "Adam Mickiewicz",
+     "points": 52,
+     "synonyms": [
+      "mickiewicz"
+     ]
+    },
+    {
+     "text": "Juliusz Słowacki",
+     "points": 18,
+     "synonyms": [
+      "słowacki"
+     ]
+    },
+    {
+     "text": "Jan Kochanowski",
+     "points": 12,
+     "synonyms": [
+      "kochanowski"
+     ]
+    },
+    {
+     "text": "Wisława Szymborska",
+     "points": 9,
+     "synonyms": [
+      "szymborska"
+     ]
+    },
+    {
+     "text": "Julian Tuwim",
+     "points": 6,
+     "synonyms": [
+      "tuwim"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ku-003",
+   "category": "kultura",
+   "question": "Na jakim instrumencie można grać?",
+   "answers": [
+    {
+     "text": "gitara",
+     "points": 34,
+     "synonyms": [
+      "na gitarze"
+     ]
+    },
+    {
+     "text": "pianino",
+     "points": 28,
+     "synonyms": [
+      "fortepian",
+      "keyboard"
+     ]
+    },
+    {
+     "text": "skrzypce",
+     "points": 16,
+     "synonyms": []
+    },
+    {
+     "text": "perkusja",
+     "points": 12,
+     "synonyms": [
+      "bębny"
+     ]
+    },
+    {
+     "text": "flet",
+     "points": 8,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "ku-004",
+   "category": "kultura",
+   "question": "Gdzie idziemy, żeby obejrzeć sztukę?",
+   "answers": [
+    {
+     "text": "teatr",
+     "points": 72,
+     "synonyms": [
+      "do teatru"
+     ]
+    },
+    {
+     "text": "kino",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "opera",
+     "points": 8,
+     "synonyms": []
+    },
+    {
+     "text": "filharmonia",
+     "points": 5,
+     "synonyms": []
+    },
+    {
+     "text": "galeria",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "ku-005",
+   "category": "kultura",
+   "question": "Co robimy w bibliotece?",
+   "answers": [
+    {
+     "text": "wypożyczamy książki",
+     "points": 46,
+     "synonyms": [
+      "wypożyczamy",
+      "książki"
+     ]
+    },
+    {
+     "text": "czytamy",
+     "points": 30,
+     "synonyms": [
+      "czytanie"
+     ]
+    },
+    {
+     "text": "uczymy się",
+     "points": 12,
+     "synonyms": [
+      "nauka"
+     ]
+    },
+    {
+     "text": "jesteśmy cicho",
+     "points": 8,
+     "synonyms": [
+      "cisza"
+     ]
+    },
+    {
+     "text": "oddajemy książki",
+     "points": 3,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "ku-006",
+   "category": "kultura",
+   "question": "Jakie kolory najczęściej widzimy na flagach?",
+   "answers": [
+    {
+     "text": "biały",
+     "points": 40,
+     "synonyms": [
+      "biel"
+     ]
+    },
+    {
+     "text": "czerwony",
+     "points": 38,
+     "synonyms": [
+      "czerwień"
+     ]
+    },
+    {
+     "text": "niebieski",
+     "points": 10,
+     "synonyms": []
+    },
+    {
+     "text": "zielony",
+     "points": 7,
+     "synonyms": []
+    },
+    {
+     "text": "żółty",
+     "points": 4,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "ku-007",
+   "category": "kultura",
+   "question": "Kto pisze książki?",
+   "answers": [
+    {
+     "text": "pisarz",
+     "points": 56,
+     "synonyms": [
+      "autor"
+     ]
+    },
+    {
+     "text": "poeta",
+     "points": 18,
+     "synonyms": []
+    },
+    {
+     "text": "dziennikarz",
+     "points": 10,
+     "synonyms": []
+    },
+    {
+     "text": "scenarzysta",
+     "points": 8,
+     "synonyms": []
+    },
+    {
+     "text": "bloger",
+     "points": 4,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "ku-008",
+   "category": "kultura",
+   "question": "Jaką postać z bajek zna każdy?",
+   "answers": [
+    {
+     "text": "Myszka Miki",
+     "points": 28,
+     "synonyms": [
+      "miki"
+     ]
+    },
+    {
+     "text": "Kubuś Puchatek",
+     "points": 26,
+     "synonyms": [
+      "puchatek"
+     ]
+    },
+    {
+     "text": "Reksio",
+     "points": 18,
+     "synonyms": []
+    },
+    {
+     "text": "Bolek i Lolek",
+     "points": 16,
+     "synonyms": [
+      "bolek",
+      "lolek"
+     ]
+    },
+    {
+     "text": "Smerfy",
+     "points": 10,
+     "synonyms": [
+      "smerf"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ku-009",
+   "category": "kultura",
+   "question": "Co znajdziemy w muzeum?",
+   "answers": [
+    {
+     "text": "obrazy",
+     "points": 34,
+     "synonyms": [
+      "obraz"
+     ]
+    },
+    {
+     "text": "rzeźby",
+     "points": 22,
+     "synonyms": [
+      "rzeźba",
+      "posągi"
+     ]
+    },
+    {
+     "text": "eksponaty",
+     "points": 16,
+     "synonyms": [
+      "zabytki"
+     ]
+    },
+    {
+     "text": "dinozaury",
+     "points": 14,
+     "synonyms": [
+      "szkielety"
+     ]
+    },
+    {
+     "text": "przewodnika",
+     "points": 10,
+     "synonyms": [
+      "przewodnik"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ku-010",
+   "category": "kultura",
+   "question": "Jakiego polskiego kompozytora znasz?",
+   "answers": [
+    {
+     "text": "Fryderyk Chopin",
+     "points": 78,
+     "synonyms": [
+      "chopin",
+      "szopen"
+     ]
+    },
+    {
+     "text": "Stanisław Moniuszko",
+     "points": 10,
+     "synonyms": [
+      "moniuszko"
+     ]
+    },
+    {
+     "text": "Krzysztof Penderecki",
+     "points": 6,
+     "synonyms": [
+      "penderecki"
+     ]
+    },
+    {
+     "text": "Wojciech Kilar",
+     "points": 4,
+     "synonyms": [
+      "kilar"
+     ]
+    },
+    {
+     "text": "Karol Szymanowski",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "ku-011",
+   "category": "kultura",
+   "question": "Co kojarzy się z kinem?",
+   "answers": [
+    {
+     "text": "popcorn",
+     "points": 40,
+     "synonyms": []
+    },
+    {
+     "text": "duży ekran",
+     "points": 24,
+     "synonyms": [
+      "ekran"
+     ]
+    },
+    {
+     "text": "bilety",
+     "points": 14,
+     "synonyms": [
+      "bilet"
+     ]
+    },
+    {
+     "text": "ciemność",
+     "points": 12,
+     "synonyms": [
+      "ciemno"
+     ]
+    },
+    {
+     "text": "reklamy",
+     "points": 8,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "ku-012",
+   "category": "kultura",
+   "question": "Jaki taniec znasz?",
+   "answers": [
+    {
+     "text": "walc",
+     "points": 32,
+     "synonyms": []
+    },
+    {
+     "text": "polonez",
+     "points": 24,
+     "synonyms": []
+    },
+    {
+     "text": "tango",
+     "points": 16,
+     "synonyms": []
+    },
+    {
+     "text": "disco",
+     "points": 14,
+     "synonyms": [
+      "taniec disco"
+     ]
+    },
+    {
+     "text": "krakowiak",
+     "points": 10,
+     "synonyms": [
+      "polka"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ku-013",
+   "category": "kultura",
+   "question": "Czym maluje malarz?",
+   "answers": [
+    {
+     "text": "pędzlem",
+     "points": 50,
+     "synonyms": [
+      "pędzel"
+     ]
+    },
+    {
+     "text": "farbami",
+     "points": 30,
+     "synonyms": [
+      "farba"
+     ]
+    },
+    {
+     "text": "kredkami",
+     "points": 9,
+     "synonyms": []
+    },
+    {
+     "text": "palcami",
+     "points": 6,
+     "synonyms": []
+    },
+    {
+     "text": "ołówkiem",
+     "points": 4,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "ku-014",
+   "category": "kultura",
+   "question": "Co robi artysta cyrkowy?",
+   "answers": [
+    {
+     "text": "żongluje",
+     "points": 30,
+     "synonyms": [
+      "żonglerka"
+     ]
+    },
+    {
+     "text": "chodzi po linie",
+     "points": 24,
+     "synonyms": [
+      "lina"
+     ]
+    },
+    {
+     "text": "jest klaunem",
+     "points": 22,
+     "synonyms": [
+      "klaun",
+      "rozśmiesza"
+     ]
+    },
+    {
+     "text": "tresuje zwierzęta",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "robi akrobacje",
+     "points": 10,
+     "synonyms": [
+      "akrobata",
+      "salta"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ku-015",
+   "category": "kultura",
+   "question": "Co kojarzy się z teatrem?",
+   "answers": [
+    {
+     "text": "scena",
+     "points": 34,
+     "synonyms": []
+    },
+    {
+     "text": "kurtyna",
+     "points": 22,
+     "synonyms": []
+    },
+    {
+     "text": "aktorzy",
+     "points": 20,
+     "synonyms": [
+      "aktor"
+     ]
+    },
+    {
+     "text": "brawa",
+     "points": 14,
+     "synonyms": [
+      "oklaski"
+     ]
+    },
+    {
+     "text": "kostiumy",
+     "points": 8,
+     "synonyms": [
+      "stroje"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ku-016",
+   "category": "kultura",
+   "question": "Jaka gra planszowa jest najpopularniejsza?",
+   "answers": [
+    {
+     "text": "szachy",
+     "points": 28,
+     "synonyms": []
+    },
+    {
+     "text": "Chińczyk",
+     "points": 26,
+     "synonyms": []
+    },
+    {
+     "text": "Monopoly",
+     "points": 22,
+     "synonyms": [
+      "eurobiznes"
+     ]
+    },
+    {
+     "text": "warcaby",
+     "points": 14,
+     "synonyms": []
+    },
+    {
+     "text": "Scrabble",
+     "points": 8,
+     "synonyms": [
+      "literaki"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ku-017",
+   "category": "kultura",
+   "question": "Jaki znak interpunkcyjny znasz?",
+   "answers": [
+    {
+     "text": "kropka",
+     "points": 46,
+     "synonyms": []
+    },
+    {
+     "text": "przecinek",
+     "points": 30,
+     "synonyms": []
+    },
+    {
+     "text": "znak zapytania",
+     "points": 14,
+     "synonyms": [
+      "pytajnik"
+     ]
+    },
+    {
+     "text": "wykrzyknik",
+     "points": 8,
+     "synonyms": []
+    },
+    {
+     "text": "dwukropek",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "ku-018",
+   "category": "kultura",
+   "question": "W co bawią się dzieci na podwórku?",
+   "answers": [
+    {
+     "text": "w berka",
+     "points": 30,
+     "synonyms": [
+      "berek"
+     ]
+    },
+    {
+     "text": "w chowanego",
+     "points": 28,
+     "synonyms": [
+      "chowany"
+     ]
+    },
+    {
+     "text": "w piłkę",
+     "points": 20,
+     "synonyms": [
+      "piłka"
+     ]
+    },
+    {
+     "text": "w klasy",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "na huśtawce",
+     "points": 8,
+     "synonyms": [
+      "huśtawka"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ku-019",
+   "category": "kultura",
+   "question": "Co kolekcjonują ludzie?",
+   "answers": [
+    {
+     "text": "znaczki",
+     "points": 33,
+     "synonyms": []
+    },
+    {
+     "text": "monety",
+     "points": 22,
+     "synonyms": [
+      "monetę"
+     ]
+    },
+    {
+     "text": "karty",
+     "points": 18,
+     "synonyms": [
+      "karteczki",
+      "naklejki"
+     ]
+    },
+    {
+     "text": "magnesy",
+     "points": 14,
+     "synonyms": []
+    },
+    {
+     "text": "figurki",
+     "points": 10,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "ku-020",
+   "category": "kultura",
+   "question": "Kto występuje w szopce bożonarodzeniowej oprócz Świętej Rodziny?",
+   "answers": [
+    {
+     "text": "pasterze",
+     "points": 34,
+     "synonyms": [
+      "pasterz"
+     ]
+    },
+    {
+     "text": "Trzej Królowie",
+     "points": 30,
+     "synonyms": [
+      "królowie",
+      "mędrcy"
+     ]
+    },
+    {
+     "text": "aniołowie",
+     "points": 22,
+     "synonyms": [
+      "anioł",
+      "aniołek"
+     ]
+    },
+    {
+     "text": "zwierzęta",
+     "points": 10,
+     "synonyms": [
+      "osioł",
+      "wół"
+     ]
+    },
+    {
+     "text": "Herod",
+     "points": 4,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "ku-021",
+   "category": "kultura",
+   "question": "Jaką piosenkę śpiewamy na urodzinach?",
+   "answers": [
+    {
+     "text": "Sto lat",
+     "points": 82,
+     "synonyms": []
+    },
+    {
+     "text": "Happy birthday",
+     "points": 12,
+     "synonyms": [
+      "happy birthday to you"
+     ]
+    },
+    {
+     "text": "Niech żyje nam",
+     "points": 4,
+     "synonyms": []
+    },
+    {
+     "text": "Jubilat",
+     "points": 1,
+     "synonyms": []
+    },
+    {
+     "text": "Wesołych",
+     "points": 1,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "ku-022",
+   "category": "kultura",
+   "question": "Co ma każda bajka?",
+   "answers": [
+    {
+     "text": "szczęśliwe zakończenie",
+     "points": 36,
+     "synonyms": [
+      "happy end",
+      "i żyli długo i szczęśliwie"
+     ]
+    },
+    {
+     "text": "bohatera",
+     "points": 22,
+     "synonyms": [
+      "bohater",
+      "księżniczka"
+     ]
+    },
+    {
+     "text": "morał",
+     "points": 18,
+     "synonyms": []
+    },
+    {
+     "text": "złego bohatera",
+     "points": 14,
+     "synonyms": [
+      "czarny charakter",
+      "czarownica"
+     ]
+    },
+    {
+     "text": "było sobie",
+     "points": 10,
+     "synonyms": [
+      "dawno dawno temu"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ku-023",
+   "category": "kultura",
+   "question": "Co kojarzy się z koncertem?",
+   "answers": [
+    {
+     "text": "muzyka",
+     "points": 34,
+     "synonyms": []
+    },
+    {
+     "text": "scena",
+     "points": 22,
+     "synonyms": []
+    },
+    {
+     "text": "tłum",
+     "points": 18,
+     "synonyms": [
+      "ludzie"
+     ]
+    },
+    {
+     "text": "głośno",
+     "points": 14,
+     "synonyms": [
+      "hałas"
+     ]
+    },
+    {
+     "text": "bilety",
+     "points": 10,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "ku-024",
+   "category": "kultura",
+   "question": "Jaki przedmiot może być dziełem sztuki?",
+   "answers": [
+    {
+     "text": "obraz",
+     "points": 50,
+     "synonyms": []
+    },
+    {
+     "text": "rzeźba",
+     "points": 26,
+     "synonyms": []
+    },
+    {
+     "text": "wazon",
+     "points": 10,
+     "synonyms": []
+    },
+    {
+     "text": "fotografia",
+     "points": 8,
+     "synonyms": [
+      "zdjęcie"
+     ]
+    },
+    {
+     "text": "witraż",
+     "points": 4,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "ku-025",
+   "category": "kultura",
+   "question": "Jaką polską legendę znasz?",
+   "answers": [
+    {
+     "text": "Smok Wawelski",
+     "points": 50,
+     "synonyms": [
+      "smok",
+      "wawelski"
+     ]
+    },
+    {
+     "text": "Syrenka warszawska",
+     "points": 22,
+     "synonyms": [
+      "syrenka"
+     ]
+    },
+    {
+     "text": "Lech, Czech i Rus",
+     "points": 14,
+     "synonyms": [
+      "lech czech i rus"
+     ]
+    },
+    {
+     "text": "Złota kaczka",
+     "points": 8,
+     "synonyms": []
+    },
+    {
+     "text": "Bazyliszek",
+     "points": 5,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "ku-026",
+   "category": "kultura",
+   "question": "Co robimy w czasie spektaklu?",
+   "answers": [
+    {
+     "text": "siedzimy cicho",
+     "points": 34,
+     "synonyms": [
+      "cisza"
+     ]
+    },
+    {
+     "text": "oglądamy",
+     "points": 30,
+     "synonyms": []
+    },
+    {
+     "text": "klaszczemy",
+     "points": 20,
+     "synonyms": [
+      "brawa"
+     ]
+    },
+    {
+     "text": "śmiejemy się",
+     "points": 10,
+     "synonyms": []
+    },
+    {
+     "text": "płaczemy",
+     "points": 4,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-001",
+   "category": "sport",
+   "question": "Jaki sport jest najpopularniejszy w Polsce?",
+   "answers": [
+    {
+     "text": "piłka nożna",
+     "points": 60,
+     "synonyms": [
+      "futbol",
+      "piłka"
+     ]
+    },
+    {
+     "text": "siatkówka",
+     "points": 20,
+     "synonyms": []
+    },
+    {
+     "text": "skoki narciarskie",
+     "points": 10,
+     "synonyms": [
+      "skoki"
+     ]
+    },
+    {
+     "text": "koszykówka",
+     "points": 5,
+     "synonyms": []
+    },
+    {
+     "text": "żużel",
+     "points": 3,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-002",
+   "category": "sport",
+   "question": "Co jest potrzebne do gry w piłkę nożną?",
+   "answers": [
+    {
+     "text": "piłka",
+     "points": 55,
+     "synonyms": []
+    },
+    {
+     "text": "bramka",
+     "points": 22,
+     "synonyms": [
+      "bramki"
+     ]
+    },
+    {
+     "text": "boisko",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "korki",
+     "points": 6,
+     "synonyms": [
+      "buty"
+     ]
+    },
+    {
+     "text": "drużyna",
+     "points": 4,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-003",
+   "category": "sport",
+   "question": "Jakie zimowe sporty znasz?",
+   "answers": [
+    {
+     "text": "narciarstwo",
+     "points": 34,
+     "synonyms": [
+      "narty"
+     ]
+    },
+    {
+     "text": "łyżwiarstwo",
+     "points": 24,
+     "synonyms": [
+      "łyżwy"
+     ]
+    },
+    {
+     "text": "snowboard",
+     "points": 16,
+     "synonyms": []
+    },
+    {
+     "text": "skoki narciarskie",
+     "points": 14,
+     "synonyms": [
+      "skoki"
+     ]
+    },
+    {
+     "text": "hokej",
+     "points": 10,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-004",
+   "category": "sport",
+   "question": "Co robimy na placu zabaw?",
+   "answers": [
+    {
+     "text": "huśtamy się",
+     "points": 34,
+     "synonyms": [
+      "huśtawka"
+     ]
+    },
+    {
+     "text": "zjeżdżamy",
+     "points": 28,
+     "synonyms": [
+      "zjeżdżalnia"
+     ]
+    },
+    {
+     "text": "bawimy się w piaskownicy",
+     "points": 20,
+     "synonyms": [
+      "piaskownica"
+     ]
+    },
+    {
+     "text": "wspinamy się",
+     "points": 12,
+     "synonyms": [
+      "drabinki"
+     ]
+    },
+    {
+     "text": "kręcimy się na karuzeli",
+     "points": 6,
+     "synonyms": [
+      "karuzela"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sp-005",
+   "category": "sport",
+   "question": "Jaką pozycję w piłce nożnej znasz?",
+   "answers": [
+    {
+     "text": "bramkarz",
+     "points": 40,
+     "synonyms": []
+    },
+    {
+     "text": "napastnik",
+     "points": 26,
+     "synonyms": []
+    },
+    {
+     "text": "obrońca",
+     "points": 20,
+     "synonyms": []
+    },
+    {
+     "text": "pomocnik",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "trener",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-006",
+   "category": "sport",
+   "question": "Co dostaje zwycięzca zawodów?",
+   "answers": [
+    {
+     "text": "medal",
+     "points": 48,
+     "synonyms": [
+      "złoty medal"
+     ]
+    },
+    {
+     "text": "puchar",
+     "points": 30,
+     "synonyms": []
+    },
+    {
+     "text": "dyplom",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "nagrodę",
+     "points": 8,
+     "synonyms": [
+      "nagroda"
+     ]
+    },
+    {
+     "text": "kwiaty",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-007",
+   "category": "sport",
+   "question": "W co gramy na komputerze lub konsoli?",
+   "answers": [
+    {
+     "text": "Minecraft",
+     "points": 30,
+     "synonyms": []
+    },
+    {
+     "text": "FIFA",
+     "points": 24,
+     "synonyms": [
+      "piłka",
+      "gry piłkarskie"
+     ]
+    },
+    {
+     "text": "Fortnite",
+     "points": 18,
+     "synonyms": []
+    },
+    {
+     "text": "wyścigi",
+     "points": 14,
+     "synonyms": [
+      "samochody"
+     ]
+    },
+    {
+     "text": "Mario",
+     "points": 12,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-008",
+   "category": "sport",
+   "question": "W jaką grę gramy przy stole z rodziną?",
+   "answers": [
+    {
+     "text": "karty",
+     "points": 32,
+     "synonyms": [
+      "karty",
+      "makao",
+      "wojna"
+     ]
+    },
+    {
+     "text": "chińczyk",
+     "points": 24,
+     "synonyms": []
+    },
+    {
+     "text": "Monopoly",
+     "points": 18,
+     "synonyms": [
+      "eurobiznes"
+     ]
+    },
+    {
+     "text": "Familiada",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "kalambury",
+     "points": 10,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-009",
+   "category": "sport",
+   "question": "Co robimy na basenie?",
+   "answers": [
+    {
+     "text": "pływamy",
+     "points": 56,
+     "synonyms": [
+      "pływanie"
+     ]
+    },
+    {
+     "text": "skaczemy do wody",
+     "points": 20,
+     "synonyms": [
+      "skoki"
+     ]
+    },
+    {
+     "text": "zjeżdżamy na zjeżdżalni",
+     "points": 14,
+     "synonyms": [
+      "zjeżdżalnia"
+     ]
+    },
+    {
+     "text": "nurkujemy",
+     "points": 6,
+     "synonyms": []
+    },
+    {
+     "text": "chlapiemy się",
+     "points": 4,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-010",
+   "category": "sport",
+   "question": "Jaki sport uprawia się na lodzie?",
+   "answers": [
+    {
+     "text": "łyżwiarstwo",
+     "points": 48,
+     "synonyms": [
+      "łyżwy",
+      "jazda na łyżwach"
+     ]
+    },
+    {
+     "text": "hokej",
+     "points": 34,
+     "synonyms": []
+    },
+    {
+     "text": "curling",
+     "points": 10,
+     "synonyms": []
+    },
+    {
+     "text": "łyżwiarstwo figurowe",
+     "points": 6,
+     "synonyms": [
+      "jazda figurowa"
+     ]
+    },
+    {
+     "text": "short track",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-011",
+   "category": "sport",
+   "question": "Jaki polski sportowiec jest najbardziej znany?",
+   "answers": [
+    {
+     "text": "Robert Lewandowski",
+     "points": 52,
+     "synonyms": [
+      "lewandowski"
+     ]
+    },
+    {
+     "text": "Adam Małysz",
+     "points": 18,
+     "synonyms": [
+      "małysz"
+     ]
+    },
+    {
+     "text": "Iga Świątek",
+     "points": 16,
+     "synonyms": [
+      "świątek"
+     ]
+    },
+    {
+     "text": "Kamil Stoch",
+     "points": 9,
+     "synonyms": [
+      "stoch"
+     ]
+    },
+    {
+     "text": "Robert Kubica",
+     "points": 4,
+     "synonyms": [
+      "kubica"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sp-012",
+   "category": "sport",
+   "question": "Co robimy na rozgrzewce?",
+   "answers": [
+    {
+     "text": "biegamy",
+     "points": 34,
+     "synonyms": [
+      "bieg",
+      "trucht"
+     ]
+    },
+    {
+     "text": "skłony",
+     "points": 22,
+     "synonyms": []
+    },
+    {
+     "text": "pajacyki",
+     "points": 20,
+     "synonyms": [
+      "pajace"
+     ]
+    },
+    {
+     "text": "rozciągamy się",
+     "points": 16,
+     "synonyms": [
+      "rozciąganie"
+     ]
+    },
+    {
+     "text": "krążenia ramion",
+     "points": 7,
+     "synonyms": [
+      "krążenia"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sp-013",
+   "category": "sport",
+   "question": "Jakie sporty uprawiamy latem?",
+   "answers": [
+    {
+     "text": "pływanie",
+     "points": 30,
+     "synonyms": []
+    },
+    {
+     "text": "rower",
+     "points": 26,
+     "synonyms": [
+      "kolarstwo",
+      "jazda na rowerze"
+     ]
+    },
+    {
+     "text": "piłka nożna",
+     "points": 18,
+     "synonyms": [
+      "piłka"
+     ]
+    },
+    {
+     "text": "bieganie",
+     "points": 14,
+     "synonyms": []
+    },
+    {
+     "text": "siatkówka plażowa",
+     "points": 10,
+     "synonyms": [
+      "siatkówka"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sp-014",
+   "category": "sport",
+   "question": "Co ma rowerzysta?",
+   "answers": [
+    {
+     "text": "kask",
+     "points": 40,
+     "synonyms": []
+    },
+    {
+     "text": "rower",
+     "points": 30,
+     "synonyms": []
+    },
+    {
+     "text": "rękawiczki",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "bidon",
+     "points": 10,
+     "synonyms": [
+      "picie",
+      "woda"
+     ]
+    },
+    {
+     "text": "dzwonek",
+     "points": 6,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-015",
+   "category": "sport",
+   "question": "Gdzie oglądamy mecz?",
+   "answers": [
+    {
+     "text": "w telewizji",
+     "points": 46,
+     "synonyms": [
+      "telewizja",
+      "tv"
+     ]
+    },
+    {
+     "text": "na stadionie",
+     "points": 34,
+     "synonyms": [
+      "stadion"
+     ]
+    },
+    {
+     "text": "w internecie",
+     "points": 10,
+     "synonyms": [
+      "telefon",
+      "komputer"
+     ]
+    },
+    {
+     "text": "w pubie",
+     "points": 6,
+     "synonyms": [
+      "bar"
+     ]
+    },
+    {
+     "text": "u sąsiada",
+     "points": 3,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-016",
+   "category": "sport",
+   "question": "Co krzyczą kibice?",
+   "answers": [
+    {
+     "text": "gol",
+     "points": 40,
+     "synonyms": [
+      "goool",
+      "bramka"
+     ]
+    },
+    {
+     "text": "Polska",
+     "points": 26,
+     "synonyms": [
+      "polska biało-czerwoni"
+     ]
+    },
+    {
+     "text": "dawaj",
+     "points": 16,
+     "synonyms": [
+      "dawaj dawaj"
+     ]
+    },
+    {
+     "text": "sędzia kalosz",
+     "points": 10,
+     "synonyms": [
+      "sędzia"
+     ]
+    },
+    {
+     "text": "brawo",
+     "points": 7,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-017",
+   "category": "sport",
+   "question": "Co robimy na rodzinnym spacerze w zimie?",
+   "answers": [
+    {
+     "text": "rzucamy się śnieżkami",
+     "points": 38,
+     "synonyms": [
+      "śnieżki",
+      "bitwa na śnieżki"
+     ]
+    },
+    {
+     "text": "lepimy bałwana",
+     "points": 28,
+     "synonyms": [
+      "bałwan"
+     ]
+    },
+    {
+     "text": "zjeżdżamy na sankach",
+     "points": 22,
+     "synonyms": [
+      "sanki",
+      "sankowanie"
+     ]
+    },
+    {
+     "text": "robimy aniołki",
+     "points": 8,
+     "synonyms": [
+      "orzełki"
+     ]
+    },
+    {
+     "text": "spacerujemy",
+     "points": 4,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-018",
+   "category": "sport",
+   "question": "W jakiej dyscyplinie Polacy zdobywają medale?",
+   "answers": [
+    {
+     "text": "skoki narciarskie",
+     "points": 30,
+     "synonyms": [
+      "skoki"
+     ]
+    },
+    {
+     "text": "siatkówka",
+     "points": 24,
+     "synonyms": []
+    },
+    {
+     "text": "lekkoatletyka",
+     "points": 20,
+     "synonyms": [
+      "rzut młotem",
+      "bieganie"
+     ]
+    },
+    {
+     "text": "kajakarstwo",
+     "points": 12,
+     "synonyms": [
+      "wioślarstwo"
+     ]
+    },
+    {
+     "text": "tenis",
+     "points": 10,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-019",
+   "category": "sport",
+   "question": "Jaki sport rakietowy znasz?",
+   "answers": [
+    {
+     "text": "tenis",
+     "points": 52,
+     "synonyms": []
+    },
+    {
+     "text": "badminton",
+     "points": 24,
+     "synonyms": [
+      "kometka"
+     ]
+    },
+    {
+     "text": "tenis stołowy",
+     "points": 16,
+     "synonyms": [
+      "ping pong",
+      "pingpong"
+     ]
+    },
+    {
+     "text": "squash",
+     "points": 6,
+     "synonyms": []
+    },
+    {
+     "text": "padel",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-020",
+   "category": "sport",
+   "question": "Co robi bramkarz?",
+   "answers": [
+    {
+     "text": "broni",
+     "points": 60,
+     "synonyms": [
+      "łapie piłkę",
+      "obrona",
+      "łapie"
+     ]
+    },
+    {
+     "text": "wykopuje piłkę",
+     "points": 16,
+     "synonyms": [
+      "wykop"
+     ]
+    },
+    {
+     "text": "krzyczy na obrońców",
+     "points": 10,
+     "synonyms": [
+      "krzyczy"
+     ]
+    },
+    {
+     "text": "skacze",
+     "points": 8,
+     "synonyms": []
+    },
+    {
+     "text": "czeka",
+     "points": 6,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-021",
+   "category": "sport",
+   "question": "Gdzie jeździmy na sankach?",
+   "answers": [
+    {
+     "text": "z górki",
+     "points": 60,
+     "synonyms": [
+      "górka",
+      "pagórek"
+     ]
+    },
+    {
+     "text": "w parku",
+     "points": 14,
+     "synonyms": [
+      "park"
+     ]
+    },
+    {
+     "text": "w górach",
+     "points": 12,
+     "synonyms": [
+      "góry"
+     ]
+    },
+    {
+     "text": "na podwórku",
+     "points": 8,
+     "synonyms": [
+      "podwórko"
+     ]
+    },
+    {
+     "text": "za samochodem",
+     "points": 3,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-022",
+   "category": "sport",
+   "question": "Jaka gra towarzyska bawi na imprezie?",
+   "answers": [
+    {
+     "text": "kalambury",
+     "points": 36,
+     "synonyms": []
+    },
+    {
+     "text": "karaoke",
+     "points": 24,
+     "synonyms": [
+      "śpiewanie"
+     ]
+    },
+    {
+     "text": "butelka",
+     "points": 16,
+     "synonyms": [
+      "prawda czy wyzwanie"
+     ]
+    },
+    {
+     "text": "mafia",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "twister",
+     "points": 10,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-023",
+   "category": "sport",
+   "question": "Co możemy robić w wesołym miasteczku?",
+   "answers": [
+    {
+     "text": "jeździć na karuzeli",
+     "points": 34,
+     "synonyms": [
+      "karuzela"
+     ]
+    },
+    {
+     "text": "jeść watę cukrową",
+     "points": 24,
+     "synonyms": [
+      "wata cukrowa"
+     ]
+    },
+    {
+     "text": "kolejka górska",
+     "points": 20,
+     "synonyms": [
+      "rollercoaster"
+     ]
+    },
+    {
+     "text": "strzelać",
+     "points": 12,
+     "synonyms": [
+      "strzelnica"
+     ]
+    },
+    {
+     "text": "diabelski młyn",
+     "points": 8,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-024",
+   "category": "sport",
+   "question": "Czym gramy w tenisa?",
+   "answers": [
+    {
+     "text": "rakietą",
+     "points": 60,
+     "synonyms": [
+      "rakieta"
+     ]
+    },
+    {
+     "text": "piłką",
+     "points": 30,
+     "synonyms": [
+      "piłeczką"
+     ]
+    },
+    {
+     "text": "siatką",
+     "points": 6,
+     "synonyms": []
+    },
+    {
+     "text": "butami",
+     "points": 2,
+     "synonyms": []
+    },
+    {
+     "text": "ręką",
+     "points": 2,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-025",
+   "category": "sport",
+   "question": "Co robimy, gdy nasza drużyna wygrywa?",
+   "answers": [
+    {
+     "text": "cieszymy się",
+     "points": 40,
+     "synonyms": [
+      "radość"
+     ]
+    },
+    {
+     "text": "skaczemy",
+     "points": 20,
+     "synonyms": []
+    },
+    {
+     "text": "krzyczymy",
+     "points": 18,
+     "synonyms": [
+      "wiwatujemy"
+     ]
+    },
+    {
+     "text": "śpiewamy",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "świętujemy",
+     "points": 10,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "sp-026",
+   "category": "sport",
+   "question": "Jaki sport ogląda się w święta?",
+   "answers": [
+    {
+     "text": "skoki narciarskie",
+     "points": 48,
+     "synonyms": [
+      "skoki"
+     ]
+    },
+    {
+     "text": "piłka nożna",
+     "points": 18,
+     "synonyms": [
+      "mecze"
+     ]
+    },
+    {
+     "text": "biathlon",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "darts",
+     "points": 12,
+     "synonyms": [
+      "rzutki"
+     ]
+    },
+    {
+     "text": "hokej",
+     "points": 8,
+     "synonyms": []
+    }
+   ]
+  }
+ ]
+}

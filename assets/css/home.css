@@ -1,0 +1,18 @@
+.home .wrap { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 28px 18px 40px; display: grid; gap: 18px; }
+.hero { text-align: center; display: grid; justify-items: center; gap: 6px; }
+.hero-host { width: 96px; filter: drop-shadow(0 0 18px rgba(242,193,78,.4)); animation: float 4s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-6px) rotate(-2deg); } }
+.hero h1 { font-size: clamp(2.8rem, 11vw, 5.6rem); line-height: .9; margin: 6px 0; }
+.hero h1 span { font-size: .5em; letter-spacing: .3em; }
+.lead { max-width: 560px; color: var(--ice); font-size: 1.08rem; line-height: 1.5; margin: 0; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.actions .big { min-height: 64px; font-size: 1.1rem; }
+.actions .gold { grid-column: 1 / -1; font-size: 1.25rem; }
+.resume { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-color: var(--gold-400); }
+.how, .privacy { padding: 16px 20px; }
+.how h2, .privacy h2 { margin: 0 0 8px; font-size: 1.15rem; }
+.how ol { padding-left: 1.2em; display: grid; gap: 6px; margin: 0 0 8px; line-height: 1.45; }
+.rules { padding: 18px 22px; max-width: 620px; }
+.rules ol { padding-left: 1.2em; display: grid; gap: 8px; line-height: 1.45; }
+.foot { text-align: center; }
+@media (max-width: 520px) { .actions { grid-template-columns: 1fr; } }
