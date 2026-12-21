@@ -16,6 +16,15 @@ import { qrSvg, scanQr, extractCode } from './ui/qr.js';
 import { recognitionCtor, recognitionMode, installLocalRecognition, listenOnce, speak, stopSpeaking, ttsStatus, onVoicesReady } from './ui/audio.js';
 import { RelayLink, extractRoomCode, relaySupported } from './net/relay.js';
 import { $, $$, esc, toast, guard, download } from './ui/dom.js';
+import { judge, judgeFinale, faceoffWinner, speechMs, acceptSnapshot } from './core/autopilot.js';
+
+// Tryb „mózg”: panel działa niewidocznie w ekranie TV i Karol prowadzi grę sam.
+const BRAIN = /[#&]brain\b/.test(location.hash);
+// Testy: przyspieszone tempo Karola (tylko na localhost)
+const FAST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && load('familiada.test.fast') ? 1 : 0;
+const SPEECH_K = FAST ? 0.05 : 1;
+const WAIT_K = FAST ? 0.25 : 1;
+if (BRAIN) document.documentElement.classList.add('brain');
 
 const UNDO_LIMIT = 25;
 
@@ -46,8 +55,15 @@ async function boot() {
     return;
   }
   $('#loading').hidden = true;
-  handlePairHash();
+  if (!BRAIN) handlePairHash();
   await requirePin();
+  if (BRAIN) {
+    bindUi();
+    renderAll();
+    await ensurePlayersChannel();
+    brainStart();
+    return;
+  }
   const wantDemo = location.hash === '#demo';
   if (wantDemo) history.replaceState(null, '', location.pathname);
   bindUi();
@@ -64,13 +80,14 @@ async function boot() {
 function persist() {
   saveGame(state);
   save(KEYS.undo, undoStack);
+  if (BRAIN) { save(BRAIN_AT_KEY, Date.now()); queueSnapshot(); }
 }
 
 function broadcast(events = [], say = null) {
   const view = tvView(state);
   view.join = playersCh ? joinUrl(playersCh.code) : null;
   hub.send({ t: 'update', view, events, say });
-  if (say) speakOnPhone(say);
+  if (say) { lastSayAt = Date.now(); speechBusyUntil = Math.max(speechBusyUntil, lastSayAt + speechMs(say.text) * SPEECH_K); speakOnPhone(say); }
   sendPlayersState();
 }
 
@@ -87,6 +104,7 @@ function markQuestionShown() {
   if (questionShown !== -1) return;
   questionShown = state.game.roundIndex;
   sendPlayersState();
+  if (BRAIN) apAfterChange();
 }
 
 async function ensurePlayersChannel() {
@@ -114,6 +132,7 @@ function turnInfo() {
   if (state.finale && g.status === 'finale') {
     const f = state.finale;
     const pid = f.players?.[f.phase === 'p2' ? 1 : 0];
+    if (BRAIN && !apFin?.asked) return { mode: f.phase === 'done' ? 'idle' : 'listen', pids: [] };
     return pid ? { mode: 'finale', pids: [pid] } : { mode: 'idle', pids: [] };
   }
   if (r && g.status === 'playing' && !g.paused) {
@@ -121,7 +140,7 @@ function turnInfo() {
     if (r.phase === 'faceoff') {
       const both = [id(currentPlayer(state, 'A')), id(currentPlayer(state, 'B'))].filter(Boolean);
       if (state.settings.faceoff !== false && (!buzz || buzz.round !== g.roundIndex)) return { mode: 'buzz', pids: both };
-      return { mode: 'answer', pids: both, first: buzz?.pid || null };
+      return { mode: 'answer', pids: BRAIN && buzz?.pid ? [buzz.pid] : both, first: buzz?.pid || null };
     }
     if (r.phase === 'play') return { mode: 'answer', pids: [id(currentPlayer(state, r.controlling))].filter(Boolean) };
     if (r.phase === 'steal') return { mode: 'answer', pids: teamPlayers(state, other(r.controlling)).map((p) => p.id) };
@@ -138,15 +157,17 @@ function sendPlayersState() {
     teams: state.teams.map((t) => ({ id: t.id, name: t.name, score: t.score })),
     players: state.players.map((p) => ({ id: p.id, name: p.name, team: p.team })),
     turn: turnInfo(),
-    question: state.game.status === 'finale' || questionShown === -1 ? null : r?.question || null,
+    question: state.game.status === 'finale' ? (BRAIN && state.finale?.phase !== 'done' && apFin?.asked ? state.finale.questions[finQ]?.question || null : null) : questionShown === -1 ? null : r?.question || null,
     line: state.host.line?.text || '',
+    canStart: BRAIN && state.game.status === 'setup' && !interview && state.players.length >= 2,
+    karol: BRAIN,
   });
 }
 
 function sendPhotosToTv() {
   const map = {};
   for (const p of state.players) if (photos[p.id]) map[p.id] = photos[p.id];
-  hub.send({ t: 'photos', map });
+  if (Object.keys(map).length) hub.send({ t: 'photos', map });
 }
 
 function onPlayerMsg(msg) {
@@ -154,7 +175,9 @@ function onPlayerMsg(msg) {
   if (!/^p[a-z0-9]{6,40}$/.test(pid)) return;
   const p = state.players.find((x) => x.id === pid);
   switch (msg.t) {
-    case 'hello': sendPlayersState(); break;
+    case 'hello': sendPlayersState(); if (BRAIN) brainSnapCheck(pid, msg.snap); break;
+    case 'start': if (BRAIN && p) brainStartGame(p); break;
+    case 'snapOffer': if (BRAIN) brainAdoptSnap(msg.snap); break;
     case 'join': {
       const prof = msg.profile || {};
       const name = String(prof.name || '').trim().slice(0, 40);
@@ -165,6 +188,7 @@ function onPlayerMsg(msg) {
       sendPhotosToTv();
       if (!p) toast(`📱 ${name} dołącza do gry`, 'ok');
       sendPlayersState();
+      if (BRAIN) brainSnapCheck(pid, msg.snap);
       break;
     }
     case 'buzz': {
@@ -175,6 +199,7 @@ function onPlayerMsg(msg) {
       toast(`🔔 Pierwsza ręka: ${p.name} (${tn})`, 'ok');
       setHostLine({ id: 'buzz-' + Date.now(), text: `Pierwsza ręka w górze: ${p.name}! Słuchamy, drużyna ${tn}.`, at: Date.now() }, { player: pid });
       hub.send({ t: 'buzz', pid, name: p.name, team: p.team });
+      if (BRAIN) apOnBuzz(pid);
       sendPlayersState();
       break;
     }
@@ -182,6 +207,7 @@ function onPlayerMsg(msg) {
       const text = String(msg.text || '').trim().slice(0, 120);
       const t = turnInfo();
       if (!text || !t.pids.includes(pid) || !p) { playersCh?.send({ t: 'nope', pid }); return; }
+      if (BRAIN) { if (!apAnswer(p, text, t)) playersCh?.send({ t: 'nope', pid }); break; }
       if (t.mode === 'talk') { $('#talk-input').value = text; saveTalkAnswer(); break; }
       if (t.mode === 'finale') { $('#fin-input').value = text; finCheck(); toast(`📱 ${p.name}: „${text}”`); break; }
       if (t.mode === 'answer' || t.mode === 'buzz') {
@@ -223,6 +249,7 @@ function renderVoiceInfo() {
   el.textContent = `${tv} ${ph} ${phoneSpeaks() ? 'Teraz mówi telefon.' : ''}`.trim();
 }
 function speakOnPhone(line, force = false) {
+  if (BRAIN) return;
   if (!line?.text || state.settings.voice.muted) return;
   if (!force && !phoneSpeaks()) return;
   speak(line.text, { rate: state.settings.voice.rate ?? 1, volume: state.settings.voice.volume ?? 1 });
@@ -257,7 +284,7 @@ function dispatch(action, { undoable = true, speak = true } = {}) {
       line = { ...line, text: `${line.text} Pytanie: ${state.round.question}`, reveal: 'question' };
       questionShown = -1;
       clearTimeout(revealTimer);
-      revealTimer = setTimeout(() => markQuestionShown(), 4500 + line.text.length * 85); // zapas na lektora AI
+      revealTimer = setTimeout(() => markQuestionShown(), (4500 + line.text.length * 85) * SPEECH_K); // zapas na lektora AI
     }
     if (line) { aiToken++; state = reduce(state, { type: 'HOST_LINE', line }).state; }
   }
@@ -265,6 +292,7 @@ function dispatch(action, { undoable = true, speak = true } = {}) {
   broadcast(res.events, line);
   renderAll();
   if (aiSit) sayWithAi(aiSit, aiSit.fallback, { timeout: 4000 });
+  if (BRAIN) apAfterChange();
   return true;
 }
 
@@ -273,7 +301,9 @@ async function sayWithAi(sit, fallback, { timeout = 6000, player = null, onDone 
   const token = ++aiToken;
   const { fallback: _f, ...data } = sit;
   $('#host-line').classList.add('thinking');
-  const line = await ai.line(data, timeout);
+  aiBusy++;
+  let line = null;
+  try { line = await ai.line(data, timeout); } finally { aiBusy--; }
   $('#host-line').classList.remove('thinking');
   if (token !== aiToken) return;
   const l = line || fallback;
@@ -321,6 +351,9 @@ addEventListener('storage', (e) => {
 // ———————————————————— Połączenie ————————————————————
 hub.on('message', (msg, link) => {
   if (msg.t === 'speech' && msg.state === 'end' && msg.reveal) markQuestionShown();
+  if (msg.t === 'speech' && msg.state === 'end' && Date.now() - lastSayAt > 900) speechBusyUntil = Date.now();
+  if (BRAIN) brainHubMsg(msg, link);
+  else if (msg.t === 'adopt' && msg.state) adoptFromKarol(msg);
   if (msg.t === 'ttsInfo' && msg.last) {
     const l = msg.last;
     const who = { elevenlabs: 'ElevenLabs', gemini: 'Gemini' }[String(l.provider || '').replace(/-cache$/, '')] || l.provider || '';
@@ -343,7 +376,7 @@ hub.on('disconnected', (link) => {
   if (link.kind === 'webrtc') toast('Utracono połączenie z TV. Stan gry jest bezpieczny — połącz ponownie (kod na TV).', 'err', 6000);
   if (link.kind === 'relay') toast('Telewizor nie odpowiada. Łączę ponownie… Stan gry jest bezpieczny.', 'err', 6000);
 });
-hub.on('status', () => { renderConn(); renderVoiceInfo(); });
+hub.on('status', () => { renderConn(); renderVoiceInfo(); if (!BRAIN) renderSettings(); });
 
 function renderConn() {
   const s = hub.status();
@@ -705,6 +738,7 @@ function showStep(reroll = false) {
     const { order } = drawTeams(state.players, { mode: 'balanced' }, Math.random);
     dispatch({ type: 'DRAW_TEAMS', order });
     renderTalk();
+    if (BRAIN) apInterviewStep();
     return;
   }
   const line = host.lineForStep(step, state);
@@ -715,6 +749,7 @@ function showStep(reroll = false) {
     sayWithAi(sit, line, { timeout: 7000, player: step.pid || null, onDone: renderTalk });
   } else if (line) { aiToken++; setHostLine(line, { player: step.pid || null }); }
   renderTalk();
+  if (BRAIN) apInterviewStep();
 }
 
 function talkNext() {
@@ -783,6 +818,359 @@ function saveTalkAnswer() {
   save(KEYS.interview, interview);
   $('#talk-input').value = '';
   renderTalk();
+}
+
+// ———————————————————— Karol prowadzi sam (tryb „mózg” w ekranie TV) ————————————————————
+const BRAIN_AT_KEY = 'familiada.swieta.brain.at.v1';
+let aiBusy = 0;          // kwestie AI w drodze
+let lastSayAt = 0;
+let speechBusyUntil = 0; // do kiedy Karol (szacunkowo) mówi
+let apStarted = false;
+let apTimer = null;      // następny krok, gdy Karol skończy mówić
+let apDeadline = null;   // limit czasu na odpowiedź
+let apFo = null;         // pojedynek: { round, tries, expect, cycles, control }
+let apFin = null;        // finał: { key, left, asked, startedAt, revealing }
+let snapTimer = null;
+let snapAsked = 0;
+
+/** Wykonuje fn, gdy Karol skończy mówić (i nie czeka na AI), z dodatkową pauzą. Jeden krok naraz. */
+function apQuiet(fn, extra = 700) {
+  clearTimeout(apTimer);
+  const tick = () => {
+    if (!apStarted || state.game.paused || aiBusy > 0 || Date.now() < speechBusyUntil + extra * WAIT_K) { apTimer = setTimeout(tick, 250); return; }
+    apTimer = null;
+    fn();
+  };
+  apTimer = setTimeout(tick, 250);
+}
+function apClearDeadline() { clearTimeout(apDeadline); apDeadline = null; }
+function apArm(ms, fn) {
+  apClearDeadline();
+  apDeadline = setTimeout(() => { apDeadline = null; if (apStarted && !state.game.paused) fn(); }, ms * (FAST ? 0.3 : 1));
+}
+
+function brainStart() {
+  apStarted = true;
+  // wznowienie po odświeżeniu ekranu: pytanie już przeczytane, pojedynek od nowa
+  if (state.game.status === 'playing' && state.round) questionShown = state.game.roundIndex;
+  if (interview) apQuiet(() => showStep(), 1500);
+  else apAfterChange();
+  sendPlayersState();
+}
+
+function brainStartGame(p) {
+  if (state.game.status !== 'setup' || interview) return;
+  if (state.players.length < 2) { toast('Potrzeba co najmniej dwóch graczy.', 'err'); return; }
+  toast(`▶ ${p?.name || 'Ktoś'} startuje grę`, 'ok');
+  startInterview();
+  sendPlayersState();
+}
+
+function brainHubMsg(msg, link) {
+  if (msg.t === 'cmd') {
+    if (msg.c === 'pause' && state.game.status !== 'setup') dispatch({ type: state.game.paused ? 'RESUME' : 'PAUSE' }, { undoable: false });
+    if (msg.c === 'start') brainStartGame(null);
+  }
+  if (msg.t === 'handover') {
+    // Telefon prowadzącego przejmuje grę: Karol oddaje stan i zasypia.
+    apStarted = false;
+    clearTimeout(apTimer);
+    apClearDeadline();
+    link.send({ t: 'handoverState', state, interview, finQ, playersCode: playersCh?.code || load(PLAYERS_CODE_KEY) });
+  }
+}
+
+// ——— Rozmowa ———
+function apInterviewStep() {
+  const step = currentStep();
+  if (!step || !apStarted) return;
+  apClearDeadline();
+  if (step.kind === 'ask') {
+    apQuiet(() => apArm(step.optional ? 30000 : 45000, () => talkNext()), 300);
+    return;
+  }
+  apQuiet(() => talkNext(), step.kind === 'teams' ? 3500 : 900);
+}
+function apInterviewAnswered() {
+  apClearDeadline();
+  apQuiet(() => talkNext(), 900);
+}
+
+// ——— Rundy ———
+function apAfterChange() {
+  if (!apStarted || interview) return;
+  const g = state.game;
+  const r = state.round;
+  if (g.paused) { apClearDeadline(); return; }
+  if (g.status === 'finale') { apFinale(); return; }
+  if (!['playing', 'roundEnd'].includes(g.status) || !r) return;
+  const ri = g.roundIndex;
+  if (r.phase === 'done') {
+    apClearDeadline();
+    apFo = null;
+    if (r.answers.some((a) => !a.revealed)) {
+      apQuiet(() => { if (state.game.roundIndex === ri && state.round?.phase === 'done') dispatch({ type: 'REVEAL_REST' }); }, 1800);
+    } else apQuiet(() => { if (state.game.roundIndex === ri) apNextRound(); }, 2500);
+    return;
+  }
+  if (r.phase === 'faceoff') {
+    if (!apFo || apFo.round !== ri) apFo = { round: ri, tries: [], expect: null, cycles: 0, control: null };
+    if (apFo.control) {
+      const team = apFo.control;
+      apClearDeadline();
+      apQuiet(() => { if (state.round?.phase === 'faceoff' && state.game.roundIndex === ri) dispatch({ type: 'SET_CONTROL', team }); }, 900);
+    } else if (apFo.expect) apQuiet(() => apArm(20000, apTimeout), 300);
+    else if (questionShown === ri) apQuiet(() => apArm(25000, apNoBuzz), 300);
+    return;
+  }
+  apQuiet(() => apArm(r.phase === 'steal' ? 30000 : 25000, apTimeout), 300);
+}
+
+function apNoBuzz() {
+  const r = state.round;
+  if (r?.phase !== 'faceoff' || apFo?.expect) return;
+  const cands = [currentPlayer(state, 'A'), currentPlayer(state, 'B')].filter(Boolean);
+  if (!cands.length) return;
+  const pick = cands[Math.floor(Math.random() * cands.length)];
+  buzz = { pid: pick.id, round: state.game.roundIndex };
+  setHostLine({ id: 'nobuzz-' + Date.now(), text: `Cisza? To ja wybieram. Odpowiada ${pick.name}!`, at: Date.now() }, { player: pick.id });
+  apOnBuzz(pick.id);
+  sendPlayersState();
+}
+
+function apOnBuzz(pid) {
+  if (!apFo || apFo.round !== state.game.roundIndex) apFo = { round: state.game.roundIndex, tries: [], expect: null, cycles: 0, control: null };
+  apFo.expect = pid;
+  apAfterChange();
+}
+
+function showSaid(p, text) {
+  if (text) hub.send({ t: 'said', pid: p.id, name: p.name, team: p.team, text });
+}
+
+function apAnswer(p, text, t) {
+  if (t.mode === 'talk') {
+    const idx = interview?.idx;
+    $('#talk-input').value = text;
+    saveTalkAnswer();
+    if (interview && interview.answered[idx] != null) apInterviewAnswered();
+    return true;
+  }
+  if (t.mode === 'finale') return apFinaleAnswer(p, text);
+  const r = state.round;
+  if (!r || t.mode !== 'answer') return false;
+  if (r.phase === 'faceoff') {
+    if (apFo?.expect !== p.id) return false;
+    apFaceoffAnswer(p, text);
+    return true;
+  }
+  if (r.phase === 'play' || r.phase === 'steal') {
+    apClearDeadline();
+    showSaid(p, text);
+    const { index } = judge(text, r.answers);
+    if (index >= 0) dispatch({ type: 'REVEAL', index }); else dispatch({ type: 'STRIKE' });
+    return true;
+  }
+  return false;
+}
+
+function apFaceoffAnswer(p, text) {
+  const r = state.round;
+  apClearDeadline();
+  showSaid(p, text);
+  const { index } = judge(text, r.answers);
+  const top = Math.max(...r.answers.map((a) => a.points));
+  apFo.tries.push({ pid: p.id, team: p.team, points: index >= 0 ? r.answers[index].points : 0 });
+  const w = faceoffWinner(apFo.tries, top);
+  if (w === 'next') {
+    apFo.cycles++;
+    if (apFo.cycles >= 2) apFo.control = apFo.tries[0].team;
+    else { apFo.tries = []; apFo.expect = null; buzz = null; }
+  } else if (w) apFo.control = w;
+  else {
+    const opp = currentPlayer(state, other(p.team));
+    apFo.expect = opp?.id || null;
+    if (opp) buzz = { pid: opp.id, round: state.game.roundIndex };
+    else apFo.control = p.team;
+  }
+  if (index >= 0) dispatch({ type: 'REVEAL', index, team: p.team }); else dispatch({ type: 'STRIKE', team: p.team });
+  if (w === 'next' && !apFo.control) {
+    dispatch({ type: 'NEXT_PLAYER', team: 'A' }, { speak: false, undoable: false });
+    dispatch({ type: 'NEXT_PLAYER', team: 'B' }, { speak: false, undoable: false });
+  }
+  sendPlayersState();
+  apAfterChange();
+}
+
+function apTimeout() {
+  const r = state.round;
+  if (!r || r.phase === 'done') return;
+  if (r.phase === 'faceoff') {
+    const p = state.players.find((x) => x.id === apFo?.expect);
+    if (p) apFaceoffAnswer(p, '');
+    return;
+  }
+  setHostLine({ id: 'late-' + Date.now(), text: 'Czas minął!', at: Date.now() });
+  const key = `${state.game.roundIndex}:${r.phase}:${r.strikes}`;
+  apQuiet(() => {
+    const r2 = state.round;
+    if (r2 && `${state.game.roundIndex}:${r2.phase}:${r2.strikes}` === key) dispatch({ type: 'STRIKE' });
+  }, 200);
+}
+
+function apNextRound() {
+  const r = state.round;
+  if (!r || r.phase !== 'done' || !['playing', 'roundEnd'].includes(state.game.status)) return;
+  const step = nextStep(state);
+  if (step === 'round' || step === 'tiebreak') return startRound();
+  if (step === 'finale') return startFinale();
+  dispatch({ type: 'END_GAME' });
+}
+
+// ——— Finał ———
+function apFinale() {
+  const f = state.finale;
+  if (!f || f.phase === 'done') { apFin = null; apClearDeadline(); return; }
+  const p = finP();
+  if (!apFin || apFin.key !== f.phase) apFin = { key: f.phase, left: f.times[p] || 15, asked: false, startedAt: 0, revealing: false };
+  if (apFin.revealing || apFin.asked) return;
+  const pending = f.entries[p].findIndex((e) => !e);
+  if (pending < 0 || apFin.left <= 0.5) { apFinReveal(); return; }
+  finQ = pending;
+  apQuiet(apFinAsk, 900);
+}
+
+function apFinAsk() {
+  const f = state.finale;
+  if (!f || f.phase === 'done' || apFin.asked) return;
+  const q = f.questions[finQ];
+  apFin.asked = true;
+  setHostLine({ id: 'fq-' + Date.now(), text: q.question, at: Date.now() }, { player: f.players[finP()] || null });
+  sendPlayersState();
+  apQuiet(() => {
+    if (!apFin?.asked) return;
+    apFin.startedAt = Date.now();
+    dispatch({ type: 'FINALE_TIMER', seconds: Math.max(1, Math.ceil(apFin.left)) }, { undoable: false, speak: false });
+    apArm(apFin.left * 1000, apFinTimeUp);
+  }, 150);
+}
+
+function apFinStopClock() {
+  if (apFin?.startedAt) apFin.left = Math.max(0, apFin.left - (Date.now() - apFin.startedAt) / 1000);
+  if (apFin) { apFin.startedAt = 0; apFin.asked = false; }
+  apClearDeadline();
+  clearTimeout(apTimer);
+}
+
+function apFinaleAnswer(p, text) {
+  const f = state.finale;
+  if (!f || f.phase === 'done' || !apFin?.asked || f.players[finP()] !== p.id) return false;
+  apFinStopClock();
+  showSaid(p, text);
+  const q = f.questions[finQ];
+  const ai = judgeFinale(text, q.answers);
+  dispatch({ type: 'FINALE_TIMER', stop: true }, { undoable: false, speak: false });
+  dispatch({ type: 'FINALE_ENTRY', player: finP(), q: finQ, ai, text });
+  renderFinale();
+  return true;
+}
+
+function apFinTimeUp() {
+  const f = state.finale;
+  if (!f || f.phase === 'done') return;
+  apFinStopClock();
+  apFin.left = 0;
+  const p = finP();
+  f.entries[p].forEach((e, i) => { if (!e) dispatch({ type: 'FINALE_ENTRY', player: p, q: i, ai: -1, text: '—' }, { speak: false, undoable: false }); });
+  dispatch({ type: 'FINALE_TIMER', stop: true }, { undoable: false, speak: false });
+  setHostLine({ id: 'finlate-' + Date.now(), text: 'Czas minął! Sprawdzamy odpowiedzi.', at: Date.now() });
+  apFinale();
+}
+
+function apFinReveal() {
+  apFin.revealing = true;
+  const step = () => {
+    const f = state.finale;
+    if (!f || f.phase === 'done') return;
+    const p = finP();
+    const i = f.entries[p].findIndex((e) => e && !e.revealed);
+    if (i >= 0) { dispatch({ type: 'FINALE_REVEAL', player: p, q: i }); apQuiet(step, 900); return; }
+    if (f.phase === 'p1') { apFin = null; finQ = 0; dispatch({ type: 'FINALE_NEXT' }); return; }
+    dispatch({ type: 'FINALE_END' });
+  };
+  apQuiet(step, 1200);
+}
+
+// ——— Migawka stanu na telefonach graczy (zmiana ekranu w trakcie gry) ———
+function queueSnapshot() {
+  if (snapTimer || !playersCh) return;
+  snapTimer = setTimeout(() => {
+    snapTimer = null;
+    if (state.game.status === 'setup' && !interview) return;
+    playersCh?.send({ t: 'snap', snap: { state, interview, finQ } });
+  }, 700);
+}
+
+function brainSnapCheck(pid, meta) {
+  if (!meta || Date.now() - snapAsked < 4000) return;
+  if (state.game.status !== 'setup' || interview) return; // ten ekran już prowadzi grę
+  if (!acceptSnapshot(meta)) return;
+  snapAsked = Date.now();
+  playersCh?.send({ t: 'needSnap', pid });
+}
+
+function brainAdoptSnap(snap) {
+  const s = snap?.state;
+  if (!s || !s.game || !Array.isArray(s.teams) || !Array.isArray(s.players)) return;
+  if (state.game.status !== 'setup' || interview) return;
+  const extra = state.players.filter((p) => !s.players.some((x) => x.id === p.id));
+  state = { ...s, players: [...s.players, ...extra], rev: Math.max(s.rev || 0, state.rev) + 1 };
+  undoStack = [];
+  interview = snap.interview || null;
+  if (interview) save(KEYS.interview, interview); else remove(KEYS.interview);
+  finQ = Number(snap.finQ) || 0;
+  apFo = null;
+  apFin = null;
+  buzz = null;
+  if (state.game.status === 'playing' && state.round) questionShown = state.game.roundIndex;
+  if (state.game.paused) state = reduce(state, { type: 'RESUME' }).state;
+  persist();
+  broadcast([], null);
+  renderAll();
+  toast('Przywrócono grę z telefonu gracza', 'ok');
+  setHostLine({ id: 'back-' + Date.now(), text: 'Wracamy do gry! Wszystko zapamiętałem, gramy dalej.', at: Date.now() });
+  if (interview) apQuiet(() => showStep(), 1200);
+  else apAfterChange();
+}
+
+// ——— Telefon prowadzącego przejmuje grę od Karola / oddaje ją z powrotem ———
+async function adoptFromKarol(msg) {
+  const s = msg.state;
+  if (!s?.game || !Array.isArray(s.players)) return;
+  if (s.game.status === 'setup' && !s.players.length && !msg.interview) return; // Karol jeszcze nic nie prowadził – zostaje stan z telefonu
+  state = { ...s, rev: Math.max(s.rev || 0, state.rev) + 1 };
+  undoStack = [];
+  interview = msg.interview || null;
+  if (interview) save(KEYS.interview, interview); else remove(KEYS.interview);
+  finQ = Number(msg.finQ) || 0;
+  if (state.game.status === 'playing' && state.round) questionShown = state.game.roundIndex;
+  if (msg.playersCode && msg.playersCode !== playersCh?.code) {
+    playersCh?.close();
+    playersCh = null;
+    save(PLAYERS_CODE_KEY, msg.playersCode);
+    await ensurePlayersChannel();
+  }
+  persist();
+  broadcast([], null);
+  renderAll();
+  toast('Przejmujesz prowadzenie od Karola. Gra toczy się dalej.', 'ok', 6000);
+}
+
+function handBackToKarol() {
+  if (!relay || !hub.status().relay) { toast('Najpierw połącz się z telewizorem.', 'err'); return; }
+  relay.send({ t: 'handback', state, interview, finQ, playersCode: playersCh?.code || null });
+  toast('Karol wraca do prowadzenia gry. Ten telefon odłącza się od TV.', 'ok', 6000);
+  setTimeout(() => { hub.removePeer(relay); relay = null; remove(RELAY_KEY); renderConn(); renderSettings(); }, 1500);
 }
 
 // ———————————————————— Renderowanie ————————————————————
@@ -994,6 +1382,7 @@ async function aiTailorQuestions() {
 
 function renderSettings() {
   const s = state.settings;
+  $('#handback-box').hidden = !(relay && hub.status().relay);
   $('#s-ai').checked = s.ai?.enabled !== false;
   $('#s-teams-after').checked = s.teamsAfterTalk !== false;
   $('#s-ai-url').value = s.ai?.url || '';
@@ -1326,6 +1715,7 @@ function bindUi() {
   });
   $('#btn-ai-questions').addEventListener('click', aiTailorQuestions);
   $('#btn-stereo').addEventListener('click', toggleStereoTest);
+  $('#btn-handback').addEventListener('click', (e) => guard(e.currentTarget, 2000) && handBackToKarol());
   $('#btn-demo').addEventListener('click', () => startDemo());
   $('#s-teams-after').addEventListener('change', (e) => dispatch({ type: 'SET_SETTINGS', patch: { teamsAfterTalk: e.target.checked } }, { speak: false, undoable: false }));
   $('#btn-draw-roll').addEventListener('click', rollDraw);

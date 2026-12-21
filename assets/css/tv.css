@@ -221,3 +221,22 @@ body.fullscreen .conn:hover { opacity: 1; }
 /* Karol czyta pytanie – tekst pojawia się po przeczytaniu */
 .stage.q-hidden #question-text { visibility: hidden; }
 .stage.q-hidden #question::after { content: '🎙️ Karol czyta pytanie…'; opacity: .8; }
+
+/* Ustawienia ekranu */
+.settings-card { padding: 1.2em 1.5em; width: min(560px, 94vw); }
+.settings-card h2 { margin: 0 0 .6em; }
+.settings-card h3 { margin: 1.1em 0 .3em; font-size: 1em; }
+.settings-card .stack { display: grid; gap: .5em; }
+.settings-card .btn:focus-visible { outline: 3px solid var(--gold, #f5c542); outline-offset: 2px; }
+
+/* Poczekalnia: duży kod dla graczy, lista osób, które dołączyły */
+.splash.lobby { gap: 1.2cqh; }
+.splash.lobby .splash-title { font-size: 4.2cqw; }
+.splash.lobby .join-box { order: 2; font-size: 1.9cqw; }
+.splash.lobby .join-box .qr-holder { width: 16cqw; }
+.splash.lobby .splash-teams .st { padding: .6cqh 1.6cqw; }
+.splash.lobby .splash-teams .st h3 { font-size: 1.6cqw; margin: 0; }
+.splash.lobby .splash-sub { order: 3; font-size: 1.7cqw; }
+.splash.lobby .splash-teams { order: 4; }
+.splash .lobby-list { display: flex; flex-wrap: wrap; gap: .6cqw 1.4cqw; align-items: center; justify-content: center; max-width: 70cqw; }
+.splash .lobby-list h3 { width: 100%; }

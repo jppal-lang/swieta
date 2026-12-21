@@ -8,6 +8,12 @@ const $ = (id) => document.getElementById(id);
 const code = extractJoinCode(location.hash);
 const PROFILE_KEY = 'familiada.swieta.myprofile.v1';
 const PID_KEY = 'familiada.swieta.pid.v1';
+// Kopia stanu gry od Karola: gdy telewizor padnie, nowy ekran przejmie grę z tego telefonu.
+const SNAP_KEY = 'familiada.swieta.snap.v1';
+function snapMeta() {
+  const s = load(SNAP_KEY);
+  return s?.snap?.state ? { rev: s.snap.state.rev || 0, age: Date.now() - s.at, status: s.snap.state.game?.status || '' } : null;
+}
 const ai = new AiClient(() => ({ ai: {} }));
 
 let pid = load(PID_KEY);
@@ -58,7 +64,7 @@ $('j-edit').addEventListener('click', showForm);
 function sendJoin() {
   if (!link || !profile) return;
   const { photo: ph, ...prof } = profile;
-  link.send({ t: 'join', pid, profile: prof, photo: ph || null });
+  link.send({ t: 'join', pid, profile: prof, photo: ph || null, snap: snapMeta() });
   joined = true;
 }
 
@@ -77,7 +83,7 @@ function render() {
   const s = pstate;
   const me = s?.players?.find((p) => p.id === pid);
   const team = me?.team ? s.teams.find((t) => t.id === me.team) : null;
-  $('j-me-team').textContent = !s ? 'Czekam na panel prowadzącego…' : !me ? 'Dołączam…' : team ? `Drużyna ${team.name}` : 'Drużyna zostanie wylosowana';
+  $('j-me-team').textContent = !s ? 'Czekam na Karola…' : !me ? 'Dołączam…' : team ? `Drużyna ${team.name}` : 'Drużyna zostanie wylosowana';
   $('j-me-name').parentElement.parentElement.className = 'j-me card pad' + (me?.team ? ' team-' + me.team : '');
   $('j-score').textContent = s ? s.teams.map((t) => `${t.name}: ${t.score}`).join('  ·  ') : '';
   $('j-q').hidden = !s?.question;
@@ -88,9 +94,11 @@ function render() {
   const key = `${t.mode}:${(t.pids || []).join(',')}:${s?.question || ''}`;
   if (key !== lastTurnKey) { lastTurnKey = key; sentFor = ''; if (mine && t.mode !== 'idle') { navigator.vibrate?.(200); playSfx('switch', 0.5); } }
   $('j-buzz').hidden = !(t.mode === 'buzz' && mine);
+  $('j-start').hidden = !(s?.canStart && me);
   const canAnswer = mine && ['answer', 'talk', 'finale'].includes(t.mode) && sentFor !== key;
   $('j-answer').hidden = !canAnswer;
   let status = 'Czekaj na swoją kolej…';
+  if (s?.status === 'setup') status = s.canStart ? 'Wszyscy już są? Naciśnij „Zaczynamy”.' : 'Czekamy na pozostałych graczy…';
   if (t.mode === 'listen') status = '🎙️ Karol czyta pytanie…';
   else if (t.mode === 'buzz') status = mine ? 'Pojedynek! Naciśnij, gdy znasz odpowiedź!' : 'Pojedynek – trzymaj kciuki!';
   else if (t.mode === 'talk') status = mine ? 'Karol pyta Ciebie – odpowiedz!' : 'Karol rozmawia z innym graczem';
@@ -100,6 +108,11 @@ function render() {
   $('j-status').textContent = status;
 }
 
+$('j-start').addEventListener('click', () => {
+  link?.send({ t: 'start', pid });
+  $('j-start').hidden = true;
+  $('j-status').textContent = '▶ Zaczynamy!';
+});
 $('j-buzz').addEventListener('click', () => {
   link?.send({ t: 'buzz', pid, at: Date.now() });
   $('j-buzz').hidden = true;
@@ -171,7 +184,7 @@ async function connect() {
   link.onBroker = (up) => {
     $('j-conn').textContent = up ? 'połączono' : 'łączę ponownie…';
     $('j-conn').classList.toggle('on', up);
-    if (up) { link.send({ t: 'hello', pid }); if (profile && !$('j-game').hidden) sendJoin(); }
+    if (up) { link.send({ t: 'hello', pid, snap: snapMeta() }); if (profile && !$('j-game').hidden) sendJoin(); }
   };
   link.onMessage((msg) => {
     if (msg.t === 'pstate') {
@@ -179,11 +192,19 @@ async function connect() {
       if (joined && profile && !msg.players.some((p) => p.id === pid)) sendJoin(); // panel nas nie zna (np. nowa gra)
       render();
     }
+    if (msg.t === 'snap' && msg.snap?.state) save(SNAP_KEY, { at: Date.now(), snap: msg.snap });
+    if (msg.t === 'needSnap' && msg.pid === pid) { const s = load(SNAP_KEY); if (s?.snap) link.send({ t: 'snapOffer', pid, snap: s.snap }); }
     if (msg.t === 'nope' && msg.pid === pid) { sentFor = ''; $('j-live').textContent = 'To nie Twoja kolej.'; render(); }
   });
   await link.start();
-  setInterval(() => { if (link.up) link.send({ t: 'hello', pid }); }, 15000);
+  setInterval(() => { if (link.up) link.send({ t: 'hello', pid, snap: snapMeta() }); }, 15000);
 }
 
 if (profile?.name) showGame(); else showForm();
 connect();
+
+// Nowy kod z innego ekranu (np. laptop zamiast TV) otwarty w tej samej karcie: łączymy się od nowa.
+addEventListener('hashchange', () => {
+  const next = extractJoinCode(location.hash);
+  if (next && next !== code) location.reload();
+});

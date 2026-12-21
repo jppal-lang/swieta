@@ -88,6 +88,12 @@ await step('Ścieżki pod /swieta/ zwracają 200', async () => {
 
 const adminCtx = await prepCtx(await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true, permissions: [] }), { unlock: false });
 const tvCtx = await prepCtx(await browser.newContext({ viewport: TV }));
+// Te scenariusze sprawdzają ręczne prowadzenie z telefonu (tryb awaryjny, gdy Karol „śpi”).
+await tvCtx.addInitScript(() => { if (location.protocol !== 'about:') localStorage.setItem('familiada.swieta.karol.sleeps.v1', 'true'); });
+async function openHostPairing(page) {
+  await page.click('#btn-pair');
+  await page.click('#set-host');
+}
 const admin = await newPage(adminCtx, 'admin', PHONE);
 const tv = await newPage(tvCtx, 'tv', TV);
 
@@ -175,6 +181,7 @@ let offerUrl;
 await step('Parowanie TV–telefon przez kody WebRTC (QR + kod odpowiedzi)', async () => {
   await tv.goto(BASE + 'tv/');
   await tv.click('#btn-start');
+  await openHostPairing(tv);
   await tv.click('#direct-pair > summary');
   await tv.waitForSelector('#offer-qr svg', { timeout: 10000 });
   offerUrl = await tv.textContent('#offer-code');
@@ -205,7 +212,7 @@ await step('Parowanie TV–telefon przez kody WebRTC (QR + kod odpowiedzi)', asy
   await tv.click('#btn-answer');
   await tv.waitForSelector('#pair-overlay', { state: 'hidden', timeout: 30000 });
   await admin.waitForSelector('text=TV połączony', { timeout: 10000 });
-  ok(await tv.textContent('#conn-text') === 'Telefon połączony', 'TV pokazuje połączenie');
+  ok(await tv.textContent('#conn-text') === 'Prowadzi telefon', 'TV pokazuje połączenie');
 });
 
 await step('Losowanie drużyn: podgląd, przypięcie, animacja na TV, Karol ogłasza', async () => {
@@ -346,6 +353,7 @@ await step('Odświeżenie telefonu i TV odtwarza stan', async () => {
 await step('Utrata połączenia i ponowne parowanie (nowy kod)', async () => {
   // po odświeżeniu obu stron połączenie WebRTC zostało zerwane
   await tv.click('#btn-start');
+  await openHostPairing(tv);
   await tv.click('#direct-pair > summary');
   await tv.waitForFunction((prev) => { const t = document.getElementById('offer-code').textContent; return t.includes('#p=') && t !== prev; }, offerUrl, { timeout: 30000 });
   const url2 = await tv.textContent('#offer-code');
@@ -368,8 +376,10 @@ await step('Utrata połączenia i ponowne parowanie (nowy kod)', async () => {
   await tv.waitForFunction((s) => document.getElementById('teamA-score').textContent === String(s), st.teams[0].score);
   // zerwanie: zamknięcie panelu
   await admin.goto('about:blank');
-  await tv.waitForSelector('#pair-overlay:not([hidden])', { timeout: 30000 });
-  ok(/Brak połączenia|Czekam na telefon/.test(await tv.textContent('#conn-text')), 'TV wykrył zerwanie i pokazał nowy kod');
+  await tv.waitForFunction(() => /Karol śpi|Czekam na telefon/.test(document.getElementById('conn-text').textContent), null, { timeout: 30000 });
+  ok(true, 'TV wykrył zerwanie');
+  await openHostPairing(tv);
+  if (!(await tv.evaluate(() => document.getElementById('direct-pair').open))) await tv.click('#direct-pair > summary');
   await admin.goto(BASE + 'admin/');
   await admin.waitForSelector('#loading', { state: 'hidden' });
   await tv.waitForFunction((prev) => { const t = document.getElementById('offer-code').textContent; return t.includes('#p=') && t !== prev; }, url2, { timeout: 30000 });
@@ -497,7 +507,7 @@ await step('Tryb jednego urządzenia: panel i TV w jednej przeglądarce (bez Web
   const ctx = await prepCtx(await browser.newContext());
   const a = await newPage(ctx, 'local-admin', PHONE);
   const t = await newPage(ctx, 'local-tv', { width: 1280, height: 720 });
-  await t.addInitScript(() => { delete window.RTCPeerConnection; });
+  await t.addInitScript(() => { delete window.RTCPeerConnection; localStorage.setItem('familiada.swieta.karol.sleeps.v1', 'true'); });
   await a.goto(BASE + 'admin/');
   await a.waitForSelector('#loading', { state: 'hidden' });
   await t.goto(BASE + 'tv/');
@@ -522,6 +532,7 @@ await step('Bez mikrofonu i bez syntezy mowy gra działa (pole ręczne, tekst pr
   await a.waitForSelector('#loading', { state: 'hidden' });
   ok(await a.isHidden('#btn-mic'), 'przycisk mikrofonu ukryty');
   ok(/wpisz/i.test(await a.textContent('#mic-info')), 'informacja o ręcznym wpisywaniu');
+  await t.addInitScript(() => localStorage.setItem('familiada.swieta.karol.sleeps.v1', 'true')); // ręczny panel w tej samej przeglądarce
   await t.goto(BASE + 'tv/');
   ok(/napisy/i.test(await t.textContent('#tts-info')), 'TV: informacja, że kwestie będą napisami');
   await t.click('#btn-start');
@@ -543,6 +554,9 @@ await step('Sam telewizor: QR z TV, kod dostępu, szyfrowany przekaźnik, wznowi
   await t.goto(BASE + 'tv/');
   ok(await t.evaluate(() => document.activeElement?.id) === 'btn-start', 'przycisk startu ma fokus (pilot)');
   await t.keyboard.press('Enter');
+  await t.waitForSelector('#join-box', { state: 'visible', timeout: 15000 });
+  ok(await t.isHidden('#pair-overlay'), 'bez kodu prowadzącego na starcie – prowadzi Karol');
+  await openHostPairing(t);
   await t.waitForSelector('#relay-qr svg', { timeout: 15000 });
   await t.waitForFunction(() => /zeskanuj/i.test(document.getElementById('relay-status').textContent), null, { timeout: 15000 });
   const url = await t.evaluate(async () => {
@@ -565,7 +579,7 @@ await step('Sam telewizor: QR z TV, kod dostępu, szyfrowany przekaźnik, wznowi
   await ph.press('#lock-pin', 'Enter');
   await t.waitForSelector('#pair-overlay', { state: 'hidden', timeout: 15000 });
   await ph.waitForSelector('text=TV połączony', { timeout: 10000 });
-  ok(await t.textContent('#conn-text') === 'Telefon połączony', 'TV pokazuje połączenie');
+  await t.waitForFunction(() => document.getElementById('conn-text').textContent === 'Prowadzi telefon', null, { timeout: 10000 });
   await ph.click('[data-go="people"]');
   await ph.click('#btn-quick-add');
   await ph.fill('#quick-text', 'Bożenka Testowa; 70\nZbyszek; 12');
@@ -581,7 +595,7 @@ await step('Sam telewizor: QR z TV, kod dostępu, szyfrowany przekaźnik, wznowi
   // Odświeżenie TV: łączy się z tym samym pokojem bez ponownego skanowania
   await t.reload();
   await t.click('#btn-start');
-  await t.waitForFunction(() => document.getElementById('conn-text').textContent === 'Telefon połączony', null, { timeout: 20000 });
+  await t.waitForFunction(() => document.getElementById('conn-text').textContent === 'Prowadzi telefon', null, { timeout: 20000 });
   await t.waitForFunction((x) => document.getElementById('question-text').textContent === x, q, { timeout: 8000 });
   // Odświeżenie telefonu: też wraca sam
   await ph.reload();
@@ -728,6 +742,7 @@ await step('Lektor AI i ustawienia dźwięku: głos z pośrednika, pytanie osobn
   await a.click('details:has(#s-ai-url) > summary');
   await a.fill('#s-ai-url', aiProxy.url);
   await a.press('#s-ai-url', 'Tab');
+  await t.addInitScript(() => localStorage.setItem('familiada.swieta.karol.sleeps.v1', 'true')); // ręczny panel w tej samej przeglądarce
   await t.goto(BASE + 'tv/');
   await t.click('#btn-start');
   await a.waitForSelector('text=TV w tym urządzeniu', { timeout: 8000 });
@@ -807,6 +822,138 @@ await step('Telefony graczy: QR, profil z selfie, „Znam!” w pojedynku, odpow
   ok(/Dorota/.test(await ad.textContent('#phone-answer')), 'odpowiedź z telefonu w panelu: ' + await ad.textContent('#phone-answer'));
   for (const ph of phones) await ph.ctx.close();
   await actx.close();
+});
+
+await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała gra z finałem i zmianą ekranu', async () => {
+  const fast = async (ctx) => { await ctx.addInitScript(() => { if (location.protocol !== 'about:') localStorage.setItem('familiada.test.fast', '1'); }); return ctx; };
+  const tvc = await fast(await prepCtx(await browser.newContext({ viewport: { width: 1280, height: 720 } })));
+  let t = await newPage(tvc, 'karol-tv', { width: 1280, height: 720 });
+  await t.goto(BASE + 'tv/');
+  await t.click('#btn-start');
+  await t.waitForSelector('#join-box', { state: 'visible', timeout: 20000 });
+  ok(await t.isHidden('#pair-overlay'), 'TV nie pokazuje kodu dla telefonu prowadzącego');
+  await t.waitForFunction(() => document.getElementById('conn-text').textContent === 'Prowadzi Karol', null, { timeout: 10000 });
+  const joinUrl = async (page) => page.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.tvview.v1') || 'null')?.join);
+  await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.tvview.v1') || 'null')?.join, null, { timeout: 15000 });
+  let url = await joinUrl(t);
+  ok(/\/join\/#j=/.test(url || ''), 'QR dla graczy: ' + url);
+  const names = [['Ala', 9], ['Bartek', 35], ['Celina', 62], ['Darek', 41]];
+  const phones = [];
+  for (const [name, age] of names) {
+    const ctx = await prepCtx(await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true }), { unlock: false });
+    const pg = await newPage(ctx, 'karol-' + name, PHONE);
+    await pg.goto(url);
+    await pg.fill('[name="name"]', name);
+    await pg.fill('[name="age"]', String(age));
+    await pg.fill('[name="job"]', 'testuję grę');
+    await pg.fill('[name="hobbies"]', 'narty');
+    await pg.waitForFunction(() => document.getElementById('j-conn').classList.contains('on'), null, { timeout: 10000 });
+    await pg.click('#j-form button[type="submit"]');
+    phones.push({ ctx, pg, name });
+  }
+  await phones[0].pg.waitForSelector('#j-start', { state: 'visible', timeout: 15000 });
+  await t.screenshot({ path: path.join(OUT, 'karol-lobby.png') });
+  await phones[0].pg.click('#j-start');
+  const game = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || 'null'));
+  // Gracze „grają”: zgłaszają się, odpowiadają (czasem dobrze, czasem źle), w finale też.
+  let k = 0;
+  let stop = false;
+  const seen = new Set();
+  const play = async () => {
+    while (!stop) {
+      const s = await game(t).catch(() => null);
+      for (const ph of phones) {
+        if (stop) break;
+        const st = await ph.pg.evaluate(() => ({
+          buzz: !document.getElementById('j-buzz').hidden,
+          ans: !document.getElementById('j-answer').hidden,
+          q: document.getElementById('j-q').hidden ? '' : document.getElementById('j-q').textContent,
+        })).catch(() => ({}));
+        if (st.buzz) { await ph.pg.click('#j-buzz').catch(() => {}); continue; }
+        if (!st.ans || !s) continue;
+        let text = 'lubię pierniki';
+        if (s.game.status === 'finale' && s.finale) {
+          const fq = s.finale.questions.find((q) => q.question === st.q);
+          text = fq ? fq.answers[(k++) % 3].text : 'nie wiem';
+        } else if (s.round && s.game.status === 'playing') {
+          seen.add(s.game.roundIndex);
+          const open = s.round.answers.filter((a) => !a.revealed);
+          text = (k++ % 4 === 3 || !open.length) ? 'zupełnie nie wiem' : open[k % open.length].text;
+        }
+        await ph.pg.fill('#j-text', text).catch(() => {});
+        await ph.pg.click('#j-send').catch(() => {});
+      }
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  };
+  const loop = play();
+  const waitGame = async (page, pred, ms, what) => {
+    const end = Date.now() + ms;
+    while (Date.now() < end) { const s = await game(page).catch(() => null); if (s && pred(s)) return s; await new Promise((r) => setTimeout(r, 400)); }
+    const s = await game(page).catch(() => null);
+    throw new Error(`${what}: status=${s?.game?.status} runda=${s?.game?.roundIndex} faza=${s?.round?.phase} linia=${s?.host?.line?.text}`);
+  };
+  await waitGame(t, (s) => s.game.status === 'intro', 15000, 'rozmowa się nie zaczęła');
+  await waitGame(t, (s) => s.players.every((p) => p.team), 120000, 'Karol nie wylosował drużyn');
+  await waitGame(t, (s) => s.game.status === 'playing' && s.game.roundIndex >= 1, 150000, 'nie ma drugiej rundy');
+  await t.screenshot({ path: path.join(OUT, 'karol-round.png') });
+  // Telewizor „padł”: podłączamy laptop (nowa przeglądarka), gracze skanują nowy kod, gra wraca z telefonów.
+  await t.waitForTimeout(2500); // kopia stanu dociera do telefonów (wysyłana co chwilę)
+  const before = await game(t);
+  await t.close();
+  const lap = await fast(await prepCtx(await browser.newContext({ viewport: { width: 1366, height: 768 } })));
+  t = await newPage(lap, 'karol-laptop', { width: 1366, height: 768 });
+  await t.goto(BASE + 'tv/');
+  await t.click('#btn-start');
+  await t.waitForSelector('#join-box', { state: 'visible', timeout: 20000 });
+  url = await joinUrl(t);
+  for (const ph of phones) await ph.pg.goto(url);
+  const after = await waitGame(t, (s) => s.game.status !== 'setup', 30000, 'laptop nie przejął gry z telefonów');
+  ok(after.game.roundIndex >= before.game.roundIndex && after.teams[0].score + after.teams[1].score >= before.teams[0].score + before.teams[1].score - 1, `stan po zmianie ekranu: runda ${after.game.roundIndex} (było ${before.game.roundIndex}), wyniki ${after.teams.map((x) => x.score)} (było ${before.teams.map((x) => x.score)})`);
+  const fin = await waitGame(t, (s) => s.game.status === 'finished', 360000, 'gra nie dobiegła końca');
+  stop = true;
+  await loop;
+  await t.waitForTimeout(800);
+  await t.screenshot({ path: path.join(OUT, 'karol-end.png') });
+  ok(fin.finale ? fin.finale.entries.flat().every(Boolean) : true, 'finał: wszystkie odpowiedzi zapisane');
+  console.log(`   rundy: ${fin.game.roundIndex + 1}, wynik ${fin.teams.map((x) => `${x.name} ${x.score}`).join(' : ')}, finał: ${fin.finale ? fin.finale.total + ' pkt' : 'brak'}`);
+  for (const ph of phones) await ph.ctx.close();
+  await tvc.close(); await lap.close();
+});
+
+await step('Awaryjnie: telefon prowadzącego przejmuje grę od Karola i oddaje ją z powrotem', async () => {
+  const tvc = await prepCtx(await browser.newContext({ viewport: { width: 1280, height: 720 } }));
+  const pc = await prepCtx(await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true }));
+  const t = await newPage(tvc, 'sleep-tv', { width: 1280, height: 720 });
+  const ad = await newPage(pc, 'sleep-admin', PHONE);
+  await t.goto(BASE + 'tv/');
+  await t.click('#btn-start');
+  await t.waitForFunction(() => document.getElementById('conn-text').textContent === 'Prowadzi Karol', null, { timeout: 15000 });
+  // Karol ma już gracza (dodany „ręcznie” w stanie mózgu przez telefon gracza zastępczo – tu: wpis do stanu)
+  await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.tvview.v1') || 'null')?.join, null, { timeout: 15000 });
+  const url = await t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.tvview.v1')).join);
+  const gp = await newPage(pc, 'sleep-player', PHONE);
+  await gp.goto(url);
+  await gp.fill('[name="name"]', 'Halina');
+  await gp.waitForFunction(() => document.getElementById('j-conn').classList.contains('on'), null, { timeout: 10000 });
+  await gp.click('#j-form button[type="submit"]');
+  await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || '{}').players?.length === 1, null, { timeout: 15000 });
+  await t.click('#btn-pair');
+  await t.click('#set-host');
+  await t.waitForSelector('#relay-qr svg', { timeout: 15000 });
+  const code = await t.evaluate(() => document.getElementById('relay-qr').dataset.url);
+  await ad.goto(code);
+  await ad.waitForSelector('#loading', { state: 'hidden' });
+  await t.waitForFunction(() => document.getElementById('conn-text').textContent === 'Prowadzi telefon', null, { timeout: 20000 });
+  await ad.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || '{}').players?.some((p) => p.name === 'Halina'), null, { timeout: 10000 });
+  ok(await t.evaluate(() => !document.querySelector('iframe[title="Karol"]')), 'Karol śpi (mózg wyłączony)');
+  ok(true, 'telefon prowadzącego przejął stan gry od Karola (z graczem)');
+  await ad.click('[data-go="settings"]');
+  await ad.waitForSelector('#btn-handback', { state: 'visible', timeout: 10000 });
+  await ad.click('#btn-handback');
+  await t.waitForFunction(() => document.getElementById('conn-text').textContent === 'Prowadzi Karol', null, { timeout: 20000 });
+  ok(await t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).players.some((p) => p.name === 'Halina')), 'Karol wrócił z tym samym stanem');
+  await tvc.close(); await pc.close();
 });
 
 await step('Konsola i sieć bez błędów', async () => {

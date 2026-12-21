@@ -80,9 +80,9 @@
     <div class="pause-overlay" id="pause" hidden><div>PAUZA</div><small>Gra wstrzymana przez prowadzącego</small></div>
   </main>
 
-  <div class="conn" id="conn" title="Stan połączenia (P – parowanie, F – pełny ekran, M – wycisz)">
-    <span class="status-dot off" id="conn-dot"></span><span id="conn-text">Brak telefonu</span>
-    <button class="btn small ghost" id="btn-pair">Połącz telefon</button>
+  <div class="conn" id="conn" title="Ustawienia: P · pełny ekran: F · wycisz: M · pauza: spacja">
+    <span class="status-dot off" id="conn-dot"></span><span id="conn-text">Karol</span>
+    <button class="btn small ghost" id="btn-pair">⚙ Ustawienia</button>
     <button class="btn small ghost" id="btn-fs">Pełny ekran</button>
   </div>
 
@@ -96,14 +96,33 @@
     </div>
   </div>
 
-  <!-- Parowanie z telefonem -->
+  <!-- Ustawienia ekranu -->
+  <div class="overlay" id="settings-overlay" hidden>
+    <div class="card settings-card">
+      <h2>Ustawienia</h2>
+      <div class="stack">
+        <button class="btn" id="set-fs" type="button">⛶ Pełny ekran</button>
+        <button class="btn" id="set-mute" type="button">🔇 Wycisz głos i muzykę</button>
+        <button class="btn" id="set-pause" type="button">⏸ Pauza / wznów grę</button>
+      </div>
+      <h3>Gdy Karol nie może prowadzić</h3>
+      <p class="small muted">Na co dzień grę prowadzi Karol sam. Jeśli skończą się mu kredyty albo coś pójdzie nie tak, podłącz telefon prowadzącego: przejmie grę w tym samym miejscu, a potem może ją oddać Karolowi.</p>
+      <p class="small" id="set-sleep-info" hidden>Teraz grę prowadzi telefon prowadzącego. Karola obudzisz przyciskiem „Oddaj prowadzenie Karolowi” w Ustawieniach na tym telefonie.</p>
+      <div class="stack">
+        <button class="btn ghost" id="set-host" type="button">📱 Podłącz telefon prowadzącego</button>
+        <button class="btn gold" id="btn-close-settings" type="button">Zamknij</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parowanie z telefonem prowadzącego (awaryjnie) -->
   <div class="overlay" id="pair-overlay" hidden>
     <div class="card pair-card">
       <div class="relay-pair">
         <div class="qr-holder big" id="relay-qr"><div class="muted">Przygotowuję kod…</div></div>
         <div class="relay-text">
-          <h2>Zeskanuj telefonem prowadzącego</h2>
-          <p>Aparat w telefonie otworzy panel prowadzącego, który połączy się z telewizorem sam. Telewizor nie potrzebuje kamery.</p>
+          <h2>Telefon prowadzącego (awaryjnie)</h2>
+          <p>Zeskanuj aparatem telefonu. Otworzy się panel prowadzącego, który przejmie grę od Karola w tym samym miejscu. Telewizor nie potrzebuje kamery.</p>
           <p class="small muted">Połączenie idzie przez publiczny przekaźnik w internecie i jest zaszyfrowane kluczem z tego kodu – przekaźnik nie widzi treści gry.</p>
           <p class="pair-status" id="relay-status"></p>
           <div class="row">

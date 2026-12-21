@@ -5,7 +5,7 @@ import { qrSvg, scanQr, extractCode } from './ui/qr.js';
 import { playSfx, speak, stopSpeaking as stopDeviceSpeech, ttsStatus, onVoicesReady, audioContext } from './ui/audio.js';
 import { AiVoice } from './net/tts.js';
 import { music } from './ui/music.js';
-import { load, save, KEYS } from './core/storage.js';
+import { load, save, remove, KEYS, saveGame } from './core/storage.js';
 import { startSnow, confetti } from './ui/effects.js';
 import { toast } from './ui/dom.js';
 import { requirePin } from './ui/gate.js';
@@ -28,6 +28,7 @@ let muted = false;
 let lastLine = null;
 
 const hub = new Hub('tv');
+let handoverTo = null;
 let pairing = null; // bieżący PeerLink oczekujący na odpowiedź
 let relay = null;   // łącze przez przekaźnik (tryb „sam telewizor”)
 const RELAY_KEY = 'familiada.swieta.relay.tv.v1';
@@ -35,6 +36,32 @@ let scanner = null;
 const PHOTOS_KEY = 'familiada.swieta.tvphotos.v1';
 let photos = load(PHOTOS_KEY) || {};
 let joinShown = '';
+
+// ——— Karol prowadzi sam: niewidoczny „mózg” gry (panel w trybie automatycznym) w tym ekranie ———
+const SLEEP_KEY = 'familiada.swieta.karol.sleeps.v1'; // telefon prowadzącego przejął grę
+let brain = null;
+const karolAwake = () => !load(SLEEP_KEY);
+function ensureBrain() {
+  if (brain || !karolAwake()) return;
+  brain = document.createElement('iframe');
+  brain.src = new URL('../admin/#brain', location.href).href;
+  brain.title = 'Karol';
+  brain.hidden = true;
+  brain.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(brain);
+}
+function stopBrain() {
+  brain?.remove();
+  brain = null;
+}
+function showSaid(m) {
+  const el = $('buzz-banner');
+  el.innerHTML = `${photos[m.pid] ? `<img src="${photos[m.pid]}" alt="">` : '💬'} <span>${esc(m.name)}: <b>„${esc(m.text)}”</b></span>`;
+  el.style.setProperty('--tc', `var(--team-${String(m.team || 'a').toLowerCase()})`);
+  el.hidden = false;
+  clearTimeout(showBuzz.t);
+  showBuzz.t = setTimeout(() => { el.hidden = true; }, 3500);
+}
 function showBuzz(m) {
   const el = $('buzz-banner');
   el.innerHTML = `${photos[m.pid] ? `<img src="${photos[m.pid]}" alt="">` : '🔔'} <span>Pierwsza ręka: <b>${esc(m.name)}</b></span>`;
@@ -68,8 +95,8 @@ $('btn-start').addEventListener('click', () => {
   syncMusic(view);
   $('start-overlay').hidden = true;
   requestFullscreen();
-  if (!hub.isConnected()) openPairing();
-  else ensureRelay();
+  if (karolAwake()) ensureBrain();
+  else ensureRelay(); // grę prowadzi telefon – wznawiamy jego połączenie
 });
 
 function requestFullscreen() {
@@ -82,9 +109,11 @@ $('btn-fs').addEventListener('click', () => (document.fullscreenElement ? docume
 document.addEventListener('keydown', (e) => {
   if (e.target.matches('input, textarea') || document.documentElement.classList.contains('locked')) return;
   if (e.key === 'f' || e.key === 'F') $('btn-fs').click();
-  if (e.key === 'p' || e.key === 'P') openPairing();
+  if (e.key === 'p' || e.key === 'P' || e.key === 'ContextMenu') openSettings();
+  if (e.key === ' ' && started && $('settings-overlay').hidden && $('pair-overlay').hidden) { e.preventDefault(); hub.send({ t: 'cmd', c: 'pause' }); }
+  if (e.key === 'Enter' && started && view?.game?.status === 'setup' && $('settings-overlay').hidden && $('pair-overlay').hidden && document.activeElement === document.body) hub.send({ t: 'cmd', c: 'start' });
   if (e.key === 'm' || e.key === 'M') { muted = !muted; if (muted) stopSpeaking(); syncMusic(view); toast(muted ? 'Głos wyciszony na tym ekranie' : 'Głos włączony'); }
-  if (e.key === 'Escape') closePairing();
+  if (e.key === 'Escape') { closePairing(); closeSettings(); }
 });
 
 // ——— Parowanie ———
@@ -232,7 +261,25 @@ function startScan() {
 }
 function stopScan() { scanner?.stop(); scanner = null; }
 
-$('btn-pair').addEventListener('click', openPairing);
+// ——— Ustawienia ekranu (telefon prowadzącego tylko awaryjnie, gdy Karol „śpi”) ———
+function openSettings() {
+  $('settings-overlay').hidden = false;
+  $('set-mute').textContent = muted ? '🔊 Włącz głos i muzykę' : '🔇 Wycisz głos i muzykę';
+  $('set-sleep-info').hidden = karolAwake();
+  setTimeout(() => $('btn-close-settings').focus(), 50);
+}
+function closeSettings() { $('settings-overlay').hidden = true; }
+$('btn-pair').addEventListener('click', openSettings);
+$('btn-close-settings').addEventListener('click', closeSettings);
+$('set-fs').addEventListener('click', () => $('btn-fs').click());
+$('set-pause').addEventListener('click', () => { hub.send({ t: 'cmd', c: 'pause' }); closeSettings(); });
+$('set-mute').addEventListener('click', () => {
+  muted = !muted;
+  if (muted) stopSpeaking();
+  syncMusic(view);
+  openSettings();
+});
+$('set-host').addEventListener('click', () => { closeSettings(); openPairing(); });
 $('btn-close-pair').addEventListener('click', closePairing);
 $('btn-new-offer').addEventListener('click', () => { ensureRelay(true); if ($('direct-pair').open) newOffer(); });
 $('direct-pair').addEventListener('toggle', () => { if ($('direct-pair').open && (!pairing || pairing.open || pairing._dead)) newOffer(); });
@@ -248,12 +295,14 @@ function renderConn() {
   const s = hub.status();
   const on = s.webrtc + s.local > 0;
   $('conn-dot').className = 'status-dot ' + (on ? 'on' : 'off');
-  $('conn-text').textContent = on ? (s.webrtc ? 'Telefon połączony' : 'Panel w tym urządzeniu') : relay ? 'Czekam na telefon…' : 'Brak połączenia z panelem';
+  $('conn-text').textContent = on ? (s.webrtc ? 'Prowadzi telefon' : brain ? 'Prowadzi Karol' : 'Panel w tym urządzeniu') : brain ? 'Budzę Karola…' : relay ? 'Czekam na telefon prowadzącego…' : 'Karol śpi';
   $('conn').classList.toggle('alert', !on);
 }
 hub.on('status', renderConn);
 hub.on('connected', (link) => {
   link.send({ t: 'hello', role: 'tv', rev: view?.rev ?? -1, tts: ttsStatus() });
+  // Telefon prowadzącego się podłączył: Karol oddaje mu grę (stan) i zasypia.
+  if (link.kind !== 'local' && brain) { handoverTo = link; hub.local.send({ t: 'handover' }); }
   if (link.kind === 'relay' && !$('pair-overlay').hidden) {
     toast('Telefon prowadzącego połączony', 'ok');
     setTimeout(closePairing, 700);
@@ -269,11 +318,9 @@ hub.on('disconnected', (link, reason) => {
   if (link.kind === 'webrtc') {
     toast('Utracono połączenie z telefonem. Zeskanuj nowy kod.', 'err');
     if (pairing === link) pairing = null;
-    if (started && !hub.isConnected()) setTimeout(openPairing, 800);
   }
-  if (link.kind === 'relay') {
-    toast('Telefon nie odpowiada – czekam, aż wróci (kod QR pozostaje ważny).', 'err', 5000);
-    setTimeout(() => { if (started && !hub.isConnected()) openPairing(); }, 15000);
+  if (link.kind === 'relay' && !karolAwake()) {
+    toast('Telefon prowadzącego nie odpowiada – czekam, aż wróci (kod QR w Ustawieniach pozostaje ważny).', 'err', 5000);
   }
   console.info('rozłączono', link.kind, reason);
 });
@@ -293,6 +340,28 @@ hub.on('message', (msg) => {
     case 'fullscreen': requestFullscreen(); break;
     case 'photos': photos = msg.map || {}; save(PHOTOS_KEY, photos); if (view) renderSplash(view); break;
     case 'buzz': showBuzz(msg); break;
+    case 'said': showSaid(msg); break;
+    case 'handoverState': {
+      const to = handoverTo;
+      handoverTo = null;
+      if (!to?.open) break;
+      to.send({ t: 'adopt', state: msg.state, interview: msg.interview, finQ: msg.finQ, playersCode: msg.playersCode });
+      save(SLEEP_KEY, true);
+      stopBrain();
+      renderConn();
+      toast('Karol odpoczywa – grę prowadzi telefon prowadzącego.', 'ok', 6000);
+      break;
+    }
+    case 'handback': {
+      if (!msg.state?.game) break;
+      saveGame(msg.state);
+      if (msg.interview) save(KEYS.interview, msg.interview); else remove(KEYS.interview);
+      if (msg.playersCode) save('familiada.swieta.players.code.v1', msg.playersCode);
+      remove(SLEEP_KEY);
+      setTimeout(() => { ensureBrain(); renderConn(); }, 1600);
+      toast('Karol wraca i prowadzi dalej!', 'ok', 5000);
+      break;
+    }
     default: break;
   }
 });
@@ -446,9 +515,12 @@ function renderSplash(v) {
   renderJoin(v);
   if (drawAnim) return;
   const sub = $('splash-sub');
-  sub.textContent = v.game.status === 'intro' ? 'Poznajmy naszych zawodników!' : v.game.status === 'setup' ? 'Czekamy na prowadzącego…' : 'Za chwilę kolejne pytanie…';
+  sub.textContent = v.game.status === 'intro' ? 'Poznajmy naszych zawodników!' : v.game.status === 'setup' ? (karolAwake() ? 'Gdy wszyscy dołączą, ktoś naciska „Zaczynamy” na telefonie.' : 'Czekamy na prowadzącego…') : 'Za chwilę kolejne pytanie…';
   const now = v.host?.player || null;
-  const teams = v.teams.map((t) => {
+  const lobby = v.game.status === 'setup' && !v.players.some((p) => p.team);
+  $('splash').classList.toggle('lobby', lobby && !$('join-box').hidden);
+  const chip = (p) => `<div class="${p.id === now ? 'now' : ''}">${photos[p.id] ? `<img class="ph" src="${photos[p.id]}" alt="">` : ''}${esc(p.name)}</div>`;
+  const teams = lobby ? `<div class="st lobby-list" style="--tc: var(--gold-300)"><h3>Dołączyli: ${v.players.length}</h3>${v.players.map(chip).join('') || '<div class="muted">jeszcze nikt</div>'}</div>` : v.teams.map((t) => {
     const names = v.players.filter((p) => p.team === t.id);
     return `<div class="st" style="--tc: var(--team-${t.id.toLowerCase()})"><h3>${esc(t.name)}</h3>${names.map((p) => `<div class="${p.id === now ? 'now' : ''}">${photos[p.id] ? `<img class="ph" src="${photos[p.id]}" alt="">` : ''}${esc(p.name)}</div>`).join('') || '<div class="muted">—</div>'}</div>`;
   }).join('');
