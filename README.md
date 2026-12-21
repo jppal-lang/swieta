@@ -71,7 +71,9 @@ Ochrona przed podwójnym kliknięciem działa na dwóch poziomach: przyciski blo
 ## Format gry (jak w regulaminie teleturnieju)
 
 - Gra główna: 5 pytań. Pytania 1–3: 6 odpowiedzi, ×1. Pytanie 4: 5 odpowiedzi, ×2. Pytanie 5: 3 odpowiedzi, ×3. Na tablicę trafiają najwyżej punktowane odpowiedzi pytania.
-- Jeśli po 5 pytaniach nikt nie ma 300 pkt (albo jest remis): dogrywka ×3 z 3 odpowiedziami, aż ktoś przekroczy próg.
+- Kto pierwszy zdobędzie 300 pkt, wygrywa (także przed 5. pytaniem). Jeśli po 5 pytaniach nikt nie ma 300 pkt (albo jest remis): dogrywka ×3 z 3 odpowiedziami, aż ktoś przekroczy próg.
+- Pojedynek: odpowiada pierwszy, kto naciśnie „Znam!”; druga osoba, jeśli pierwsza nie trafiła najwyżej punktowanej. Gdy obie spudłują, pytanie idzie do kolejnych osób na zmianę, zaczynając od drużyny, która zgłosiła się pierwsza. Zwycięzca wybiera „Gramy” albo „Oddajemy”.
+- Od 2. błędu drużyna przeciwna może się naradzać; po 3. błędzie ma jedną odpowiedź na przejęcie całej puli.
 - Finał dla prowadzącej drużyny: dwie osoby, te same 5 pytań, 15 s i 20 s (zegar na TV), druga osoba nie słyszy pierwszej, odpowiedzi pierwszej są zasłonięte, powtórzona odpowiedź daje sygnał. Razem trzeba zdobyć 200 pkt.
 - Wszystko można zmienić w Opcjach (liczba pytań, mnożniki, liczba odpowiedzi, próg, finał) i przywrócić przyciskiem „Format klasyczny”.
 

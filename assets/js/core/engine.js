@@ -73,10 +73,12 @@ export function boardAnswers(q, n) {
 export function nextStep(state) {
   const g = state.game;
   if (g.status === 'finished' || g.status === 'finale') return 'end';
-  if (g.roundIndex + 1 < state.settings.rounds) return 'round';
   const [A, B] = state.teams;
   const target = Number(state.settings.target) || 0;
   const best = Math.max(A.score, B.score);
+  // Jak w teleturnieju: kto pierwszy zdobędzie próg (300 pkt), wygrywa – także przed ostatnim pytaniem.
+  if (target > 0 && best >= target && A.score !== B.score) return state.settings.finale?.enabled ? 'finale' : 'end';
+  if (g.roundIndex + 1 < state.settings.rounds) return 'round';
   if (target > 0 && best < target) return 'tiebreak';
   if (A.score === B.score) return 'tiebreak';
   return state.settings.finale?.enabled ? 'finale' : 'end';

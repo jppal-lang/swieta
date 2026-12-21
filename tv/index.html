@@ -13,6 +13,7 @@
   <canvas class="snow" id="snow" aria-hidden="true"></canvas>
 
   <main class="stage" id="stage" aria-live="polite">
+    <div class="tv-clock" id="tv-clock" hidden><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/><circle class="arc" id="tv-clock-arc" cx="18" cy="18" r="16"/></svg><b id="tv-clock-n"></b></div>
     <header class="scorebar">
       <section class="team" data-team="A">
         <div class="team-name" id="teamA-name">Drużyna A</div>
@@ -66,6 +67,7 @@
       <ul class="summary-stats" id="summary-stats"></ul>
     </section>
 
+    <div class="spotlight" id="spotlight" hidden></div>
     <footer class="host" id="host">
       <img class="host-avatar" src="../assets/images/host.svg" alt="" id="host-avatar">
       <div class="host-bubble" id="host-bubble">

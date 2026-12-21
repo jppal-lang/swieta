@@ -1,8 +1,9 @@
 // Telefon gracza: profil z selfie, przycisk „Znam!” w pojedynku i odpowiedź do własnego mikrofonu.
-import { PlayerLink, extractJoinCode, shrinkPhoto } from './net/players.js';
+import { PlayerLink, extractJoinCode } from './net/players.js';
 import { listenOnce, recognitionCtor, playSfx, audioContext } from './ui/audio.js';
 import { AiClient } from './net/ai.js';
 import { load, save, remove } from './core/storage.js';
+import { ACCESSORIES, accessoryById, accessoryUrl, loadImage, detectFace, guessFace, placeAccessory, composePhoto } from './ui/accessories.js';
 
 const $ = (id) => document.getElementById(id);
 const code = extractJoinCode(location.hash);
@@ -41,11 +42,115 @@ function showForm() {
   if (profile) for (const k of ['name', 'age', 'job', 'city', 'hobbies', 'taboo']) f.elements[k].value = profile[k] ?? '';
   if (photo) setAvatar($('j-avatar'), photo);
 }
+// ——— Selfie i dodatek (czapka, poroże, okulary…) ———
+const RAW = 480; // kwadrat, na którym dopasowujemy dodatek
+let raw = profile?.photoRaw || null; // selfie bez dodatku (zostaje tylko na tym telefonie)
+let acc = profile?.acc || null;      // { id, x, y, w } w pikselach RAW
+let face = null;
+async function squareJpeg(file, size) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await loadImage(url);
+    const s = Math.min(img.naturalWidth, img.naturalHeight);
+    const c = document.createElement('canvas');
+    c.width = size; c.height = size;
+    c.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, size, size);
+    return c.toDataURL('image/jpeg', 0.85);
+  } finally { URL.revokeObjectURL(url); }
+}
+async function rebuildPhoto() {
+  if (!raw) return;
+  const base = await loadImage(raw);
+  const a = acc && accessoryById(acc.id);
+  const ai = a ? await loadImage(accessoryUrl(a.id)) : null;
+  photo = composePhoto(base, ai, a ? acc : null, RAW);
+  setAvatar($('j-avatar'), photo);
+  drawAccPreview(base, ai);
+}
+function drawAccPreview(base, ai) {
+  const c = $('j-acc-canvas');
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, RAW, RAW);
+  g.drawImage(base, 0, 0, RAW, RAW);
+  if (ai && acc) g.drawImage(ai, acc.x, acc.y, acc.w, acc.w * (ai.naturalHeight / ai.naturalWidth));
+}
+function renderAccList() {
+  const list = $('j-acc-list');
+  if (!list.children.length) {
+    list.innerHTML = `<button type="button" class="j-acc-item none" data-id="">✕<small>Bez</small></button>` +
+      ACCESSORIES.map((a) => `<button type="button" class="j-acc-item" data-id="${a.id}" title="${a.name}"><img src="${accessoryUrl(a.id)}" alt="${a.name}"></button>`).join('');
+  }
+  for (const b of list.children) b.setAttribute('aria-selected', String((acc?.id || '') === b.dataset.id));
+  $('j-acc').hidden = !raw;
+  $('j-acc-size-row').hidden = !acc;
+  $('j-acc-hint').hidden = !acc;
+}
+async function chooseAcc(id) {
+  const a = accessoryById(id);
+  if (!a) { acc = null; renderAccList(); await rebuildPhoto(); return; }
+  const base = await loadImage(raw);
+  if (!face) {
+    $('j-acc-busy').hidden = false;
+    face = (await detectFace(base, RAW)) || guessFace(RAW);
+    $('j-acc-busy').hidden = true;
+  }
+  const ai = await loadImage(accessoryUrl(a.id));
+  acc = { id: a.id, ...placeAccessory(a, ai, face) };
+  acc.w0 = acc.w;
+  $('j-acc-size').value = 100;
+  renderAccList();
+  await rebuildPhoto();
+}
+$('j-acc-list').addEventListener('click', (e) => {
+  const b = e.target.closest('.j-acc-item');
+  if (b) chooseAcc(b.dataset.id);
+});
+$('j-acc-size').addEventListener('input', () => {
+  if (!acc) return;
+  const k = Number($('j-acc-size').value) / 100;
+  const w = (acc.w0 || acc.w) * k;
+  // skalowanie od środka dodatku (bez obracania)
+  const ai = imgCache.get(acc.id);
+  const ratio = ai ? ai.naturalHeight / ai.naturalWidth : 1;
+  acc.x += (acc.w - w) / 2;
+  acc.y += (acc.w - w) * ratio / 2;
+  acc.w = w;
+  rebuildPhoto();
+});
+const imgCache = new Map();
+ACCESSORIES.forEach((a) => loadImage(accessoryUrl(a.id)).then((i) => imgCache.set(a.id, i)).catch(() => {}));
+// przesuwanie palcem po podglądzie
+let drag = null;
+$('j-acc-canvas').addEventListener('pointerdown', (e) => {
+  if (!acc) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  drag = { x: e.clientX, y: e.clientY, k: RAW / r.width, ax: acc.x, ay: acc.y };
+  e.currentTarget.setPointerCapture(e.pointerId);
+});
+$('j-acc-canvas').addEventListener('pointermove', (e) => {
+  if (!drag || !acc) return;
+  acc.x = drag.ax + (e.clientX - drag.x) * drag.k;
+  acc.y = drag.ay + (e.clientY - drag.y) * drag.k;
+  loadImage(raw).then((base) => drawAccPreview(base, imgCache.get(acc.id)));
+});
+const endDrag = () => { if (drag) { drag = null; rebuildPhoto(); } };
+$('j-acc-canvas').addEventListener('pointerup', endDrag);
+$('j-acc-canvas').addEventListener('pointercancel', endDrag);
+
 $('j-photo').addEventListener('change', async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
-  try { photo = await shrinkPhoto(file); setAvatar($('j-avatar'), photo); } catch { alert('Nie udało się wczytać zdjęcia.'); }
+  try {
+    raw = await squareJpeg(file, RAW);
+    face = null;
+    const keep = acc?.id;
+    acc = null;
+    renderAccList();
+    if (keep) await chooseAcc(keep); else await rebuildPhoto();
+  } catch { alert('Nie udało się wczytać zdjęcia.'); }
 });
+renderAccList();
+if (raw) rebuildPhoto();
 $('j-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const f = e.target;
@@ -54,6 +159,8 @@ $('j-form').addEventListener('submit', (e) => {
     age: f.elements.age.value ? Number(f.elements.age.value) : null,
     job: f.elements.job.value.trim(), city: f.elements.city.value.trim(), hobbies: f.elements.hobbies.value.trim(), taboo: f.elements.taboo.value.trim(),
     photo,
+    photoRaw: raw,
+    acc,
   };
   if (!profile.name) return;
   save(PROFILE_KEY, profile);
@@ -65,7 +172,7 @@ $('j-edit').addEventListener('click', showForm);
 
 function sendJoin() {
   if (!link || !profile) return;
-  const { photo: ph, ...prof } = profile;
+  const { photo: ph, photoRaw: _raw, acc: _acc, ...prof } = profile;
   link.send({ t: 'join', pid, profile: prof, photo: ph || null, snap: snapMeta() });
   joined = true;
 }
@@ -97,19 +204,45 @@ function render() {
   if (key !== lastTurnKey) { lastTurnKey = key; sentFor = ''; $('j-live').textContent = ''; if (mine && t.mode !== 'idle') { navigator.vibrate?.(200); playSfx('switch', 0.5); } }
   $('j-buzz').hidden = !(t.mode === 'buzz' && mine);
   $('j-ready').hidden = !(t.mode === 'ready' && mine);
+  $('j-choice').hidden = !(t.mode === 'choice' && mine);
   $('j-start').hidden = !(s?.canStart && me);
   const canAnswer = mine && ['answer', 'talk', 'finale'].includes(t.mode) && sentFor !== key;
   $('j-answer').hidden = !canAnswer;
   let status = 'Czekaj na swoją kolej…';
   if (s?.status === 'setup') status = s.canStart ? 'Wszyscy już są? Naciśnij „Zaczynamy”.' : s.missing ? `Czekamy na jeszcze ${s.missing} ${s.missing === 1 ? 'osobę' : s.missing < 5 ? 'osoby' : 'osób'} (minimum ${s.minPlayers}).` : 'Czekamy na pozostałych graczy…';
   if (t.mode === 'ready') status = mine ? 'Idziesz do pojedynku! Naciśnij „Gotowy”.' : 'Za chwilę pojedynek – trzymaj kciuki!';
+  else if (t.mode === 'choice') status = mine ? 'Wygraliście pojedynek! Gracie dalej czy oddajecie pytanie rywalom?' : 'Zwycięzca pojedynku decyduje: gramy czy oddajemy…';
   else if (t.mode === 'listen') status = '🎙️ Karol czyta pytanie…';
   else if (t.mode === 'buzz') status = mine ? 'Pojedynek! Naciśnij, gdy znasz odpowiedź!' : 'Pojedynek – trzymaj kciuki!';
   else if (t.mode === 'talk') status = mine ? 'Karol pyta Ciebie – odpowiedz!' : 'Karol rozmawia z innym graczem';
   else if (t.mode === 'finale') status = mine ? 'FINAŁ – odpowiadaj szybko!' : 'Finał – kibicuj!';
   else if (t.mode === 'answer') status = mine ? (sentFor === key ? '✅ Wysłano – Karol sprawdza' : t.first === pid ? 'Pierwsza ręka jest Twoja – mów!' : 'Twoja kolej – mów!') : 'Odpowiada ktoś inny';
   if (mine && sentFor === key && t.mode !== 'buzz') status = '✅ Wysłano – Karol sprawdza';
+  const myTeam = s?.players?.find((x) => x.id === pid)?.team;
+  if (s?.confer && myTeam === s.confer) status = t.mode === 'answer' && mine && sentFor !== key ? '🤫 Narada! Jedna odpowiedź za całą drużynę – kto pierwszy wyśle, ta się liczy.' : sentFor === key ? status : '🤫 Rywale mają dwa błędy – naradzajcie się po cichu!';
   $('j-status').textContent = status;
+}
+
+// Odliczanie z TV. Wiadomość idzie chwilę przez sieć, więc telefon kończy liczyć trochę wcześniej (zapas),
+// a TV i tak czeka dodatkowe 1,5 s, zanim uzna, że czas minął.
+const NET_DELAY = 400;
+let clockEnd = 0, clockTotal = 0, clockT = null;
+function setClock(c) {
+  clearInterval(clockT);
+  if (!c || !(c.left > 0)) { clockEnd = 0; $('j-clock').hidden = true; return; }
+  clockEnd = Date.now() + c.left - NET_DELAY;
+  clockTotal = c.total || c.left;
+  $('j-clock').hidden = false;
+  const tick = () => {
+    const ms = Math.max(0, clockEnd - Date.now());
+    const n = Math.ceil(ms / 1000);
+    $('j-clock-n').textContent = n + ' s';
+    $('j-clock-fill').style.width = (100 * ms / clockTotal).toFixed(1) + '%';
+    $('j-clock').classList.toggle('low', n <= 5);
+    if (!ms) clearInterval(clockT);
+  };
+  tick();
+  clockT = setInterval(tick, 200);
 }
 
 $('j-start').addEventListener('click', () => {
@@ -122,6 +255,14 @@ $('j-ready').addEventListener('click', () => {
   $('j-ready').hidden = true;
   $('j-status').textContent = '✅ Gotowe – czekamy na pozostałych…';
 });
+
+function sendChoice(play) {
+  link?.send({ t: 'choice', pid, play });
+  $('j-choice').hidden = true;
+  $('j-status').textContent = play ? '💪 Gramy!' : '🤝 Oddajemy pytanie';
+}
+$('j-play').addEventListener('click', () => sendChoice(true));
+$('j-pass').addEventListener('click', () => sendChoice(false));
 
 // Ekran telefonu nie gaśnie w trakcie gry (tam, gdzie przeglądarka na to pozwala).
 let wake = null;
@@ -207,6 +348,7 @@ async function connect() {
   link.onMessage((msg) => {
     if (msg.t === 'pstate') {
       pstate = msg;
+      setClock(msg.clock);
       if (joined && profile && !msg.players.some((p) => p.id === pid)) sendJoin(); // panel nas nie zna (np. nowa gra)
       render();
     }

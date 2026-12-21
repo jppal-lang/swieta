@@ -49,6 +49,9 @@ body.join { min-height: 100dvh; }
 .j-status { font-size: 1.15em; line-height: 1.35; padding: 0 4px; }
 .j-ready { min-height: 72px; font-size: 1.4em; }
 .j-start { min-height: 64px; }
+.j-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.j-choice[hidden] { display: none; }
+.j-choice .btn { min-height: 76px; font-size: 1.25em; }
 .j-buzz { width: min(70vw, 280px); margin: 6px 0; }
 .j-mic { width: min(56vw, 220px); }
 .j-type { grid-template-columns: minmax(0, 1fr) auto; }
@@ -65,3 +68,28 @@ body.join { background: #071033 url("../images/scena-telefon.jpg") center top / 
 .join .card { background: rgba(6,14,48,.78); border-color: rgba(255,216,107,.35); }
 .j-status, .j-score { text-shadow: 0 2px 8px rgba(0,0,0,.85); }
 .j-line { background: rgba(6,14,48,.8); border: 1px solid rgba(255,216,107,.25); }
+
+.j-clock { display: flex; align-items: center; gap: 10px; }
+.j-clock[hidden] { display: none; }
+.j-clock-bar { flex: 1; height: 12px; border-radius: 6px; background: rgba(255,255,255,.15); overflow: hidden; }
+.j-clock-bar i { display: block; height: 100%; width: 100%; background: #f2c14e; transition: width .2s linear; }
+.j-clock b { min-width: 3.2em; text-align: right; font-size: 1.3em; font-variant-numeric: tabular-nums; }
+.j-clock.low .j-clock-bar i { background: #ff6b6b; }
+.j-clock.low b { color: #ff8a8a; }
+
+/* Dodatek do selfie */
+.j-acc { display: grid; gap: 10px; }
+.j-acc[hidden] { display: none; }
+.j-acc h2 { margin: 0; font-size: 1.1em; }
+.j-acc-prev { position: relative; width: min(78vw, 320px); aspect-ratio: 1; justify-self: center; border-radius: 18px; overflow: hidden; background: #1b2350; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+.j-acc-prev canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.j-acc-busy { position: absolute; inset: auto 0 0 0; padding: 8px; text-align: center; background: rgba(0,0,0,.6); color: #fff; font-size: .9em; }
+.j-acc-busy[hidden] { display: none; }
+.j-acc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
+.j-acc-item { aspect-ratio: 1; border-radius: 14px; border: 2px solid rgba(255,255,255,.18); background: rgba(255,255,255,.08); padding: 6px; display: grid; place-items: center; color: #fff; font-size: 1.3em; line-height: 1; cursor: pointer; }
+.j-acc-item small { display: block; font-size: .55em; margin-top: 2px; }
+.j-acc-item img { width: 100%; height: 100%; object-fit: contain; }
+.j-acc-item[aria-selected="true"] { border-color: #f2c14e; background: rgba(242,193,78,.2); box-shadow: 0 0 0 3px rgba(242,193,78,.35); }
+.j-acc-size { display: flex; align-items: center; gap: 10px; }
+.j-acc-size[hidden] { display: none; }
+.j-acc-size input { flex: 1; }

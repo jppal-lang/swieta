@@ -92,6 +92,7 @@ function persist() {
 function broadcast(events = [], say = null) {
   const view = tvView(state);
   view.join = playersCh ? joinUrl(playersCh.code) : null;
+  view.clock = clockInfo();
   hub.send({ t: 'update', view, events, say });
   if (say) { lastSayAt = Date.now(); speechBusyUntil = Math.max(speechBusyUntil, lastSayAt + speechMs(say.text) * SPEECH_K); speakOnPhone(say); }
   sendPlayersState();
@@ -145,6 +146,8 @@ function turnInfo() {
     return pid ? { mode: 'finale', pids: [pid] } : { mode: 'idle', pids: [] };
   }
   if (r && g.status === 'playing' && !g.paused) {
+    // Po pojedynku zwycięzca decyduje: gramy czy oddajemy pytanie rywalom.
+    if (BRAIN && r.phase === 'faceoff' && apFo?.choice && !apFo.final) return { mode: 'choice', pids: [apFo.choice.pid] };
     // Pojedynek: „Znam!” działa już w trakcie czytania pytania (Karol wtedy przerywa i czeka na odpowiedź).
     if (BRAIN && r.phase === 'faceoff' && questionShown === -1 && state.settings.faceoff !== false) {
       const both = [id(currentPlayer(state, 'A')), id(currentPlayer(state, 'B'))].filter(Boolean);
@@ -172,6 +175,8 @@ function sendPlayersState() {
     teams: state.teams.map((t) => ({ id: t.id, name: t.name, score: t.score })),
     players: state.players.map((p) => ({ id: p.id, name: p.name, team: p.team })),
     turn: turnInfo(),
+    clock: clockInfo(),
+    confer: r && state.game.status === 'playing' && ((r.phase === 'play' && r.strikes >= 2) || r.phase === 'steal') ? other(r.controlling) : null,
     question: state.game.status === 'finale' ? (BRAIN && state.finale?.phase !== 'done' && apFin?.asked ? state.finale.questions[finQ]?.question || null : null) : questionShown === -1 ? null : r?.question || null,
     line: stripTags(state.host.line?.text || ''),
     canStart: BRAIN && state.game.status === 'setup' && !interview && missingPlayers() === 0,
@@ -209,6 +214,7 @@ function onPlayerMsg(msg) {
       break;
     }
     case 'ready': if (BRAIN) apReadyMark(pid); break;
+    case 'choice': if (BRAIN && apFo?.choice?.pid === pid && !apFo.final) apDecide(msg.play !== false); break;
     case 'buzz': {
       const t = turnInfo();
       if (t.mode !== 'buzz' || !t.pids.includes(pid) || !p) return;
@@ -298,6 +304,13 @@ function dispatch(action, { undoable = true, speak = true } = {}) {
     line = lineForEvents(res.events);
     aiSit = line && ai.available ? eventSituation(res.events, state) : null;
     if (aiSit) { aiSit.fallback = line; line = null; }
+    // Drugi błąd: drużyna przeciwna może już się naradzać (jak w teleturnieju) – Karol zawsze to mówi.
+    const s2 = res.events.find((e) => e.type === 'strike' && e.strikes === 2);
+    if (s2 && (line || aiSit?.fallback)) {
+      const base = line || aiSit.fallback;
+      line = { ...base, text: `${base.text} Drużyna ${teamName(other(s2.team))}, możecie się już naradzać!` };
+      aiSit = null;
+    }
     if (line && res.events.some((e) => e.type === 'roundStart') && state.round?.question) {
       line = { ...line, text: `${line.text} Pytanie: ${state.round.question}`, reveal: 'question' };
       questionShown = -1;
@@ -851,6 +864,24 @@ let speechBusyUntil = 0; // do kiedy Karol (szacunkowo) mówi
 let apStarted = false;
 let apTimer = null;      // następny krok, gdy Karol skończy mówić
 let apDeadline = null;   // limit czasu na odpowiedź
+let apDeadlineAt = 0, apDeadlineTotal = 0; // widoczne odliczanie (TV i telefony)
+let apReadyAt = 0;
+let finClock = null;     // { id, end, total } – zegar finału
+// Zapas na opóźnienie sieci: odliczanie na ekranach kończy się wcześniej niż prawdziwy limit.
+const CLOCK_GRACE = 1500;
+/** Aktualne odliczanie: ile ms zostało i ile było razem (null = brak). */
+function clockInfo() {
+  const now = Date.now();
+  const f = state.finale;
+  if (f?.timer && state.game.status === 'finale') {
+    if (finClock?.id !== f.timer.id) finClock = { id: f.timer.id, end: now + f.timer.seconds * 1000, total: f.timer.seconds * 1000 };
+    if (finClock.end > now) return { left: finClock.end - now, total: finClock.total, kind: 'finale' };
+    return null;
+  }
+  if (apReady && apReadyAt > now) return { left: apReadyAt - now, total: 45000 * (FAST ? 0.3 : 1), kind: 'ready' };
+  if (apDeadline && apDeadlineAt > now) return { left: apDeadlineAt - now, total: apDeadlineTotal, kind: 'answer' };
+  return null;
+}
 let apReady = null;       // „Gotowy?” przed pytaniem: { need: [pid], got: Set, fn }
 let apReadyTimer = null;
 let apChat = null;       // rozmowa w rundzie: { pid, round, phase: 'ask' | 'react' }
@@ -887,10 +918,16 @@ function apChatQuiet(fn, extra = 600) {
   };
   apChatTimer = setTimeout(tick, 250);
 }
-function apClearDeadline() { clearTimeout(apDeadline); apDeadline = null; }
+function apClearDeadline() { const had = apDeadline; clearTimeout(apDeadline); apDeadline = null; apDeadlineAt = 0; if (had) clockChanged(); }
+let clockSendT = null;
+function clockChanged() { clearTimeout(clockSendT); clockSendT = setTimeout(() => { hub.send({ t: 'clock', clock: clockInfo() }); sendPlayersState(); }, 30); }
 function apArm(ms, fn) {
   apClearDeadline();
-  apDeadline = setTimeout(() => { apDeadline = null; if (apStarted && !state.game.paused) fn(); }, ms * (FAST ? 0.3 : 1));
+  const shown = ms * (FAST ? 0.3 : 1);
+  apDeadlineAt = Date.now() + shown;
+  apDeadlineTotal = shown;
+  apDeadline = setTimeout(() => { apDeadline = null; apDeadlineAt = 0; clockChanged(); if (apStarted && !state.game.paused) fn(); }, shown + CLOCK_GRACE);
+  clockChanged();
 }
 
 /** Nowa gra na tym ekranie: wyniki od zera, lista graczy pusta (telefony dołączą od nowa same). */
@@ -1003,10 +1040,17 @@ function apAfterChange() {
   }
   if (r.phase === 'faceoff') {
     if (!apFo || apFo.round !== ri) apFo = { round: ri, tries: [], expect: null, cycles: 0, control: null };
-    if (apFo.control) {
-      const team = apFo.control;
+    if (apFo.final) {
+      const team = apFo.final;
       apClearDeadline();
-      apQuiet(() => { if (state.round?.phase === 'faceoff' && state.game.roundIndex === ri) dispatch({ type: 'SET_CONTROL', team }); }, 900);
+      apQuiet(() => {
+        if (state.round?.phase !== 'faceoff' || state.game.roundIndex !== ri) return;
+        // Na planszy zaczyna kolejna osoba z drużyny (osoby z pojedynku już odpowiadały).
+        dispatch({ type: 'NEXT_PLAYER', team }, { speak: false, undoable: false });
+        dispatch({ type: 'SET_CONTROL', team });
+      }, 900);
+    } else if (apFo.control) {
+      if (!apFo.choice) apAskChoice();
     } else if (apFo.expect) apQuiet(() => apArm(20000, apTimeout), 300);
     else if (questionShown === ri) apQuiet(() => apArm(25000, apNoBuzz), 300);
     return;
@@ -1134,11 +1178,15 @@ function apFaceoffAnswer(p, text) {
   const { index } = judge(text, r.answers);
   const top = Math.max(...r.answers.map((a) => a.points));
   apFo.tries.push({ pid: p.id, team: p.team, points: index >= 0 ? r.answers[index].points : 0 });
-  const w = faceoffWinner(apFo.tries, top);
-  if (w === 'next') {
-    apFo.cycles++;
-    if (apFo.cycles >= 2) apFo.control = apFo.tries[0].team;
-    else { apFo.tries = []; apFo.expect = null; buzz = null; }
+  const w = apFo.chain ? (index >= 0 ? p.team : 'chain') : faceoffWinner(apFo.tries, top);
+  let chainNext = null;
+  if (w === 'next' || w === 'chain') {
+    // Obie osoby z pojedynku (albo kolejna osoba) spudłowały: pytanie idzie do następnej osoby,
+    // najpierw z drużyny, która zgłosiła się pierwsza, potem na zmianę do drużyny przeciwnej.
+    if (w === 'next') { apFo.chain = true; apFo.firstTeam = apFo.tries[0].team; apFo.chainLeft = Math.max(0, state.players.filter((x) => x.team).length - 2); }
+    const team = w === 'next' ? apFo.firstTeam : other(p.team);
+    if (apFo.chainLeft-- <= 0) apFo.control = apFo.firstTeam;
+    else chainNext = team;
   } else if (w) apFo.control = w;
   else {
     const opp = currentPlayer(state, other(p.team));
@@ -1153,10 +1201,45 @@ function apFaceoffAnswer(p, text) {
     const opp = state.players.find((x) => x.id === apFo.expect);
     apReadQuestion(`${opp?.name || ''}, posłuchaj całego pytania.`);
   }
-  if (w === 'next' && !apFo.control) {
-    dispatch({ type: 'NEXT_PLAYER', team: 'A' }, { speak: false, undoable: false });
-    dispatch({ type: 'NEXT_PLAYER', team: 'B' }, { speak: false, undoable: false });
+  if (chainNext && !apFo.control) {
+    dispatch({ type: 'NEXT_PLAYER', team: chainNext }, { speak: false, undoable: false });
+    const np = currentPlayer(state, chainNext);
+    if (np) {
+      apFo.expect = np.id;
+      buzz = { pid: np.id, round: state.game.roundIndex };
+      aiToken++;
+      setHostLine({ id: 'chain-' + Date.now(), text: `${w === 'next' ? 'Pudło po obu stronach! ' : 'Nie ma! '}Pytanie przechodzi dalej. ${np.name}, drużyna ${teamName(chainNext)}, Twoja kolej!`, at: Date.now() }, { player: np.id });
+    } else apFo.control = apFo.firstTeam;
   }
+  sendPlayersState();
+  apAfterChange();
+}
+
+/** Zwycięzca pojedynku decyduje na telefonie: gramy czy oddajemy pytanie (bez decyzji w 15 s: gramy). */
+function apAskChoice() {
+  const team = apFo.control;
+  const winTry = [...apFo.tries].reverse().find((t) => t.team === team && t.points > 0);
+  const p = state.players.find((x) => x.id === winTry?.pid) || currentPlayer(state, team);
+  if (!p) { apFo.final = team; apAfterChange(); return; }
+  apFo.choice = { team, pid: p.id };
+  const ri = state.game.roundIndex;
+  apQuiet(() => {
+    if (apFo?.round !== ri || apFo.final) return;
+    aiToken++;
+    setHostLine({ id: 'choice-' + Date.now(), text: `[excited] Pojedynek dla drużyny ${teamName(team)}! ${p.name}, decyduj: gracie czy oddajecie pytanie?`, at: Date.now() }, { player: p.id });
+    sendPlayersState();
+    apArm(15000, () => apDecide(true));
+  }, 1400);
+  sendPlayersState();
+}
+
+function apDecide(play) {
+  if (!apFo?.choice || apFo.final) return;
+  apClearDeadline();
+  const team = play ? apFo.choice.team : other(apFo.choice.team);
+  apFo.final = team;
+  aiToken++;
+  setHostLine({ id: 'decide-' + Date.now(), text: play ? `[excited] Gramy! Drużyna ${teamName(team)} przejmuje pytanie.` : `[surprised] Oddajemy! Drużyna ${teamName(team)}, pytanie jest wasze.`, at: Date.now() });
   sendPlayersState();
   apAfterChange();
 }
@@ -1219,10 +1302,12 @@ function apReadyThen(fn) {
   if (!need.length) return fn();
   apReady = { need, got: new Set(), fn };
   aiToken++;
-  setHostLine({ text: `[excited] ${pair.map((p) => p.name).join(', ')}, przygotujcie telefony! Kliknijcie „Gotowy” i posłuchajcie pytania!` });
+  setHostLine({ text: `[excited] ${pair.map((p) => p.name).join(', ')}, przygotujcie telefony! Kliknijcie „Gotowy” i posłuchajcie pytania!` }, { players: pair.map((p) => p.id) });
   sendPlayersState();
   clearTimeout(apReadyTimer);
-  apReadyTimer = setTimeout(apReadyGo, 45000 * (FAST ? 0.3 : 1)); // ktoś nie odpowiada – gramy dalej
+  apReadyAt = Date.now() + 45000 * (FAST ? 0.3 : 1);
+  apReadyTimer = setTimeout(apReadyGo, 45000 * (FAST ? 0.3 : 1) + CLOCK_GRACE); // ktoś nie odpowiada – gramy dalej
+  clockChanged();
 }
 function apReadyMark(pid) {
   if (!apReady || !apReady.need.includes(pid)) return;
@@ -1232,6 +1317,8 @@ function apReadyMark(pid) {
 }
 function apReadyGo() {
   clearTimeout(apReadyTimer);
+  apReadyAt = 0;
+  clockChanged();
   const r = apReady;
   if (!r) return;
   apReady = null;

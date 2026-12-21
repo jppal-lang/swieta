@@ -23,6 +23,13 @@
         <input type="file" id="j-photo" accept="image/*" capture="user" hidden>
         <span class="j-avatar" id="j-avatar">📸<small>Zrób selfie</small></span>
       </label>
+      <section class="j-acc" id="j-acc" hidden>
+        <h2>Dodaj świąteczny dodatek 🎅</h2>
+        <div class="j-acc-prev" id="j-acc-prev"><canvas id="j-acc-canvas" width="480" height="480"></canvas><span class="j-acc-busy" id="j-acc-busy" hidden>Szukam twarzy…</span></div>
+        <div class="j-acc-list" id="j-acc-list" role="listbox" aria-label="Dodatek"></div>
+        <label class="j-acc-size" id="j-acc-size-row" hidden><span>Rozmiar</span><input type="range" id="j-acc-size" min="50" max="170" value="100"></label>
+        <p class="small muted" id="j-acc-hint" hidden>Przesuń dodatek palcem, jeśli nie leży idealnie.</p>
+      </section>
       <label><span>Imię (prawdziwe albo wymyślone)</span><input name="name" maxlength="40" required placeholder="np. Grażyna albo Śnieżynka"></label>
       <label><span>Wiek</span><input name="age" type="number" min="5" max="119" inputmode="numeric"></label>
       <label><span>Czym się zajmujesz?</span><input name="job" maxlength="80" placeholder="np. księgowa, uczeń, emeryt"></label>
@@ -39,9 +46,14 @@
       <div class="j-score small" id="j-score"></div>
       <div class="card pad j-q" id="j-q" hidden></div>
       <div class="j-status" id="j-status">Czekaj na Karola…</div>
+      <div class="j-clock" id="j-clock" hidden><span class="j-clock-bar"><i id="j-clock-fill"></i></span><b id="j-clock-n"></b></div>
       <button class="btn gold block big j-start" id="j-start" type="button" hidden>▶ Wszyscy są – zaczynamy!</button>
       <button class="btn gold block big j-ready" id="j-ready" type="button" hidden>✋ Gotowy!</button>
       <button class="j-buzz" id="j-buzz" type="button" hidden>🔔<br>ZNAM!</button>
+      <div class="j-choice" id="j-choice" hidden>
+        <button class="btn gold big" id="j-play" type="button">💪 Gramy!</button>
+        <button class="btn big ghost" id="j-pass" type="button">🤝 Oddajemy</button>
+      </div>
       <div class="j-answer" id="j-answer" hidden>
         <button class="j-mic" id="j-mic" type="button">🎤<br><span>Mów odpowiedź</span></button>
         <div class="j-live" id="j-live"></div>

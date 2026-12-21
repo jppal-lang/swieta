@@ -406,14 +406,50 @@ hub.on('disconnected', (link, reason) => {
 });
 renderConn();
 
+// ——— Zdjęcia osób, do których Karol właśnie mówi (para do pojedynku, rozmowa, odpowiedź) ———
+function showSpotlight(line) {
+  const el = $('spotlight');
+  const ids = (line.players || (line.player ? [line.player] : [])).filter(Boolean);
+  const st = view?.game?.status;
+  const people = ids.map((id) => view?.players?.find((p) => p.id === id)).filter(Boolean);
+  if (!people.length || !['playing', 'finale', 'roundEnd'].includes(st)) { el.hidden = true; el.replaceChildren(); return; }
+  el.innerHTML = people.map((p) => `<figure style="--tc: var(--team-${String(p.team || 'a').toLowerCase()})">${photos[p.id] ? `<img src="${photos[p.id]}" alt="">` : `<span class="ini">${esc((p.name || '?').trim().charAt(0).toUpperCase())}</span>`}<figcaption>${esc(p.name)}</figcaption></figure>`).join(people.length === 2 ? '<b class="vs">VS</b>' : '');
+  el.hidden = false;
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+}
+
+// ——— Odliczanie czasu (odpowiedź, „Gotowy”, wybór, finał) – to samo co na telefonach ———
+let tvClockEnd = 0, tvClockTotal = 0, tvClockT = null, tvClockLast = null;
+function setTvClock(c) {
+  clearInterval(tvClockT);
+  const el = $('tv-clock');
+  if (!c || c.kind === 'finale' || !(c.left > 0)) { el.hidden = true; tvClockEnd = 0; return; }
+  tvClockEnd = Date.now() + c.left;
+  tvClockTotal = c.total || c.left;
+  el.hidden = false;
+  const tick = () => {
+    const ms = Math.max(0, tvClockEnd - Date.now());
+    const n = Math.ceil(ms / 1000);
+    $('tv-clock-n').textContent = n;
+    $('tv-clock-arc').style.strokeDashoffset = String(100.5 * (1 - ms / tvClockTotal));
+    el.classList.toggle('low', n <= 5);
+    if (n !== tvClockLast && n > 0 && n <= 5 && view?.sfx !== false) playSfx('tick', 0.4);
+    tvClockLast = n;
+    if (!ms) { clearInterval(tvClockT); setTimeout(() => { if (!tvClockEnd || Date.now() >= tvClockEnd) el.hidden = true; }, 1200); }
+  };
+  tick();
+  tvClockT = setInterval(tick, 200);
+}
+
 // ——— Wiadomości z panelu ———
 let hushed = false;
 hub.on('message', (msg) => {
   switch (msg.t) {
     case 'hush': hushed = true; stopSpeaking(); setSpeaking(false); break; // ktoś nacisnął „Znam!” w trakcie czytania
     case 'hello': hub.send({ t: 'hello', role: 'tv', rev: view?.rev ?? -1, tts: aiVoice.available ? 'ok' : ttsStatus() }); break;
+    case 'clock': setTvClock(msg.clock); break;
     case 'update':
-      if (msg.view) applyView(msg.view, msg.events || []);
+      if (msg.view) { applyView(msg.view, msg.events || []); setTvClock(msg.view.clock); }
       if (msg.say) say(msg.say, msg.view?.voice);
       break;
     case 'replay': if (lastLine) say(lastLine, view?.voice, true); break;
@@ -559,41 +595,68 @@ function renderBoard(prevRound, r) {
   });
 }
 
-// ——— Losowanie drużyn: nazwiska wpadają po kolei do kolumn ———
+// ——— Losowanie drużyn: duże zdjęcie gracza na środku, potem przelatuje do swojej drużyny ———
 let drawAnim = null;
 function startDrawAnimation(order, v) {
-  if (drawAnim) clearInterval(drawAnim.timer);
+  if (drawAnim) { clearTimeout(drawAnim.timer); drawAnim.fly?.remove(); }
   const sfxOn = v.sfx !== false;
-  const names = new Map(v.players.map((p) => [p.id, p.name]));
+  const people = new Map(v.players.map((p) => [p.id, p]));
   const el = $('splash-teams');
   el.innerHTML = v.teams.map((t) => `<div class="st" style="--tc: var(--team-${t.id.toLowerCase()})"><h3>${esc(t.name)}</h3><div class="draw-list" data-team="${t.id}"></div></div>`).join('');
   $('splash-sub').textContent = '🎲 Losujemy drużyny…';
   el.classList.add('drawing');
+  $('join-box').hidden = true;
   let i = 0;
-  drawAnim = { timer: null };
-  const step = () => {
-    if (i >= order.length) {
-      clearInterval(drawAnim.timer);
-      drawAnim = null;
-      el.classList.remove('drawing');
-      if (sfxOn) playSfx('bells');
-      if (view) renderSplash(view);
-      return;
-    }
-    const o = order[i++];
-    const list = el.querySelector(`.draw-list[data-team="${o.team}"]`);
-    const d = document.createElement('div');
-    d.className = 'drop';
-    d.textContent = names.get(o.id) || '';
-    list?.appendChild(d);
-    if (sfxOn) playSfx('tick');
+  drawAnim = { timer: null, fly: null };
+  const face = (p) => (photos[p?.id] ? `<img src="${photos[p.id]}" alt="">` : `<span class="ini">${esc((p?.name || '?').trim().charAt(0).toUpperCase())}</span>`);
+  const finish = () => {
+    drawAnim?.fly?.remove();
+    drawAnim = null;
+    el.classList.remove('drawing');
+    if (sfxOn) playSfx('bells');
+    if (view) renderSplash(view);
   };
-  drawAnim.timer = setInterval(step, 900);
+  const step = () => {
+    if (!drawAnim) return;
+    if (i >= order.length) return finish();
+    const o = order[i++];
+    const p = people.get(o.id);
+    const list = el.querySelector(`.draw-list[data-team="${o.team}"]`);
+    const stage = $('stage');
+    const fly = document.createElement('figure');
+    fly.className = 'draw-big';
+    fly.style.setProperty('--tc', `var(--team-${o.team.toLowerCase()})`);
+    fly.innerHTML = `${face(p)}<figcaption>${esc(p?.name || '')}</figcaption>`;
+    stage.appendChild(fly);
+    drawAnim.fly = fly;
+    if (sfxOn) playSfx('tick');
+    // chwila na środku, potem lot do kolumny drużyny
+    drawAnim.timer = setTimeout(() => {
+      if (!drawAnim) return;
+      const from = (fly.querySelector('img, .ini') || fly).getBoundingClientRect();
+      const slot = document.createElement('div');
+      slot.className = 'drop pending';
+      slot.innerHTML = `${photos[p?.id] ? `<img class="ph" src="${photos[p.id]}" alt="">` : ''}${esc(p?.name || '')}`;
+      list?.appendChild(slot);
+      const to = (slot.querySelector('.ph') || slot).getBoundingClientRect();
+      const k = Math.max(0.08, to.height / from.height);
+      fly.style.transform = `translate(calc(-50% + ${to.left + to.width / 2 - (from.left + from.width / 2)}px), calc(-50% + ${to.top + to.height / 2 - (from.top + from.height / 2)}px)) scale(${k})`;
+      fly.classList.add('go');
+      drawAnim.timer = setTimeout(() => {
+        fly.remove();
+        slot.classList.remove('pending');
+        if (sfxOn) playSfx('switch', 0.5);
+        if (drawAnim) drawAnim.timer = setTimeout(step, 350);
+      }, 750);
+    }, 1100);
+  };
+  step();
 }
 
 function renderJoin(v) {
   const box = $('join-box');
-  const show = !!v.join && ['setup', 'intro'].includes(v.game.status);
+  // QR tylko w poczekalni; po „Zaczynamy” (losowanie, powitanie) ekran należy do graczy
+  const show = !!v.join && v.game.status === 'setup' && !drawAnim;
   box.hidden = !show;
   if (show && joinShown !== v.join) { $('join-qr').replaceChildren(qrSvg(v.join, { ecc: 'M' })); joinShown = v.join; }
 }
@@ -748,6 +811,7 @@ function say(line, voice = {}, force = false) {
   if (!line?.text) return;
   if (!force && lastLine && lastLine.id === line.id && lastLine.at === line.at) return;
   lastLine = line;
+  showSpotlight(line);
   // Pytanie pojawia się na ekranie (także w dymku) dopiero, gdy Karol skończy je czytać.
   const reveal = line.reveal === 'question';
   const cut = reveal ? line.text.search(/Pytanie:/) : -1;

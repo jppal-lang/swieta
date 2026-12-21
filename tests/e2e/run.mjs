@@ -859,23 +859,26 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   let k = 0;
   let stop = false;
   const seen = new Set();
-  let interrupts = 0, rereads = 0;
+  let interrupts = 0, rereads = 0, choices = 0, passes = 0, chains = 0;
   const play = async () => {
     while (!stop) {
       const s = await game(t).catch(() => null);
       const lt = s?.host?.line?.text || '';
       if (/Stop! Słucham!/.test(lt) && play.last !== lt + s.host.line.at) { interrupts++; play.last = lt + s.host.line.at; }
       if (/posłuchaj całego pytania|Całe pytanie brzmiało/.test(lt) && play.re !== s.host.line.at) { rereads++; play.re = s.host.line.at; }
+      if (/Pytanie przechodzi dalej/.test(lt) && play.ch !== s.host.line.at) { chains++; play.ch = s.host.line.at; }
       for (const ph of phones) {
         if (stop) break;
         const st = await ph.pg.evaluate(() => ({
           ready: !document.getElementById('j-ready').hidden,
           buzz: !document.getElementById('j-buzz').hidden,
+          choice: !document.getElementById('j-choice').hidden,
           ans: !document.getElementById('j-answer').hidden,
           q: document.getElementById('j-q').hidden ? '' : document.getElementById('j-q').textContent,
         })).catch(() => ({}));
         if (st.ready) { await ph.pg.click('#j-ready').catch(() => {}); continue; }
         if (st.buzz) { await ph.pg.click('#j-buzz').catch(() => {}); continue; }
+        if (st.choice) { choices++; const pass = choices % 2 === 0; if (pass) passes++; await ph.pg.click(pass ? '#j-pass' : '#j-play').catch(() => {}); continue; }
         if (!st.ans || !s) continue;
         let text = 'lubię pierniki';
         if (s.game.status === 'finale' && s.finale) {
@@ -884,7 +887,9 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
         } else if (s.round && s.game.status === 'playing') {
           seen.add(s.game.roundIndex);
           const open = s.round.answers.filter((a) => !a.revealed);
-          text = (k++ % 4 === 3 || !open.length) ? 'zupełnie nie wiem' : open[k % open.length].text;
+          // w 2. rundzie obie osoby z pojedynku pudłują – pytanie ma przejść do kolejnych osób
+          const forceMiss = s.round.phase === 'faceoff' && s.game.roundIndex === 1 && chains === 0;
+          text = (forceMiss || k++ % 4 === 3 || !open.length) ? 'zupełnie nie wiem' : open[k % open.length].text;
         }
         await ph.pg.fill('#j-text', text).catch(() => {});
         await ph.pg.click('#j-send').catch(() => {});
@@ -897,6 +902,8 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
     const end = Date.now() + ms;
     while (Date.now() < end) { const s = await game(page).catch(() => null); if (s && pred(s)) return s; await new Promise((r) => setTimeout(r, 400)); }
     const s = await game(page).catch(() => null);
+    const sts = await Promise.all(phones.map((ph) => ph.pg.textContent('#j-status').catch(() => '?')));
+    console.log('   telefony:', sts.join(' | '), '| kontrola:', s?.round?.controlling, 'pytanie widoczne:', !!s?.round?.question);
     throw new Error(`${what}: status=${s?.game?.status} runda=${s?.game?.roundIndex} faza=${s?.round?.phase} linia=${s?.host?.line?.text}`);
   };
   await waitGame(t, (s) => s.game.status === 'intro', 15000, 'rozmowa się nie zaczęła');
@@ -923,7 +930,10 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   await t.screenshot({ path: path.join(OUT, 'karol-end.png') });
   ok(fin.finale ? fin.finale.entries.flat().every(Boolean) : true, 'finał: wszystkie odpowiedzi zapisane');
   console.log(`   przerwania „Znam!” w trakcie pytania: ${interrupts}, ponowne czytanie pytania: ${rereads}`);
+  console.log(`   wybór po pojedynku: ${choices} (oddane: ${passes}), pytanie przechodzi dalej po pudłach: ${chains}`);
   ok(interrupts > 0 && rereads > 0, 'Karol przerywa czytanie po „Znam!” i czyta pytanie jeszcze raz drugiej osobie');
+  ok(choices > 0 && passes > 0, 'zwycięzca pojedynku wybiera „Gramy” albo „Oddajemy” na telefonie');
+  ok(chains > 0, 'po pudłach obu osób z pojedynku pytanie przechodzi do kolejnych osób');
   console.log(`   rundy: ${fin.game.roundIndex + 1}, wynik ${fin.teams.map((x) => `${x.name} ${x.score}`).join(' : ')}, finał: ${fin.finale ? fin.finale.total + ' pkt' : 'brak'}`);
   for (const ph of phones) await ph.ctx.close();
   await tvc.close(); await lap.close();

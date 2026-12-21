@@ -328,3 +328,36 @@ body.boardview .face.back .num { font-size: 1.7cqw; }
 body.boardview .face.back .txt { font-size: 2.2cqw; }
 body.boardview .face.back .pts { font-size: 2.4cqw; }
 body.boardview .host { position: absolute; left: 2.5cqw; right: 2.5cqw; bottom: 2.5cqh; }
+
+/* Odliczanie czasu – zawsze widoczne w rogu */
+.tv-clock { position: absolute; z-index: 40; right: 2cqw; top: 2cqh; width: 9cqw; aspect-ratio: 1; display: grid; place-items: center; filter: drop-shadow(0 .4cqw 1cqw rgba(0,0,0,.5)); }
+.tv-clock[hidden] { display: none; }
+.tv-clock svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.tv-clock circle { fill: rgba(10,14,40,.82); stroke: rgba(255,255,255,.18); stroke-width: 3; }
+.tv-clock circle.arc { fill: none; stroke: #f2c14e; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100.5; stroke-dashoffset: 0; transition: stroke-dashoffset .2s linear; }
+.tv-clock b { position: relative; font: 800 4cqw/1 var(--font-board, var(--font-ui)); color: #fff; font-variant-numeric: tabular-nums; }
+.tv-clock.low circle.arc { stroke: #ff6b6b; }
+.tv-clock.low b { color: #ff8a8a; animation: clockPulse .5s ease-in-out infinite alternate; }
+@keyframes clockPulse { to { transform: scale(1.12); } }
+
+/* Losowanie: duże zdjęcie gracza na środku, potem lot do drużyny */
+.draw-big { position: absolute; z-index: 45; left: 50%; top: 50%; width: 30cqh; margin: 0; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 1.2cqh; animation: drawIn .45s cubic-bezier(.2,1.4,.4,1) both; transform-origin: center; }
+.draw-big img, .draw-big .ini { width: 30cqh; height: 30cqh; border-radius: 50%; object-fit: cover; border: .8cqh solid var(--tc, #f2c14e); box-shadow: 0 0 6cqh color-mix(in srgb, var(--tc, #f2c14e) 70%, transparent), 0 2cqh 5cqh rgba(0,0,0,.55); background: #1b2350; }
+.draw-big .ini { display: grid; place-items: center; font: 800 14cqh/1 var(--font-display, sans-serif); color: #fff; }
+.draw-big figcaption { font: 800 5.5cqh/1 var(--font-display, sans-serif); color: #fff; text-shadow: 0 .4cqh 1.5cqh rgba(0,0,0,.7); white-space: nowrap; }
+.draw-big.go { left: 50%; top: 50%; transition: transform .75s cubic-bezier(.5,0,.3,1), opacity .75s; }
+.draw-big.go figcaption { opacity: 0; transition: opacity .3s; }
+@keyframes drawIn { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
+.drop.pending { visibility: hidden; }
+
+/* Zdjęcia osób, do których mówi Karol */
+.spotlight { position: absolute; z-index: 35; left: 50%; top: 50%; transform: translate(-50%, -62%); display: flex; align-items: center; gap: 3cqw; pointer-events: none; }
+.spotlight[hidden] { display: none; }
+.spotlight.pop { animation: spotIn .5s cubic-bezier(.2,1.4,.4,1) both, spotOut .6s ease-in 5.5s forwards; }
+.spotlight figure { margin: 0; display: grid; justify-items: center; gap: 1cqh; }
+.spotlight img, .spotlight .ini { width: 24cqh; height: 24cqh; border-radius: 50%; object-fit: cover; border: .7cqh solid var(--tc); background: #1b2350; box-shadow: 0 0 5cqh color-mix(in srgb, var(--tc) 65%, transparent), 0 1.5cqh 4cqh rgba(0,0,0,.6); }
+.spotlight .ini { display: grid; place-items: center; font: 800 11cqh/1 var(--font-display, sans-serif); color: #fff; }
+.spotlight figcaption { font: 800 4.5cqh/1 var(--font-display, sans-serif); color: #fff; text-shadow: 0 .4cqh 1.4cqh rgba(0,0,0,.8); }
+.spotlight .vs { font: 900 7cqh/1 var(--font-display, sans-serif); color: #f2c14e; text-shadow: 0 0 3cqh rgba(242,193,78,.7); }
+@keyframes spotIn { from { opacity: 0; scale: .4; } to { opacity: 1; scale: 1; } }
+@keyframes spotOut { to { opacity: 0; scale: .85; } }
