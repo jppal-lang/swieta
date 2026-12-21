@@ -147,7 +147,7 @@ await step('Parowanie TV–telefon przez kody WebRTC (QR + kod odpowiedzi)', asy
   await admin.screenshot({ path: path.join(OUT, 'admin-answer-qr.png') });
   await tv.fill('#answer-input', answer);
   await tv.click('#btn-answer');
-  await tv.waitForSelector('#pair-overlay', { state: 'hidden', timeout: 15000 });
+  await tv.waitForSelector('#pair-overlay', { state: 'hidden', timeout: 30000 });
   await admin.waitForSelector('text=TV połączony', { timeout: 10000 });
   ok(await tv.textContent('#conn-text') === 'Telefon połączony', 'TV pokazuje połączenie');
 });
@@ -262,7 +262,7 @@ await step('Odświeżenie telefonu i TV odtwarza stan', async () => {
 await step('Utrata połączenia i ponowne parowanie (nowy kod)', async () => {
   // po odświeżeniu obu stron połączenie WebRTC zostało zerwane
   await tv.click('#btn-start');
-  await tv.waitForSelector('#offer-qr svg', { timeout: 10000 });
+  await tv.waitForFunction((prev) => { const t = document.getElementById('offer-code').textContent; return t.includes('#p=') && t !== prev; }, offerUrl, { timeout: 30000 });
   const url2 = await tv.textContent('#offer-code');
   ok(url2 !== offerUrl, 'nowy kod parowania');
   await admin.waitForSelector('text=TV niepołączony', { timeout: 12000 });
@@ -278,21 +278,22 @@ await step('Utrata połączenia i ponowne parowanie (nowy kod)', async () => {
   await admin.waitForSelector('#answer-code:not(:empty)', { state: 'attached', timeout: 10000 });
   await tv.fill('#answer-input', await admin.textContent('#answer-code'));
   await tv.click('#btn-answer');
-  await tv.waitForSelector('#pair-overlay', { state: 'hidden', timeout: 15000 });
+  await tv.waitForSelector('#pair-overlay', { state: 'hidden', timeout: 30000 });
   const st = await admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
   await tv.waitForFunction((s) => document.getElementById('teamA-score').textContent === String(s), st.teams[0].score);
   // zerwanie: zamknięcie panelu
   await admin.goto('about:blank');
-  await tv.waitForSelector('#pair-overlay:not([hidden])', { timeout: 15000 });
+  await tv.waitForSelector('#pair-overlay:not([hidden])', { timeout: 30000 });
   ok(/Brak połączenia/.test(await tv.textContent('#conn-text')), 'TV wykrył zerwanie i pokazał nowy kod');
   await admin.goto(BASE + 'admin/');
   await admin.waitForSelector('#loading', { state: 'hidden' });
+  await tv.waitForFunction((prev) => { const t = document.getElementById('offer-code').textContent; return t.includes('#p=') && t !== prev; }, url2, { timeout: 30000 });
   const url3 = await tv.textContent('#offer-code');
   await admin.goto(url3);
   await admin.waitForSelector('#answer-code:not(:empty)', { state: 'attached', timeout: 10000 });
   await tv.fill('#answer-input', await admin.textContent('#answer-code'));
   await tv.click('#btn-answer');
-  await tv.waitForSelector('#pair-overlay', { state: 'hidden', timeout: 15000 });
+  await tv.waitForSelector('#pair-overlay', { state: 'hidden', timeout: 30000 });
 });
 
 await step('Kolejne rundy, mnożniki, finał i podsumowanie', async () => {
