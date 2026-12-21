@@ -867,6 +867,8 @@ let apDeadline = null;   // limit czasu na odpowiedź
 let apDeadlineAt = 0, apDeadlineTotal = 0; // widoczne odliczanie (TV i telefony)
 let apReadyAt = 0;
 let finClock = null;     // { id, end, total } – zegar finału
+// Liczniki zdarzeń autopilota (dla testów i diagnostyki), zapisywane w localStorage tej karty.
+function bumpStat(k) { try { const s = JSON.parse(localStorage.getItem('familiada.swieta.apstats.v1') || '{}'); s[k] = (s[k] || 0) + 1; localStorage.setItem('familiada.swieta.apstats.v1', JSON.stringify(s)); } catch { /* bez znaczenia */ } }
 // Zapas na opóźnienie sieci: odliczanie na ekranach kończy się wcześniej niż prawdziwy limit.
 const CLOCK_GRACE = 1500;
 /** Aktualne odliczanie: ile ms zostało i ile było razem (null = brak). */
@@ -1129,6 +1131,7 @@ function apOnBuzz(pid) {
   if (questionShown === -1) {
     // Kliknięcie przed końcem pytania: Karol przerywa czytanie i czeka na odpowiedź.
     apFo.interrupted = true;
+    bumpStat('interrupts');
     clearTimeout(revealTimer);
     hub.send({ t: 'hush' });
     speechBusyUntil = 0;
@@ -1250,6 +1253,7 @@ function apReadQuestion(prefix) {
   if (!r) return;
   questionShown = -1;
   apReading = state.game.roundIndex;
+  bumpStat('rereads');
   aiToken++;
   setHostLine({ id: 'q-' + Date.now(), text: `${prefix} Pytanie: ${r.question}`, reveal: 'question', at: Date.now() });
   clearTimeout(revealTimer);

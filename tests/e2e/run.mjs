@@ -929,6 +929,9 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   await t.waitForTimeout(800);
   await t.screenshot({ path: path.join(OUT, 'karol-end.png') });
   ok(fin.finale ? fin.finale.entries.flat().every(Boolean) : true, 'finał: wszystkie odpowiedzi zapisane');
+  const ap = await t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.apstats.v1') || '{}')).catch(() => ({}));
+  interrupts = Math.max(interrupts, ap.interrupts || 0);
+  rereads = Math.max(rereads, ap.rereads || 0);
   console.log(`   przerwania „Znam!” w trakcie pytania: ${interrupts}, ponowne czytanie pytania: ${rereads}`);
   console.log(`   wybór po pojedynku: ${choices} (oddane: ${passes}), pytanie przechodzi dalej po pudłach: ${chains}`);
   ok(interrupts > 0 && rereads > 0, 'Karol przerywa czytanie po „Znam!” i czyta pytanie jeszcze raz drugiej osobie');
