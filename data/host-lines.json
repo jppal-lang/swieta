@@ -203,7 +203,9 @@
   "faceoff_miss": [
    "Niestety, tego nie ma na tablicy. Druga strona, szansa dla Was!",
    "Pudło! Ale spokojnie, pojedynek trwa.",
-   "Ankietowani o tym nie pomyśleli. Kto spróbuje inaczej?"
+   "Ankietowani o tym nie pomyśleli. Kto spróbuje inaczej?",
+   "Nie ma takiej odpowiedzi! Przygotuje się drużyna przeciwna.",
+   "No… ciekawe. Ale tablica milczy. Szansa dla rywali!"
   ],
   "hit": {
    "1": [
@@ -268,13 +270,16 @@
     "Niestety, tego nie ma na tablicy.",
     "Pudło! Ale nic straconego.",
     "Ankietowani tak nie odpowiadali. Pierwszy iks!",
-    "Nie ma! Spokojnie, gra toczy się dalej."
+    "Nie ma! Spokojnie, gra toczy się dalej.",
+    "Nie ma takiej odpowiedzi!",
+    "No… ciekawe. Ale niestety, nie ma takiej odpowiedzi!"
    ],
    "2": [
     "Niestety! Ankietowani spojrzeli na siebie i powiedzieli: „Nie, my tak nie myślimy”.",
     "Nie ma! Ale za odwagę należy się pierniczek.",
     "Pudło! Ta odpowiedź była ciekawsza niż połowa tablicy, ale punkty to punkty.",
-    "Ojej! Iks. Ale spokojnie, nawet Mikołaj czasem pomyli adres."
+    "Ojej! Iks. Ale spokojnie, nawet Mikołaj czasem pomyli adres.",
+    "Hmm… ciekawe. Sprawdzamy… Nie ma!"
    ],
    "3": [
     "Nie ma! Gdzieś daleko ankietowany upuścił widelec ze zdziwienia!",
@@ -315,15 +320,18 @@
   "steal_chance": {
    "1": [
     "Trzy błędy! Drużyna {team} ma teraz jedną szansę, żeby przejąć pulę: {bank} punktów!",
-    "To trzeci iks. Drużyna {team}, naradźcie się – jedna odpowiedź i pula może być Wasza!"
+    "To trzeci iks. Drużyna {team}, naradźcie się – jedna odpowiedź i pula może być Wasza!",
+    "Trzy błędy! Przygotuje się drużyna przeciwna. Jedna odpowiedź i cała pula może zmienić właściciela!"
    ],
    "2": [
     "Trzy iksy! Drużyna {team}, wasz moment! Jedna dobra odpowiedź i {bank} punktów zmienia adres!",
-    "Koniec szans dla drużyny {other}. Teraz drużyna {team} może wszystko przejąć. Narada, proszę!"
+    "Koniec szans dla drużyny {other}. Teraz drużyna {team} może wszystko przejąć. Narada, proszę!",
+    "Trzeci iks! Przygotuje się drużyna przeciwna. Narada, proszę, macie tylko jedną szansę!"
    ],
    "3": [
     "Trzy iksy! Proszę państwa, to jest moment, w którym muzyka robi się tajemnicza, a ja mrużę oczy. Drużyna {team} – jedna odpowiedź na wagę złota!",
-    "I mamy przejęcie! Drużyna {team} może zabrać {bank} punktów. Narada! Szeptem! Bo drużyna {other} ma bardzo dobry słuch!"
+    "I mamy przejęcie! Drużyna {team} może zabrać {bank} punktów. Narada! Szeptem! Bo drużyna {other} ma bardzo dobry słuch!",
+    "Trzy błędy! Drużyna przeciwna, teraz Wasz ruch. Szepczcie, szepczcie, rywale mają świetny słuch!"
    ],
    "4": [
     "Trzy błędy przy potrójnych punktach! Drużyna {team}, macie przed sobą szansę życia. A przynajmniej szansę tego wieczoru! {bank} punktów czeka!"
@@ -339,7 +347,8 @@
    "Niestety! Przejęcie się nie udało, a pula zostaje w rękach drużyny {other}!",
    "Pudło! Drużyna {other} oddycha z ulgą i zgarnia punkty!",
    "Nie ma! Pula wraca do drużyny {other}. Ale co to była za próba!",
-   "Nie udało się! Drużyna {other} zatrzymuje punkty. Uff, ale emocje!"
+   "Nie udało się! Drużyna {other} zatrzymuje punkty. Uff, ale emocje!",
+   "Nie ma takiej odpowiedzi! Punkty zostają u rywali."
   ],
   "board_cleared": [
    "Cała tablica odkryta! Drużyna {team} zgarnia wszystko. Perfekcja!",

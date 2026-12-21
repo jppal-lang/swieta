@@ -1,0 +1,25 @@
+// Stałe kwestie Karola: teksty bez zmiennych ({name}, {team}…), które można nagrać raz
+// i odtwarzać z pliku, bez AI i bez kosztów. Wspólne dla strony i skryptu nagrywającego.
+
+/** Ujednolicony tekst – ten sam klucz dla tej samej kwestii niezależnie od spacji. */
+export const normalizeLine = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+
+function flat(v) {
+  if (typeof v === 'string') return [v];
+  if (Array.isArray(v)) return v.flatMap(flat);
+  if (v && typeof v === 'object') return 't' in v ? flat(v.t) : Object.values(v).flatMap(flat);
+  return [];
+}
+
+/** Wszystkie stałe kwestie z biblioteki (bez powtórzeń). */
+export function stockLines(lib) {
+  const out = new Set();
+  for (const t of flat(lib.lines || {})) if (!t.includes('{')) out.add(normalizeLine(t));
+  return [...out];
+}
+
+/** Nazwa pliku nagrania: 16 znaków skrótu SHA-256 z tekstu. */
+export async function audioKey(text) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normalizeLine(text)));
+  return Array.from(new Uint8Array(d).slice(0, 8), (b) => b.toString(16).padStart(2, '0')).join('');
+}

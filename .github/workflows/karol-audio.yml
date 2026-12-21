@@ -1,0 +1,50 @@
+name: Nagraj kwestie Karola
+
+# Nagrywa głosem lektora (ElevenLabs przez pośrednika) stałe kwestie Karola, których jeszcze nie ma
+# w assets/audio/karol/, zapisuje je w repozytorium i publikuje stronę. Uruchamiane ręcznie
+# albo po zmianie biblioteki kwestii. Kredyty idą tylko na nowe teksty.
+
+on:
+  workflow_dispatch:
+    inputs:
+      quality:
+        description: 'Jakość: best (1 kredyt/znak) albo flash (0,5 kredytu/znak)'
+        default: best
+        required: true
+  push:
+    branches: [main]
+    paths: [data/host-lines.json]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: karol-audio
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Nagrywanie nowych stałych kwestii
+        env:
+          QUALITY: ${{ inputs.quality || 'best' }}
+        run: node scripts/record-karol.mjs
+      - name: Zapis nagrań w repozytorium
+        id: commit
+        run: |
+          git add assets/audio/karol
+          if git diff --cached --quiet; then echo "changed=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Nagrania stałych kwestii Karola"
+          git push
+          echo "changed=1" >> "$GITHUB_OUTPUT"
+      - name: Publikacja strony z nagraniami
+        if: steps.commit.outputs.changed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main

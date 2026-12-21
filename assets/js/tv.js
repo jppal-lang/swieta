@@ -598,7 +598,7 @@ function say(line, voice = {}, force = false) {
     onEnd: () => { setSpeaking(false); music.duck(false); done(); hub.send({ t: 'speech', state: 'end', reveal }); },
   };
   const device = () => speak(line.text, opts);
-  if (voice?.ai === false || !aiVoice.available) { device(); return; }
+  if (voice?.ai === false) { device(); return; }
   stopDeviceSpeech();
   // Kawałek, którego lektor AI nie dostarczy, czyta syntezator urządzenia.
   aiVoice.speak(line.text, { ...opts, fallback: (t) => speak(t, { rate: opts.rate, volume: opts.volume }) })

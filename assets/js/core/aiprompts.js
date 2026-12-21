@@ -60,18 +60,13 @@ export function eventSituation(events, state) {
     const ans = ev.index != null && r ? r.answers[ev.index]?.text : '';
     const base = { teams: teamsSummary(state), player };
     switch (ev.type) {
+      // Krótkie, powtarzalne reakcje (trafienie, pudło, przejęcie) Karol mówi stałymi tekstami
+      // nagranymi wcześniej (assets/audio/karol) – bez AI i bez kosztów. AI zostaje do rozmów i podsumowań.
       case 'hit':
         if (ev.phase === 'steal') return { ...base, situation: `${q} Drużyna ${tn(ev.team)} przejęła punkty odpowiedzią „${ans}”.`, instruction: 'Pogratuluj udanego przejęcia jednym zdaniem.' };
-        return { ...base, situation: `${q} Trafiona odpowiedź „${ans}” za ${ev.points} pkt${ev.top ? ' – to najpopularniejsza odpowiedź!' : ''}.`, instruction: 'Skomentuj trafienie jednym krótkim zdaniem, możesz nawiązać do gracza.' };
-      case 'strike':
-        if (ev.strikes >= 3) return null;
-        return { ...base, situation: `${q} Błąd numer ${ev.strikes} drużyny ${tn(ev.team)} – tej odpowiedzi nie ma na tablicy.`, instruction: 'Skomentuj pudło jednym krótkim, życzliwym zdaniem, bez zdradzania odpowiedzi.' };
-      case 'faceoffMiss':
-        return { ...base, situation: `${q} W pojedynku padła odpowiedź spoza tablicy.`, instruction: 'Jedno krótkie zdanie, oddaj szansę rywalom.' };
-      case 'stealChance':
-        return { ...base, situation: `${q} Trzy błędy! Drużyna ${tn(ev.team)} może przejąć ${ev.bank} pkt jedną odpowiedzią.`, instruction: 'Zbuduj napięcie i poproś drużynę o naradę. 1–2 zdania.' };
-      case 'stealFail':
-        return { ...base, situation: `${q} Przejęcie nieudane, punkty zostają u rywali.`, instruction: 'Jedno zdanie komentarza.' };
+        return null;
+      case 'strike': case 'faceoffMiss': case 'stealChance': case 'stealFail':
+        return null;
       case 'roundEnd':
         if (ev.reason === 'steal' || ev.reason === 'stealFailed') return null;
         if (!ev.points || !ev.team) return { ...base, situation: 'Runda bez punktów.', instruction: 'Jedno zdanie.' };

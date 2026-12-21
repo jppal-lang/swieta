@@ -160,3 +160,14 @@ test('mowa na tekst: najpierw darmowy Whisper (po polsku, z pytaniem jako podpow
   const d2 = await (await handle(req({ task: 'transcribe', data: { audio: 'AAAA' } }), { ...env, AI: AI2 }, f)).json();
   assert.equal(d2.provider, 'gemini');
 });
+
+test('stałe kwestie: tylko teksty bez zmiennych, klucz nagrania niezależny od spacji', async () => {
+  const { stockLines, audioKey } = await import('../../assets/js/core/stock.js');
+  const lines = stockLines({ lines: { a: ['Nie ma takiej odpowiedzi!', 'Brawo, {name}!'], b: { 1: ['Jest!', { t: 'Hej!', kid: true }] } } });
+  assert.deepEqual(lines.sort(), ['Hej!', 'Jest!', 'Nie ma takiej odpowiedzi!']);
+  assert.equal(await audioKey('Nie ma  takiej\nodpowiedzi! '), await audioKey('Nie ma takiej odpowiedzi!'));
+  assert.match(await audioKey('Jest!'), /^[0-9a-f]{16}$/);
+  const { splitQuestion, ttsChunks } = await import('../../assets/js/net/tts.js');
+  assert.deepEqual(splitQuestion('Runda druga! Pytanie: Co jemy w Wigilię?'), ['Runda druga!', 'Pytanie: Co jemy w Wigilię?']);
+  assert.equal(ttsChunks('Pytanie: Co jemy?').length, 1);
+});

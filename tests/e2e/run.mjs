@@ -705,6 +705,14 @@ await step('Tryb demo: przykładowa rodzina i od razu pierwsze pytanie', async (
   await ctx.close();
 });
 
+function silentWav(ms = 300) {
+  const n = Math.floor(24000 * ms / 1000) * 2;
+  const b = Buffer.alloc(44 + n);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(24000, 24); b.writeUInt32LE(48000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n, 40);
+  return b;
+}
+
 await step('Lektor AI i ustawienia dźwięku: głos z pośrednika, pytanie osobnym nagraniem, przełączniki', async () => {
   const ctx = await prepCtx(await browser.newContext());
   const a = await newPage(ctx, 'tts-admin', PHONE);
@@ -726,6 +734,23 @@ await step('Lektor AI i ustawienia dźwięku: głos z pośrednika, pytanie osobn
   await a.click('#btn-test-tts');
   await a.waitForFunction(() => /Lektor działa \(ElevenLabs\)/.test(document.getElementById('tts-status').textContent), null, { timeout: 8000 });
   ok(aiProxy.ttsLog.some((x) => /Próba mikrofonu/.test(x)), 'test lektora poszedł przez pośrednika do ElevenLabs');
+  // Stała kwestia z nagrania: bez pośrednika i bez kosztów.
+  const { audioKey } = await import('../../assets/js/core/stock.js');
+  const stockText = 'Próba mikrofonu! Raz, dwa, trzy. Proszę państwa, słychać mnie?';
+  const key = await audioKey(stockText);
+  let played = false;
+  await t.route('**/assets/audio/karol/index.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ files: [key] }) }));
+  await t.route(`**/assets/audio/karol/${key}.mp3`, async (r) => { played = true; const res = await fetch(aiProxy.url + '/health'); await res.text(); r.fulfill({ contentType: 'audio/wav', body: silentWav() }); });
+  await t.evaluate(() => location.reload());
+  await t.waitForLoadState('load');
+  await t.click('#btn-start');
+  await a.waitForSelector('text=TV w tym urządzeniu', { timeout: 8000 });
+  const before = aiProxy.ttsLog.length;
+  await a.click('#btn-test-tts');
+  await t.waitForFunction(() => true);
+  for (let i = 0; i < 40 && !played; i++) await t.waitForTimeout(100);
+  ok(played && aiProxy.ttsLog.length === before, 'stała kwestia odtworzona z nagrania, bez lektora AI');
+  await t.unroute('**/assets/audio/karol/index.json');
   await a.click('[data-go="game"]');
   await a.click('#btn-go-round');
   const q = await a.textContent('#q-text');
