@@ -208,6 +208,20 @@
 
   <!-- ================= USTAWIENIA ================= -->
   <section class="tab" id="tab-settings" data-tab="settings" hidden>
+    <div class="card pad" id="sound-card">
+      <h2>Dźwięk</h2>
+      <label class="switch"><input type="checkbox" id="s-voice-ai"><span class="sw"></span><span><b>Lektor AI</b> – Karol mówi naturalnym głosem<br><small class="muted" id="tts-status">Gdy lektor nie odpowie, mówi głos urządzenia.</small></span></label>
+      <label><span>Jakość lektora (ElevenLabs)</span>
+        <select id="s-voice-quality">
+          <option value="best">Najlepsza – Multilingual v2 (1 kredyt za znak, ok. 2 gry na 30 tys.)</option>
+          <option value="flash">Oszczędna – Flash v2.5 (0,5 kredytu za znak, ok. 4–5 gier)</option>
+        </select></label>
+      <label class="switch"><input type="checkbox" id="s-voice-on"><span class="sw"></span><span><b>Głos Karola</b> – wyłączony: kwestie tylko jako napisy</span></label>
+      <label class="switch"><input type="checkbox" id="s-sfx"><span class="sw"></span><span><b>Efekty dźwiękowe</b> – trafienia, pudła, zegar</span></label>
+      <label class="switch"><input type="checkbox" id="s-music"><span class="sw"></span><span><b>Muzyka w tle</b> – świąteczna, ściszana, gdy mówi Karol</span></label>
+      <label><span>Głośność muzyki</span><input type="range" id="s-music-vol" min="0.05" max="1" step="0.05"></label>
+      <div class="row"><button class="btn small" id="btn-test-tts" type="button">🎙️ Test lektora na TV</button></div>
+    </div>
     <div class="card pad">
       <h2>Rozgrywka</h2>
       <div class="grid2">
@@ -220,7 +234,6 @@
       <button class="btn small" id="btn-classic" type="button">Przywróć format klasyczny</button>
       <label class="check"><input type="checkbox" id="s-faceoff"> <span>Pojedynek na początku rundy</span></label>
       <label class="check"><input type="checkbox" id="s-teams-after"> <span>Karol losuje drużyny po rozmowie ze wszystkimi (wyrównany wiek)</span></label>
-      <label class="check"><input type="checkbox" id="s-sfx"> <span>Efekty dźwiękowe na TV</span></label>
     </div>
     <div class="card pad">
       <h2>Głos prowadzącego Karola</h2>
@@ -236,7 +249,7 @@
       <label><span>Szybkość mowy: <b id="s-rate-val">1.0</b></span><input type="range" id="s-rate" min="0.7" max="1.4" step="0.05"></label>
       <label><span>Głośność mowy</span><input type="range" id="s-vol" min="0.2" max="1" step="0.1"></label>
       <div class="row"><button class="btn small" id="btn-test-sound" type="button">Test głosu na TV</button><button class="btn small" id="btn-test-phone" type="button">Test głosu na telefonie</button></div>
-      <p class="small muted">Głos to syntezator mowy wbudowany w urządzenie. Gdy żadne urządzenie nie ma polskiego głosu, kwestie Karola są wyświetlane jako napisy.</p>
+      <p class="small muted">Lektor AI mówi na telewizorze. Telefon i telewizor bez lektora używają syntezatora mowy wbudowanego w urządzenie. Gdy żadne urządzenie nie ma polskiego głosu, kwestie Karola są wyświetlane jako napisy.</p>
     </div>
     <div class="card pad">
       <h2>🤖 Karol z AI</h2>
@@ -293,7 +306,7 @@
     <button data-go="talk" type="button"><i>🎙️</i>Rozmowa</button>
     <button data-go="people" type="button"><i>👪</i>Osoby</button>
     <button data-go="questions" type="button"><i>❓</i>Pytania</button>
-    <button data-go="settings" type="button"><i>⚙️</i>Opcje</button>
+    <button data-go="settings" type="button"><i>⚙️</i>Ustawienia</button>
   </nav>
 
   <!-- Dialog: profil osoby -->

@@ -41,7 +41,7 @@ export function migrateState(saved) {
   if (!saved || typeof saved !== 'object') return null;
   if (saved.v === SCHEMA_VERSION) {
     const base = createInitialState();
-    const settings = { ...base.settings, ...saved.settings, voice: { ...base.settings.voice, ...(saved.settings?.voice || {}) }, finale: { ...base.settings.finale, ...(saved.settings?.finale || {}) }, ai: { ...base.settings.ai, ...(saved.settings?.ai || {}) } };
+    const settings = { ...base.settings, ...saved.settings, voice: { ...base.settings.voice, ...(saved.settings?.voice || {}) }, finale: { ...base.settings.finale, ...(saved.settings?.finale || {}) }, ai: { ...base.settings.ai, ...(saved.settings?.ai || {}) }, music: { ...base.settings.music, ...(saved.settings?.music || {}) } };
     if (saved.settings?.formatV !== base.settings.formatV) {
       // starszy zapis: przechodzimy na klasyczny format (liczba odpowiedzi, mnożniki, próg 300, finał)
       for (const k of ['formatV', 'rounds', 'multipliers', 'answerCounts', 'target', 'finale']) settings[k] = structuredClone(base.settings[k]);

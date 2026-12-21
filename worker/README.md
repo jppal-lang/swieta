@@ -26,6 +26,16 @@ Kod dostępu ma tylko 4 cyfry, a nagłówek `Origin` można podrobić poza przeg
 
 Sprawdzenie działania: w panelu prowadzącego otwórz **Opcje → Karol z AI → Zaawansowane → Sprawdź połączenie**.
 
+## Lektor (głos Karola)
+
+Pośrednik ma też adres `/tts`. Strona wysyła tekst kwestii, a pośrednik zwraca nagranie: najpierw z ElevenLabs, a gdy ElevenLabs nie odpowie, z Gemini TTS (kluczem Gemini). Gdy oba zawiodą, telewizor mówi syntezatorem wbudowanym w urządzenie.
+
+1. W ElevenLabs: Profile → API Keys → Create. Wystarczy uprawnienie „Text to Speech”.
+2. W Cloudflare: Workers → familiada-ai → Settings → Variables and Secrets → Add. Typ **Secret**, nazwa `ELEVENLABS_API_KEY`, wartość to klucz.
+3. Opcjonalnie dodaj zmienną (typ Text) `ELEVEN_VOICE_ID` z identyfikatorem głosu z biblioteki ElevenLabs (Voices → wybrany głos → Copy voice ID), np. polskiego lektora. Domyślnie używany jest gotowy głos z biblioteki.
+
+Jakość ustawia się w grze (Ustawienia → Dźwięk): „najlepsza” to `eleven_multilingual_v2` (1 kredyt za znak), „oszczędna” to `eleven_flash_v2_5` (0,5 kredytu za znak). Gra zużywa około 12–15 tys. znaków. Gotowe nagrania pośrednik trzyma w KV `LIMITS` przez 30 dni, więc ten sam tekst (pytanie, powtarzająca się kwestia) nie kosztuje drugi raz. Osobny dzienny limit to `TTS_DAILY_LIMIT` (domyślnie 3000 nagrań).
+
 ## Wiersz poleceń (alternatywa)
 
 ```

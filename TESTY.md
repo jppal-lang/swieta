@@ -10,6 +10,13 @@ Wszystkie wyniki poniżej pochodzą z faktycznie uruchomionych testów. Pozycje 
 - ✔ Skan sekretów: brak kluczy API, tokenów i haseł w plikach.
 - ✔ `dist/`: 30 plików, ok. 660 KB (w tym 250 KB czytnika QR ładowanego tylko przy skanowaniu).
 
+## Aktualizacja 2026-12-21 (lektor): 68/68 jednostkowych, 24/24 scenariuszy e2e
+
+- Jednostkowe: lektor ElevenLabs (mp3, klucz tylko w nagłówku do ElevenLabs), zapas Gemini TTS (WAV), tryb oszczędny (Flash), zapamiętywanie nagrań w KV.
+- E2E „Lektor AI i ustawienia dźwięku”: przełączniki w Ustawieniach, test lektora na TV przez lokalny pośrednik z atrapą ElevenLabs, pytanie czytane osobnym nagraniem i pokazywane po przeczytaniu.
+- Jeden pełny przebieg e2e dał 3 niepowtarzalne błędy czasowe (parowanie, format klasyczny, finał); kolejne dwa pełne przebiegi przeszły w całości.
+- Nie sprawdzono prawdziwego głosu ElevenLabs (brak klucza w pośredniku) ani brzmienia muzyki na telewizorze.
+
 ## Aktualizacja 2026-12-21 (wieczór): 64/64 jednostkowych, 23/23 scenariuszy e2e
 
 - Nowy scenariusz „Telefony graczy”: druga przeglądarka jako telefon skanuje link z QR, wypełnia profil z selfie (zdjęcie widać w panelu), po przeczytaniu pytania przez Karola naciska „Znam!”, panel pokazuje, kto pierwszy, odpowiedź z telefonu trafia do panelu i odsłania hasło na tablicy.

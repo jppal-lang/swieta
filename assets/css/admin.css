@@ -172,3 +172,12 @@ dialog .card { max-height: 90vh; overflow: auto; display: grid; gap: 10px; }
 .phone-answer { margin: 6px 0; padding: 8px 10px; border-radius: 10px; background: rgba(76,141,255,.15); border: 1px solid #4c8dff; font-weight: 700; }
 .players-join a { color: var(--gold-300); }
 .person .ph { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 6px; }
+
+/* Przełączniki dźwięku */
+.switch { display: flex; align-items: center; gap: 12px; padding: 10px 0; cursor: pointer; flex-direction: row !important; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch .sw { flex: none; width: 52px; height: 30px; border-radius: 15px; background: rgba(255,255,255,.18); position: relative; transition: background .2s; }
+.switch .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.switch input:checked + .sw { background: #2fbf71; }
+.switch input:checked + .sw::after { transform: translateX(22px); }
+.switch input:focus-visible + .sw { outline: 2px solid #ffd166; outline-offset: 2px; }

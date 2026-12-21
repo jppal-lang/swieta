@@ -703,6 +703,35 @@ await step('Tryb demo: przykładowa rodzina i od razu pierwsze pytanie', async (
   await ctx.close();
 });
 
+await step('Lektor AI i ustawienia dźwięku: głos z pośrednika, pytanie osobnym nagraniem, przełączniki', async () => {
+  const ctx = await prepCtx(await browser.newContext());
+  const a = await newPage(ctx, 'tts-admin', PHONE);
+  const t = await newPage(ctx, 'tts-tv', { width: 1280, height: 720 });
+  await t.addInitScript(() => { delete window.RTCPeerConnection; });
+  await a.goto(BASE + 'admin/');
+  await a.waitForSelector('#loading', { state: 'hidden' });
+  await a.click('[data-go="settings"]');
+  ok(await a.isChecked('#s-voice-ai') && await a.isChecked('#s-sfx') && await a.isChecked('#s-music') && await a.isChecked('#s-voice-on'), 'domyślnie lektor, efekty i muzyka włączone');
+  await a.click('label.switch:has(#s-music)');
+  ok(await a.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).settings.music.on === false), 'muzykę można wyłączyć');
+  await a.click('label.switch:has(#s-music)');
+  await a.click('details:has(#s-ai-url) > summary');
+  await a.fill('#s-ai-url', aiProxy.url);
+  await a.press('#s-ai-url', 'Tab');
+  await t.goto(BASE + 'tv/');
+  await t.click('#btn-start');
+  await a.waitForSelector('text=TV w tym urządzeniu', { timeout: 8000 });
+  await a.click('#btn-test-tts');
+  await a.waitForFunction(() => /Lektor działa \(ElevenLabs\)/.test(document.getElementById('tts-status').textContent), null, { timeout: 8000 });
+  ok(aiProxy.ttsLog.some((x) => /Próba mikrofonu/.test(x)), 'test lektora poszedł przez pośrednika do ElevenLabs');
+  await a.click('[data-go="game"]');
+  await a.click('#btn-go-round');
+  const q = await a.textContent('#q-text');
+  await t.waitForFunction((x) => document.getElementById('question-text').textContent === x && !document.querySelector('.q-hidden'), q, { timeout: 10000 });
+  ok(aiProxy.ttsLog.includes('Pytanie: ' + q), 'pytanie czytane osobnym nagraniem (do zapamiętania w pamięci podręcznej)');
+  await ctx.close();
+});
+
 await step('Telefony graczy: QR, profil z selfie, „Znam!” w pojedynku, odpowiedź do panelu', async () => {
   const actx = await prepCtx(await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true }));
   const ad = await newPage(actx, 'admin-players', PHONE);

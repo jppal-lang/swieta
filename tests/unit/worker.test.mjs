@@ -73,3 +73,66 @@ test('worker: transkrypcja nagrania – tylko Gemini, nagranie jako inlineData',
   assert.equal(d.text, 'Karp.');
   assert.equal(body.contents[0].parts[0].inlineData.mimeType, 'audio/mp4');
 });
+
+test('lektor: ElevenLabs zwraca mp3, klucz tylko w nagłówku do ElevenLabs', async () => {
+  let seen;
+  const f = async (url, init) => { seen = { url, init }; return new Response(new Uint8Array(1000), { headers: { 'content-type': 'audio/mpeg' } }); };
+  const r = await handle(req({ text: 'Witam państwa! 🎄 Pytanie: co jemy w Wigilię?' }, { path: '/tts' }), { ...env, ELEVENLABS_API_KEY: 'e' }, f);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('content-type'), 'audio/mpeg');
+  assert.equal(r.headers.get('x-tts-provider'), 'elevenlabs');
+  assert.match(seen.url, /api\.elevenlabs\.io\/v1\/text-to-speech\/[A-Za-z0-9]+\?output_format=mp3/);
+  assert.equal(seen.init.headers['xi-api-key'], 'e');
+  const b = JSON.parse(seen.init.body);
+  assert.equal(b.text, 'Witam państwa! Pytanie: co jemy w Wigilię?');
+  assert.equal(b.model_id, 'eleven_multilingual_v2');
+});
+
+test('lektor: bez klucza ElevenLabs (albo po błędzie) mówi Gemini TTS jako WAV', async () => {
+  const pcm = btoa(String.fromCharCode(...new Uint8Array(480)));
+  const urls = [];
+  const f = async (url) => {
+    urls.push(url);
+    if (url.includes('elevenlabs')) return new Response('{}', { status: 401 });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/L16;codec=pcm;rate=24000', data: pcm } }] } }] }));
+  };
+  const r = await handle(req({ text: 'Brawo!' }, { path: '/tts' }), { ...env, ELEVENLABS_API_KEY: 'e' }, f);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('content-type'), 'audio/wav');
+  const buf = new Uint8Array(await r.arrayBuffer());
+  assert.equal(String.fromCharCode(...buf.slice(0, 4)), 'RIFF');
+  assert.equal(buf.length, 44 + 480);
+  assert.ok(urls[1].includes('gemini-2.5-flash-preview-tts'));
+  const r2 = await handle(req({ text: 'Brawo!' }, { path: '/tts', code: '0000' }), env, f);
+  assert.equal(r2.status, 401);
+});
+
+test('lektor: tryb oszczędny wybiera model Flash z kodem języka', async () => {
+  let b;
+  const f = async (url, init) => { b = JSON.parse(init.body); return new Response(new Uint8Array(1000)); };
+  await handle(req({ text: 'Brawo!', quality: 'flash' }, { path: '/tts' }), { ...env, ELEVENLABS_API_KEY: 'e' }, f);
+  assert.equal(b.model_id, 'eleven_flash_v2_5');
+  assert.equal(b.language_code, 'pl');
+  await handle(req({ text: 'Brawo!', quality: 'cokolwiek' }, { path: '/tts' }), { ...env, ELEVENLABS_API_KEY: 'e' }, f);
+  assert.equal(b.model_id, 'eleven_multilingual_v2');
+});
+
+test('lektor: drugi raz ten sam tekst z pamięci (KV), bez płacenia dostawcy', async () => {
+  const store = new Map();
+  const LIMITS = {
+    get: async (k) => store.get(k)?.v ?? null,
+    put: async (k, v, o = {}) => { store.set(k, { v, m: o.metadata }); },
+    getWithMetadata: async (k) => (store.has(k) ? { value: store.get(k).v, metadata: store.get(k).m } : { value: null, metadata: null }),
+  };
+  let calls = 0;
+  const f = async () => { calls++; return new Response(new Uint8Array(1000)); };
+  const e2 = { ...env, ELEVENLABS_API_KEY: 'e', LIMITS };
+  const r1 = await handle(req({ text: 'Pytanie: co jemy w Wigilię?' }, { path: '/tts' }), e2, f);
+  const r2 = await handle(req({ text: 'Pytanie: co jemy w Wigilię?' }, { path: '/tts' }), e2, f);
+  assert.equal(calls, 1);
+  assert.equal(r1.headers.get('x-tts-provider'), 'elevenlabs');
+  assert.equal(r2.headers.get('x-tts-provider'), 'elevenlabs-cache');
+  assert.equal((await r2.arrayBuffer()).byteLength, 1000);
+  await handle(req({ text: 'Pytanie: co jemy w Wigilię?', quality: 'flash' }, { path: '/tts' }), e2, f);
+  assert.equal(calls, 2, 'inna jakość = osobne nagranie');
+});

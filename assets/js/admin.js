@@ -257,7 +257,7 @@ function dispatch(action, { undoable = true, speak = true } = {}) {
       line = { ...line, text: `${line.text} Pytanie: ${state.round.question}`, reveal: 'question' };
       questionShown = -1;
       clearTimeout(revealTimer);
-      revealTimer = setTimeout(() => markQuestionShown(), 2500 + line.text.length * 75);
+      revealTimer = setTimeout(() => markQuestionShown(), 4500 + line.text.length * 85); // zapas na lektora AI
     }
     if (line) { aiToken++; state = reduce(state, { type: 'HOST_LINE', line }).state; }
   }
@@ -321,6 +321,11 @@ addEventListener('storage', (e) => {
 // ———————————————————— Połączenie ————————————————————
 hub.on('message', (msg, link) => {
   if (msg.t === 'speech' && msg.state === 'end' && msg.reveal) markQuestionShown();
+  if (msg.t === 'ttsInfo' && msg.last) {
+    const l = msg.last;
+    const who = { elevenlabs: 'ElevenLabs', gemini: 'Gemini' }[String(l.provider || '').replace(/-cache$/, '')] || l.provider || '';
+    $('#tts-status').textContent = l.ok ? `Lektor działa${who ? ` (${who})` : ''}.` : `Lektor nie odpowiada (${l.error || 'błąd'}) – mówi głos urządzenia.`;
+  }
   if (msg.t === 'hello' && msg.role === 'tv') setTimeout(sendPhotosToTv, 300);
   if (msg.t === 'hello' && msg.role === 'tv') {
     if (msg.tts) { tvTts = msg.tts; renderVoiceInfo(); }
@@ -1002,6 +1007,11 @@ function renderSettings() {
   $('#s-finale-target').textContent = s.finale?.target ?? 200;
   $('#s-faceoff').checked = !!s.faceoff;
   $('#s-sfx').checked = s.sfx !== false;
+  $('#s-voice-ai').checked = s.voice.ai !== false;
+  $('#s-voice-quality').value = s.voice.quality === 'flash' ? 'flash' : 'best';
+  $('#s-voice-on').checked = !s.voice.muted;
+  $('#s-music').checked = s.music?.on !== false;
+  $('#s-music-vol').value = s.music?.volume ?? 0.35;
   $('#s-muted').checked = !!s.voice.muted;
   $('#s-rate').value = s.voice.rate;
   $('#s-rate-val').textContent = Number(s.voice.rate).toFixed(2);
@@ -1403,6 +1413,12 @@ function bindUi() {
   });
   $('#s-faceoff').addEventListener('change', (e) => setS({ faceoff: e.target.checked }));
   $('#s-sfx').addEventListener('change', (e) => setS({ sfx: e.target.checked }));
+  $('#s-voice-ai').addEventListener('change', (e) => setS({ voice: { ai: e.target.checked } }));
+  $('#s-voice-quality').addEventListener('change', (e) => setS({ voice: { quality: e.target.value } }));
+  $('#s-voice-on').addEventListener('change', (e) => { setS({ voice: { muted: !e.target.checked } }); if (!e.target.checked) { hub.send({ t: 'stopSpeech' }); stopSpeaking(); } });
+  $('#s-music').addEventListener('change', (e) => setS({ music: { on: e.target.checked } }));
+  $('#s-music-vol').addEventListener('change', (e) => setS({ music: { volume: Number(e.target.value) } }));
+  $('#btn-test-tts').addEventListener('click', () => { if (!hub.send({ t: 'testSound' })) toast('TV nie jest połączony', 'err'); });
   $('#s-muted').addEventListener('change', (e) => { setS({ voice: { muted: e.target.checked } }); if (e.target.checked) { hub.send({ t: 'stopSpeech' }); stopSpeaking(); } });
   $('#s-rate').addEventListener('input', (e) => { $('#s-rate-val').textContent = Number(e.target.value).toFixed(2); });
   $('#s-rate').addEventListener('change', (e) => setS({ voice: { rate: Number(e.target.value) } }));

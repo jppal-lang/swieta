@@ -2,9 +2,22 @@
 import http from 'node:http';
 import { handle } from '../worker/src/index.js';
 
-function fakeProvider(log) {
+/** Krótki WAV z ciszą (0,3 s) – atrapa nagrania lektora. */
+function silentWav(ms = 300) {
+  const n = Math.floor(24000 * ms / 1000) * 2;
+  const b = Buffer.alloc(44 + n);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(24000, 24); b.writeUInt32LE(48000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n, 40);
+  return b;
+}
+
+function fakeProvider(log, ttsLog) {
   return async (url, init) => {
     const body = JSON.parse(init.body);
+    if (url.includes('elevenlabs')) {
+      ttsLog.push(body.text);
+      return new Response(silentWav(), { headers: { 'content-type': 'audio/mpeg' } });
+    }
     const user = body.contents?.[0]?.parts?.[0]?.text || '';
     log.push(user);
     if (body.generationConfig?.responseMimeType === 'application/json') {
@@ -25,8 +38,9 @@ function fakeProvider(log) {
 
 export async function startAiProxy(port = 18885) {
   const log = [];
-  const env = { GEMINI_API_KEY: 'test', ACCESS_CODE: '7309', ALLOW_LOCALHOST: '1', PROVIDERS: 'gemini' };
-  const fake = fakeProvider(log);
+  const ttsLog = [];
+  const env = { GEMINI_API_KEY: 'test', ELEVENLABS_API_KEY: 'test', ACCESS_CODE: '7309', ALLOW_LOCALHOST: '1', PROVIDERS: 'gemini' };
+  const fake = fakeProvider(log, ttsLog);
   const server = http.createServer(async (req, res) => {
     const chunks = [];
     for await (const c of req) chunks.push(c);
@@ -38,5 +52,5 @@ export async function startAiProxy(port = 18885) {
     res.end(Buffer.from(await r.arrayBuffer()));
   });
   await new Promise((ok) => server.listen(port, ok));
-  return { url: `http://localhost:${port}`, log, close: () => new Promise((ok) => server.close(ok)) };
+  return { url: `http://localhost:${port}`, log, ttsLog, close: () => new Promise((ok) => server.close(ok)) };
 }

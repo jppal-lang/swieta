@@ -14,6 +14,13 @@ const DEFAULTS = {
   PROVIDERS: 'gemini,openrouter-free,openrouter',
   ALLOWED_ORIGINS: 'https://prografit.pl,https://www.prografit.pl,https://jppal-lang.github.io',
   DAILY_LIMIT: '600',
+  // Lektor (głos Karola). Kolejność: ElevenLabs (gdy jest klucz), potem Gemini TTS; w razie błędu strona mówi głosem urządzenia.
+  TTS_PROVIDERS: 'elevenlabs,gemini',
+  ELEVEN_MODEL: 'eleven_multilingual_v2',
+  ELEVEN_VOICE_ID: 'JBFqnCBsd6RMkjVDRZzb', // gotowy głos z biblioteki ElevenLabs; można podmienić zmienną ELEVEN_VOICE_ID
+  GEMINI_TTS_MODEL: 'gemini-2.5-flash-preview-tts',
+  GEMINI_TTS_VOICE: 'Puck',
+  TTS_DAILY_LIMIT: '3000',
 };
 const MAX_BODY = 12000;
 const MAX_AUDIO_BODY = 700000; // ok. 15 s nagrania z telefonu gracza
@@ -25,6 +32,7 @@ const ALIASES = {
   GEMINI_API_KEY: ['geminiapikey', 'gemini', 'geminikey', 'googleapikey'],
   OPENROUTER_API_KEY: ['openrouterapikey', 'openrouter', 'openroute', 'openrouterkey'],
   ACCESS_CODE: ['accesscode', 'kod', 'koddostepu', 'pin'],
+  ELEVENLABS_API_KEY: ['elevenlabsapikey', 'elevenlabs', 'elevenlabskey', 'elevenapikey', 'xiapikey', 'eleven'],
 };
 const norm = (k) => String(k).toLowerCase().replace(/[^a-z0-9]/g, '');
 export function secret(env, name) {
@@ -72,10 +80,10 @@ function allowedOrigin(env, origin) {
   return null;
 }
 
-async function overLimit(env) {
-  const limit = Number(cfg(env, 'DAILY_LIMIT')) || 600;
+async function overLimit(env, kind = 'd') {
+  const limit = Number(cfg(env, kind === 't' ? 'TTS_DAILY_LIMIT' : 'DAILY_LIMIT')) || 600;
   if (!env.LIMITS) return false;
-  const key = 'd:' + new Date().toISOString().slice(0, 10);
+  const key = kind + ':' + new Date().toISOString().slice(0, 10);
   const n = Number(await env.LIMITS.get(key)) || 0;
   if (n >= limit) return true;
   await env.LIMITS.put(key, String(n + 1), { expirationTtl: 60 * 60 * 48 });
@@ -184,6 +192,113 @@ export function parseQuestions(text) {
   return qs;
 }
 
+
+// ——— Lektor ———
+const MAX_TTS_TEXT = 600;
+
+/** Tekst do czytania: bez znaczników i emotikonów, przycięty. */
+export function ttsText(t) {
+  return String(t || '').replace(/[*_#>`]/g, '').replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim().slice(0, MAX_TTS_TEXT);
+}
+
+// Jakość wybierana w Ustawieniach gry: „best” (1 kredyt/znak) albo „flash” (0,5 kredytu/znak).
+const ELEVEN_MODELS = { best: 'eleven_multilingual_v2', flash: 'eleven_flash_v2_5' };
+const elevenModel = (env, q) => ELEVEN_MODELS[q] || cfg(env, 'ELEVEN_MODEL');
+
+async function ttsEleven(env, text, ms, quality) {
+  const key = secret(env, 'ELEVENLABS_API_KEY');
+  if (!key) throw new Error('brak klucza ElevenLabs');
+  const model = elevenModel(env, quality);
+  const voice = String(cfg(env, 'ELEVEN_VOICE_ID')).replace(/[^A-Za-z0-9]/g, '');
+  const body = {
+    text,
+    model_id: model,
+    voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.3, use_speaker_boost: true },
+    // Kod języka przyjmują tylko nowsze modele (v2.5, v3); multilingual_v2 rozpoznaje polski sam.
+    ...(/v2_5|v3/.test(model) ? { language_code: 'pl' } : {}),
+  };
+  const res = await withTimeout(http(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_128`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'audio/mpeg', 'xi-api-key': key },
+    body: JSON.stringify(body),
+  }), ms);
+  if (!res.ok) throw new Error('ElevenLabs HTTP ' + res.status);
+  const buf = await res.arrayBuffer();
+  if (buf.byteLength < 200) throw new Error('ElevenLabs: pusty dźwięk');
+  return { audio: buf, type: 'audio/mpeg', provider: 'elevenlabs' };
+}
+
+/** PCM 16-bit mono → WAV (Gemini zwraca surowe próbki 24 kHz). */
+export function pcmToWav(pcm, rate = 24000) {
+  const out = new Uint8Array(44 + pcm.length);
+  const v = new DataView(out.buffer);
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) out[o + i] = s.charCodeAt(i); };
+  str(0, 'RIFF'); v.setUint32(4, 36 + pcm.length, true); str(8, 'WAVE'); str(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true);
+  v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, pcm.length, true);
+  out.set(pcm, 44);
+  return out.buffer;
+}
+
+async function ttsGemini(env, text, ms) {
+  const key = secret(env, 'GEMINI_API_KEY');
+  if (!key) throw new Error('brak klucza Gemini');
+  const res = await withTimeout(http(`https://generativelanguage.googleapis.com/v1beta/models/${cfg(env, 'GEMINI_TTS_MODEL')}:generateContent`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: `Przeczytaj po polsku, ciepło i z energią, jak prowadzący rodzinnego teleturnieju: ${text}` }] }],
+      generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: cfg(env, 'GEMINI_TTS_VOICE') } } } },
+    }),
+  }), ms);
+  if (!res.ok) throw new Error('Gemini TTS HTTP ' + res.status);
+  const d = await res.json();
+  const part = (d.candidates?.[0]?.content?.parts || []).find((x) => x.inlineData?.data);
+  if (!part) throw new Error('Gemini TTS: brak dźwięku');
+  const rate = Number(/rate=(\d+)/.exec(part.inlineData.mimeType || '')?.[1]) || 24000;
+  const pcm = Uint8Array.from(atob(part.inlineData.data), (c) => c.charCodeAt(0));
+  return { audio: pcmToWav(pcm, rate), type: 'audio/wav', provider: 'gemini' };
+}
+
+async function cacheKey(env, text, quality) {
+  const id = [cfg(env, 'TTS_PROVIDERS'), elevenModel(env, quality), cfg(env, 'ELEVEN_VOICE_ID'), cfg(env, 'GEMINI_TTS_VOICE'), text].join('|');
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id));
+  return 'https://tts.cache/' + Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function handleTts(request, env, ok) {
+  const raw = await request.text();
+  if (raw.length > 4000) return json({ error: 'Za duże zapytanie.' }, 413, ok);
+  let body;
+  try { body = JSON.parse(raw); } catch { return json({ error: 'Zły JSON.' }, 400, ok); }
+  const text = ttsText(body.text);
+  if (!text) return json({ error: 'Pusty tekst.' }, 400, ok);
+  const headers = (type, provider) => ({ 'content-type': type, 'access-control-allow-origin': ok, 'access-control-expose-headers': 'x-tts-provider', 'x-tts-provider': provider, 'cache-control': 'public, max-age=2592000', vary: 'origin' });
+  // Ten sam tekst (np. pytanie, powtarzająca się kwestia) nie kosztuje drugi raz: nagranie trafia do KV
+  // (na workers.dev pamięć podręczna Cloudflare nie działa), przechowywane 30 dni.
+  const quality = ELEVEN_MODELS[body.quality] ? body.quality : '';
+  const ck = 'a:' + (await cacheKey(env, text, quality)).split('/').pop();
+  if (env.LIMITS) {
+    const hit = await env.LIMITS.getWithMetadata(ck, 'arrayBuffer').catch(() => null);
+    if (hit?.value) return new Response(hit.value, { headers: headers(hit.metadata?.type || 'audio/mpeg', (hit.metadata?.provider || '') + '-cache') });
+  }
+  if (await overLimit(env, 't')) return json({ error: 'Dzienny limit lektora wyczerpany.' }, 429, ok);
+  const errors = [];
+  for (const prov of String(cfg(env, 'TTS_PROVIDERS')).split(',').map((x) => x.trim())) {
+    try {
+      let r;
+      if (prov === 'elevenlabs') { if (!secret(env, 'ELEVENLABS_API_KEY')) continue; r = await ttsEleven(env, text, 10000, quality); }
+      else if (prov === 'gemini') r = await ttsGemini(env, text, 15000);
+      else continue;
+      if (env.LIMITS) await env.LIMITS.put(ck, r.audio, { expirationTtl: 60 * 60 * 24 * 30, metadata: { type: r.type, provider: r.provider } }).catch(() => {});
+      return new Response(r.audio, { headers: headers(r.type, r.provider) });
+    } catch (e) {
+      errors.push(`${prov}: ${e.message}`);
+    }
+  }
+  return json({ error: 'Lektor niedostępny.', details: errors }, 502, ok);
+}
+
 export async function handle(request, env, fetchImpl) {
   if (fetchImpl) http = fetchImpl;
   const origin = request.headers.get('origin');
@@ -192,11 +307,12 @@ export async function handle(request, env, fetchImpl) {
   if (!ok) return json({ error: 'Niedozwolony adres strony.' }, 403);
   const url = new URL(request.url);
   if (request.method === 'GET' && url.pathname === '/health') {
-    return json({ ok: true, providers: String(cfg(env, 'PROVIDERS')).split(','), gemini: !!secret(env, 'GEMINI_API_KEY'), openrouter: !!secret(env, 'OPENROUTER_API_KEY'), code: !!secret(env, 'ACCESS_CODE') }, 200, ok);
+    return json({ ok: true, providers: String(cfg(env, 'PROVIDERS')).split(','), gemini: !!secret(env, 'GEMINI_API_KEY'), elevenlabs: !!secret(env, 'ELEVENLABS_API_KEY'), openrouter: !!secret(env, 'OPENROUTER_API_KEY'), code: !!secret(env, 'ACCESS_CODE') }, 200, ok);
   }
-  if (request.method !== 'POST' || url.pathname !== '/ai') return json({ error: 'not found' }, 404, ok);
+  if (request.method !== 'POST' || !['/ai', '/tts'].includes(url.pathname)) return json({ error: 'not found' }, 404, ok);
   const code = secret(env, 'ACCESS_CODE');
   if (code && request.headers.get('x-familiada-code') !== await codeHash(code)) return json({ error: 'Zły kod dostępu.' }, 401, ok);
+  if (url.pathname === '/tts') return handleTts(request, env, ok);
   const raw = await request.text();
   if (raw.length > MAX_AUDIO_BODY || (raw.length > MAX_BODY && !raw.includes('"task":"transcribe"'))) return json({ error: 'Za duże zapytanie.' }, 413, ok);
   let body;

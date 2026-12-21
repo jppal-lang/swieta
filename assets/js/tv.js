@@ -2,7 +2,9 @@
 import { Hub, PeerLink, webrtcSupported } from './net/link.js';
 import { RelayLink, makeRoomCode, parseRoomCode, brokers, relaySupported } from './net/relay.js';
 import { qrSvg, scanQr, extractCode } from './ui/qr.js';
-import { playSfx, speak, stopSpeaking, ttsStatus, onVoicesReady, audioContext } from './ui/audio.js';
+import { playSfx, speak, stopSpeaking as stopDeviceSpeech, ttsStatus, onVoicesReady, audioContext } from './ui/audio.js';
+import { AiVoice } from './net/tts.js';
+import { music } from './ui/music.js';
 import { load, save, KEYS } from './core/storage.js';
 import { startSnow, confetti } from './ui/effects.js';
 import { toast } from './ui/dom.js';
@@ -12,6 +14,16 @@ const $ = (id) => document.getElementById(id);
 const stage = $('stage');
 let view = load(KEYS.tvCache);
 let started = false;
+// Lektor AI (głos Karola z pośrednika); gdy zawiedzie – syntezator urządzenia.
+const aiVoice = new AiVoice(() => ({ on: view?.voice?.ai !== false, url: view?.voice?.aiUrl || '', quality: view?.voice?.quality || 'best' }));
+function stopSpeaking() { aiVoice.stop(); stopDeviceSpeech(); music.duck(false); }
+/** Muzyka w tle według ustawień z panelu (gra dopiero po „Rozpocznij” – wymóg przeglądarek). */
+function syncMusic(v) {
+  const m = v?.music || {};
+  if (!started || muted || m.on === false) { music.stop(); return; }
+  music.setVolume(m.volume ?? 0.35);
+  music.start();
+}
 let muted = false;
 let lastLine = null;
 
@@ -53,6 +65,7 @@ $('btn-start').addEventListener('click', () => {
   started = true;
   audioContext();
   playSfx('bells', 0.5);
+  syncMusic(view);
   $('start-overlay').hidden = true;
   requestFullscreen();
   if (!hub.isConnected()) openPairing();
@@ -70,7 +83,7 @@ document.addEventListener('keydown', (e) => {
   if (e.target.matches('input, textarea') || document.documentElement.classList.contains('locked')) return;
   if (e.key === 'f' || e.key === 'F') $('btn-fs').click();
   if (e.key === 'p' || e.key === 'P') openPairing();
-  if (e.key === 'm' || e.key === 'M') { muted = !muted; if (muted) stopSpeaking(); toast(muted ? 'Głos wyciszony na tym ekranie' : 'Głos włączony'); }
+  if (e.key === 'm' || e.key === 'M') { muted = !muted; if (muted) stopSpeaking(); syncMusic(view); toast(muted ? 'Głos wyciszony na tym ekranie' : 'Głos włączony'); }
   if (e.key === 'Escape') closePairing();
 });
 
@@ -269,7 +282,7 @@ renderConn();
 // ——— Wiadomości z panelu ———
 hub.on('message', (msg) => {
   switch (msg.t) {
-    case 'hello': hub.send({ t: 'hello', role: 'tv', rev: view?.rev ?? -1, tts: ttsStatus() }); break;
+    case 'hello': hub.send({ t: 'hello', role: 'tv', rev: view?.rev ?? -1, tts: aiVoice.available ? 'ok' : ttsStatus() }); break;
     case 'update':
       if (msg.view) applyView(msg.view, msg.events || []);
       if (msg.say) say(msg.say, msg.view?.voice);
@@ -292,6 +305,7 @@ function applyView(v, events) {
   const draw = events.find((e) => e.type === 'teamsDraw');
   if (draw) startDrawAnimation(draw.order, v);
   render(prev, v);
+  syncMusic(v);
   if (events.length) playEvents(events, v);
 }
 
@@ -577,12 +591,19 @@ function say(line, voice = {}, force = false) {
   if (reveal) stage.classList.add('q-hidden');
   const done = () => { if (reveal) stage.classList.remove('q-hidden'); };
   if (muted || voice?.muted || !started) { done(); if (reveal) hub.send({ t: 'speech', state: 'end', reveal }); return; }
-  speak(line.text, {
+  const opts = {
     rate: voice?.rate ?? 1,
     volume: voice?.volume ?? 1,
-    onStart: () => { setSpeaking(true); hub.send({ t: 'speech', state: 'start' }); },
-    onEnd: () => { setSpeaking(false); done(); hub.send({ t: 'speech', state: 'end', reveal }); },
-  });
+    onStart: () => { setSpeaking(true); music.duck(true); hub.send({ t: 'speech', state: 'start' }); },
+    onEnd: () => { setSpeaking(false); music.duck(false); done(); hub.send({ t: 'speech', state: 'end', reveal }); },
+  };
+  const device = () => speak(line.text, opts);
+  if (voice?.ai === false || !aiVoice.available) { device(); return; }
+  stopDeviceSpeech();
+  // Kawałek, którego lektor AI nie dostarczy, czyta syntezator urządzenia.
+  aiVoice.speak(line.text, { ...opts, fallback: (t) => speak(t, { rate: opts.rate, volume: opts.volume }) })
+    .then((ok) => { hub.send({ t: 'ttsInfo', last: aiVoice.last }); if (!ok && lastLine === line) device(); })
+    .catch(() => { if (lastLine === line) device(); });
 }
 
 if (view) render(null, view);

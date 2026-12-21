@@ -114,6 +114,10 @@ Klucze Gemini i OpenRouter są wyłącznie w sekretach Cloudflare Workera (`work
 W trybie AI do dostawcy (Google lub OpenRouter) trafiają imiona, wiek, zajęcie, pasje i tematy tabu graczy oraz przebieg gry. Tryb można wyłączyć w Opcjach.
 
 
+## Dźwięk: lektor, efekty, muzyka
+
+W zakładce **Ustawienia** (karta „Dźwięk”) są przełączniki: lektor AI, głos Karola, efekty dźwiękowe i muzyka w tle, a także głośność muzyki i jakość lektora. Lektor AI mówi na telewizorze głosem z ElevenLabs przez pośrednika (szczegóły w `worker/README.md`). Pytanie jest nagrywane osobno, a gotowe nagrania pośrednik zapamiętuje. Gdy lektor nie odpowie w 5 s, Karol mówi głosem urządzenia. Muzyka jest autorska, generowana w przeglądarce (bez plików i cudzych melodii) i ściszana, gdy Karol mówi.
+
 ## Telefony graczy
 
 Każdy uczestnik może grać własnym telefonem (iPhone albo Android). Na ekranie TV, przed grą, widać jeden kod QR dla wszystkich. Gracz go skanuje, wpisuje imię (prawdziwe albo zmyślone), wiek, zajęcie, pasje i tematy tabu, robi selfie i dołącza. Kodu PIN nie podaje. W pojedynku naciska „Znam!”, a Karol ogłasza, kto był pierwszy. Odpowiada do mikrofonu swojego telefonu (rozpoznawanie mowy w przeglądarce, a gdy go brak, nagranie przepisuje Gemini przez pośrednika) albo wpisuje tekst. Kanał graczy jest osobny i szyfrowany (AES-GCM, ten sam przekaźnik MQTT). Zdjęcia trafiają tylko do panelu i na TV, nie do AI. Osoby bez telefonu dodaje prowadzący.
