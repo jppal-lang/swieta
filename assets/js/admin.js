@@ -186,7 +186,7 @@ function onPlayerMsg(msg) {
   switch (msg.t) {
     case 'hello': sendPlayersState(); if (BRAIN) brainSnapCheck(pid, msg.snap); break;
     case 'start': if (BRAIN && p) brainStartGame(p); break;
-    case 'snapOffer': if (BRAIN) brainAdoptSnap(msg.snap); break;
+    case 'snapOffer': if (BRAIN && !(Number(msg.at) > 0 && Number(msg.at) < (load(RESET_AT_KEY) || 0))) brainAdoptSnap(msg.snap); break;
     case 'join': {
       const prof = msg.profile || {};
       const name = String(prof.name || '').trim().slice(0, 40);
@@ -832,6 +832,7 @@ function saveTalkAnswer() {
 
 // ———————————————————— Karol prowadzi sam (tryb „mózg” w ekranie TV) ————————————————————
 const BRAIN_AT_KEY = 'familiada.swieta.brain.at.v1';
+const RESET_AT_KEY = 'familiada.swieta.reset.at.v1'; // świadomie zakończona gra: starych kopii z telefonów nie wskrzeszamy
 let aiBusy = 0;          // kwestie AI w drodze
 let lastSayAt = 0;
 let speechBusyUntil = 0; // do kiedy Karol (szacunkowo) mówi
@@ -897,6 +898,8 @@ function brainNewGame({ keepPlayers = false } = {}) {
     else dispatch({ type: 'REMOVE_PLAYER', id: p.id }, { speak: false, undoable: false });
   }
   undoStack = [];
+  save(RESET_AT_KEY, Date.now());
+  playersCh?.send({ t: 'snapClear' });
   persist();
   sendPlayersState();
 }
@@ -1253,6 +1256,7 @@ function brainSnapCheck(pid, meta) {
   if (!meta || Date.now() - snapAsked < 4000) return;
   if (state.game.status !== 'setup' || interview) return; // ten ekran już prowadzi grę
   if (!acceptSnapshot(meta)) return;
+  if (Date.now() - meta.age <= (load(RESET_AT_KEY) || 0) + 1000) return; // kopia sprzed „Od nowa” / „Zakończ grę”
   snapAsked = Date.now();
   playersCh?.send({ t: 'needSnap', pid });
 }

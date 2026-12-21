@@ -2,7 +2,7 @@
 import { PlayerLink, extractJoinCode, shrinkPhoto } from './net/players.js';
 import { listenOnce, recognitionCtor, playSfx, audioContext } from './ui/audio.js';
 import { AiClient } from './net/ai.js';
-import { load, save } from './core/storage.js';
+import { load, save, remove } from './core/storage.js';
 
 const $ = (id) => document.getElementById(id);
 const code = extractJoinCode(location.hash);
@@ -211,7 +211,8 @@ async function connect() {
       render();
     }
     if (msg.t === 'snap' && msg.snap?.state) save(SNAP_KEY, { at: Date.now(), snap: msg.snap });
-    if (msg.t === 'needSnap' && msg.pid === pid) { const s = load(SNAP_KEY); if (s?.snap) link.send({ t: 'snapOffer', pid, snap: s.snap }); }
+    if (msg.t === 'needSnap' && msg.pid === pid) { const s = load(SNAP_KEY); if (s?.snap) link.send({ t: 'snapOffer', pid, snap: s.snap, at: s.at }); }
+    if (msg.t === 'snapClear') remove(SNAP_KEY); // gra zakończona na TV – stara kopia już niepotrzebna
     if (msg.t === 'nope' && msg.pid === pid) { sentFor = ''; $('j-live').textContent = 'To nie Twoja kolej.'; render(); }
   });
   await link.start();

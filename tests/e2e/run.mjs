@@ -923,6 +923,55 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   await tvc.close(); await lap.close();
 });
 
+await step('„Od nowa” i „Zakończ grę” na TV: stara gra nie wraca z kopii na telefonach', async () => {
+  const fast = async (ctx) => { await ctx.addInitScript(() => { if (location.protocol !== 'about:') localStorage.setItem('familiada.test.fast', '1'); }); return ctx; };
+  const tvc = await fast(await prepCtx(await browser.newContext({ viewport: { width: 1280, height: 720 } })));
+  const t = await newPage(tvc, 'reset-tv', { width: 1280, height: 720 });
+  await t.goto(BASE + 'tv/');
+  await t.click('#btn-start');
+  await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.tvview.v1') || 'null')?.join, null, { timeout: 20000 });
+  const url = await t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.tvview.v1')).join);
+  const phones = [];
+  for (const name of ['Ola', 'Piotr', 'Rysiek']) {
+    const ctx = await prepCtx(await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true }), { unlock: false });
+    const pg = await newPage(ctx, 'reset-' + name, PHONE);
+    await pg.goto(url);
+    await pg.fill('[name="name"]', name);
+    await pg.fill('[name="age"]', '30');
+    await pg.fill('[name="job"]', 'test');
+    await pg.fill('[name="hobbies"]', 'test');
+    await pg.waitForFunction(() => document.getElementById('j-conn').classList.contains('on'), null, { timeout: 10000 });
+    await pg.click('#j-form button[type="submit"]');
+    phones.push({ ctx, pg });
+  }
+  const view = () => t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.tvview.v1') || 'null'));
+  const waitView = async (pred, ms, what) => { const end = Date.now() + ms; while (Date.now() < end) { const v = await view(); if (v && pred(v)) return v; await t.waitForTimeout(300); } throw new Error(what); };
+  await phones[0].pg.waitForSelector('#j-start', { state: 'visible', timeout: 15000 });
+  await phones[0].pg.click('#j-start');
+  // gracze klikają „Gotowy!”, aż gra ruszy
+  const end = Date.now() + 60000;
+  while (Date.now() < end) {
+    for (const ph of phones) if (await ph.pg.isVisible('#j-ready').catch(() => false)) await ph.pg.click('#j-ready').catch(() => {});
+    const v = await view();
+    if (v?.game?.status === 'playing') break;
+    await t.waitForTimeout(400);
+  }
+  await waitView((v) => v.game.status === 'playing', 5000, 'gra nie ruszyła');
+  await t.waitForTimeout(1500); // telefony dostają kopię stanu
+  ok(await phones[0].pg.evaluate(() => !!localStorage.getItem('familiada.swieta.snap.v1')), 'telefon ma kopię gry');
+  await t.click('#btn-restart'); await t.click('#btn-restart');
+  await waitView((v) => v.game.status === 'setup' && v.players.length === 3 && v.players.every((p) => !p.team), 8000, '„Od nowa” nie wróciło do poczekalni z tymi samymi graczami');
+  await t.waitForTimeout(1000);
+  ok(await phones[0].pg.evaluate(() => !localStorage.getItem('familiada.swieta.snap.v1')), 'telefon skasował starą kopię');
+  for (const ph of phones) await ph.pg.reload();
+  await t.waitForTimeout(6000);
+  ok((await view()).game.status === 'setup', 'po odświeżeniu telefonów stara gra nie wraca');
+  await t.click('#btn-end'); await t.click('#btn-end');
+  await waitView((v) => v.game.status === 'setup' && v.players.length <= 3, 8000, '„Zakończ grę” nie zadziałało');
+  for (const ph of phones) await ph.ctx.close();
+  await tvc.close();
+});
+
 await step('Awaryjnie: telefon prowadzącego przejmuje grę od Karola i oddaje ją z powrotem', async () => {
   const tvc = await prepCtx(await browser.newContext({ viewport: { width: 1280, height: 720 } }));
   const pc = await prepCtx(await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true }));
