@@ -105,6 +105,14 @@ Ochrona przed podwójnym kliknięciem działa na dwóch poziomach: przyciski blo
 - **Głos prowadzącego Karola** (`speechSynthesis`) gra na TV, jeśli przeglądarka telewizora ma polski głos (Windows: „Paulina”, macOS: „Zosia”, Chrome: głosy Google). Przeglądarki telewizorów często go nie mają – wtedy (ustawienie „Automatycznie”) mówi telefon prowadzącego, a na TV są napisy. Można też wybrać „Tylko telefon” albo „Telewizor i telefon”. Panel ma wyciszenie, „Powtórz”, regulację szybkości i głośności. Brzmienie zależy od urządzenia i nie będzie identyczne wszędzie.
 - **Efekty dźwiękowe** są syntezowane w Web Audio, bez plików i bez cudzych nagrań.
 
+## Karol z AI (opcjonalnie)
+
+Gdy pośrednik AI działa, Karol na żywo prowadzi rozmowę z graczami, ripostuje i komentuje grę. Pomaga to też w grze, w której gracze przedstawiają się sami, pod prawdziwym albo wymyślonym imieniem. Przycisk „Ułóż pytania pod graczy” przygotowuje pytania nawiązujące do zawodów i pasji graczy.
+
+Klucze Gemini i OpenRouter są wyłącznie w sekretach Cloudflare Workera (`worker/`), nigdy na stronie ani w repozytorium. Gdy AI nie odpowie w ciągu kilku sekund, Karol mówi kwestią z szablonów. Punkty w pytaniach od AI to szacunek modelu, a nie prawdziwa ankieta. Instrukcja uruchomienia jest w [worker/README.md](worker/README.md).
+
+W trybie AI do dostawcy (Google lub OpenRouter) trafiają imiona, wiek, zajęcie, pasje i tematy tabu graczy oraz przebieg gry. Tryb można wyłączyć w Opcjach.
+
 ## Dane i prywatność
 
 - Profile, pytania własne, zestawy i stan gry są zapisane wyłącznie w `localStorage` przeglądarki telefonu. TV trzyma tylko kopię ostatniego widoku planszy.

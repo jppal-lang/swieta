@@ -6,6 +6,8 @@ import { matchAnswer } from './core/normalize.js';
 import { QuestionBank, CATEGORIES, loadOverrides, saveOverrides } from './core/questions.js';
 import { requirePin, isUnlocked } from './ui/gate.js';
 import { drawTeams, ageGroupOf } from './core/teams.js';
+import { AiClient } from './net/ai.js';
+import { stepSituation, answerSituation, eventSituation } from './core/aiprompts.js';
 import { loadGame, saveGame, load, save, remove, KEYS, buildExport, parseImport, wipeAll } from './core/storage.js';
 import { Hub, PeerLink, deviceSettings, saveDeviceSettings, webrtcSupported } from './net/link.js';
 import { qrSvg, scanQr, extractCode } from './ui/qr.js';
@@ -26,6 +28,9 @@ let relay = null;      // łącze przez przekaźnik (tryb „sam telewizor”)
 let tvTts = null;      // czy ekran TV ma polski głos ('ok' | 'no-polish-voice' | 'unsupported')
 const RELAY_KEY = 'familiada.swieta.relay.admin.v1';
 let pendingRelay = null;
+
+const ai = new AiClient(() => state?.settings);
+let aiToken = 0; // nowsza kwestia unieważnia spóźnioną odpowiedź AI
 
 // ———————————————————— Start ————————————————————
 async function boot() {
@@ -101,15 +106,33 @@ function dispatch(action, { undoable = true, speak = true } = {}) {
   }
   state = res.state;
   let line = null;
+  let aiSit = null;
   if (speak && res.events.length) {
     lastEvents = res.events;
     line = lineForEvents(res.events);
-    if (line) state = reduce(state, { type: 'HOST_LINE', line }).state;
+    aiSit = line && ai.available ? eventSituation(res.events, state) : null;
+    if (aiSit) { aiSit.fallback = line; line = null; }
+    if (line) { aiToken++; state = reduce(state, { type: 'HOST_LINE', line }).state; }
   }
   persist();
   broadcast(res.events, line);
   renderAll();
+  if (aiSit) sayWithAi(aiSit, aiSit.fallback, { timeout: 4000 });
   return true;
+}
+
+/** Kwestia z AI (albo szablon, gdy AI nie zdąży). Spóźniona odpowiedź nie nadpisze nowszej kwestii. */
+async function sayWithAi(sit, fallback, { timeout = 6000, player = null, onDone } = {}) {
+  const token = ++aiToken;
+  const { fallback: _f, ...data } = sit;
+  $('#host-line').classList.add('thinking');
+  const line = await ai.line(data, timeout);
+  $('#host-line').classList.remove('thinking');
+  if (token !== aiToken) return;
+  const l = line || fallback;
+  if (l) setHostLine(l, player ? { player } : {});
+  renderAiStatus();
+  onDone?.();
 }
 
 function lineForEvents(events) {
@@ -523,8 +546,12 @@ function showStep(reroll = false) {
   const step = currentStep();
   if (!step) return renderTalk();
   const line = host.lineForStep(step, state);
-  if (line) setHostLine(line, { player: step.pid || null });
-  else if (!reroll && step.kind === 'ask' && step.optional) { /* brak pytania dodatkowego */ }
+  const sit = ai.available ? stepSituation(step, state) : null;
+  if (sit) {
+    aiToken++;
+    $('#talk-line').textContent = `${HOST_NAME} myśli…`;
+    sayWithAi(sit, line, { timeout: 7000, player: step.pid || null, onDone: renderTalk });
+  } else if (line) { aiToken++; setHostLine(line, { player: step.pid || null }); }
   renderTalk();
 }
 
@@ -543,7 +570,7 @@ function talkNext() {
   let s = currentStep();
   while (s && s.kind === 'ask' && s.field !== 'followup') {
     const p = state.players.find((x) => x.id === s.pid);
-    const val = p?.[s.field === 'hobbies' ? 'hobbies' : s.field];
+    const val = s.field === 'name' ? (p?.anon ? '' : p?.name) : p?.[s.field];
     if (!p || (val !== null && val !== '' && val !== undefined)) { interview.idx++; s = currentStep(); } else break;
   }
   save(KEYS.interview, interview);
@@ -572,7 +599,12 @@ function saveTalkAnswer() {
   if (!step || step.kind !== 'ask' || !text) { toast('Wpisz lub podyktuj odpowiedź.'); return; }
   const p = state.players.find((x) => x.id === step.pid);
   if (!p) return;
-  if (step.field === 'age') {
+  if (step.field === 'name') {
+    const name = text.replace(/^(mam na imi[eę]|nazywam si[eę]|jestem|to)\s+/i, '').replace(/[.!?,]+$/, '').trim().slice(0, 40);
+    if (!name) return;
+    const { anon, ...rest } = p;
+    dispatch({ type: 'UPSERT_PLAYER', player: { ...rest, name } }, { speak: false });
+  } else if (step.field === 'age') {
     const age = parseAge(text);
     if (!age) { toast('Nie rozpoznałem liczby – wpisz wiek cyframi.', 'err'); return; }
     dispatch({ type: 'UPSERT_PLAYER', player: { ...p, age } }, { speak: false });
@@ -581,7 +613,10 @@ function saveTalkAnswer() {
   }
   const updated = state.players.find((x) => x.id === step.pid);
   const line = host.reactToAnswer(step.field, text, updated, state);
-  if (line) setHostLine(line, { player: step.pid });
+  if (ai.available) {
+    $('#talk-line').textContent = `${HOST_NAME} myśli…`;
+    sayWithAi(answerSituation(step.field, text, updated, state), line, { timeout: 6000, player: step.pid, onDone: renderTalk });
+  } else if (line) { aiToken++; setHostLine(line, { player: step.pid }); }
   interview.answered[interview.idx] = text;
   save(KEYS.interview, interview);
   $('#talk-input').value = '';
@@ -704,7 +739,7 @@ function renderTalk() {
   }
   const p = step.pid ? state.players.find((x) => x.id === step.pid) : null;
   const labels = { opening: 'Powitanie', rules: 'Zasady', greet: 'Powitanie osoby', ask: 'Pytanie', present: 'Przedstawienie', teams: 'Drużyny', start: 'Start gry' };
-  const fields = { age: 'wiek', job: 'zajęcie', hobbies: 'pasje', followup: 'pytanie dodatkowe' };
+  const fields = { name: 'imię', age: 'wiek', job: 'zajęcie', hobbies: 'pasje', followup: 'pytanie dodatkowe' };
   $('#talk-who').textContent = `${labels[step.kind]}${p ? ' · ' + p.name : ''}${step.field ? ' · ' + fields[step.field] : ''}`;
   $('#talk-line').textContent = state.host.line?.text || '';
   $('#talk-answer').hidden = step.kind !== 'ask';
@@ -746,8 +781,59 @@ function renderPeople() {
     : '<div class="empty">Nikogo jeszcze nie ma. Dodaj uczestników – imię wystarczy.</div>';
 }
 
+function renderAiStatus() {
+  const el = $('#ai-status');
+  if (!el) return;
+  const s = state.settings.ai || {};
+  if (!ai.url) { el.textContent = 'Pośrednik AI nie jest jeszcze skonfigurowany – Karol mówi z szablonów.'; return; }
+  if (s.enabled === false) { el.textContent = 'Tryb AI wyłączony – Karol mówi z szablonów.'; return; }
+  const l = ai.last;
+  if (!l) el.textContent = 'Tryb AI włączony. Karol będzie układał kwestie na żywo.';
+  else if (l.ok) el.textContent = `✅ AI działa (${l.provider}${l.model ? ' · ' + l.model : ''}).`;
+  else el.textContent = `⚠️ AI nie odpowiedziało (${l.error}) – Karol mówi z szablonów.`;
+}
+
+async function aiTailorQuestions() {
+  if (!state.players.length) return toast('Najpierw dodaj graczy (i ich zawody lub pasje).', 'err');
+  const btn = $('#btn-ai-questions');
+  btn.disabled = true;
+  const old = btn.textContent;
+  btn.textContent = '⏳ Karol układa pytania…';
+  try {
+    const players = state.players.filter((p) => !p.anon).map((p) => ({ name: p.name, age: p.age, job: p.job, hobbies: p.hobbies, taboo: p.taboo }));
+    const count = Math.max(6, Math.min(12, players.length + 4));
+    const avoid = bank.all().filter((q) => q.ai).map((q) => q.question);
+    const raw = await ai.questions({ players, count, avoid });
+    const ids = [];
+    for (const q of raw) {
+      try {
+        const cat = ['swieta', 'rodzina', 'jedzenie', 'szkola', 'zwierzeta', 'podroze', 'kultura', 'sport'].includes(q.category) ? q.category : 'rodzina';
+        const answers = (q.answers || []).slice(0, 6).map((a) => ({ text: String(a.text || '').trim(), points: Math.max(1, Math.round(Number(a.points) || 1)), synonyms: Array.isArray(a.synonyms) ? a.synonyms : [] }));
+        const saved = bank.upsert({ question: String(q.question || '').trim(), category: cat, answers, ai: true });
+        ids.push(saved.id);
+      } catch { /* pytanie z błędem – pomijamy */ }
+    }
+    if (!ids.length) throw new Error('AI nie zwróciło poprawnych pytań.');
+    const set = bank.saveSet('Pod graczy (AI) ' + new Date().toLocaleDateString('pl-PL'), ids);
+    saveOverrides(bank.o);
+    dispatch({ type: 'SET_SETTINGS', patch: { questionSource: 'set:' + set.id } }, { speak: false, undoable: false });
+    toast(`Gotowe: ${ids.length} pytań pod graczy. Gra użyje ich jako pierwszych.`, 'ok');
+  } catch (e) {
+    toast('Nie udało się ułożyć pytań: ' + e.message, 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = old;
+    renderAiStatus();
+    renderSettings();
+  }
+}
+
 function renderSettings() {
   const s = state.settings;
+  $('#s-ai').checked = s.ai?.enabled !== false;
+  $('#s-ai-url').value = s.ai?.url || '';
+  $('#s-ai-url').placeholder = ai.url || 'https://familiada-ai.….workers.dev';
+  renderAiStatus();
   $('#s-rounds').value = s.rounds;
   $('#s-mult').value = s.multipliers.join(',');
   $('#s-answers').value = (s.answerCounts || []).join(',');
@@ -1000,6 +1086,23 @@ function bindUi() {
   $('#btn-quick-add').addEventListener('click', () => { $('#quick-text').value = ''; $('#dlg-quick').showModal(); });
   $('#dlg-quick').addEventListener('close', () => { if ($('#dlg-quick').returnValue === 'ok') quickAdd($('#quick-text').value, $('#quick-assign').checked); });
   $('#btn-shuffle').addEventListener('click', openDraw);
+  $('#btn-anon-add').addEventListener('click', () => {
+    const n = Number.parseInt(prompt('Ile osób przedstawi się Karolowi w rozmowie? (imię podadzą sami)', '4'), 10);
+    if (!(n > 0 && n <= 16)) return;
+    const start = state.players.length;
+    for (let i = 1; i <= n; i++) dispatch({ type: 'UPSERT_PLAYER', player: sanitizePlayer({ name: `Gracz ${start + i}`, anon: true, team: autoTeam() }) }, { speak: false, undoable: false });
+    toast(`Dodano ${n} miejsc. W rozmowie Karol zapyta o imiona.`, 'ok');
+  });
+  $('#s-ai').addEventListener('change', (e) => dispatch({ type: 'SET_SETTINGS', patch: { ai: { enabled: e.target.checked } } }, { speak: false, undoable: false }));
+  $('#s-ai-url').addEventListener('change', (e) => {
+    const v = e.target.value.trim();
+    if (v && !/^https:\/\//.test(v) && !/^http:\/\/(localhost|127\.0\.0\.1)/.test(v)) return toast('Adres musi zaczynać się od https://', 'err');
+    dispatch({ type: 'SET_SETTINGS', patch: { ai: { url: v } } }, { speak: false, undoable: false });
+  });
+  $('#btn-ai-test').addEventListener('click', async () => {
+    try { const h = await ai.health(); toast(`Pośrednik działa. Gemini: ${h.gemini ? 'tak' : 'brak klucza'}, OpenRouter: ${h.openrouter ? 'tak' : 'brak klucza'}.`, 'ok'); } catch (e) { toast('Brak połączenia z pośrednikiem: ' + e.message, 'err'); }
+  });
+  $('#btn-ai-questions').addEventListener('click', aiTailorQuestions);
   $('#btn-draw-roll').addEventListener('click', rollDraw);
   $('#draw-mode').addEventListener('change', rollDraw);
   $('#draw-pins').addEventListener('change', rollDraw);

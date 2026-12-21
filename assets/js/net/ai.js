@@ -1,0 +1,86 @@
+// Klient pośrednika AI (Cloudflare Worker). Na stronie nie ma żadnych kluczy – tylko adres pośrednika.
+// Wysyłamy skrót kodu dostępu (ten sam, który odblokowuje ekrany). Gdy AI nie odpowie na czas,
+// Karol mówi kwestią z szablonów.
+import { PIN_HASH } from '../ui/gate.js';
+
+// Adres pośrednika po wdrożeniu Workera (publiczny, to nie jest sekret).
+export const DEFAULT_AI_URL = '';
+
+export class AiClient {
+  constructor(getSettings) {
+    this.getSettings = getSettings;
+    this.recent = [];
+    this.failures = 0;
+    this.pausedUntil = 0;
+    this.last = null; // { ok, provider, error, at }
+  }
+
+  get url() {
+    const s = this.getSettings()?.ai || {};
+    return String(s.url || DEFAULT_AI_URL || '').replace(/\/+$/, '');
+  }
+
+  get enabled() {
+    const s = this.getSettings()?.ai || {};
+    return s.enabled !== false && !!this.url && typeof fetch === 'function';
+  }
+
+  /** Po kilku błędach z rzędu robimy przerwę, żeby gra nie czekała na niedziałające AI. */
+  get available() { return this.enabled && Date.now() >= this.pausedUntil; }
+
+  remember(text) {
+    this.recent.push(text);
+    if (this.recent.length > 8) this.recent.shift();
+  }
+
+  async call(task, data, timeout) {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), timeout);
+    try {
+      const res = await fetch(this.url + '/ai', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-familiada-code': PIN_HASH },
+        body: JSON.stringify({ task, data }),
+        signal: ctl.signal,
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || 'HTTP ' + res.status);
+      this.failures = 0;
+      this.last = { ok: true, provider: d.provider, model: d.model, at: Date.now() };
+      return d;
+    } catch (e) {
+      this.failures += 1;
+      if (this.failures >= 3) { this.pausedUntil = Date.now() + 60000; this.failures = 0; }
+      this.last = { ok: false, error: e.name === 'AbortError' ? 'brak odpowiedzi na czas' : e.message, at: Date.now() };
+      throw e;
+    } finally {
+      clearTimeout(t);
+    }
+  }
+
+  /** Kwestia Karola albo null (wtedy szablon). */
+  async line(data, timeout = 6000) {
+    if (!this.available) return null;
+    try {
+      const d = await this.call('line', { ...data, recent: this.recent.slice(-6) }, timeout);
+      const text = String(d.text || '').trim();
+      if (!text) return null;
+      this.remember(text);
+      return { id: 'ai-' + Date.now().toString(36), text, ai: true, at: Date.now() };
+    } catch {
+      return null;
+    }
+  }
+
+  async questions(data) {
+    if (!this.enabled) throw new Error('Tryb AI jest wyłączony albo brak adresu pośrednika.');
+    const d = await this.call('questions', data, 60000);
+    return d.questions || [];
+  }
+
+  async health() {
+    const res = await fetch(this.url + '/health', { headers: { 'x-familiada-code': PIN_HASH } });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+}

@@ -20,6 +20,7 @@ export const DEFAULT_SETTINGS = {
   faceoff: true,
   voice: { muted: false, rate: 1, volume: 1 },
   sfx: true,
+  ai: { enabled: true, url: '' }, // url pusty = adres domyślny z net/ai.js
 };
 
 export function createInitialState(overrides = {}) {
@@ -439,7 +440,7 @@ export function reduce(prev, action) {
       const p = sanitizePlayer(action.player);
       if (!p.name) throw new Error('Imię lub pseudonim jest wymagane.');
       const i = state.players.findIndex((x) => x.id === p.id);
-      if (i >= 0) state.players[i] = { ...state.players[i], ...p };
+      if (i >= 0) { state.players[i] = { ...state.players[i], ...p }; if (!p.anon) delete state.players[i].anon; }
       else state.players.push(p);
       break;
     }
@@ -489,6 +490,7 @@ export function sanitizePlayer(p = {}) {
     trivia: str(p.trivia, 200),
     taboo: str(p.taboo, 200),
     team: p.team === 'A' || p.team === 'B' ? p.team : null,
+    ...(p.anon ? { anon: true } : {}),
   };
 }
 

@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startBroker } from '../../scripts/test-broker.mjs';
+import { startAiProxy } from '../../scripts/test-ai.mjs';
 
 const BASE = process.env.BASE_URL || 'http://localhost:8080/swieta/';
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'out');
@@ -32,6 +33,7 @@ async function step(name, fn) {
 
 // Lokalny broker MQTT zamiast publicznego przekaźnika (strona honoruje to tylko na localhost)
 const broker = await startBroker(Number(process.env.BROKER_PORT) || 18884);
+const aiProxy = await startAiProxy(Number(process.env.AI_PORT) || 18885);
 const brokerPayloads = [];
 broker.aedes.on('publish', (packet) => { if (packet.topic.startsWith('familiada-swieta/')) brokerPayloads.push(Buffer.from(packet.payload)); });
 const PIN_HASH = 'fe54ce07a18b1cf710c8ac822c198a337d890039cca73e9252b427e189b77738';
@@ -609,6 +611,56 @@ await step('Ekran TV w proporcji 16:9 i w innym oknie (1366×768)', async () => 
   ok(fits, 'elementy mieszczą się w oknie');
 });
 
+await step('Karol z AI: gracze przedstawiają się sami, kwestie na żywo, pytania pod graczy', async () => {
+  const ctx = await prepCtx(await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true }));
+  const ph = await newPage(ctx, 'ai', PHONE);
+  await ph.goto(BASE + 'admin/');
+  await ph.waitForSelector('#loading', { state: 'hidden' });
+  await ph.click('[data-go="settings"]');
+  ok(/nie jest jeszcze skonfigurowany/.test(await ph.textContent('#ai-status')), 'bez adresu pośrednika Karol mówi z szablonów');
+  await ph.click('details:has(#s-ai-url) > summary');
+  await ph.fill('#s-ai-url', aiProxy.url);
+  await ph.press('#s-ai-url', 'Tab');
+  await ph.click('[data-go="people"]');
+  ph._promptAnswer = '2';
+  await ph.click('#btn-anon-add');
+  await ph.waitForFunction(() => document.querySelectorAll('#people-list .person').length === 2);
+  await ph.click('[data-go="game"]');
+  await ph.click('#btn-go-interview');
+  await ph.waitForFunction(() => /Kwestia od AI/.test(document.getElementById('talk-line').textContent), null, { timeout: 8000 });
+  ok(true, 'powitanie od AI');
+  // zasady (szablon), powitanie gracza bez imienia, pytanie o imię
+  for (let i = 0; i < 6; i++) {
+    if (await ph.isVisible('#talk-answer') && /imię/.test(await ph.textContent('#talk-who'))) break;
+    await ph.click('#btn-talk-next');
+    await ph.waitForTimeout(400);
+  }
+  ok(/imię/.test(await ph.textContent('#talk-who')), 'Karol pyta o imię: ' + await ph.textContent('#talk-who'));
+  await ph.fill('#talk-input', 'Mam na imię Dorota');
+  await ph.click('#btn-talk-save');
+  await ph.waitForFunction(() => /po odpowiedzi Mam na imię Dorota/.test(document.getElementById('talk-line').textContent), null, { timeout: 8000 });
+  const names = await ph.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).players.map((p) => [p.name, !!p.anon]));
+  ok(names[0][0] === 'Dorota' && !names[0][1], 'gracz ma imię podane w rozmowie: ' + JSON.stringify(names));
+  // zawód, potem pytania pod graczy
+  for (let i = 0; i < 3 && !/zajęcie/.test(await ph.textContent('#talk-who')); i++) { await ph.click('#btn-talk-next'); await ph.waitForTimeout(300); }
+  await ph.fill('#talk-input', 'lekarka');
+  await ph.click('#btn-talk-save');
+  await ph.waitForFunction(() => /po odpowiedzi lekarka/.test(document.getElementById('talk-line').textContent), null, { timeout: 8000 });
+  ok(aiProxy.log.some((u) => /lekarka/.test(u)), 'pośrednik dostał zawód gracza');
+  await ph.click('[data-go="settings"]');
+  await ph.click('#btn-ai-questions');
+  await ph.waitForFunction(() => /pytań pod graczy/.test(document.getElementById('toasts').textContent), null, { timeout: 15000 });
+  const src = await ph.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).settings.questionSource);
+  ok(src.startsWith('set:'), 'gra przełączona na zestaw pytań pod graczy');
+  ok(/✅ AI działa/.test(await ph.textContent('#ai-status')), 'status: ' + await ph.textContent('#ai-status'));
+  await ph.click('[data-go="talk"]');
+  await ph.click('#btn-talk-skip');
+  if (await ph.isVisible('#btn-go-round')) await ph.click('#btn-go-round');
+  await ph.waitForFunction(() => /Dorota/.test(document.getElementById('q-text')?.textContent || ''), null, { timeout: 8000 });
+  ok(true, 'pierwsze pytanie jest pod gracza: ' + await ph.textContent('#q-text'));
+  await ctx.close();
+});
+
 await step('Konsola i sieć bez błędów', async () => {
   const filtered = consoleErrors.filter((e) => !/favicon|about:blank/.test(e));
   ok(filtered.length === 0, filtered.join('\n'));
@@ -616,6 +668,7 @@ await step('Konsola i sieć bez błędów', async () => {
 
 await browser.close();
 await broker.close();
+await aiProxy.close();
 const failed = results.filter((r) => !r.pass);
 fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify({ date: new Date().toISOString(), base: BASE, results }, null, 2));
 console.log(`\n${results.length - failed.length}/${results.length} scenariuszy zaliczonych`);

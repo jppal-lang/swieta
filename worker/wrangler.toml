@@ -1,0 +1,21 @@
+# Cloudflare Worker – pośrednik AI dla Familiady Świątecznej.
+# Klucze ustawia właściciel jako SEKRETY (nie tutaj!):
+#   npx wrangler secret put GEMINI_API_KEY
+#   npx wrangler secret put OPENROUTER_API_KEY
+#   npx wrangler secret put ACCESS_CODE
+name = "familiada-ai"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://prografit.pl,https://www.prografit.pl,https://jppal-lang.github.io"
+PROVIDERS = "gemini,openrouter-free,openrouter"
+GEMINI_MODEL = "gemini-3-flash-preview"
+OPENROUTER_MODEL = "deepseek/deepseek-v3.2"
+DAILY_LIMIT = "600"
+
+# Dzienny licznik zapytań (opcjonalny, zalecany). Utwórz: npx wrangler kv namespace create LIMITS
+# i wpisz zwrócone id poniżej, potem odkomentuj.
+# [[kv_namespaces]]
+# binding = "LIMITS"
+# id = "..."

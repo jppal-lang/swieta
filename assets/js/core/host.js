@@ -136,6 +136,7 @@ export class Host {
     for (const p of ordered) {
       steps.push({ kind: 'greet', pid: p.id });
       const missing = [];
+      if (p.anon) missing.push('name');
       if (p.age == null) missing.push('age');
       if (!p.job) missing.push('job');
       if (!p.hobbies) missing.push('hobbies');
@@ -155,7 +156,7 @@ export class Host {
     switch (step.kind) {
       case 'opening': return this.pick('opening', state, opt);
       case 'rules': return this.pick('rules', state, opt);
-      case 'greet': return this.pick('greet', state, opt);
+      case 'greet': return this.pick(p?.anon ? 'greet_anon' : 'greet', state, opt);
       case 'ask': return this.pick(`ask_${step.field}`, state, opt);
       case 'present': return this.presentLine(p, state);
       case 'teams': return this.teamsLine(state);
@@ -173,6 +174,7 @@ export class Host {
       const g = ageGroup(player.age);
       return this.pick(`react_age_${g || 'adult'}`, state, opt);
     }
+    if (field === 'name') return this.pick('react_name', state, opt);
     if (field === 'job' || field === 'hobbies') {
       const kind = field === 'job' ? 'job' : 'hobby';
       const kw = this.keywordLine(kind, value, player, state);

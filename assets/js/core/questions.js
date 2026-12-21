@@ -45,7 +45,7 @@ export function cleanQuestion(q) {
         .map((s) => s.trim()).filter(Boolean).slice(0, 20),
     }))
     .sort((a, b) => b.points - a.points);
-  return { id: q.id, category: q.category, question: q.question.trim().slice(0, 160), answers, custom: !!q.custom };
+  return { id: q.id, category: q.category, question: q.question.trim().slice(0, 160), answers, custom: !!q.custom, ...(q.ai ? { ai: true } : {}) };
 }
 
 export class QuestionBank {

@@ -154,3 +154,7 @@ dialog .card { max-height: 90vh; overflow: auto; display: grid; gap: 10px; }
 .draw-col h3 { margin: 0 0 4px; color: var(--tc); font-size: 1em; text-transform: uppercase; }
 .draw-col ol { margin: 0; padding-left: 1.3em; }
 .draw-col li small { color: var(--muted); }
+
+/* AI */
+#host-line.thinking::after { content: ' …'; animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: .2; } }

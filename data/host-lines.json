@@ -23,10 +23,19 @@
    "Proszę państwa, oto {name}! Już samo imię brzmi jak zwycięstwo.",
    "Zapraszam do mikrofonu: {name}! Spokojnie, mikrofon nie gryzie, najwyżej trochę piszczy."
   ],
+  "greet_anon": [
+   "Podchodzi do nas kolejna osoba! Zanim zaczniemy: jak mam się do Ciebie zwracać? Może być prawdziwe imię, może być pseudonim estradowy.",
+   "Witam serdecznie! Przedstaw się proszę – jak masz na imię? Śmiało, nawet jeśli to imię wymyślone przed chwilą.",
+   "Mamy nowego zawodnika lub zawodniczkę! Jak brzmi Twoje imię? Prawdziwe czy sceniczne – decyzja należy do Ciebie."
+  ],
   "ask_age": [
    "{name}, zdradzisz nam, ile masz lat? Pytam tylko dla statystyki, oczywiście!",
    "{name}, ile wiosen, a raczej ile zim, już za Tobą?",
    "Powiedz nam, {name}: ile masz lat? Ja na przykład mam tyle, ile mój mikrofon pozwala mi powiedzieć."
+  ],
+  "ask_name": [
+   "Jak masz na imię?",
+   "Powiedz nam, jak się nazywasz – prawdziwie albo z fantazją."
   ],
   "ask_job": [
    "{name}, czym zajmujesz się na co dzień – poza ratowaniem świata i szukaniem pilota?",
@@ -62,6 +71,11 @@
    "Pięknie! Wiek idealny do wygrywania teleturniejów, zresztą każdy wiek jest do tego idealny.",
    "Dziękuję za szczerość! Zapisuję w notesie prowadzącego, który zresztą zgubię przed finałem.",
    "Wspaniale. W tym teleturnieju liczy się refleks i serce, a jednego i drugiego tu nie brakuje!"
+  ],
+  "react_name": [
+   "{name}! Pięknie brzmi. Zapamiętajcie to imię, bo za chwilę może być na ustach całej rodziny.",
+   "Witaj, {name}! Takie imię aż prosi się o wygraną.",
+   "{name} – zanotowane! Brzmi jak ktoś, kto zna odpowiedzi na wszystkie pytania."
   ],
   "react_job": [
    "„{answer}”! Proszę państwa, mamy fachowca. Konkurencja już zaczyna się pocić!",

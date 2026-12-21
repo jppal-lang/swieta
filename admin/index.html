@@ -171,6 +171,7 @@
     <div class="row pad-x">
       <button class="btn gold grow" id="btn-add-player" type="button">+ Dodaj osobę</button>
       <button class="btn" id="btn-quick-add" type="button">+ Kilka naraz</button>
+      <button class="btn" id="btn-anon-add" type="button">🎙️ Przedstawią się sami</button>
       <button class="btn" id="btn-shuffle" type="button">🎲 Losuj drużyny</button>
     </div>
     <div id="people-list"></div>
@@ -232,6 +233,18 @@
       <label><span>Głośność mowy</span><input type="range" id="s-vol" min="0.2" max="1" step="0.1"></label>
       <div class="row"><button class="btn small" id="btn-test-sound" type="button">Test głosu na TV</button><button class="btn small" id="btn-test-phone" type="button">Test głosu na telefonie</button></div>
       <p class="small muted">Głos to syntezator mowy wbudowany w urządzenie. Gdy żadne urządzenie nie ma polskiego głosu, kwestie Karola są wyświetlane jako napisy.</p>
+    </div>
+    <div class="card pad">
+      <h2>🤖 Karol z AI</h2>
+      <label class="check"><input type="checkbox" id="s-ai"> <span>Karol układa kwestie na żywo (rozmowa, riposty, komentarze)</span></label>
+      <p class="small" id="ai-status"></p>
+      <button class="btn gold block" id="btn-ai-questions" type="button">🎯 Ułóż pytania pod graczy</button>
+      <p class="small muted">Pytania nawiązują do zawodów i pasji graczy. Punkty to szacunek AI, a nie prawdziwa ankieta. Gra zagra je jako pierwsze, potem wraca do bazy.</p>
+      <details><summary class="small">Zaawansowane</summary>
+        <label><span>Adres pośrednika AI</span><input type="url" id="s-ai-url" inputmode="url" autocomplete="off"></label>
+        <button class="btn small" id="btn-ai-test" type="button">Sprawdź połączenie</button>
+      </details>
+      <p class="small muted">🔒 W trybie AI imiona, wiek, zajęcie, pasje i tematy tabu graczy oraz przebieg gry trafiają przez pośrednika do dostawcy AI (Google Gemini lub OpenRouter). Klucze są tylko w pośredniku, nie w telefonie ani na stronie. Gdy AI nie odpowie, Karol mówi z szablonów.</p>
     </div>
     <div class="card pad">
       <h2>Mikrofon (rozpoznawanie mowy)</h2>

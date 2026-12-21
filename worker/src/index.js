@@ -1,0 +1,204 @@
+// Pośrednik AI dla Familiady Świątecznej (Cloudflare Worker).
+// Klucze dostawców są WYŁĄCZNIE w sekretach Workera (GEMINI_API_KEY, OPENROUTER_API_KEY) –
+// nigdy w repozytorium ani w stronie. Strona wysyła tylko opis sytuacji w grze.
+//
+// Zabezpieczenia: sprawdzanie adresu strony (Origin), kod dostępu, dzienny limit zapytań
+// (KV „LIMITS”, jeśli jest podpięte), limit rozmiaru zapytania i odpowiedzi, krótkie limity czasu.
+// Kolejność dostawców: PROVIDERS (domyślnie gemini,openrouter-free,openrouter).
+
+const DEFAULTS = {
+  GEMINI_MODEL: 'gemini-3-flash-preview',
+  GEMINI_THINKING: 'minimal',
+  OPENROUTER_FREE_MODEL: 'openrouter/free',
+  OPENROUTER_MODEL: 'deepseek/deepseek-v3.2',
+  PROVIDERS: 'gemini,openrouter-free,openrouter',
+  ALLOWED_ORIGINS: 'https://prografit.pl,https://www.prografit.pl,https://jppal-lang.github.io',
+  DAILY_LIMIT: '600',
+};
+const MAX_BODY = 12000;
+let http = (...a) => fetch(...a);
+const cfg = (env, k) => (env[k] ?? DEFAULTS[k]);
+
+export const KAROL = `Jesteś Karolem – ciepłym, dowcipnym prowadzącym rodzinnego teleturnieju „Familiada Świąteczna” granego w domu przy wigilijnym stole. To autorska postać, nie naśladuj żadnego prawdziwego prezentera.
+Zasady:
+- Mówisz wyłącznie po polsku, naturalnie, jak na żywo w telewizji. Tekst jest czytany przez syntezator mowy: bez emotikonów, bez nawiasów, bez list, bez znaczników.
+- Krótko: 1–3 zdania (chyba że polecenie mówi inaczej). Każda wypowiedź ma być świeża – nie powtarzaj żartów ani zwrotów z listy „ostatnie kwestie”.
+- Humor rodzinny, ciepły, dla graczy od 7 do 107 lat. Żadnych wulgaryzmów, polityki, religijnych kpin, żartów z wyglądu, wagi, wieku w sposób przykry, choroby, pieniędzy ani tematów z listy „tabu” gracza.
+- Do graczy zwracaj się po imieniu, neutralnie płciowo (czas teraźniejszy, bez przymiotników i form rodzajowych typu „zrobiłeś/zrobiłaś”).
+- Nawiązuj do zawodu, pasji i wieku gracza, kiedy pasuje, ale bez przesady i bez wymyślania faktów o nich.
+- Nigdy nie zdradzaj nieodkrytych odpowiedzi z tablicy.`;
+
+const QUESTIONS_PROMPT = `Ułóż pytania do rodzinnej gry w stylu „ankieta: co najczęściej odpowiadają ludzie”, po polsku, na święta.
+Pytania mają nawiązywać do zawodów, pasji i świata graczy (ale grać w nie może cała rodzina od 7 do 107 lat – zrozumiałe dla dziecka, bez wiedzy specjalistycznej). Część pytań ogólnoświątecznych.
+Każde pytanie: dokładnie 6 odpowiedzi, to co ludzie mówią najczęściej, od najpopularniejszej. Punkty to szacunek „na 100 ankietowanych”: liczby całkowite malejące, suma 60–100, każda ≥ 2.
+Odpowiedzi krótkie (1–3 słowa), bez powtórzeń, z 1–4 synonimami (inne słowa, które gracz może powiedzieć).
+Kategoria jedna z: swieta, rodzina, jedzenie, szkola, zwierzeta, podroze, kultura, sport, praca, pasje.
+Zwróć WYŁĄCZNIE JSON: {"questions":[{"question":"…?","category":"…","for":"imię gracza lub pusty","answers":[{"text":"…","points":30,"synonyms":["…"]}]}]}`;
+
+function json(data, status = 200, origin = '*') {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'access-control-allow-origin': origin,
+      'access-control-allow-methods': 'POST, OPTIONS',
+      'access-control-allow-headers': 'content-type, x-familiada-code',
+      'access-control-max-age': '86400',
+      vary: 'origin',
+    },
+  });
+}
+
+function allowedOrigin(env, origin) {
+  if (!origin) return null;
+  const list = String(cfg(env, 'ALLOWED_ORIGINS')).split(',').map((s) => s.trim()).filter(Boolean);
+  if (list.includes(origin)) return origin;
+  if (env.ALLOW_LOCALHOST === '1' && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return origin;
+  return null;
+}
+
+async function overLimit(env) {
+  const limit = Number(cfg(env, 'DAILY_LIMIT')) || 600;
+  if (!env.LIMITS) return false;
+  const key = 'd:' + new Date().toISOString().slice(0, 10);
+  const n = Number(await env.LIMITS.get(key)) || 0;
+  if (n >= limit) return true;
+  await env.LIMITS.put(key, String(n + 1), { expirationTtl: 60 * 60 * 48 });
+  return false;
+}
+
+/** Strona wysyła skrót kodu dostępu (ten sam, którym odblokowuje ekrany), a nie sam kod. */
+export async function codeHash(code) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('familiada-swieta:' + String(code).trim()));
+  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+
+/** Buduje polecenie dla modelu z opisu sytuacji przysłanego przez stronę. */
+export function buildPrompt(task, data) {
+  if (task === 'questions') {
+    const players = (data.players || []).slice(0, 16).map((p) => `- ${clip(p.name, 30)}${p.age ? `, ${Number(p.age)} lat` : ''}${p.job ? `, zajęcie: ${clip(p.job, 60)}` : ''}${p.hobbies ? `, pasje: ${clip(p.hobbies, 80)}` : ''}${p.taboo ? ` (tabu: ${clip(p.taboo, 60)})` : ''}`).join('\n');
+    const n = Math.max(3, Math.min(12, Number(data.count) || 8));
+    const avoid = (data.avoid || []).slice(0, 40).map((q) => clip(q, 90)).join(' | ');
+    return { system: QUESTIONS_PROMPT, user: `Gracze:\n${players || '- (brak danych)'}\n\nUłóż ${n} pytań: po jednym nawiązującym do każdego gracza (do zawodu albo pasji), resztę ogólnoświątecznych.${avoid ? `\nNie powtarzaj tych pytań: ${avoid}` : ''}`, json: true, maxTokens: 3500 };
+  }
+  // task === 'line'
+  const lines = [];
+  lines.push(`Sytuacja: ${clip(data.situation, 600)}`);
+  if (data.player) {
+    const p = data.player;
+    lines.push(`Gracz: ${clip(p.name, 30)}${p.age ? `, ${Number(p.age)} lat` : ''}${p.job ? `, zajęcie: ${clip(p.job, 60)}` : ''}${p.hobbies ? `, pasje: ${clip(p.hobbies, 80)}` : ''}${p.team ? `, drużyna: ${clip(p.team, 30)}` : ''}${p.taboo ? `. Tabu: ${clip(p.taboo, 60)}` : ''}`);
+  }
+  if (data.answer) lines.push(`Gracz właśnie powiedział: „${clip(data.answer, 200)}”`);
+  if (data.teams) lines.push(`Drużyny i wynik: ${clip(data.teams, 300)}`);
+  if (data.players) lines.push(`Wszyscy gracze: ${clip(data.players, 500)}`);
+  if (data.recent?.length) lines.push(`Ostatnie kwestie (nie powtarzaj): ${data.recent.slice(-6).map((r) => clip(r, 160)).join(' | ')}`);
+  lines.push(`Zadanie: ${clip(data.instruction || 'Powiedz jedną krótką, zabawną kwestię prowadzącego pasującą do sytuacji.', 300)}`);
+  const long = data.length === 'long';
+  return { system: KAROL, user: lines.join('\n'), json: false, maxTokens: long ? 400 : 220 };
+}
+
+async function withTimeout(promise, ms) {
+  let t;
+  return Promise.race([promise, new Promise((_, rej) => { t = setTimeout(() => rej(new Error('timeout')), ms); })]).finally(() => clearTimeout(t));
+}
+
+async function callGemini(env, p, ms) {
+  if (!env.GEMINI_API_KEY) throw new Error('brak klucza Gemini');
+  const body = {
+    systemInstruction: { parts: [{ text: p.system }] },
+    contents: [{ role: 'user', parts: [{ text: p.user }] }],
+    generationConfig: { maxOutputTokens: p.maxTokens, ...(p.json ? { responseMimeType: 'application/json' } : {}) },
+  };
+  const level = cfg(env, 'GEMINI_THINKING');
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${cfg(env, 'GEMINI_MODEL')}:generateContent`;
+  const send = (b) => withTimeout(http(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify(b) }), ms);
+  let res = await send(level ? { ...body, generationConfig: { ...body.generationConfig, thinkingConfig: { thinkingLevel: level } } } : body);
+  if (res.status === 400 && level) res = await send(body); // model bez obsługi poziomu myślenia
+  if (!res.ok) throw new Error('Gemini HTTP ' + res.status);
+  const d = await res.json();
+  const text = (d.candidates?.[0]?.content?.parts || []).filter((x) => !x.thought).map((x) => x.text || '').join('');
+  if (!text.trim()) throw new Error('Gemini: pusta odpowiedź');
+  return { text, model: cfg(env, 'GEMINI_MODEL') };
+}
+
+async function callOpenRouter(env, p, ms, model) {
+  if (!env.OPENROUTER_API_KEY) throw new Error('brak klucza OpenRouter');
+  const res = await withTimeout(http('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.OPENROUTER_API_KEY, 'x-title': 'Familiada Swiateczna' },
+    body: JSON.stringify({
+      model,
+      max_tokens: p.maxTokens,
+      messages: [{ role: 'system', content: p.system }, { role: 'user', content: p.user }],
+      ...(p.json ? { response_format: { type: 'json_object' } } : {}),
+    }),
+  }), ms);
+  if (!res.ok) throw new Error('OpenRouter HTTP ' + res.status);
+  const d = await res.json();
+  const text = d.choices?.[0]?.message?.content || '';
+  if (!text.trim()) throw new Error('OpenRouter: pusta odpowiedź');
+  return { text, model: d.model || model };
+}
+
+/** Czyści kwestię do mowy: bez cudzysłowów wokół, bez znaczników, bez emotikonów. */
+export function cleanLine(text) {
+  let t = String(text || '').replace(/```[\s\S]*?```/g, '').replace(/[*_#>`]/g, '').replace(/\p{Extended_Pictographic}/gu, '');
+  t = t.replace(/^\s*(Karol\s*:)\s*/i, '').replace(/\s+/g, ' ').trim();
+  t = t.replace(/^["„“”']+|["„“”']+$/g, '').trim();
+  return t.slice(0, 700);
+}
+
+export function parseQuestions(text) {
+  const m = /\{[\s\S]*\}/.exec(String(text || ''));
+  if (!m) throw new Error('brak JSON');
+  const d = JSON.parse(m[0]);
+  const qs = Array.isArray(d) ? d : d.questions;
+  if (!Array.isArray(qs)) throw new Error('brak listy pytań');
+  return qs;
+}
+
+export async function handle(request, env, fetchImpl) {
+  if (fetchImpl) http = fetchImpl;
+  const origin = request.headers.get('origin');
+  const ok = allowedOrigin(env, origin);
+  if (request.method === 'OPTIONS') return ok ? json({}, 200, ok) : json({ error: 'origin' }, 403);
+  if (!ok) return json({ error: 'Niedozwolony adres strony.' }, 403);
+  const url = new URL(request.url);
+  if (request.method === 'GET' && url.pathname === '/health') {
+    return json({ ok: true, providers: String(cfg(env, 'PROVIDERS')).split(','), gemini: !!env.GEMINI_API_KEY, openrouter: !!env.OPENROUTER_API_KEY }, 200, ok);
+  }
+  if (request.method !== 'POST' || url.pathname !== '/ai') return json({ error: 'not found' }, 404, ok);
+  if (env.ACCESS_CODE && request.headers.get('x-familiada-code') !== await codeHash(env.ACCESS_CODE)) return json({ error: 'Zły kod dostępu.' }, 401, ok);
+  const raw = await request.text();
+  if (raw.length > MAX_BODY) return json({ error: 'Za duże zapytanie.' }, 413, ok);
+  let body;
+  try { body = JSON.parse(raw); } catch { return json({ error: 'Zły JSON.' }, 400, ok); }
+  const task = body.task === 'questions' ? 'questions' : 'line';
+  if (await overLimit(env)) return json({ error: 'Dzienny limit AI wyczerpany – Karol mówi z szablonów.' }, 429, ok);
+
+  const p = buildPrompt(task, body.data || {});
+  const ms = task === 'questions' ? 45000 : 8000;
+  const errors = [];
+  // Na żywo (kwestie) pomijamy darmowy router – bywa wolny; przy pytaniach czas nie jest krytyczny.
+  const chain = String(cfg(env, 'PROVIDERS')).split(',').map((s) => s.trim()).filter((x) => task === 'questions' || x !== 'openrouter-free');
+  for (const prov of chain) {
+    try {
+      let r;
+      if (prov === 'gemini') r = await callGemini(env, p, ms);
+      else if (prov === 'openrouter-free') r = await callOpenRouter(env, p, ms, cfg(env, 'OPENROUTER_FREE_MODEL'));
+      else if (prov === 'openrouter') r = await callOpenRouter(env, p, ms, cfg(env, 'OPENROUTER_MODEL'));
+      else continue;
+      if (task === 'questions') return json({ questions: parseQuestions(r.text), provider: prov, model: r.model }, 200, ok);
+      const text = cleanLine(r.text);
+      if (!text) throw new Error('pusta kwestia');
+      return json({ text, provider: prov, model: r.model }, 200, ok);
+    } catch (e) {
+      errors.push(`${prov}: ${e.message}`);
+    }
+  }
+  return json({ error: 'Żaden dostawca AI nie odpowiedział.', details: errors }, 502, ok);
+}
+
+export default { fetch: (request, env) => handle(request, env) };

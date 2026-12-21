@@ -10,7 +10,15 @@ Wszystkie wyniki poniżej pochodzą z faktycznie uruchomionych testów. Pozycje 
 - ✔ Skan sekretów: brak kluczy API, tokenów i haseł w plikach.
 - ✔ `dist/`: 30 plików, ok. 660 KB (w tym 250 KB czytnika QR ładowanego tylko przy skanowaniu).
 
-## Testy jednostkowe (`npm test`): 52/52 zaliczone (aktualizacja 2026-12-21)
+## Aktualizacja 2026-12-21 (po południu): 62/62 jednostkowych, 20/20 scenariuszy e2e
+
+- ✔ kod dostępu 7309 na stronie głównej, TV i w panelu (jeden kod dla urządzenia, zły kod nie wpuszcza, skrót P na TV nie działa przed kodem);
+- ✔ losowanie drużyn: każdy przydzielony, różnica liczebności ≤ 1, w trybie wyrównanym każda grupa wieku po równo (200 losowań), przypięte osoby zostają, animacja na TV, zapowiedź Karola;
+- ✔ pośrednik AI (kod Workera z atrapą dostawcy): obca strona i zły kod odrzucane, Gemini → OpenRouter, darmowy router pomijany na żywo, oczyszczanie kwestii, klucz nie wraca w odpowiedzi;
+- ✔ e2e „Karol z AI”: gracze bez imion, Karol pyta o imię, riposty z AI, zawód trafia do pośrednika, pytania pod graczy jako pierwsze w grze.
+- Nie przetestowano z prawdziwymi kluczami Gemini/OpenRouter (Worker nie jest jeszcze wdrożony).
+
+## Testy jednostkowe (`npm test`): 52/52 zaliczone (stan z rana 2026-12-21)
 
 Nowe: format klasyczny (6/6/6/5/3, ×1 ×1 ×1 ×2 ×3), dogrywka i finał, migracja starego zapisu, klient MQTT (pakiety), kod pokoju, szyfrowanie AES-GCM (obcy klucz nic nie odczyta), wymiana wiadomości przez lokalny broker.
 
