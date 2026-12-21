@@ -465,7 +465,11 @@ function render(prev, v) {
   const g = v.game;
   const mode = v.finale && (g.status === 'finale' || g.status === 'finished') ? 'finale' : g.status === 'finished' ? 'summary' : r && (g.status === 'playing' || g.status === 'roundEnd') ? 'board' : 'splash';
   stage.className = 'stage mode-' + mode + (stage.classList.contains('q-hidden') ? ' q-hidden' : '');
-  document.body.classList.toggle('pregame', mode === 'splash' && ['setup', 'intro'].includes(g.status)); // powitanie bez paska drużyn
+  const pregame = mode === 'splash' && ['setup', 'intro'].includes(g.status);
+  document.body.classList.toggle('boardview', mode === 'board'); // plansza na scenie (tło od Jana)
+  document.body.classList.toggle('pregame', pregame); // poczekalnia i powitanie: scena zamiast paska drużyn
+  document.body.classList.toggle('host-quiet', pregame && !v.host); // po zakończeniu gry stara kwestia Karola znika
+  if (!v.host && prev?.host) { $('host-text').textContent = ''; }
 
   v.teams.forEach((t) => {
     setText(`team${t.id}-name`, t.name);

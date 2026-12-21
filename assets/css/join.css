@@ -56,3 +56,12 @@ body.join { min-height: 100dvh; }
 .j-line { margin: 0; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.06); font-size: .95em; line-height: 1.4; }
 .j-line:empty { display: none; }
 .j-form .j-avatar small, .j-avatar small { font-size: 14px; font-weight: 700; }
+
+/* — pionowa scena (tło od Jana): treść w podświetlanej ramce — */
+body.join { background: #071033 url("../images/scena-telefon.jpg") center top / cover no-repeat fixed; }
+.j-top { padding: 14px 18px 0; }
+.j-top .brand-title { text-shadow: 0 0 14px rgba(255,200,90,.6); }
+.j-main { padding-top: max(9vh, 40px); padding-left: 9vw; padding-right: 9vw; }
+.join .card { background: rgba(6,14,48,.78); border-color: rgba(255,216,107,.35); }
+.j-status, .j-score { text-shadow: 0 2px 8px rgba(0,0,0,.85); }
+.j-line { background: rgba(6,14,48,.8); border: 1px solid rgba(255,216,107,.25); }

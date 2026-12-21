@@ -111,7 +111,7 @@ await step('Strona startowa: nawigacja i zasady', async () => {
   await p.waitForSelector('#lock', { state: 'hidden' });
   ok(await p.isVisible('text=od 7 do 107 lat'), 'stopka: gra dla graczy od 7 do 107 lat');
   ok(await p.evaluate(() => document.activeElement?.classList.contains('medal-tv')), 'po kodzie fokus na „Ekran TV” (pilot)');
-  ok(await p.getAttribute('.medal-tv', 'href') === 'tv/' && await p.getAttribute('.medal-host', 'href') === 'admin/', 'role: Ekran TV i Prowadzący');
+  ok(await p.getAttribute('.medal-tv', 'href') === 'tv/' && !(await p.$('.medal-host')), 'role: Ekran TV i Gracz (prowadzącego nie ma na starcie)');
   ok(await p.isVisible('a[href="admin/#demo"]'), 'link do demo');
   await p.click('.medal-player');
   ok(/#gracze$/.test(p.url()) && await p.isVisible('#gracze >> text=Dołącz do gry'), 'gracz dostaje instrukcję ze skanowaniem kodu');

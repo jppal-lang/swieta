@@ -1,179 +1,38 @@
-/* Strona startowa: wycinanka łowicka. Czarny papier, na nim warstwy kolorowego papieru. */
-@font-face {
-  font-family: 'Bricolage';
-  src: url('../fonts/bricolage-grotesque-latin-standard-normal.woff2') format('woff2-variations');
-  font-weight: 200 800; font-stretch: 75% 100%; font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
-}
-@font-face {
-  font-family: 'Bricolage';
-  src: url('../fonts/bricolage-grotesque-latin-ext-standard-normal.woff2') format('woff2-variations');
-  font-weight: 200 800; font-stretch: 75% 100%; font-display: swap;
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+2C60-2C7F, U+A720-A7FF;
-}
+/* Strona startowa na scenie (tła od Jana): owal z wyborem urządzenia, pod spodem krótko o grze. */
+body.home { margin: 0; background: #08102a; color: #fff; font-family: var(--font-ui, system-ui, sans-serif); }
+.home main { min-height: 100dvh; }
+.hero { position: relative; width: 100%; height: 100dvh; min-height: 420px; overflow: hidden;
+  background: #08102a url("../images/scena-poczekalnia.jpg") center / cover no-repeat; }
+.hero .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hero-board { position: absolute; left: 50%; top: 49%; transform: translate(-50%, -50%); width: min(62vw, 110vh); display: flex; justify-content: center; gap: clamp(16px, 4vw, 64px); }
+.pick { flex: 0 1 280px; display: grid; justify-items: center; gap: .35em; padding: clamp(14px, 2.4vw, 30px) clamp(12px, 2vw, 24px); border-radius: 22px; text-decoration: none; color: #fff; text-align: center;
+  background: linear-gradient(180deg, rgba(20,40,120,.82), rgba(8,18,60,.88)); border: 3px solid #f2c14e;
+  box-shadow: 0 0 0 4px rgba(42,27,4,.6), 0 0 32px rgba(255,200,90,.45), inset 0 0 24px rgba(0,0,0,.45); transition: transform .15s, box-shadow .15s; }
+.pick:hover, .pick:focus-visible { transform: translateY(-3px) scale(1.03); box-shadow: 0 0 0 4px rgba(42,27,4,.6), 0 0 48px rgba(255,216,107,.8); outline: none; }
+.pick-ico { font-size: clamp(32px, 4.2vw, 64px); line-height: 1; filter: drop-shadow(0 4px 8px rgba(0,0,0,.5)); }
+.pick b { font: 800 clamp(22px, 2.6vw, 40px)/1.05 var(--font-display, sans-serif); color: #ffd86b; text-transform: uppercase; letter-spacing: .03em; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+.pick small { font-size: clamp(13px, 1.15vw, 18px); color: #dfe8ff; }
+.hero-lead { position: absolute; left: 0; right: 0; bottom: 9%; margin: 0; text-align: center; font-weight: 700; font-size: clamp(15px, 1.6vw, 24px); text-shadow: 0 2px 12px rgba(0,0,0,.9); padding: 0 16px; }
 
-body.home {
-  --ink: #0f0e13;
-  --ink-2: #1a1820;
-  --cream: #f7f0e1;
-  --cream-dim: #d9cfbb;
-  --poppy: #e2261c;
-  --emerald: #138a50;
-  --emerald-2: #2fb36a;
-  --magenta: #d81b7f;
-  --sun: #ffc21a;
-  --cobalt: #2453d6;
-  --orange: #ff7a1a;
-  --shadow: rgba(0, 0, 0, .55);
-  --display: 'Bricolage', 'Segoe UI', system-ui, sans-serif;
-  background: var(--ink);
-  color: var(--cream);
-  font-family: var(--display);
-  font-weight: 420;
-  line-height: 1.5;
-  caret-color: var(--sun);
-  scrollbar-color: var(--magenta) var(--ink);
-}
-body.home ::selection { background: var(--sun); color: var(--ink); }
-body.home a { color: var(--sun); text-underline-offset: .2em; text-decoration-thickness: 2px; }
-body.home :focus-visible { outline: 3px solid var(--sun); outline-offset: 4px; border-radius: 6px; }
+.sheet { max-width: 860px; margin: 0 auto; padding: 32px 20px 40px; display: grid; gap: 28px; line-height: 1.5; }
+.sheet h2 { margin: 0 0 .5em; font: 800 1.35em var(--font-display, sans-serif); color: #ffd86b; }
+.steps ol { margin: 0; padding-left: 1.3em; display: grid; gap: .6em; }
+.rules dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.rules dl > div { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 12px 14px; }
+.rules dt { font-weight: 800; color: #ffd86b; }
+.rules dd { margin: .2em 0 0; color: #dfe8ff; }
+.privacy p { color: #c9d4f2; margin: 0 0 .6em; }
+.extra { margin: 0; text-align: center; color: #9fb0d9; }
+.extra a { color: #ffd86b; }
+.foot { text-align: center; color: #8c9ac0; font-size: .9em; }
 
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-body.home main { width: min(1180px, 100% - 2rem); margin: 0 auto; padding: clamp(1.2rem, 3vw, 2.4rem) 0 2rem; }
-
-/* ——— Tytuł ——— */
-.top { text-align: center; position: relative; z-index: 2; }
-.title {
-  margin: 0; font-weight: 800; font-stretch: 78%; line-height: .9; letter-spacing: -.02em;
-  font-size: clamp(2.8rem, 8.4vw, 6rem); color: var(--cream); text-wrap: balance;
-}
-.title span { display: block; color: var(--sun); text-shadow: 3px 4px 0 var(--poppy), 5px 7px 6px var(--shadow); }
-.lead { max-width: 46ch; margin: .9rem auto 0; font-size: clamp(1.05rem, 1.6vw, 1.25rem); color: var(--cream-dim); text-wrap: balance; }
-
-/* ——— Scena: drzewko z wycinanki i trzy medaliony ——— */
-.stage {
-  position: relative; margin: 1rem auto 0;
-  width: min(100%, calc((100vh - 21rem) * 1.333), 1000px);
-  width: min(100%, calc((100svh - 21rem) * 1.333), 1000px); min-width: min(100%, 560px);
-  aspect-ratio: 1200 / 900; container-type: inline-size;
-}
-.tree { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.tree path, .paper * { filter: drop-shadow(0 3px 2px var(--shadow)); }
-.ink { fill: var(--ink); filter: none !important; }
-.p-poppy { fill: var(--poppy); } .p-sun { fill: var(--sun); } .p-magenta { fill: var(--magenta); }
-.p-emerald { fill: var(--emerald); } .p-emerald-2 { fill: var(--emerald-2); } .p-cobalt { fill: var(--cobalt); }
-.p-orange { fill: var(--orange); } .p-cream { fill: var(--cream); }
-.p-poppy-ring { fill: var(--poppy); }
-.vein { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; filter: none !important; }
-.stem { fill: none; stroke: var(--emerald); stroke-width: 9; stroke-linecap: round; }
-.trunk { fill: var(--emerald); }
-
-.medal {
-  position: absolute; display: grid; place-items: center; text-decoration: none;
-  transform: translate(-50%, -50%) rotate(var(--tilt, 0deg));
-  transition: transform .5s cubic-bezier(.16, 1, .3, 1), filter .5s cubic-bezier(.16, 1, .3, 1);
-  filter: drop-shadow(0 6px 6px var(--shadow));
-  -webkit-tap-highlight-color: transparent;
-}
-body.home a.medal { color: var(--ink); }
-.medal .paper { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.medal-text { position: relative; display: grid; justify-items: center; gap: .1em; text-align: center; max-width: var(--inner, 64%); }
-.medal b { font-weight: 800; font-stretch: 82%; font-size: var(--label, 1.35rem); line-height: 1; letter-spacing: -.01em; }
-.medal small { font-size: var(--hint, .85rem); font-weight: 500; line-height: 1.15; color: #3a2f2a; }
-.ico { width: var(--ico, 2.2rem); height: var(--ico, 2.2rem); fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; margin-bottom: .15em; }
-.medal:hover, .medal:focus-visible { transform: translate(-50%, -54%) rotate(calc(var(--tilt, 0deg) * -1)); filter: drop-shadow(0 16px 14px var(--shadow)); outline: none; }
-.medal:focus-visible::after { content: ''; position: absolute; inset: -7%; border: 3px dashed var(--sun); border-radius: 50%; }
-.medal:active { transform: translate(-50%, -49%) scale(.97); transition-duration: .12s; }
-
-.medal-tv { left: 50%; top: 18.9%; width: 27%; aspect-ratio: 1; --label: 3.9cqw; --hint: 1.75cqw; --ico: 5cqw; --inner: 52%; --tilt: -2deg; }
-.medal-tv b { color: var(--ink); }
-.medal-host { left: 24.2%; top: 58.4%; width: 21%; aspect-ratio: 1; --tilt: 3deg; }
-.medal-player { left: 75.8%; top: 58.4%; width: 21%; aspect-ratio: 1; --tilt: -3deg; }
-.medal-host, .medal-player { --label: 2.9cqw; --hint: 1.5cqw; --ico: 4cqw; --inner: 66%; }
-
-/* Ruch: warstwy papieru opadają na swoje miejsca po wpisaniu kodu (bez tego wszystko i tak jest widoczne). */
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.locked) .rozeta { transform-origin: 50% 65%; animation: settle 1.1s cubic-bezier(.16, 1, .3, 1) both; }
-  html:not(.locked) .medal { animation: drop .9s cubic-bezier(.16, 1, .3, 1) both; }
-  html:not(.locked) .medal-tv { animation-delay: .25s; }
-  html:not(.locked) .medal-host { animation-delay: .4s; }
-  html:not(.locked) .medal-player { animation-delay: .5s; }
-}
-@keyframes settle { from { transform: rotate(-7deg) scale(.96); } }
-@keyframes drop { from { transform: translate(-50%, -78%) rotate(calc(var(--tilt, 0deg) * -4)); } }
-
-/* ——— Pod sceną ——— */
-.under { display: grid; justify-items: center; gap: .8rem; margin: .4rem 0 3.5rem; text-align: center; }
-.resume { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6rem 1rem; padding: .7rem 1rem .7rem 1.3rem; border-radius: 999px; background: var(--cobalt); box-shadow: 0 6px 10px var(--shadow); }
-.resume p { margin: 0; color: var(--cream); }
-.quick { margin: 0; color: var(--cream-dim); }
-.pill {
-  display: inline-block; margin: .3rem .2rem 0; padding: .55em 1.1em; border-radius: 999px; font-weight: 700;
-  background: var(--cream); color: var(--ink) !important; text-decoration: none; box-shadow: 0 4px 0 var(--magenta), 0 8px 10px var(--shadow);
-  transition: transform .3s cubic-bezier(.16, 1, .3, 1), box-shadow .3s cubic-bezier(.16, 1, .3, 1);
-}
-.pill:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--magenta), 0 12px 14px var(--shadow); }
-.pill-sun { background: var(--sun); box-shadow: 0 4px 0 var(--poppy), 0 8px 10px var(--shadow); margin: 0; }
-
-/* ——— Sekcje tekstowe ——— */
-body.home h2 { font-weight: 800; font-stretch: 80%; font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1; margin: 0 0 1.2rem; letter-spacing: -.015em; }
-.steps, .rules, .privacy { margin: 0 auto 4rem; max-width: 980px; }
-.steps ol, .privacy p { max-width: 70ch; }
-
-.steps ol { list-style: none; counter-reset: k; margin: 0; padding: 0; display: grid; gap: 1.1rem; }
-.steps li { counter-increment: k; position: relative; padding-left: 3.6rem; min-height: 2.8rem; scroll-margin-top: 2rem; }
-.steps li::before {
-  content: counter(k); position: absolute; left: 0; top: -.1rem; width: 2.6rem; height: 2.6rem; display: grid; place-items: center;
-  border-radius: 50%; font-weight: 800; font-size: 1.25rem; color: var(--ink); background: var(--sun); box-shadow: 3px 4px 0 var(--poppy);
-}
-.steps li:nth-child(2)::before { background: var(--emerald-2); box-shadow: 3px 4px 0 var(--cobalt); }
-.steps li:nth-child(3)::before { background: var(--cream); box-shadow: 3px 4px 0 var(--magenta); }
-.steps li:nth-child(4)::before { background: var(--poppy); color: var(--cream); box-shadow: 3px 4px 0 var(--sun); }
-.steps li:target { color: var(--cream); }
-.steps li:target b { color: var(--sun); }
-.steps b { font-weight: 800; color: var(--cream); }
-
-.rules dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0; border-top: 2px solid var(--ink-2); }
-.rules dl > div { padding: 1.1rem 1.2rem 1.2rem 0; border-bottom: 2px solid var(--ink-2); }
-.rules dt { font-weight: 800; font-size: 1.15rem; color: var(--sun); margin-bottom: .2rem; }
-.rules dl > div:nth-child(3n+2) dt { color: var(--emerald-2); }
-.rules dl > div:nth-child(3n) dt { color: #ff6fae; }
-.rules dd { margin: 0; color: var(--cream-dim); }
-.rules .note { margin-top: 1rem; color: var(--cream-dim); }
-
-.privacy p { color: var(--cream-dim); margin: 0 0 .9rem; }
-
-.foot { text-align: center; color: #a89f8f; font-size: .9rem; padding: 2rem 0 1rem; border-top: 2px solid var(--ink-2); }
-
-/* ——— Kod dostępu w świecie wycinanki ——— */
-body.home .lock { background: var(--ink); }
-body.home .lock-card { background: var(--cream); color: var(--ink); border: 0; border-radius: 24px; box-shadow: 6px 8px 0 var(--poppy), 0 18px 30px var(--shadow); font-family: var(--display); }
-body.home .lock-card h1 { color: var(--ink); font-weight: 800; font-stretch: 80%; font-size: 1.9rem; }
-body.home .lock-card p { color: #3a2f2a; }
-body.home .lock-icon { font-size: 0; width: 64px; height: 64px; margin: 0 auto; background: var(--sun); border-radius: 50%; box-shadow: 3px 4px 0 var(--magenta); }
-body.home .lock-card input { background: #fff; color: var(--ink); border: 2px solid var(--ink); }
-body.home .lock-card .btn.gold { background: var(--poppy); color: var(--cream); border: 0; box-shadow: 0 4px 0 #8f130d; }
-body.home .lock-err { color: var(--poppy); }
-
-/* ——— Telefon: medaliony jako papierowe wstęgi pod drzewkiem ——— */
-@media (max-width: 680px) {
-  .stage { width: 100%; min-width: 0; aspect-ratio: auto; display: grid; gap: 1rem; margin-top: .5rem; padding-top: calc(75vw - 1rem); }
-  .tree { inset: 0 0 auto 0; height: auto; aspect-ratio: 1200 / 900; }
-  .medal { position: relative; left: auto !important; top: auto !important; width: 100% !important; aspect-ratio: auto; transform: none;
-    background: var(--cream); border-radius: 22px; padding: .9rem 1rem; box-shadow: 4px 5px 0 var(--c, var(--poppy)); filter: drop-shadow(0 8px 8px var(--shadow)); }
-  .medal .paper { display: none; }
-  .medal-text { grid-template-columns: auto 1fr; grid-template-rows: auto auto; justify-items: start; text-align: left; column-gap: .9rem; padding: 0; }
-  .medal-text .ico { grid-row: 1 / 3; margin: 0; }
-  .medal small { max-width: none; }
-  .medal-text { max-width: none; }
-  .medal { --label: 1.35rem; --hint: .9rem; --ico: 2.4rem; }
-  .medal-tv { --c: var(--poppy); order: 1; }
-  .medal-host { --c: var(--emerald-2); order: 2; }
-  .medal-player { --c: var(--magenta); order: 3; }
-  .medal:hover, .medal:focus-visible { transform: translateY(-2px); }
-  .medal:focus-visible::after { inset: -6px; border-radius: 26px; }
-  html:not(.locked) .medal { animation-name: rise; }
-  @keyframes rise { from { transform: translateY(16px); } }
-  .under { margin-bottom: 2.5rem; }
+/* Telefon: pionowa scena, napis w górnej części, wybór w ramce. */
+@media (max-aspect-ratio: 4/5) {
+  .hero { background-image: url("../images/scena-telefon.jpg"); background-position: center top; }
+  .hero .title { position: absolute; width: auto; height: auto; clip: auto; overflow: visible; left: 0; right: 0; top: 5.5%; margin: 0; text-align: center;
+    font: 900 clamp(34px, 11vw, 56px)/.95 var(--font-display, sans-serif); color: #ffd86b; text-shadow: 0 0 18px rgba(255,200,90,.6), 0 3px 0 #7a4a06; }
+  .hero .title span { display: block; font-size: .5em; letter-spacing: .18em; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.7); margin-top: .25em; }
+  .hero-board { top: 46%; width: 76vw; flex-direction: column; align-items: stretch; gap: 18px; }
+  .pick { flex: none; }
+  .hero-lead { bottom: 6%; }
 }
