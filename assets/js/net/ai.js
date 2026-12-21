@@ -4,7 +4,7 @@
 import { PIN_HASH } from '../ui/gate.js';
 
 // Adres pośrednika po wdrożeniu Workera (publiczny, to nie jest sekret).
-export const DEFAULT_AI_URL = '';
+export const DEFAULT_AI_URL = 'https://familiada-ai.jp-palczewski.workers.dev';
 
 export class AiClient {
   constructor(getSettings) {
@@ -17,7 +17,10 @@ export class AiClient {
 
   get url() {
     const s = this.getSettings()?.ai || {};
-    return String(s.url || DEFAULT_AI_URL || '').replace(/\/+$/, '');
+    let def = DEFAULT_AI_URL;
+    // Testy na localhost mogą wyłączyć domyślny pośrednik (tak jak brokery MQTT).
+    try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('familiada.test.ai') === 'off') def = ''; } catch { /* brak dostępu */ }
+    return String(s.url || def || '').replace(/\/+$/, '');
   }
 
   get enabled() {

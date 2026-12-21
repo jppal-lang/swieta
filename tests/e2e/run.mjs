@@ -41,6 +41,7 @@ async function prepCtx(ctx, { unlock = true } = {}) {
   await ctx.addInitScript(([url, hash, unlock]) => {
     if (location.protocol === 'about:') return;
     localStorage.setItem('familiada.test.brokers', JSON.stringify([url]));
+    localStorage.setItem('familiada.test.ai', 'off');
     if (unlock && !localStorage.getItem('familiada.swieta.unlocked.v1')) localStorage.setItem('familiada.swieta.unlocked.v1', JSON.stringify(hash));
   }, [broker.url, PIN_HASH, unlock]);
   return ctx;
