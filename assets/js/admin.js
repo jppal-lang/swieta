@@ -214,6 +214,16 @@ function onPlayerMsg(msg) {
       break;
     }
     case 'ready': if (BRAIN) apReadyMark(pid); break;
+    case 'leave': {
+      if (!p) return;
+      dispatch({ type: 'REMOVE_PLAYER', id: pid }, { speak: false, undoable: false });
+      delete photos[pid]; save(PHOTOS_KEY, photos);
+      sendPhotosToTv();
+      toast(`📱 ${p.name} wychodzi z gry`);
+      if (BRAIN && apFo?.expect === pid) apTimeout();
+      sendPlayersState();
+      break;
+    }
     case 'choice': if (BRAIN && apFo?.choice?.pid === pid && !apFo.final) apDecide(msg.play !== false); break;
     case 'buzz': {
       const t = turnInfo();

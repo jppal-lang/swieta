@@ -38,6 +38,7 @@ function setAvatar(el, data) {
 function showForm() {
   $('j-form').hidden = false;
   $('j-game').hidden = true;
+  $('j-submit').textContent = joined ? 'Zapisz i wróć do gry' : 'Dołącz do gry';
   const f = $('j-form');
   if (profile) for (const k of ['name', 'age', 'job', 'city', 'hobbies', 'taboo']) f.elements[k].value = profile[k] ?? '';
   if (photo) setAvatar($('j-avatar'), photo);
@@ -168,7 +169,31 @@ $('j-form').addEventListener('submit', (e) => {
   sendJoin();
   showGame();
 });
-$('j-edit').addEventListener('click', showForm);
+// ——— Menu gracza: nowe zdjęcie, dodatek, ankieta, wyjście ———
+function toggleMenu(open = $('j-menu').hidden) {
+  $('j-menu').hidden = !open;
+  $('j-edit').setAttribute('aria-expanded', String(open));
+  if (!open) { leaveArmed = false; $('m-leave').textContent = '🚪 Wyjdź z gry'; }
+}
+$('j-edit').addEventListener('click', () => toggleMenu());
+$('m-form').addEventListener('click', () => { toggleMenu(false); showForm(); });
+$('m-photo').addEventListener('click', () => { toggleMenu(false); showForm(); $('j-photo').click(); });
+$('m-acc').addEventListener('click', () => {
+  toggleMenu(false);
+  showForm();
+  if (!raw) { $('j-photo').click(); return; }
+  $('j-acc').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+let leaveArmed = false;
+$('m-leave').addEventListener('click', () => {
+  if (!leaveArmed) { leaveArmed = true; $('m-leave').textContent = '🚪 Na pewno? Naciśnij jeszcze raz'; return; }
+  link?.send({ t: 'leave', pid });
+  joined = false;
+  toggleMenu(false);
+  remove(SNAP_KEY);
+  showForm();
+  $('j-status').textContent = '';
+});
 
 function sendJoin() {
   if (!link || !profile) return;

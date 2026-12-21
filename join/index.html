@@ -36,13 +36,19 @@
       <label><span>Skąd jesteś? (miasto)</span><input name="city" maxlength="60" placeholder="np. Kraków"></label>
       <label><span>Pasje</span><input name="hobbies" maxlength="160" placeholder="np. bieganie, kryminały"></label>
       <label><span>O czym Karol ma NIE żartować? (opcjonalnie)</span><input name="taboo" maxlength="200"></label>
-      <button class="btn gold block big" type="submit">Dołącz do gry</button>
+      <button class="btn gold block big" type="submit" id="j-submit">Dołącz do gry</button>
       <p class="small muted">Profil i zdjęcie trafiają tylko do panelu prowadzącego i na ekran TV (szyfrowane połączenie). Do AI Karola trafiają imię, wiek, zajęcie, miasto i pasje – bez zdjęcia.</p>
     </form>
 
     <!-- Gra -->
     <section class="j-game" id="j-game" hidden>
-      <div class="j-me card pad"><span class="j-avatar small" id="j-me-avatar"></span><div><b id="j-me-name"></b><br><span class="small" id="j-me-team"></span></div><button class="btn small ghost" id="j-edit" type="button">✎</button></div>
+      <div class="j-me card pad"><span class="j-avatar small" id="j-me-avatar"></span><div><b id="j-me-name"></b><br><span class="small" id="j-me-team"></span></div><button class="btn small ghost j-menu-btn" id="j-edit" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Menu">☰</button></div>
+      <nav class="j-menu card pad" id="j-menu" hidden>
+        <button class="btn block" id="m-photo" type="button">📸 Zrób nowe zdjęcie</button>
+        <button class="btn block" id="m-acc" type="button">🎅 Zmień dodatek</button>
+        <button class="btn block" id="m-form" type="button">✎ Zmień ankietę</button>
+        <button class="btn block ghost j-leave" id="m-leave" type="button">🚪 Wyjdź z gry</button>
+      </nav>
       <div class="j-score small" id="j-score"></div>
       <div class="card pad j-q" id="j-q" hidden></div>
       <div class="j-status" id="j-status">Czekaj na Karola…</div>

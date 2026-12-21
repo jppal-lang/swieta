@@ -93,3 +93,9 @@ body.join { background: #071033 url("../images/scena-telefon.jpg") center top / 
 .j-acc-size { display: flex; align-items: center; gap: 10px; }
 .j-acc-size[hidden] { display: none; }
 .j-acc-size input { flex: 1; }
+
+.j-menu { display: grid; gap: 8px; }
+.j-menu[hidden] { display: none; }
+.j-menu .btn { min-height: 52px; font-size: 1.05em; text-align: left; }
+.j-menu .j-leave { color: #ffb3b3; }
+.j-menu-btn { font-size: 1.3em; min-width: 48px; }
