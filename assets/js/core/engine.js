@@ -488,6 +488,7 @@ export function sanitizePlayer(p = {}) {
     name: str(p.name, 40),
     age: Number.isFinite(age) && age > 0 && age < 120 ? age : null,
     job: str(p.job, 80),
+    city: str(p.city, 60),
     hobbies: str(p.hobbies, 160),
     trivia: str(p.trivia, 200),
     taboo: str(p.taboo, 200),

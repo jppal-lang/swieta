@@ -10,6 +10,7 @@ import { AiClient } from './net/ai.js';
 import { startStereoMeter, listInputs } from './ui/stereo.js';
 import { PlayersChannel, joinUrl, validPhoto } from './net/players.js';
 import { stepSituation, answerSituation, eventSituation, chatSituation, chatReactSituation } from './core/aiprompts.js';
+import { cityTheme } from './core/cities.js';
 import { loadGame, saveGame, load, save, remove, KEYS, buildExport, parseImport, wipeAll } from './core/storage.js';
 import { Hub, PeerLink, deviceSettings, saveDeviceSettings, webrtcSupported } from './net/link.js';
 import { qrSvg, scanQr, extractCode } from './ui/qr.js';
@@ -193,7 +194,7 @@ function onPlayerMsg(msg) {
       if (!name) return;
       const team = p?.team ?? (state.settings.teamsAfterTalk === false ? autoTeam() : null);
       if (validPhoto(msg.photo)) { photos[pid] = msg.photo; save(PHOTOS_KEY, photos); }
-      dispatch({ type: 'UPSERT_PLAYER', player: sanitizePlayer({ ...(p || {}), id: pid, name, age: prof.age, job: prof.job, hobbies: prof.hobbies, taboo: prof.taboo, team, phone: true }) }, { speak: false, undoable: false });
+      dispatch({ type: 'UPSERT_PLAYER', player: sanitizePlayer({ ...(p || {}), id: pid, name, age: prof.age, job: prof.job, city: prof.city, hobbies: prof.hobbies, taboo: prof.taboo, team, phone: true }) }, { speak: false, undoable: false });
       sendPhotosToTv();
       if (!p) toast(`📱 ${name} dołącza do gry`, 'ok');
       sendPlayersState();
@@ -323,7 +324,10 @@ async function sayWithAi(sit, fallback, { timeout = 6000, player = null, onDone 
 }
 
 function lineForEvents(events) {
+  const absurd = apAbsurd;
+  apAbsurd = false;
   for (const ev of events) {
+    if (absurd && ev.type === 'strike' && ev.strikes < 3) { const l = host.pick('miss_absurd', state, {}); if (l) return l; }
     const l = host.lineForEvent(ev, state);
     if (l) return l;
   }
@@ -844,6 +848,11 @@ let apReadyTimer = null;
 let apChat = null;       // rozmowa w rundzie: { pid, round, phase: 'ask' | 'react' }
 const apChatted = new Set(); // z kim Karol już pogadał w tej grze
 let apChatCount = {};      // ile rozmów w danej rundzie
+const CHAT_PER_ROUND = [2, 2, 1, 1, 1];
+const apCityUsed = new Set(); // wątki o mieście już użyte w tej grze (np. gołębie tylko raz)
+const CHAT_MEM_KEY = 'familiada.swieta.chatmem.v1'; // co gracze mówili Karolowi w poprzednich grach
+let apAbsurd = false;      // następne pudło było „z czapy” – Karol ironizuje
+const memKey = (p) => String(p?.name || '').trim().toLowerCase();
 let apFo = null;         // pojedynek: { round, tries, expect, cycles, control }
 let apFin = null;        // finał: { key, left, asked, startedAt, revealing }
 let snapTimer = null;
@@ -889,6 +898,7 @@ function brainNewGame({ keepPlayers = false } = {}) {
   apChat = null;
   clearTimeout(apChatTimer);
   apChatted.clear();
+  apCityUsed.clear();
   apChatCount = {};
   buzz = null;
   questionShown = -2;
@@ -1003,7 +1013,9 @@ function apAfterChange() {
 function apChatMaybe(ri) {
   const r = state.round;
   const p = currentPlayer(state, r.controlling);
-  if (!p || apChatted.has(p.id) || (apChatCount[ri] || 0) >= 2) return false;
+  // Rozmowy rozłożone na grę (jak w telewizji): na początku więcej, potem gra przyspiesza, ale ktoś zawsze może zostać zagadnięty.
+  const limit = CHAT_PER_ROUND[Math.min(ri, CHAT_PER_ROUND.length - 1)];
+  if (!p || apChatted.has(p.id) || (apChatCount[ri] || 0) >= limit) return false;
   apChatCount[ri] = (apChatCount[ri] || 0) + 1;
   apChatted.add(p.id);
   apChat = { pid: p.id, round: ri, phase: 'ask' };
@@ -1011,7 +1023,10 @@ function apChatMaybe(ri) {
   apChatQuiet(() => {
     if (apChat?.pid !== p.id) return;
     const fallback = host.lineForStep({ kind: 'ask', field: 'followup', pid: p.id }, state);
-    if (ai.available) sayWithAi(chatSituation(p, state), fallback, { timeout: 5000, player: p.id });
+    const mem = (load(CHAT_MEM_KEY) || {})[memKey(p)];
+    const memory = mem && Date.now() - mem.at < 3 * 86400e3 && Math.random() < 0.5 ? mem : null;
+    const theme = !memory && p.city && Math.random() < 0.7 ? cityTheme(p.city, apCityUsed) : null;
+    if (ai.available) sayWithAi(chatSituation(p, state, { theme, memory }), fallback, { timeout: 5000, player: p.id, onDone: () => { if (apChat?.pid === p.id) apChat.q = stripTags(state.host.line?.text || ''); } });
     else if (fallback) { aiToken++; setHostLine(fallback, { player: p.id }); }
     sendPlayersState();
     apChatQuiet(() => { if (apChat?.pid === p.id && apChat.phase === 'ask') apArm(15000, () => apChatEnd(p, null)); }, 300);
@@ -1021,6 +1036,10 @@ function apChatMaybe(ri) {
 
 function apChatAnswer(p, text) {
   apClearDeadline();
+  // zapamiętane na następną grę (Karol może wrócić do ciekawej odpowiedzi, ale nie musi)
+  const mem = load(CHAT_MEM_KEY) || {};
+  mem[memKey(p)] = { q: apChat?.q || '', a: String(text).slice(0, 120), at: Date.now() };
+  save(CHAT_MEM_KEY, mem);
   showSaid(p, text);
   apChatEnd(p, text);
 }
@@ -1082,6 +1101,7 @@ function apAnswer(p, text, t) {
     apClearDeadline();
     showSaid(p, text);
     const { index } = judge(text, r.answers);
+    if (index < 0) apAbsurd = (matchAnswer(text, r.answers)[0]?.score || 0) < 0.25 && Math.random() < 0.6;
     if (index >= 0) dispatch({ type: 'REVEAL', index }); else dispatch({ type: 'STRIKE' });
     return true;
   }
@@ -1742,7 +1762,7 @@ async function toggleStereoTest() {
 const DEMO_FAMILY = [
   { name: 'Babcia Zosia', age: 78, job: 'emerytowana nauczycielka', hobbies: 'pierogi, krzyżówki', team: 'A' },
   { name: 'Tomek', age: 41, job: 'kierowca autobusu', hobbies: 'wędkarstwo, piłka nożna', team: 'B' },
-  { name: 'Dorota', age: 39, job: 'lekarka', hobbies: 'bieganie, kryminały', team: 'A' },
+  { name: 'Halina', age: 44, job: 'pielęgniarka', hobbies: 'ogród, pieczenie ciast', team: 'A' },
   { name: 'Kuba', age: 15, job: 'uczeń', hobbies: 'gry komputerowe, deskorolka', team: 'B' },
   { name: 'Ania', age: 8, job: 'uczennica', hobbies: 'konie, rysowanie', team: 'A' },
   { name: 'Dziadek Henio', age: 81, job: 'emerytowany stolarz', hobbies: 'ogród, szachy', team: 'B' },

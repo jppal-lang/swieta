@@ -6,7 +6,20 @@ const FIELD = { age: 'wiek', job: 'czym się zajmuje na co dzień', hobbies: 'pa
 export function profileOf(p, state) {
   if (!p) return null;
   const team = p.team ? state.teams.find((t) => t.id === p.team)?.name : '';
-  return { name: p.anon ? '' : p.name, age: p.age ?? null, job: p.job || '', hobbies: p.hobbies || '', taboo: p.taboo || '', team: team || '' };
+  return { name: p.anon ? '' : p.name, age: p.age ?? null, job: p.job || '', hobbies: p.hobbies || '', taboo: p.taboo || '', city: p.city || '', team: team || '', tone: p.anon ? '' : toneFor(p.name) };
+}
+
+// Ton Karola wobec gracza (życzenie Jana): wybrani panowie (także zdrobnienia) – nieco bardziej złośliwie,
+// panie – lekki, taktowny komplement. Reszta – zwykły, ciepły Karol.
+const fold = (s) => String(s || '').trim().split(/\s+/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
+const CHEEKY = /^(michal|michalek|michas|misiek|misio|michu|sebastian|sebastianek|seba|sebek|sebus|rafal|rafalek|rafcio|rafi|rafik|jas|jasiu|jasio|jasiek|janek|janeczek|jan)$/;
+const MALE_A = /^(kuba|kubus|barnaba|kosma|bonawentura|zawisza|jarema)$/;
+export function toneFor(name) {
+  const n = fold(name);
+  if (!n) return '';
+  if (CHEEKY.test(n)) return 'Wobec tego gracza możesz być wyraźnie bardziej złośliwy i zaczepny – z przymrużeniem oka, bez przykrości.';
+  if (/a$/.test(n) && !MALE_A.test(n) && n.length > 2) return 'To kobieta: wpleć lekki, taktowny komplement (bez komentarzy o wyglądzie ciała).';
+  return '';
 }
 
 export function teamsSummary(state) {
@@ -43,8 +56,14 @@ export function stepSituation(step, state) {
 }
 
 /** Krótka rozmowa z graczem w rundzie, tuż przed jego odpowiedzią. */
-export function chatSituation(p, state) {
-  return { situation: 'Trwa runda. Za chwilę ten gracz odpowiada na pytanie z tablicy, ale najpierw krótka, osobista rozmowa.', instruction: 'Zwróć się do gracza po imieniu i zadaj jedno krótkie, zabawne, osobiste pytanie nawiązujące do jego zawodu, szkoły lub pasji. Najwyżej 15 słów. Tylko pytanie, nie zdradzaj odpowiedzi z tablicy.', player: profileOf(p, state) };
+export function chatSituation(p, state, { theme = null, memory = null } = {}) {
+  const player = profileOf(p, state);
+  let about = 'nawiązujące do jego zawodu, szkoły lub pasji';
+  if (theme) about = `o jego mieście (${theme}); możesz połączyć to z zawodem albo pasją`;
+  let extra = '';
+  if (memory) extra = ` W poprzedniej grze na pytanie „${String(memory.q).slice(0, 90)}” odpowiedział: „${String(memory.a).slice(0, 90)}”. Jeśli to było ciekawe, możesz krótko do tego wrócić, ale nie na siłę – albo zapytaj o pasję.`;
+  const situation = `Trwa runda. Za chwilę ten gracz odpowiada na pytanie z tablicy, ale najpierw krótka, osobista rozmowa.${player?.city ? ` Gracz pochodzi z: ${player.city}.` : ''}${extra}`;
+  return { situation, instruction: `Zwróć się do gracza po imieniu i zadaj jedno krótkie, zabawne pytanie ${about}. Najwyżej 18 słów. Tylko pytanie, nie zdradzaj odpowiedzi z tablicy.`, player };
 }
 
 /** Riposta na odpowiedź w rozmowie w rundzie i powrót do pytania z tablicy. */

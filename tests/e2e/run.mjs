@@ -654,17 +654,17 @@ await step('Karol z AI: gracze przedstawiają się sami, kwestie na żywo, pytan
     await ph.waitForTimeout(400);
   }
   ok(/imię/.test(await ph.textContent('#talk-who')), 'Karol pyta o imię: ' + await ph.textContent('#talk-who'));
-  await ph.fill('#talk-input', 'Mam na imię Dorota');
+  await ph.fill('#talk-input', 'Mam na imię Halina');
   await ph.click('#btn-talk-save');
-  await ph.waitForFunction(() => /po odpowiedzi Mam na imię Dorota/.test(document.getElementById('talk-line').textContent), null, { timeout: 8000 });
+  await ph.waitForFunction(() => /po odpowiedzi Mam na imię Halina/.test(document.getElementById('talk-line').textContent), null, { timeout: 8000 });
   const names = await ph.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).players.map((p) => [p.name, !!p.anon]));
-  ok(names[0][0] === 'Dorota' && !names[0][1], 'gracz ma imię podane w rozmowie: ' + JSON.stringify(names));
+  ok(names[0][0] === 'Halina' && !names[0][1], 'gracz ma imię podane w rozmowie: ' + JSON.stringify(names));
   // zawód, potem pytania pod graczy
   for (let i = 0; i < 3 && !/zajęcie/.test(await ph.textContent('#talk-who')); i++) { await ph.click('#btn-talk-next'); await ph.waitForTimeout(300); }
-  await ph.fill('#talk-input', 'lekarka');
+  await ph.fill('#talk-input', 'pielęgniarka');
   await ph.click('#btn-talk-save');
-  await ph.waitForFunction(() => /po odpowiedzi lekarka/.test(document.getElementById('talk-line').textContent), null, { timeout: 8000 });
-  ok(aiProxy.log.some((u) => /lekarka/.test(u)), 'pośrednik dostał zawód gracza');
+  await ph.waitForFunction(() => /po odpowiedzi pielęgniarka/.test(document.getElementById('talk-line').textContent), null, { timeout: 8000 });
+  ok(aiProxy.log.some((u) => /pielęgniarka/.test(u)), 'pośrednik dostał zawód gracza');
   await ph.click('[data-go="settings"]');
   await ph.click('#btn-ai-questions');
   await ph.waitForFunction(() => /pytań pod graczy/.test(document.getElementById('toasts').textContent), null, { timeout: 15000 });
@@ -674,7 +674,7 @@ await step('Karol z AI: gracze przedstawiają się sami, kwestie na żywo, pytan
   await ph.click('[data-go="talk"]');
   await ph.click('#btn-talk-skip');
   if (await ph.isVisible('#btn-go-round')) await ph.click('#btn-go-round');
-  await ph.waitForFunction(() => /Dorota/.test(document.getElementById('q-text')?.textContent || ''), null, { timeout: 8000 });
+  await ph.waitForFunction(() => /Halina/.test(document.getElementById('q-text')?.textContent || ''), null, { timeout: 8000 });
   ok(true, 'pierwsze pytanie jest pod gracza: ' + await ph.textContent('#q-text'));
   await ctx.close();
 });
@@ -786,7 +786,7 @@ await step('Telefony graczy: QR, profil z selfie, „Znam!” w pojedynku, odpow
   // zdjęcie testowe (PNG 2x2)
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==', 'base64');
   const phones = [];
-  for (const [name, job] of [['Dorota', 'lekarka'], ['Kuba', 'uczeń']]) {
+  for (const [name, job] of [['Halina', 'pielęgniarka'], ['Kuba', 'uczeń']]) {
     const ctx = await prepCtx(await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true }), { unlock: false });
     const pg = await newPage(ctx, 'player-' + name, PHONE);
     await pg.goto(url);
@@ -819,7 +819,7 @@ await step('Telefony graczy: QR, profil z selfie, „Znam!” w pojedynku, odpow
   await phones[0].pg.fill('#j-text', 'karp');
   await phones[0].pg.click('#j-send');
   await ad.waitForFunction(() => document.getElementById('answer-input').value === 'karp', null, { timeout: 8000 });
-  ok(/Dorota/.test(await ad.textContent('#phone-answer')), 'odpowiedź z telefonu w panelu: ' + await ad.textContent('#phone-answer'));
+  ok(/Halina/.test(await ad.textContent('#phone-answer')), 'odpowiedź z telefonu w panelu: ' + await ad.textContent('#phone-answer'));
   for (const ph of phones) await ph.ctx.close();
   await actx.close();
 });

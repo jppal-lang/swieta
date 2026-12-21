@@ -56,3 +56,23 @@ test('Karol prowadzi sam: krótkie powitanie bez wywiadu z każdym', async () =>
   assert.deepEqual(h.interviewSteps(state, { short: true }).map((s) => s.kind), ['opening', 'teams', 'start']);
   assert.ok(h.interviewSteps(state).some((s) => s.kind === 'greet'));
 });
+
+test('ton Karola: wybrani panowie (ze zdrobnieniami) zaczepnie, panie z komplementem, reszta zwykle', async () => {
+  const { toneFor } = await import('../../assets/js/core/aiprompts.js');
+  for (const n of ['Michał', 'Misiek', 'Seba', 'Sebastian', 'Rafał', 'Rafcio', 'Jasiu', 'Jaś', 'Janek']) assert.match(toneFor(n), /złośliwy/, n);
+  for (const n of ['Grażyna', 'Halina', 'Ola']) assert.match(toneFor(n), /komplement/, n);
+  for (const n of ['Kuba', 'Tomek', 'Zenon']) assert.equal(toneFor(n), '', n);
+});
+
+test('miasto: krakowskie wątki bez powtórzeń w grze, gołębie najwyżej raz', async () => {
+  const { cityTheme, KRAKOW } = await import('../../assets/js/core/cities.js');
+  const used = new Set();
+  const got = [];
+  for (let i = 0; i < KRAKOW.length + 3; i++) got.push(cityTheme(i % 2 ? 'Kraków' : 'krakow', used));
+  const real = got.filter(Boolean);
+  assert.equal(real.length, KRAKOW.length);
+  assert.equal(new Set(real).size, real.length);
+  assert.equal(real.filter((t) => /gołębie/.test(t)).length, 1);
+  assert.match(cityTheme('Gdańsk', new Set()), /Gdańsk/);
+  assert.equal(cityTheme('', new Set()), null);
+});

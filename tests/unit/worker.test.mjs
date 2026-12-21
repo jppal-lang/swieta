@@ -16,11 +16,11 @@ test('worker: obca strona i zły kod są odrzucane', async () => {
 
 test('worker: Gemini odpowiada, kwestia oczyszczona; klucz nie trafia do odpowiedzi', async () => {
   let seen;
-  const f = async (url, init) => { seen = { url, init }; return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'Karol: „Brawo, Dorota! 🎉 **Strzał** w dziesiątkę.”' }] } }] })); };
-  const r = await handle(req({ task: 'line', data: { situation: 'trafienie', player: { name: 'Dorota', job: 'lekarka' } } }), env, f);
+  const f = async (url, init) => { seen = { url, init }; return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'Karol: „Brawo, Halina! 🎉 **Strzał** w dziesiątkę.”' }] } }] })); };
+  const r = await handle(req({ task: 'line', data: { situation: 'trafienie', player: { name: 'Halina', job: 'pielęgniarka' } } }), env, f);
   const d = await r.json();
   assert.equal(r.status, 200);
-  assert.equal(d.text, 'Brawo, Dorota! Strzał w dziesiątkę.');
+  assert.equal(d.text, 'Brawo, Halina! Strzał w dziesiątkę.');
   assert.equal(d.provider, 'gemini');
   assert.match(seen.url, /gemini-3-flash-preview:generateContent$/);
   assert.equal(seen.init.headers['x-goog-api-key'], 'g');
@@ -40,13 +40,13 @@ test('worker: gdy Gemini zawiedzie, kwestię daje płatny OpenRouter (darmowy po
 });
 
 test('worker: pytania – darmowy OpenRouter jako drugi, wynik to lista pytań', async () => {
-  const q = { questions: [{ question: 'Co lekarz mówi najczęściej?', category: 'praca', answers: [{ text: 'proszę oddychać', points: 30 }] }] };
+  const q = { questions: [{ question: 'Co pielęgniarka mówi najczęściej?', category: 'praca', answers: [{ text: 'proszę oddychać', points: 30 }] }] };
   const f = async (url, init) => (url.includes('openrouter') && JSON.parse(init.body).model === 'openrouter/free'
     ? new Response(JSON.stringify({ choices: [{ message: { content: '```json\n' + JSON.stringify(q) + '\n```' } }] }))
     : new Response('{}', { status: 500 }));
-  const d = await (await handle(req({ task: 'questions', data: { players: [{ name: 'Dorota', job: 'lekarka' }], count: 5 } }), env, f)).json();
+  const d = await (await handle(req({ task: 'questions', data: { players: [{ name: 'Halina', job: 'pielęgniarka' }], count: 5 } }), env, f)).json();
   assert.equal(d.provider, 'openrouter-free');
-  assert.equal(d.questions[0].question, 'Co lekarz mówi najczęściej?');
+  assert.equal(d.questions[0].question, 'Co pielęgniarka mówi najczęściej?');
 });
 
 test('worker: polecenia zawierają profil i zakaz powtórek', () => {

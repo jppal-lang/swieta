@@ -38,7 +38,7 @@ function showForm() {
   $('j-form').hidden = false;
   $('j-game').hidden = true;
   const f = $('j-form');
-  if (profile) for (const k of ['name', 'age', 'job', 'hobbies', 'taboo']) f.elements[k].value = profile[k] ?? '';
+  if (profile) for (const k of ['name', 'age', 'job', 'city', 'hobbies', 'taboo']) f.elements[k].value = profile[k] ?? '';
   if (photo) setAvatar($('j-avatar'), photo);
 }
 $('j-photo').addEventListener('change', async (e) => {
@@ -52,7 +52,7 @@ $('j-form').addEventListener('submit', (e) => {
   profile = {
     name: f.elements.name.value.trim().slice(0, 40),
     age: f.elements.age.value ? Number(f.elements.age.value) : null,
-    job: f.elements.job.value.trim(), hobbies: f.elements.hobbies.value.trim(), taboo: f.elements.taboo.value.trim(),
+    job: f.elements.job.value.trim(), city: f.elements.city.value.trim(), hobbies: f.elements.hobbies.value.trim(), taboo: f.elements.taboo.value.trim(),
     photo,
   };
   if (!profile.name) return;

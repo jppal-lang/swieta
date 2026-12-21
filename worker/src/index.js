@@ -55,6 +55,7 @@ Zasady:
 - Nawiązuj do zawodu, pasji i wieku gracza, kiedy pasuje, ale bez przesady i bez wymyślania faktów o nich. Dziecko lub uczeń chodzi do szkoły – nie mów o jego pracy ani zawodowym profesjonalizmie.
 - Imiona odmieniaj poprawnie po polsku (wołacz: „Celino”, „Darku”) albo używaj ich tak, żeby nie trzeba było odmieniać.
 - Nie zadawaj zagadek, na które sam od razu odpowiadasz w następnej kwestii.
+- Gdy odpowiedź gracza jest całkiem nietrafiona, możesz być suchy i ironiczny wobec samej odpowiedzi – nigdy wobec wyglądu, wagi, pochodzenia czy wieku gracza.
 - Nigdy nie zdradzaj nieodkrytych odpowiedzi z tablicy.`;
 
 const QUESTIONS_PROMPT = `Ułóż pytania do rodzinnej gry w stylu „ankieta: co najczęściej odpowiadają ludzie”, po polsku, na święta.
@@ -142,13 +143,14 @@ export function buildPrompt(task, data) {
   lines.push(`Sytuacja: ${clip(data.situation, 600)}`);
   if (data.player) {
     const p = data.player;
-    lines.push(`Gracz: ${clip(p.name, 30)}${p.age ? `, ${Number(p.age)} lat` : ''}${p.job ? `, zajęcie: ${clip(p.job, 60)}` : ''}${p.hobbies ? `, pasje: ${clip(p.hobbies, 80)}` : ''}${p.team ? `, drużyna: ${clip(p.team, 30)}` : ''}${p.taboo ? `. Tabu: ${clip(p.taboo, 60)}` : ''}`);
+    lines.push(`Gracz: ${clip(p.name, 30)}${p.age ? `, ${Number(p.age)} lat` : ''}${p.job ? `, zajęcie: ${clip(p.job, 60)}` : ''}${p.city ? `, pochodzi z: ${clip(p.city, 60)}` : ''}${p.hobbies ? `, pasje: ${clip(p.hobbies, 80)}` : ''}${p.team ? `, drużyna: ${clip(p.team, 30)}` : ''}${p.taboo ? `. Tabu: ${clip(p.taboo, 60)}` : ''}`);
   }
   if (data.answer) lines.push(`Gracz właśnie powiedział: „${clip(data.answer, 200)}”`);
   if (data.teams) lines.push(`Drużyny i wynik: ${clip(data.teams, 300)}`);
   if (data.players) lines.push(`Wszyscy gracze: ${clip(data.players, 500)}`);
   if (data.recent?.length) lines.push(`Ostatnie kwestie (nie powtarzaj): ${data.recent.slice(-6).map((r) => clip(r, 160)).join(' | ')}`);
-  lines.push(`Zadanie: ${clip(data.instruction || 'Powiedz jedną krótką, zabawną kwestię prowadzącego pasującą do sytuacji.', 300)}`);
+  if (data.player?.tone) lines.push(`Ton: ${clip(data.player.tone, 200)}`);
+  lines.push(`Zadanie: ${clip(data.instruction || 'Powiedz jedną krótką, zabawną kwestię prowadzącego pasującą do sytuacji.', 480)}`);
   const long = data.length === 'long';
   return { system: KAROL, user: lines.join('\n'), json: false, maxTokens: long ? 400 : 220 };
 }

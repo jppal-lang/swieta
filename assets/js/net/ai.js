@@ -65,7 +65,9 @@ export class AiClient {
   async line(data, timeout = 6000) {
     if (!this.available) return null;
     try {
-      const d = await this.call('line', { ...data, recent: this.recent.slice(-6) }, timeout);
+      const tone = data.player?.tone;
+      const instruction = tone ? `${data.instruction || ''} ${tone}`.trim() : data.instruction;
+      const d = await this.call('line', { ...data, instruction, recent: this.recent.slice(-6) }, timeout);
       const text = String(d.text || '').trim();
       if (!text) return null;
       this.remember(text);
