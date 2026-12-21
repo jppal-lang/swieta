@@ -407,8 +407,10 @@ hub.on('disconnected', (link, reason) => {
 renderConn();
 
 // ——— Wiadomości z panelu ———
+let hushed = false;
 hub.on('message', (msg) => {
   switch (msg.t) {
+    case 'hush': hushed = true; stopSpeaking(); setSpeaking(false); break; // ktoś nacisnął „Znam!” w trakcie czytania
     case 'hello': hub.send({ t: 'hello', role: 'tv', rev: view?.rev ?? -1, tts: aiVoice.available ? 'ok' : ttsStatus() }); break;
     case 'update':
       if (msg.view) applyView(msg.view, msg.events || []);
@@ -746,17 +748,23 @@ function say(line, voice = {}, force = false) {
   if (!line?.text) return;
   if (!force && lastLine && lastLine.id === line.id && lastLine.at === line.at) return;
   lastLine = line;
-  showLine(line);
-  // Pytanie pojawia się na ekranie dopiero, gdy Karol skończy je czytać.
+  // Pytanie pojawia się na ekranie (także w dymku) dopiero, gdy Karol skończy je czytać.
   const reveal = line.reveal === 'question';
+  const cut = reveal ? line.text.search(/Pytanie:/) : -1;
+  showLine(cut >= 0 ? { ...line, text: line.text.slice(0, cut) + 'Pytanie: …' } : line);
   if (reveal) stage.classList.add('q-hidden');
-  const done = () => { if (reveal) stage.classList.remove('q-hidden'); };
+  hushed = false;
+  const done = () => { if (reveal) { stage.classList.remove('q-hidden'); if (cut >= 0) showLine(line); } };
   if (muted || voice?.muted || !started) { done(); if (reveal) hub.send({ t: 'speech', state: 'end', reveal }); return; }
   const opts = {
     rate: voice?.rate ?? 1,
     volume: voice?.volume ?? 1,
     onStart: () => { setSpeaking(true); music.duck(true); hub.send({ t: 'speech', state: 'start' }); },
-    onEnd: () => { setSpeaking(false); music.duck(false); done(); hub.send({ t: 'speech', state: 'end', reveal }); },
+    onEnd: () => {
+      setSpeaking(false); music.duck(false);
+      if (hushed) { hushed = false; hub.send({ t: 'speech', state: 'end' }); return; } // przerwane przez „Znam!” – pytanie dalej zakryte
+      done(); hub.send({ t: 'speech', state: 'end', reveal });
+    },
   };
   const device = () => speak(stripTags(line.text), opts);
   if (voice?.ai === false) { device(); return; }

@@ -104,6 +104,7 @@ let playersCh = null;
 let photos = load(PHOTOS_KEY) || {};
 let buzz = null; // { pid, round } – kto pierwszy nacisnął w pojedynku
 let questionShown = -2; // runda, której pytanie Karol już przeczytał (-1 = czyta)
+let apReading = -2;     // runda, której pytanie Karol właśnie czyta (autopilot)
 let revealTimer = null;
 function markQuestionShown() {
   clearTimeout(revealTimer);
@@ -144,6 +145,12 @@ function turnInfo() {
     return pid ? { mode: 'finale', pids: [pid] } : { mode: 'idle', pids: [] };
   }
   if (r && g.status === 'playing' && !g.paused) {
+    // Pojedynek: „Znam!” działa już w trakcie czytania pytania (Karol wtedy przerywa i czeka na odpowiedź).
+    if (BRAIN && r.phase === 'faceoff' && questionShown === -1 && state.settings.faceoff !== false) {
+      const both = [id(currentPlayer(state, 'A')), id(currentPlayer(state, 'B'))].filter(Boolean);
+      if (!buzz || buzz.round !== g.roundIndex) return { mode: 'buzz', pids: both };
+      if (apFo?.interrupted) return { mode: 'answer', pids: [buzz.pid], first: buzz.pid };
+    }
     if (questionShown === -1) return { mode: 'listen', pids: [] };
     if (r.phase === 'faceoff') {
       const both = [id(currentPlayer(state, 'A')), id(currentPlayer(state, 'B'))].filter(Boolean);
@@ -294,6 +301,7 @@ function dispatch(action, { undoable = true, speak = true } = {}) {
     if (line && res.events.some((e) => e.type === 'roundStart') && state.round?.question) {
       line = { ...line, text: `${line.text} Pytanie: ${state.round.question}`, reveal: 'question' };
       questionShown = -1;
+      apReading = state.game.roundIndex;
       clearTimeout(revealTimer);
       revealTimer = setTimeout(() => markQuestionShown(), (4500 + line.text.length * 85) * SPEECH_K); // zapas na lektora AI
     }
@@ -1005,6 +1013,7 @@ function apAfterChange() {
   }
   if (apChat && (apChat.round !== ri || r.phase !== 'play')) { clearTimeout(apChatTimer); apChat = null; }
   if (apChat) return; // Karol rozmawia z graczem
+  if (questionShown === -1) { if (apReading !== ri && r.phase === 'play') apReadQuestion('Całe pytanie brzmiało:'); return; } // przerwane w pojedynku
   if (r.phase === 'play' && questionShown === ri && apChatMaybe(ri)) return;
   apQuiet(() => apArm(r.phase === 'steal' ? 30000 : 25000, apTimeout), 300);
 }
@@ -1073,6 +1082,16 @@ function apNoBuzz() {
 function apOnBuzz(pid) {
   if (!apFo || apFo.round !== state.game.roundIndex) apFo = { round: state.game.roundIndex, tries: [], expect: null, cycles: 0, control: null };
   apFo.expect = pid;
+  if (questionShown === -1) {
+    // Kliknięcie przed końcem pytania: Karol przerywa czytanie i czeka na odpowiedź.
+    apFo.interrupted = true;
+    clearTimeout(revealTimer);
+    hub.send({ t: 'hush' });
+    speechBusyUntil = 0;
+    aiToken++;
+    setHostLine({ id: 'stop-' + Date.now(), text: '[excited] Stop! Słucham!', at: Date.now() });
+    sendPlayersState();
+  }
   apAfterChange();
 }
 
@@ -1128,12 +1147,31 @@ function apFaceoffAnswer(p, text) {
     else apFo.control = p.team;
   }
   if (index >= 0) dispatch({ type: 'REVEAL', index, team: p.team }); else dispatch({ type: 'STRIKE', team: p.team });
+  if (apFo.interrupted && apFo.expect && !apFo.control) {
+    // Druga osoba ma prawo usłyszeć całe pytanie (nawet gdy pierwsza trafiła, ale nie najwyżej punktowaną).
+    apFo.interrupted = false;
+    const opp = state.players.find((x) => x.id === apFo.expect);
+    apReadQuestion(`${opp?.name || ''}, posłuchaj całego pytania.`);
+  }
   if (w === 'next' && !apFo.control) {
     dispatch({ type: 'NEXT_PLAYER', team: 'A' }, { speak: false, undoable: false });
     dispatch({ type: 'NEXT_PLAYER', team: 'B' }, { speak: false, undoable: false });
   }
   sendPlayersState();
   apAfterChange();
+}
+
+/** Karol czyta pytanie jeszcze raz w całości; na ekranie pojawi się, gdy skończy. */
+function apReadQuestion(prefix) {
+  const r = state.round;
+  if (!r) return;
+  questionShown = -1;
+  apReading = state.game.roundIndex;
+  aiToken++;
+  setHostLine({ id: 'q-' + Date.now(), text: `${prefix} Pytanie: ${r.question}`, reveal: 'question', at: Date.now() });
+  clearTimeout(revealTimer);
+  revealTimer = setTimeout(() => markQuestionShown(), (4500 + r.question.length * 85) * SPEECH_K);
+  sendPlayersState();
 }
 
 function apTimeout() {
@@ -1181,7 +1219,7 @@ function apReadyThen(fn) {
   if (!need.length) return fn();
   apReady = { need, got: new Set(), fn };
   aiToken++;
-  setHostLine({ text: `[excited] Do pojedynku: ${pair.map((p) => p.name).join(' i ')}! Gotowi? Naciśnijcie „Gotowy” na telefonie!` });
+  setHostLine({ text: `[excited] ${pair.map((p) => p.name).join(', ')}, przygotujcie telefony! Kliknijcie „Gotowy” i posłuchajcie pytania!` });
   sendPlayersState();
   clearTimeout(apReadyTimer);
   apReadyTimer = setTimeout(apReadyGo, 45000 * (FAST ? 0.3 : 1)); // ktoś nie odpowiada – gramy dalej

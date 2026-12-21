@@ -859,9 +859,13 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   let k = 0;
   let stop = false;
   const seen = new Set();
+  let interrupts = 0, rereads = 0;
   const play = async () => {
     while (!stop) {
       const s = await game(t).catch(() => null);
+      const lt = s?.host?.line?.text || '';
+      if (/Stop! Słucham!/.test(lt) && play.last !== lt + s.host.line.at) { interrupts++; play.last = lt + s.host.line.at; }
+      if (/posłuchaj całego pytania|Całe pytanie brzmiało/.test(lt) && play.re !== s.host.line.at) { rereads++; play.re = s.host.line.at; }
       for (const ph of phones) {
         if (stop) break;
         const st = await ph.pg.evaluate(() => ({
@@ -918,6 +922,8 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   await t.waitForTimeout(800);
   await t.screenshot({ path: path.join(OUT, 'karol-end.png') });
   ok(fin.finale ? fin.finale.entries.flat().every(Boolean) : true, 'finał: wszystkie odpowiedzi zapisane');
+  console.log(`   przerwania „Znam!” w trakcie pytania: ${interrupts}, ponowne czytanie pytania: ${rereads}`);
+  ok(interrupts > 0 && rereads > 0, 'Karol przerywa czytanie po „Znam!” i czyta pytanie jeszcze raz drugiej osobie');
   console.log(`   rundy: ${fin.game.roundIndex + 1}, wynik ${fin.teams.map((x) => `${x.name} ${x.score}`).join(' : ')}, finał: ${fin.finale ? fin.finale.total + ' pkt' : 'brak'}`);
   for (const ph of phones) await ph.ctx.close();
   await tvc.close(); await lap.close();
