@@ -1,5 +1,6 @@
 // Ekran TV: wyświetla stan otrzymany z panelu prowadzącego, odtwarza efekty i czyta kwestie.
 import { Hub, PeerLink, webrtcSupported } from './net/link.js';
+import { RelayLink, makeRoomCode, parseRoomCode, brokers, relaySupported } from './net/relay.js';
 import { qrSvg, scanQr, extractCode } from './ui/qr.js';
 import { playSfx, speak, stopSpeaking, ttsStatus, onVoicesReady, audioContext } from './ui/audio.js';
 import { load, save, KEYS } from './core/storage.js';
@@ -15,6 +16,8 @@ let lastLine = null;
 
 const hub = new Hub('tv');
 let pairing = null; // bieżący PeerLink oczekujący na odpowiedź
+let relay = null;   // łącze przez przekaźnik (tryb „sam telewizor”)
+const RELAY_KEY = 'familiada.swieta.relay.tv.v1';
 let scanner = null;
 
 startSnow($('snow'));
@@ -23,13 +26,15 @@ startSnow($('snow'));
 function updateTtsInfo() {
   const s = ttsStatus();
   $('tts-info').textContent = s === 'ok'
-    ? 'Głos prowadzącego: dostępny polski głos syntezy mowy.'
+    ? 'Głos Karola: dostępny polski głos syntezy mowy.'
     : s === 'no-polish-voice'
-      ? 'To urządzenie nie ma polskiego głosu syntezy mowy — kwestie prowadzącego będą wyświetlane jako tekst.'
-      : 'Przeglądarka nie obsługuje syntezy mowy — kwestie prowadzącego będą wyświetlane jako tekst.';
+      ? 'Ten telewizor nie ma polskiego głosu syntezy mowy — kwestie Karola pojawią się jako napisy, a głos może podać telefon prowadzącego.'
+      : 'Przeglądarka telewizora nie obsługuje syntezy mowy — kwestie Karola pojawią się jako napisy, a głos może podać telefon prowadzącego.';
+  if (hub.isConnected()) hub.send({ t: 'hello', role: 'tv', rev: view?.rev ?? -1, tts: s });
 }
 onVoicesReady(updateTtsInfo);
 updateTtsInfo();
+$('btn-start').focus(); // pilot TV: OK od razu uruchamia ekran
 
 $('btn-start').addEventListener('click', () => {
   started = true;
@@ -38,6 +43,7 @@ $('btn-start').addEventListener('click', () => {
   $('start-overlay').hidden = true;
   requestFullscreen();
   if (!hub.isConnected()) openPairing();
+  else ensureRelay();
 });
 
 function requestFullscreen() {
@@ -57,6 +63,73 @@ document.addEventListener('keydown', (e) => {
 
 // ——— Parowanie ———
 const adminUrl = (code) => new URL(`../admin/#p=${code}`, location.href).href;
+const relayUrl = (code) => new URL(`../admin/#r=${code}`, location.href).href;
+
+function relayStatus(text, cls = '') {
+  const el = $('relay-status');
+  el.textContent = text;
+  el.className = 'pair-status ' + cls;
+}
+
+function showRelayQr(code) {
+  const url = relayUrl(code);
+  $('relay-qr').replaceChildren(qrSvg(url, { ecc: 'M' }));
+  $('relay-qr').dataset.code = code;
+  $('relay-qr').dataset.url = url;
+}
+
+function wireRelay(link) {
+  hub.addPeer(link);
+  link.on('broker', (up) => {
+    if (relay !== link) return;
+    if (up) relayStatus(link.open ? 'Połączono!' : 'Gotowe – zeskanuj kod telefonem.', link.open ? 'ok' : '');
+    else relayStatus('Brak połączenia z internetem lub przekaźnikiem – ponawiam…', 'err');
+  });
+  link.on('open', () => {
+    if (relay !== link) return;
+    relayStatus('Połączono!', 'ok');
+  });
+}
+
+/** Tworzy (albo wznawia zapisane) łącze przez przekaźnik. Przy nowym kodzie próbuje kolejnych brokerów. */
+async function ensureRelay(fresh = false) {
+  if (!relaySupported()) {
+    relayStatus('Ta przeglądarka nie obsługuje szyfrowanego połączenia (WebSocket/WebCrypto). Użyj połączenia bez internetu poniżej.', 'err');
+    return;
+  }
+  if (relay && !fresh) return;
+  if (relay) { hub.removePeer(relay); relay = null; }
+  const saved = !fresh && load(RELAY_KEY);
+  if (saved && parseRoomCode(saved)) {
+    const link = new RelayLink('tv', saved);
+    relay = link;
+    showRelayQr(saved);
+    relayStatus('Łączę z przekaźnikiem…');
+    wireRelay(link);
+    link.start();
+    return;
+  }
+  const list = brokers();
+  for (let i = 0; i < list.length; i++) {
+    const code = makeRoomCode(i);
+    const link = new RelayLink('tv', code);
+    relay = link;
+    $('relay-qr').innerHTML = '<div class="muted">Przygotowuję kod…</div>';
+    relayStatus(i ? `Łączę z zapasowym przekaźnikiem (${i + 1}/${list.length})…` : 'Łączę z przekaźnikiem…');
+    const ok = await link.start();
+    if (relay !== link) { link.close(); return; }
+    if (ok) {
+      save(RELAY_KEY, code);
+      showRelayQr(code);
+      wireRelay(link);
+      relayStatus('Gotowe – zeskanuj kod telefonem.');
+      return;
+    }
+    link.close();
+  }
+  relay = null;
+  relayStatus('Nie udało się połączyć z żadnym przekaźnikiem. Sprawdź internet w telewizorze i naciśnij „Nowy kod”.', 'err');
+}
 
 async function newOffer() {
   if (!webrtcSupported()) {
@@ -97,7 +170,9 @@ function pairStatus(text, cls = '') {
 
 function openPairing() {
   $('pair-overlay').hidden = false;
-  if (!pairing || pairing.open || pairing._dead) newOffer();
+  ensureRelay();
+  if ($('direct-pair').open && (!pairing || pairing.open || pairing._dead)) newOffer();
+  setTimeout(() => $('btn-close-pair').focus(), 50);
 }
 function closePairing() {
   $('pair-overlay').hidden = true;
@@ -133,7 +208,8 @@ function stopScan() { scanner?.stop(); scanner = null; }
 
 $('btn-pair').addEventListener('click', openPairing);
 $('btn-close-pair').addEventListener('click', closePairing);
-$('btn-new-offer').addEventListener('click', newOffer);
+$('btn-new-offer').addEventListener('click', () => { ensureRelay(true); if ($('direct-pair').open) newOffer(); });
+$('direct-pair').addEventListener('toggle', () => { if ($('direct-pair').open && (!pairing || pairing.open || pairing._dead)) newOffer(); });
 $('btn-scan').addEventListener('click', () => (scanner ? stopScan() : startScan()));
 $('btn-answer').addEventListener('click', () => submitAnswer($('answer-input').value));
 $('answer-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitAnswer(e.target.value); });
@@ -146,12 +222,16 @@ function renderConn() {
   const s = hub.status();
   const on = s.webrtc + s.local > 0;
   $('conn-dot').className = 'status-dot ' + (on ? 'on' : 'off');
-  $('conn-text').textContent = on ? (s.webrtc ? 'Telefon połączony' : 'Panel w tym urządzeniu') : 'Brak połączenia z panelem';
+  $('conn-text').textContent = on ? (s.webrtc ? 'Telefon połączony' : 'Panel w tym urządzeniu') : relay ? 'Czekam na telefon…' : 'Brak połączenia z panelem';
   $('conn').classList.toggle('alert', !on);
 }
 hub.on('status', renderConn);
 hub.on('connected', (link) => {
-  link.send({ t: 'hello', role: 'tv', rev: view?.rev ?? -1 });
+  link.send({ t: 'hello', role: 'tv', rev: view?.rev ?? -1, tts: ttsStatus() });
+  if (link.kind === 'relay' && !$('pair-overlay').hidden) {
+    toast('Telefon prowadzącego połączony', 'ok');
+    setTimeout(closePairing, 700);
+  }
   if (link.kind === 'local' && !$('pair-overlay').hidden && !pairing?.open) {
     toast('Panel prowadzącego połączony w tym urządzeniu', 'ok');
     closePairing();
@@ -165,6 +245,10 @@ hub.on('disconnected', (link, reason) => {
     if (pairing === link) pairing = null;
     if (started && !hub.isConnected()) setTimeout(openPairing, 800);
   }
+  if (link.kind === 'relay') {
+    toast('Telefon nie odpowiada – czekam, aż wróci (kod QR pozostaje ważny).', 'err', 5000);
+    setTimeout(() => { if (started && !hub.isConnected()) openPairing(); }, 15000);
+  }
   console.info('rozłączono', link.kind, reason);
 });
 renderConn();
@@ -172,7 +256,7 @@ renderConn();
 // ——— Wiadomości z panelu ———
 hub.on('message', (msg) => {
   switch (msg.t) {
-    case 'hello': hub.send({ t: 'hello', role: 'tv', rev: view?.rev ?? -1 }); break;
+    case 'hello': hub.send({ t: 'hello', role: 'tv', rev: view?.rev ?? -1, tts: ttsStatus() }); break;
     case 'update':
       if (msg.view) applyView(msg.view, msg.events || []);
       if (msg.say) say(msg.say, msg.view?.voice);

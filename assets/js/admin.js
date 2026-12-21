@@ -7,7 +7,8 @@ import { QuestionBank, CATEGORIES, loadOverrides, saveOverrides } from './core/q
 import { loadGame, saveGame, load, save, remove, KEYS, buildExport, parseImport, wipeAll } from './core/storage.js';
 import { Hub, PeerLink, deviceSettings, saveDeviceSettings, webrtcSupported } from './net/link.js';
 import { qrSvg, scanQr, extractCode } from './ui/qr.js';
-import { recognitionCtor, recognitionMode, installLocalRecognition, listenOnce } from './ui/audio.js';
+import { recognitionCtor, recognitionMode, installLocalRecognition, listenOnce, speak, stopSpeaking, ttsStatus, onVoicesReady } from './ui/audio.js';
+import { RelayLink, extractRoomCode, relaySupported } from './net/relay.js';
 import { $, $$, esc, toast, guard, download } from './ui/dom.js';
 
 const UNDO_LIMIT = 25;
@@ -19,6 +20,35 @@ let host;
 let lastEvents = [];
 let interview = load(KEYS.interview) || null;
 const hub = new Hub('admin');
+let relay = null;      // łącze przez przekaźnik (tryb „sam telewizor”)
+let tvTts = null;      // czy ekran TV ma polski głos ('ok' | 'no-polish-voice' | 'unsupported')
+const RELAY_KEY = 'familiada.swieta.relay.admin.v1';
+let pendingRelay = null;
+
+// ——— Kod dostępu do panelu ———
+// Uwaga: to tylko lekka zapora na stronie statycznej (4 cyfry da się odgadnąć). Prawdziwą ochroną
+// połączenia jest losowy klucz w kodzie QR wyświetlanym na TV.
+const PIN_HASH = 'fe54ce07a18b1cf710c8ac822c198a337d890039cca73e9252b427e189b77738';
+const UNLOCK_KEY = 'familiada.swieta.unlocked.v1';
+const unlocked = () => load(UNLOCK_KEY) === PIN_HASH;
+async function sha256hex(text) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+function showLock() {
+  return new Promise((resolve) => {
+    const box = $('#lock');
+    box.hidden = false;
+    const inp = $('#lock-pin');
+    setTimeout(() => inp.focus(), 50);
+    $('#lock-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const h = crypto.subtle ? await sha256hex('familiada-swieta:' + inp.value.trim()) : '';
+      if (h === PIN_HASH) { save(UNLOCK_KEY, PIN_HASH); box.hidden = true; resolve(); }
+      else { $('#lock-err').textContent = 'Nieprawidłowy kod.'; inp.value = ''; inp.focus(); }
+    });
+  });
+}
 
 // ———————————————————— Start ————————————————————
 async function boot() {
@@ -32,9 +62,13 @@ async function boot() {
     return;
   }
   $('#loading').hidden = true;
+  handlePairHash();
+  if (!unlocked()) await showLock();
   bindUi();
   renderAll();
-  handlePairHash();
+  const saved = pendingRelay || load(RELAY_KEY);
+  pendingRelay = null;
+  if (!relay && saved && extractRoomCode(saved)) connectRelay(extractRoomCode(saved));
   showTab(sessionStorage.getItem('familiada.tab') || 'game');
 }
 
@@ -46,6 +80,29 @@ function persist() {
 
 function broadcast(events = [], say = null) {
   hub.send({ t: 'update', view: tvView(state), events, say });
+  if (say) speakOnPhone(say);
+}
+
+// ——— Głos Karola: na TV, na telefonie albo na obu ———
+function voiceOut() { return deviceSettings().voiceOut || 'auto'; }
+function phoneSpeaks() {
+  const o = voiceOut();
+  if (o === 'phone' || o === 'both') return true;
+  if (o === 'tv') return false;
+  // auto: telefon mówi, gdy TV jest połączony, ale nie ma polskiego głosu
+  return hub.isConnected() && tvTts !== null && tvTts !== 'ok';
+}
+function renderVoiceInfo() {
+  const el = $('#voice-info');
+  if (!el) return;
+  const tv = tvTts === 'ok' ? 'TV ma polski głos.' : tvTts ? 'TV nie ma polskiego głosu.' : 'Stan głosu TV: nieznany (TV niepołączony).';
+  const ph = ttsStatus() === 'ok' ? 'Telefon ma polski głos.' : 'Telefon nie ma polskiego głosu.';
+  el.textContent = `${tv} ${ph} ${phoneSpeaks() ? 'Teraz mówi telefon.' : ''}`.trim();
+}
+function speakOnPhone(line, force = false) {
+  if (!line?.text || state.settings.voice.muted) return;
+  if (!force && !phoneSpeaks()) return;
+  speak(line.text, { rate: state.settings.voice.rate ?? 1, volume: state.settings.voice.volume ?? 1 });
 }
 
 /**
@@ -117,6 +174,7 @@ addEventListener('storage', (e) => {
 // ———————————————————— Połączenie ————————————————————
 hub.on('message', (msg, link) => {
   if (msg.t === 'hello' && msg.role === 'tv') {
+    if (msg.tts) { tvTts = msg.tts; renderVoiceInfo(); }
     link.send({ t: 'update', view: tvView(state), events: [], say: null });
   }
 });
@@ -124,18 +182,20 @@ hub.on('connected', (link) => {
   link.send({ t: 'update', view: tvView(state), events: [], say: null });
   renderConn();
   if (link.kind === 'webrtc') { toast('Połączono z ekranem TV ✔', 'ok'); $('#dlg-pair').close(); }
+  if (link.kind === 'relay') { toast('Połączono z telewizorem ✔', 'ok'); $('#dlg-pair').close(); }
 });
 hub.on('disconnected', (link) => {
   renderConn();
   if (link.kind === 'webrtc') toast('Utracono połączenie z TV. Stan gry jest bezpieczny — połącz ponownie (kod na TV).', 'err', 6000);
+  if (link.kind === 'relay') toast('Telewizor nie odpowiada. Łączę ponownie… Stan gry jest bezpieczny.', 'err', 6000);
 });
-hub.on('status', renderConn);
+hub.on('status', () => { renderConn(); renderVoiceInfo(); });
 
 function renderConn() {
   const s = hub.status();
   const on = s.webrtc + s.local > 0;
   $('#conn-dot').className = 'status-dot ' + (on ? 'on' : 'off');
-  $('#conn-text').textContent = s.webrtc ? 'TV połączony' : s.local ? 'TV w tym urządzeniu' : 'TV niepołączony';
+  $('#conn-text').textContent = s.webrtc ? 'TV połączony' : s.local ? 'TV w tym urządzeniu' : relay ? 'Czekam na TV…' : 'TV niepołączony';
   const d = $('#conn-detail');
   if (d) d.textContent = on ? 'Połączenie aktywne. Wyniki są synchronizowane na bieżąco.' : 'Brak połączenia. Gra działa dalej na telefonie, a po połączeniu TV dostanie aktualny stan.';
 }
@@ -165,10 +225,27 @@ async function acceptOfferCode(code) {
   }
 }
 
+async function connectRelay(code) {
+  if (!relaySupported()) { toast('Ta przeglądarka nie obsługuje szyfrowanego połączenia (WebSocket/WebCrypto).', 'err', 6000); return; }
+  if (relay?.code === code) { toast('Łączę z telewizorem…'); return; }
+  if (relay) { hub.removePeer(relay); relay = null; }
+  let link;
+  try { link = new RelayLink('admin', code); } catch (e) { toast(e.message, 'err'); return; }
+  relay = link;
+  save(RELAY_KEY, code);
+  hub.addPeer(link);
+  link.on('broker', (up) => { if (relay === link) renderConn(); if (!up && relay === link && !link.open) $('#conn-text').textContent = 'Brak internetu – ponawiam…'; });
+  renderConn();
+  toast('Łączę z telewizorem…');
+  await link.start();
+}
+
 function handlePairHash() {
+  const r = extractRoomCode(location.hash);
   const m = /[#&]p=([A-Za-z0-9_-]+)/.exec(location.hash);
-  if (!m) return;
+  if (!r && !m) return;
   history.replaceState(null, '', location.pathname + location.search); // nie zostawiamy kodu w historii
+  if (r) { if (unlocked()) connectRelay(r); else pendingRelay = r; return; }
   acceptOfferCode(m[1]);
 }
 addEventListener('hashchange', handlePairHash);
@@ -177,9 +254,9 @@ let scanner = null;
 function openScanner() {
   const dlg = $('#dlg-scan');
   dlg.showModal();
-  scanner = scanQr($('#scan-video'), { facingMode: 'environment', accept: (t) => /p=|^[A-Za-z0-9_-]{40,}$/.test(t.trim()) });
+  scanner = scanQr($('#scan-video'), { facingMode: 'environment', accept: (t) => !!extractRoomCode(t) || /p=|^[A-Za-z0-9_-]{40,}$/.test(t.trim()) });
   scanner.result
-    .then((text) => { dlg.close(); acceptOfferCode(extractCode(text)); })
+    .then((text) => { dlg.close(); const r = extractRoomCode(text); if (r) connectRelay(r); else acceptOfferCode(extractCode(text)); })
     .catch((e) => { if (e.message !== 'Przerwano.') $('#scan-hint').textContent = e.message; });
 }
 function closeScanner() { scanner?.stop(); scanner = null; $('#dlg-scan').close(); }
@@ -742,7 +819,7 @@ function bindUi() {
   });
   $('#btn-mute').addEventListener('click', () => {
     dispatch({ type: 'SET_SETTINGS', patch: { voice: { muted: !state.settings.voice.muted } } }, { speak: false, undoable: false });
-    if (state.settings.voice.muted) hub.send({ t: 'stopSpeech' });
+    if (state.settings.voice.muted) { hub.send({ t: 'stopSpeech' }); stopSpeaking(); }
   });
 
   // Rozmowa
@@ -838,11 +915,18 @@ function bindUi() {
   });
   $('#s-faceoff').addEventListener('change', (e) => setS({ faceoff: e.target.checked }));
   $('#s-sfx').addEventListener('change', (e) => setS({ sfx: e.target.checked }));
-  $('#s-muted').addEventListener('change', (e) => { setS({ voice: { muted: e.target.checked } }); if (e.target.checked) hub.send({ t: 'stopSpeech' }); });
+  $('#s-muted').addEventListener('change', (e) => { setS({ voice: { muted: e.target.checked } }); if (e.target.checked) { hub.send({ t: 'stopSpeech' }); stopSpeaking(); } });
   $('#s-rate').addEventListener('input', (e) => { $('#s-rate-val').textContent = Number(e.target.value).toFixed(2); });
   $('#s-rate').addEventListener('change', (e) => setS({ voice: { rate: Number(e.target.value) } }));
   $('#s-vol').addEventListener('change', (e) => setS({ voice: { volume: Number(e.target.value) } }));
   $('#btn-test-sound').addEventListener('click', () => { if (!hub.send({ t: 'testSound' })) toast('TV nie jest połączony', 'err'); });
+  $('#btn-test-phone').addEventListener('click', () => {
+    if (ttsStatus() !== 'ok') { toast('Ten telefon nie ma polskiego głosu syntezy mowy.', 'err'); return; }
+    speakOnPhone({ text: 'Dzień dobry, tu Karol! Sprawdzam głos na telefonie.' }, true);
+  });
+  $('#s-voice-out').value = voiceOut();
+  $('#s-voice-out').addEventListener('change', (e) => { saveDeviceSettings({ voiceOut: e.target.value }); renderVoiceInfo(); });
+  onVoicesReady(renderVoiceInfo);
   $('#s-mic').addEventListener('change', async (e) => {
     if (e.target.checked) { e.target.checked = false; await askMicConsent(); } else saveDeviceSettings({ mic: null });
   });
@@ -893,7 +977,10 @@ function bindUi() {
   $('#btn-conn-local').addEventListener('click', () => { $('#dlg-conn').close(); openLocalTv(); });
   $('#btn-conn-paste').addEventListener('click', () => {
     const t = prompt('Wklej link lub kod z ekranu TV:');
-    if (t) { $('#dlg-conn').close(); acceptOfferCode(extractCode(t)); }
+    if (!t) return;
+    $('#dlg-conn').close();
+    const r = extractRoomCode(t);
+    if (r) connectRelay(r); else acceptOfferCode(extractCode(t));
   });
   $('#btn-scan-close').addEventListener('click', closeScanner);
   $('#dlg-scan').addEventListener('close', () => { scanner?.stop(); scanner = null; });

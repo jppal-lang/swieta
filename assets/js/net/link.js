@@ -193,6 +193,14 @@ export class Hub extends Emitter {
     return peer;
   }
 
+  removePeer(peer) {
+    if (!this.peers.has(peer)) return;
+    this.peers.delete(peer);
+    this.lastSeen.delete(peer);
+    peer.close();
+    this._status();
+  }
+
   _tick() {
     const now = Date.now();
     const links = [this.local, ...this.peers];
@@ -201,15 +209,17 @@ export class Hub extends Emitter {
       else if (l.open) l.send({ t: 'ping', ts: now });
       const seen = this.lastSeen.get(l);
       if (seen && now - seen > DEAD_MS) {
-        if (l.kind === 'local') { this.lastSeen.delete(l); l.markClosed(); }
+        if (l.kind === 'local' || l.persistent) { this.lastSeen.delete(l); l.markClosed('timeout'); }
         else l._closed('timeout');
       }
     }
   }
 
   status() {
+    const open = [...this.peers].filter((p) => p.open);
     return {
-      webrtc: [...this.peers].filter((p) => p.open).length,
+      webrtc: open.length, // wszystkie zdalne łącza (WebRTC + przekaźnik)
+      relay: open.filter((p) => p.kind === 'relay').length,
       local: this.local.open ? 1 : 0,
     };
   }

@@ -5,6 +5,7 @@ import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { startBroker } from '../../scripts/test-broker.mjs';
 
 const BASE = process.env.BASE_URL || 'http://localhost:8080/swieta/';
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'out');
@@ -27,6 +28,20 @@ async function step(name, fn) {
     results.push({ name, pass: false, error: e.message });
     console.log(`✘ ${name}\n   ${e.message}`);
   }
+}
+
+// Lokalny broker MQTT zamiast publicznego przekaźnika (strona honoruje to tylko na localhost)
+const broker = await startBroker(Number(process.env.BROKER_PORT) || 18884);
+const brokerPayloads = [];
+broker.aedes.on('publish', (packet) => { if (packet.topic.startsWith('familiada-swieta/')) brokerPayloads.push(Buffer.from(packet.payload)); });
+const PIN_HASH = 'fe54ce07a18b1cf710c8ac822c198a337d890039cca73e9252b427e189b77738';
+async function prepCtx(ctx, { unlock = true } = {}) {
+  await ctx.addInitScript(([url, hash, unlock]) => {
+    if (location.protocol === 'about:') return;
+    localStorage.setItem('familiada.test.brokers', JSON.stringify([url]));
+    if (unlock && !localStorage.getItem('familiada.swieta.unlocked.v1')) localStorage.setItem('familiada.swieta.unlocked.v1', JSON.stringify(hash));
+  }, [broker.url, PIN_HASH, unlock]);
+  return ctx;
 }
 
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
@@ -67,8 +82,8 @@ await step('Ścieżki pod /swieta/ zwracają 200', async () => {
   await ctx.close();
 });
 
-const adminCtx = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true, permissions: [] });
-const tvCtx = await browser.newContext({ viewport: TV });
+const adminCtx = await prepCtx(await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true, permissions: [] }), { unlock: false });
+const tvCtx = await prepCtx(await browser.newContext({ viewport: TV }));
 const admin = await newPage(adminCtx, 'admin', PHONE);
 const tv = await newPage(tvCtx, 'tv', TV);
 
@@ -81,6 +96,22 @@ await step('Strona startowa: nawigacja i zasady', async () => {
   ok(await p.isVisible('#dlg-rules >> text=Po trzech błędach'), 'zasady w oknie');
   await p.screenshot({ path: path.join(OUT, 'home-phone.png'), fullPage: true });
   await p.close();
+});
+
+await step('Kod dostępu do panelu prowadzącego', async () => {
+  await admin.goto(BASE + 'admin/');
+  await admin.waitForSelector('#lock', { state: 'visible' });
+  await admin.fill('#lock-pin', '1234');
+  await admin.press('#lock-pin', 'Enter');
+  await admin.waitForFunction(() => /Nieprawidłowy/.test(document.getElementById('lock-err').textContent));
+  ok(await admin.isVisible('#lock'), 'zły kod nie wpuszcza');
+  await admin.fill('#lock-pin', '7309');
+  await admin.press('#lock-pin', 'Enter');
+  await admin.waitForSelector('#lock', { state: 'hidden' });
+  await admin.reload();
+  await admin.waitForSelector('#loading', { state: 'hidden' });
+  await admin.waitForTimeout(200);
+  ok(await admin.isHidden('#lock'), 'po odświeżeniu nie pyta drugi raz');
 });
 
 await step('Profile: dodawanie, szybkie dodawanie, edycja, usuwanie, drużyny', async () => {
@@ -120,6 +151,7 @@ let offerUrl;
 await step('Parowanie TV–telefon przez kody WebRTC (QR + kod odpowiedzi)', async () => {
   await tv.goto(BASE + 'tv/');
   await tv.click('#btn-start');
+  await tv.click('#direct-pair > summary');
   await tv.waitForSelector('#offer-qr svg', { timeout: 10000 });
   offerUrl = await tv.textContent('#offer-code');
   ok(offerUrl.startsWith(BASE + 'admin/#p='), 'link w QR wskazuje panel pod /swieta/: ' + offerUrl);
@@ -262,6 +294,7 @@ await step('Odświeżenie telefonu i TV odtwarza stan', async () => {
 await step('Utrata połączenia i ponowne parowanie (nowy kod)', async () => {
   // po odświeżeniu obu stron połączenie WebRTC zostało zerwane
   await tv.click('#btn-start');
+  await tv.click('#direct-pair > summary');
   await tv.waitForFunction((prev) => { const t = document.getElementById('offer-code').textContent; return t.includes('#p=') && t !== prev; }, offerUrl, { timeout: 30000 });
   const url2 = await tv.textContent('#offer-code');
   ok(url2 !== offerUrl, 'nowy kod parowania');
@@ -284,7 +317,7 @@ await step('Utrata połączenia i ponowne parowanie (nowy kod)', async () => {
   // zerwanie: zamknięcie panelu
   await admin.goto('about:blank');
   await tv.waitForSelector('#pair-overlay:not([hidden])', { timeout: 30000 });
-  ok(/Brak połączenia/.test(await tv.textContent('#conn-text')), 'TV wykrył zerwanie i pokazał nowy kod');
+  ok(/Brak połączenia|Czekam na telefon/.test(await tv.textContent('#conn-text')), 'TV wykrył zerwanie i pokazał nowy kod');
   await admin.goto(BASE + 'admin/');
   await admin.waitForSelector('#loading', { state: 'hidden' });
   await tv.waitForFunction((prev) => { const t = document.getElementById('offer-code').textContent; return t.includes('#p=') && t !== prev; }, url2, { timeout: 30000 });
@@ -332,7 +365,7 @@ await step('Kolejne rundy, mnożniki, finał i podsumowanie', async () => {
 });
 
 await step('Tryb jednego urządzenia: panel i TV w jednej przeglądarce (bez WebRTC)', async () => {
-  const ctx = await browser.newContext();
+  const ctx = await prepCtx(await browser.newContext());
   const a = await newPage(ctx, 'local-admin', PHONE);
   const t = await newPage(ctx, 'local-tv', { width: 1280, height: 720 });
   await t.addInitScript(() => { delete window.RTCPeerConnection; });
@@ -349,7 +382,7 @@ await step('Tryb jednego urządzenia: panel i TV w jednej przeglądarce (bez Web
 });
 
 await step('Bez mikrofonu i bez syntezy mowy gra działa (pole ręczne, tekst prowadzącego)', async () => {
-  const ctx = await browser.newContext();
+  const ctx = await prepCtx(await browser.newContext());
   await ctx.addInitScript(() => {
     delete window.SpeechRecognition; delete window.webkitSpeechRecognition;
     Object.defineProperty(window, 'speechSynthesis', { value: undefined });
@@ -361,7 +394,7 @@ await step('Bez mikrofonu i bez syntezy mowy gra działa (pole ręczne, tekst pr
   ok(await a.isHidden('#btn-mic'), 'przycisk mikrofonu ukryty');
   ok(/wpisz/i.test(await a.textContent('#mic-info')), 'informacja o ręcznym wpisywaniu');
   await t.goto(BASE + 'tv/');
-  ok(/tekst/i.test(await t.textContent('#tts-info')), 'TV: informacja, że kwestie będą tekstem');
+  ok(/napisy/i.test(await t.textContent('#tts-info')), 'TV: informacja, że kwestie będą napisami');
   await t.click('#btn-start');
   await a.waitForSelector('text=TV w tym urządzeniu', { timeout: 8000 });
   await a.click('#btn-go-round');
@@ -370,6 +403,65 @@ await step('Bez mikrofonu i bez syntezy mowy gra działa (pole ręczne, tekst pr
   await a.click('.ans[data-i="0"]');
   await t.waitForFunction(() => document.querySelectorAll('.slot.revealed').length === 1);
   await ctx.close();
+});
+
+await step('Sam telewizor: QR z TV, kod dostępu, szyfrowany przekaźnik, wznowienie po odświeżeniu', async () => {
+  const tctx = await prepCtx(await browser.newContext({ viewport: { width: 1280, height: 720 } }));
+  await tctx.addInitScript(() => { delete window.RTCPeerConnection; }); // telewizor bez WebRTC i bez kamery
+  const pctx = await prepCtx(await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true }), { unlock: false });
+  const t = await newPage(tctx, 'relay-tv', { width: 1280, height: 720 });
+  const ph = await newPage(pctx, 'relay-phone', PHONE);
+  await t.goto(BASE + 'tv/');
+  ok(await t.evaluate(() => document.activeElement?.id) === 'btn-start', 'przycisk startu ma fokus (pilot)');
+  await t.keyboard.press('Enter');
+  await t.waitForSelector('#relay-qr svg', { timeout: 15000 });
+  await t.waitForFunction(() => /zeskanuj/i.test(document.getElementById('relay-status').textContent), null, { timeout: 15000 });
+  const url = await t.evaluate(async () => {
+    const svg = document.querySelector('#relay-qr svg');
+    const img = new Image();
+    img.src = 'data:image/svg+xml;base64,' + btoa(new XMLSerializer().serializeToString(svg));
+    await img.decode();
+    const c = document.createElement('canvas'); c.width = c.height = 600;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, 600, 600);
+    await new Promise((r) => { const s = document.createElement('script'); s.src = '../assets/vendor/jsQR.js'; s.onload = r; document.head.appendChild(s); });
+    return window.jsQR(g.getImageData(0, 0, 600, 600).data, 600, 600)?.data;
+  });
+  ok(url && url.startsWith(BASE + 'admin/#r='), 'QR prowadzi do panelu z kodem pokoju: ' + url);
+  console.log(`   długość linku w QR: ${url.length} znaków`);
+  await t.screenshot({ path: path.join(OUT, 'tv-relay-pairing.png') });
+  await ph.goto(url);
+  await ph.waitForSelector('#lock', { state: 'visible' });
+  ok(!ph.url().includes('#r='), 'kod usunięty z paska adresu');
+  await ph.fill('#lock-pin', '7309');
+  await ph.press('#lock-pin', 'Enter');
+  await t.waitForSelector('#pair-overlay', { state: 'hidden', timeout: 15000 });
+  await ph.waitForSelector('text=TV połączony', { timeout: 10000 });
+  ok(await t.textContent('#conn-text') === 'Telefon połączony', 'TV pokazuje połączenie');
+  await ph.click('[data-go="people"]');
+  await ph.click('#btn-quick-add');
+  await ph.fill('#quick-text', 'Bożenka Testowa; 70\nZbyszek; 12');
+  await ph.click('#dlg-quick button[value=ok]');
+  await ph.click('[data-go="game"]');
+  await ph.click('#btn-go-round');
+  const q = await ph.textContent('#q-text');
+  await t.waitForFunction((x) => document.getElementById('question-text').textContent === x, q, { timeout: 8000 });
+  // Broker widzi tylko szyfrogram
+  const all = Buffer.concat(brokerPayloads);
+  ok(brokerPayloads.length > 3, 'wiadomości szły przez broker: ' + brokerPayloads.length);
+  ok(!all.includes(Buffer.from('Bożenka')) && !all.includes(Buffer.from('Zbyszek')) && !all.includes(Buffer.from('"update"')) && !all.includes(Buffer.from(q.slice(0, 12))), 'broker nie widzi treści (imion, pytania, typów wiadomości)');
+  // Odświeżenie TV: łączy się z tym samym pokojem bez ponownego skanowania
+  await t.reload();
+  await t.click('#btn-start');
+  await t.waitForFunction(() => document.getElementById('conn-text').textContent === 'Telefon połączony', null, { timeout: 20000 });
+  await t.waitForFunction((x) => document.getElementById('question-text').textContent === x, q, { timeout: 8000 });
+  // Odświeżenie telefonu: też wraca sam
+  await ph.reload();
+  await ph.waitForSelector('text=TV połączony', { timeout: 20000 });
+  await ph.click('#faceoff [data-control="A"]');
+  await ph.click('.ans[data-i="0"]');
+  await t.waitForFunction(() => document.querySelectorAll('.slot.revealed').length === 1, null, { timeout: 8000 });
+  await t.screenshot({ path: path.join(OUT, 'tv-relay-game.png') });
+  await tctx.close(); await pctx.close();
 });
 
 await step('Panel w układzie telefonu: brak poziomego przewijania, duże przyciski', async () => {
@@ -400,6 +492,7 @@ await step('Konsola i sieć bez błędów', async () => {
 });
 
 await browser.close();
+await broker.close();
 const failed = results.filter((r) => !r.pass);
 fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify({ date: new Date().toISOString(), base: BASE, results }, null, 2));
 console.log(`\n${results.length - failed.length}/${results.length} scenariuszy zaliczonych`);

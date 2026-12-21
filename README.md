@@ -1,6 +1,6 @@
 # Familiada Świąteczna
 
-Rodzinny teleturniej w przeglądarce na święta. Laptop podłączony do telewizora pokazuje planszę, a telefon prowadzącego służy do sterowania. Prowadzący, **Gwidon Gwiazdor**, to autorska postać: wita gości, rozmawia z każdą osobą, żartuje coraz odważniej z rundy na rundę i czyta swoje kwestie polskim głosem, jeśli urządzenie go ma.
+Rodzinny teleturniej w przeglądarce na święta. Laptop podłączony do telewizora pokazuje planszę, a telefon prowadzącego służy do sterowania. Prowadzący, **Karol**, to autorska postać: wita gości, rozmawia z każdą osobą, żartuje coraz odważniej z rundy na rundę i czyta swoje kwestie polskim głosem, jeśli urządzenie go ma.
 
 Aplikacja to statyczny frontend (HTML, CSS, czysty JavaScript w modułach ES). Nie ma serwera, bazy danych ani kluczy API. Jest przeznaczona na GitHub Pages pod adresem `https://prografit.pl/swieta/`.
 

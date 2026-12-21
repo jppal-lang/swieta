@@ -166,3 +166,14 @@ body.fullscreen .conn:hover { opacity: 1; }
 .pair-status.ok { color: var(--green); }
 .pair-foot { border-top: 1px solid rgba(255,255,255,.1); padding-top: .8em; margin-top: .4em; }
 @media (max-width: 760px) { .pair-grid { grid-template-columns: 1fr; } }
+
+/* Parowanie przez przekaźnik (sam telewizor) */
+.relay-pair { display: grid; grid-template-columns: auto 1fr; gap: 1.6em; align-items: center; }
+.qr-holder.big { width: min(56vh, 46vw); }
+.relay-text h2 { margin-top: 0; }
+.pair-card .direct { margin-top: 1em; border-top: 1px solid rgba(255,255,255,.1); padding-top: .6em; }
+.pair-card .direct > summary { cursor: pointer; padding: .3em 0; }
+.pair-card { max-height: 96vh; overflow: auto; }
+@media (max-width: 760px) { .relay-pair { grid-template-columns: 1fr; } .qr-holder.big { width: 100%; } }
+/* Pilot TV: wyraźny fokus */
+.btn:focus, summary:focus, input:focus { outline: 4px solid #ffd54a; outline-offset: 3px; }

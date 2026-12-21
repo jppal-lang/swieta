@@ -3,7 +3,7 @@
 import { normalizeText, contentStems } from './normalize.js';
 import { humorLevel, currentPlayer, other } from './engine.js';
 
-export const HOST_NAME = 'Gwidon Gwiazdor';
+export const HOST_NAME = 'Karol';
 
 /** Spłaszcza bibliotekę do postaci { kategoria: [{id, text, lvl, kid, adult}] } */
 export function compileLibrary(lib) {

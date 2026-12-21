@@ -18,6 +18,16 @@
 
   <div class="loading" id="loading">Wczytuję pytania i kwestie prowadzącego…</div>
 
+  <div class="lock" id="lock" hidden>
+    <form class="card pad lock-card" id="lock-form" autocomplete="off">
+      <h2>Panel prowadzącego</h2>
+      <p class="small">Podaj kod dostępu.</p>
+      <input type="password" id="lock-pin" inputmode="numeric" pattern="[0-9]*" maxlength="8" aria-label="Kod dostępu">
+      <p class="small err-text" id="lock-err" role="alert"></p>
+      <button class="btn gold" type="submit">Wejdź</button>
+    </form>
+  </div>
+
   <!-- ================= GRA ================= -->
   <section class="tab" id="tab-game" data-tab="game">
     <div class="scores">
@@ -183,12 +193,20 @@
       <label class="check"><input type="checkbox" id="s-sfx"> <span>Efekty dźwiękowe na TV</span></label>
     </div>
     <div class="card pad">
-      <h2>Głos prowadzącego (na TV)</h2>
+      <h2>Głos prowadzącego Karola</h2>
+      <label><span>Kto mówi głosem Karola</span>
+        <select id="s-voice-out">
+          <option value="auto">Automatycznie (TV, a gdy TV nie ma polskiego głosu – telefon)</option>
+          <option value="tv">Tylko telewizor</option>
+          <option value="phone">Tylko telefon</option>
+          <option value="both">Telewizor i telefon</option>
+        </select></label>
+      <p class="small" id="voice-info"></p>
       <label class="check"><input type="checkbox" id="s-muted"> <span>Wycisz głos (tylko tekst)</span></label>
       <label><span>Szybkość mowy: <b id="s-rate-val">1.0</b></span><input type="range" id="s-rate" min="0.7" max="1.4" step="0.05"></label>
       <label><span>Głośność mowy</span><input type="range" id="s-vol" min="0.2" max="1" step="0.1"></label>
-      <button class="btn small" id="btn-test-sound" type="button">Test dźwięku i głosu na TV</button>
-      <p class="small muted">Głos zależy od urządzenia z ekranem TV. Gdy nie ma polskiego głosu, kwestie są tylko wyświetlane.</p>
+      <div class="row"><button class="btn small" id="btn-test-sound" type="button">Test głosu na TV</button><button class="btn small" id="btn-test-phone" type="button">Test głosu na telefonie</button></div>
+      <p class="small muted">Głos to syntezator mowy wbudowany w urządzenie. Gdy żadne urządzenie nie ma polskiego głosu, kwestie Karola są wyświetlane jako napisy.</p>
     </div>
     <div class="card pad">
       <h2>Mikrofon (rozpoznawanie mowy)</h2>
@@ -303,10 +321,10 @@
       <h2>Połączenie z TV</h2>
       <p class="small" id="conn-detail"></p>
       <ol class="small steps">
-        <li>Na laptopie podłączonym do TV otwórz <b>Ekran TV</b> i kliknij „Włącz ekran TV”.</li>
-        <li>Zeskanuj aparatem telefonu kod QR z TV – otworzy się ten panel.</li>
-        <li>Pokaż kamerze laptopa kod, który wyświetli telefon.</li>
+        <li>W przeglądarce telewizora otwórz <b>prografit.pl/swieta/tv/</b> i naciśnij „Włącz ekran TV”.</li>
+        <li>Zeskanuj aparatem telefonu kod QR z telewizora – otworzy się ten panel i połączy sam.</li>
       </ol>
+      <p class="small muted">Połączenie idzie przez publiczny przekaźnik w internecie, ale jest zaszyfrowane kluczem z kodu QR – przekaźnik nie widzi treści gry.</p>
       <div class="stack">
         <button class="btn gold" id="btn-conn-scan" type="button">📷 Zeskanuj kod z TV</button>
         <button class="btn" id="btn-conn-paste" type="button">Wklej kod z TV</button>

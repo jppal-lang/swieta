@@ -53,7 +53,7 @@
     <footer class="host" id="host">
       <img class="host-avatar" src="../assets/images/host.svg" alt="" id="host-avatar">
       <div class="host-bubble" id="host-bubble">
-        <div class="host-name">Gwidon Gwiazdor</div>
+        <div class="host-name">Karol</div>
         <div class="host-text" id="host-text">Dobry wieczór! Za chwilę zaczynamy.</div>
       </div>
     </footer>
@@ -74,8 +74,8 @@
   <div class="overlay" id="start-overlay">
     <div class="card start-card">
       <h1 class="brand-title">Familiada Świąteczna</h1>
-      <p>Ekran teleturnieju. Kliknij, aby włączyć dźwięk i głos prowadzącego.</p>
-      <button class="btn gold" id="btn-start">Włącz ekran TV</button>
+      <p>Ekran teleturnieju. Naciśnij przycisk (OK na pilocie), aby włączyć dźwięk i głos Karola.</p>
+      <button class="btn gold" id="btn-start" autofocus>Włącz ekran TV</button>
       <p class="small muted" id="tts-info"></p>
     </div>
   </div>
@@ -83,34 +83,46 @@
   <!-- Parowanie z telefonem -->
   <div class="overlay" id="pair-overlay" hidden>
     <div class="card pair-card">
-      <div class="pair-grid">
-        <div class="pair-step">
-          <h2><b>1</b> Zeskanuj telefonem</h2>
-          <div class="qr-holder" id="offer-qr"><div class="muted">Przygotowuję kod…</div></div>
-          <p class="small muted">Aparat w telefonie otworzy panel prowadzącego. Oba urządzenia najlepiej w tej samej sieci Wi-Fi.</p>
-          <details class="small"><summary>Kod tekstowy (gdy QR nie działa)</summary>
-            <div class="code-box" id="offer-code"></div>
-            <button class="btn small" id="btn-copy-offer">Kopiuj link</button>
-          </details>
-        </div>
-        <div class="pair-step">
-          <h2><b>2</b> Pokaż kod z telefonu kamerze</h2>
-          <div class="cam-holder"><video id="cam" muted playsinline></video><div class="cam-hint" id="cam-hint">Kamera wyłączona</div></div>
+      <div class="relay-pair">
+        <div class="qr-holder big" id="relay-qr"><div class="muted">Przygotowuję kod…</div></div>
+        <div class="relay-text">
+          <h2>Zeskanuj telefonem prowadzącego</h2>
+          <p>Aparat w telefonie otworzy panel prowadzącego, który połączy się z telewizorem sam. Telewizor nie potrzebuje kamery.</p>
+          <p class="small muted">Połączenie idzie przez publiczny przekaźnik w internecie i jest zaszyfrowane kluczem z tego kodu – przekaźnik nie widzi treści gry.</p>
+          <p class="pair-status" id="relay-status"></p>
           <div class="row">
-            <button class="btn gold" id="btn-scan">Włącz kamerę</button>
+            <button class="btn gold" id="btn-close-pair">Zamknij</button>
+            <button class="btn ghost" id="btn-new-offer">Nowy kod</button>
           </div>
-          <label class="paste"><span>…albo wklej kod z telefonu</span>
-            <div class="row"><input type="text" id="answer-input" autocomplete="off" spellcheck="false" placeholder="kod odpowiedzi"><button class="btn" id="btn-answer">Połącz</button></div>
-          </label>
         </div>
       </div>
-      <p class="pair-status" id="pair-status"></p>
-      <div class="row pair-foot">
-        <span class="small muted">Bez drugiego urządzenia? Otwórz <a href="../admin/" target="_blank" rel="noopener">panel prowadzącego</a> w nowym oknie tej przeglądarki – połączy się sam.</span>
-        <span class="grow"></span>
-        <button class="btn small ghost" id="btn-new-offer">Nowy kod</button>
-        <button class="btn small" id="btn-close-pair">Zamknij</button>
-      </div>
+
+      <details class="small direct" id="direct-pair">
+        <summary>Połączenie bez internetu (laptop z kamerą, WebRTC)</summary>
+        <div class="pair-grid">
+          <div class="pair-step">
+            <h2><b>1</b> Zeskanuj telefonem</h2>
+            <div class="qr-holder" id="offer-qr"><div class="muted">Przygotowuję kod…</div></div>
+            <p class="small muted">Oba urządzenia najlepiej w tej samej sieci Wi-Fi.</p>
+            <details class="small"><summary>Kod tekstowy (gdy QR nie działa)</summary>
+              <div class="code-box" id="offer-code"></div>
+              <button class="btn small" id="btn-copy-offer">Kopiuj link</button>
+            </details>
+          </div>
+          <div class="pair-step">
+            <h2><b>2</b> Pokaż kod z telefonu kamerze</h2>
+            <div class="cam-holder"><video id="cam" muted playsinline></video><div class="cam-hint" id="cam-hint">Kamera wyłączona</div></div>
+            <div class="row">
+              <button class="btn gold" id="btn-scan">Włącz kamerę</button>
+            </div>
+            <label class="paste"><span>…albo wklej kod z telefonu</span>
+              <div class="row"><input type="text" id="answer-input" autocomplete="off" spellcheck="false" placeholder="kod odpowiedzi"><button class="btn" id="btn-answer">Połącz</button></div>
+            </label>
+          </div>
+        </div>
+        <p class="pair-status" id="pair-status"></p>
+        <p class="small muted">Bez drugiego urządzenia? Otwórz <a href="../admin/" target="_blank" rel="noopener">panel prowadzącego</a> w nowym oknie tej przeglądarki – połączy się sam.</p>
+      </details>
     </div>
   </div>
 
