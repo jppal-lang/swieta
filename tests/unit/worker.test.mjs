@@ -136,3 +136,10 @@ test('lektor: drugi raz ten sam tekst z pamięci (KV), bez płacenia dostawcy', 
   await handle(req({ text: 'Pytanie: co jemy w Wigilię?', quality: 'flash' }, { path: '/tts' }), e2, f);
   assert.equal(calls, 2, 'inna jakość = osobne nagranie');
 });
+
+test('lektor: identyfikator głosu z ręcznie nazwanej zmiennej (np. „voice id”)', async () => {
+  let url;
+  const f = async (u) => { url = u; return new Response(new Uint8Array(1000)); };
+  await handle(req({ text: 'Dzień dobry!' }, { path: '/tts' }), { ...env, ELEVENLABS_API_KEY: 'e', 'voice id': ' AbC123xyz ' }, f);
+  assert.match(url, /text-to-speech\/AbC123xyz\?/);
+});

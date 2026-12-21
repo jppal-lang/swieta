@@ -32,6 +32,7 @@ const ALIASES = {
   GEMINI_API_KEY: ['geminiapikey', 'gemini', 'geminikey', 'googleapikey'],
   OPENROUTER_API_KEY: ['openrouterapikey', 'openrouter', 'openroute', 'openrouterkey'],
   ACCESS_CODE: ['accesscode', 'kod', 'koddostepu', 'pin'],
+  ELEVEN_VOICE_ID: ['elevenvoiceid', 'elevenlabsvoiceid', 'voiceid', 'voice', 'glos', 'karolvoice'],
   ELEVENLABS_API_KEY: ['elevenlabsapikey', 'elevenlabs', 'elevenlabskey', 'elevenapikey', 'xiapikey', 'eleven'],
 };
 const norm = (k) => String(k).toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -209,7 +210,7 @@ async function ttsEleven(env, text, ms, quality) {
   const key = secret(env, 'ELEVENLABS_API_KEY');
   if (!key) throw new Error('brak klucza ElevenLabs');
   const model = elevenModel(env, quality);
-  const voice = String(cfg(env, 'ELEVEN_VOICE_ID')).replace(/[^A-Za-z0-9]/g, '');
+  const voice = String(secret(env, 'ELEVEN_VOICE_ID') || DEFAULTS.ELEVEN_VOICE_ID).replace(/[^A-Za-z0-9]/g, '');
   const body = {
     text,
     model_id: model,
@@ -261,7 +262,7 @@ async function ttsGemini(env, text, ms) {
 }
 
 async function cacheKey(env, text, quality) {
-  const id = [cfg(env, 'TTS_PROVIDERS'), elevenModel(env, quality), cfg(env, 'ELEVEN_VOICE_ID'), cfg(env, 'GEMINI_TTS_VOICE'), text].join('|');
+  const id = [cfg(env, 'TTS_PROVIDERS'), elevenModel(env, quality), secret(env, 'ELEVEN_VOICE_ID') || DEFAULTS.ELEVEN_VOICE_ID, cfg(env, 'GEMINI_TTS_VOICE'), text].join('|');
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id));
   return 'https://tts.cache/' + Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('');
 }
@@ -307,7 +308,7 @@ export async function handle(request, env, fetchImpl) {
   if (!ok) return json({ error: 'Niedozwolony adres strony.' }, 403);
   const url = new URL(request.url);
   if (request.method === 'GET' && url.pathname === '/health') {
-    return json({ ok: true, providers: String(cfg(env, 'PROVIDERS')).split(','), gemini: !!secret(env, 'GEMINI_API_KEY'), elevenlabs: !!secret(env, 'ELEVENLABS_API_KEY'), openrouter: !!secret(env, 'OPENROUTER_API_KEY'), code: !!secret(env, 'ACCESS_CODE') }, 200, ok);
+    return json({ ok: true, providers: String(cfg(env, 'PROVIDERS')).split(','), gemini: !!secret(env, 'GEMINI_API_KEY'), elevenlabs: !!secret(env, 'ELEVENLABS_API_KEY'), voice: secret(env, 'ELEVEN_VOICE_ID') ? 'własny' : 'domyślny', openrouter: !!secret(env, 'OPENROUTER_API_KEY'), code: !!secret(env, 'ACCESS_CODE') }, 200, ok);
   }
   if (request.method !== 'POST' || !['/ai', '/tts'].includes(url.pathname)) return json({ error: 'not found' }, 404, ok);
   const code = secret(env, 'ACCESS_CODE');
