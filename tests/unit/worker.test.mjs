@@ -80,12 +80,29 @@ test('lektor: ElevenLabs zwraca mp3, klucz tylko w nagłówku do ElevenLabs', as
   const r = await handle(req({ text: 'Witam państwa! 🎄 Pytanie: co jemy w Wigilię?' }, { path: '/tts' }), { ...env, ELEVENLABS_API_KEY: 'e' }, f);
   assert.equal(r.status, 200);
   assert.equal(r.headers.get('content-type'), 'audio/mpeg');
-  assert.equal(r.headers.get('x-tts-provider'), 'elevenlabs');
+  assert.equal(r.headers.get('x-tts-provider'), 'elevenlabs-v4');
   assert.match(seen.url, /api\.elevenlabs\.io\/v1\/text-to-speech\/[A-Za-z0-9]+\?output_format=mp3/);
   assert.equal(seen.init.headers['xi-api-key'], 'e');
   const b = JSON.parse(seen.init.body);
   assert.equal(b.text, 'Witam państwa! Pytanie: co jemy w Wigilię?');
-  assert.equal(b.model_id, 'eleven_multilingual_v2');
+  assert.equal(b.model_id, 'eleven_v4');
+  assert.equal(b.language_code, 'pl');
+  assert.ok(b.voice_settings.stability <= 0.35, 'ekspresyjne ustawienia głosu');
+});
+
+test('lektor: znaczniki emocji idą do v4; gdy v4 odmówi, starszy model czyta tekst bez znaczników', async () => {
+  const bodies = [];
+  const f = async (url, init) => { const b = JSON.parse(init.body); bodies.push(b); return b.model_id === 'eleven_v4' ? new Response('{}', { status: 400 }) : new Response(new Uint8Array(1000)); };
+  const r = await handle(req({ text: '[excited] Jest! [laughs] Brawo!' }, { path: '/tts' }), { ...env, ELEVENLABS_API_KEY: 'e' }, f);
+  assert.equal(r.status, 200);
+  assert.equal(bodies[0].text, '[excited] Jest! [laughs] Brawo!');
+  assert.equal(bodies[1].model_id, 'eleven_multilingual_v2');
+  assert.equal(bodies[1].text, 'Jest! Brawo!');
+  assert.equal(r.headers.get('x-tts-provider'), 'elevenlabs');
+});
+
+test('cleanLine zostawia znaczniki emocji, usuwa inne nawiasy kwadratowe', () => {
+  assert.equal(cleanLine('[Excited] Brawo! [tu imię] Jest!'), '[excited] Brawo! Jest!');
 });
 
 test('lektor: bez klucza ElevenLabs (albo po błędzie) mówi Gemini TTS jako WAV', async () => {
@@ -111,10 +128,10 @@ test('lektor: tryb oszczędny wybiera model Flash z kodem języka', async () => 
   let b;
   const f = async (url, init) => { b = JSON.parse(init.body); return new Response(new Uint8Array(1000)); };
   await handle(req({ text: 'Brawo!', quality: 'flash' }, { path: '/tts' }), { ...env, ELEVENLABS_API_KEY: 'e' }, f);
-  assert.equal(b.model_id, 'eleven_flash_v2_5');
+  assert.equal(b.model_id, 'eleven_v4_turbo');
   assert.equal(b.language_code, 'pl');
   await handle(req({ text: 'Brawo!', quality: 'cokolwiek' }, { path: '/tts' }), { ...env, ELEVENLABS_API_KEY: 'e' }, f);
-  assert.equal(b.model_id, 'eleven_multilingual_v2');
+  assert.equal(b.model_id, 'eleven_v4');
 });
 
 test('lektor: drugi raz ten sam tekst z pamięci (KV), bez płacenia dostawcy', async () => {
@@ -130,8 +147,8 @@ test('lektor: drugi raz ten sam tekst z pamięci (KV), bez płacenia dostawcy', 
   const r1 = await handle(req({ text: 'Pytanie: co jemy w Wigilię?' }, { path: '/tts' }), e2, f);
   const r2 = await handle(req({ text: 'Pytanie: co jemy w Wigilię?' }, { path: '/tts' }), e2, f);
   assert.equal(calls, 1);
-  assert.equal(r1.headers.get('x-tts-provider'), 'elevenlabs');
-  assert.equal(r2.headers.get('x-tts-provider'), 'elevenlabs-cache');
+  assert.equal(r1.headers.get('x-tts-provider'), 'elevenlabs-v4');
+  assert.equal(r2.headers.get('x-tts-provider'), 'elevenlabs-v4-cache');
   assert.equal((await r2.arrayBuffer()).byteLength, 1000);
   await handle(req({ text: 'Pytanie: co jemy w Wigilię?', quality: 'flash' }, { path: '/tts' }), e2, f);
   assert.equal(calls, 2, 'inna jakość = osobne nagranie');

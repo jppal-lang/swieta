@@ -16,7 +16,7 @@ const DEFAULTS = {
   DAILY_LIMIT: '600',
   // Lektor (głos Karola). Kolejność: ElevenLabs (gdy jest klucz), potem Gemini TTS; w razie błędu strona mówi głosem urządzenia.
   TTS_PROVIDERS: 'elevenlabs,gemini',
-  ELEVEN_MODEL: 'eleven_multilingual_v2',
+  // ELEVEN_MODEL: można wymusić model zmienną (domyślnie eleven_v4 / eleven_v4_turbo, patrz ELEVEN_MODELS)
   ELEVEN_VOICE_ID: 'JBFqnCBsd6RMkjVDRZzb', // gotowy głos z biblioteki ElevenLabs; można podmienić zmienną ELEVEN_VOICE_ID
   GEMINI_TTS_MODEL: 'gemini-2.5-flash-preview-tts',
   GEMINI_TTS_VOICE: 'Puck',
@@ -45,11 +45,14 @@ export function secret(env, name) {
 
 export const KAROL = `Jesteś Karolem – ciepłym, dowcipnym prowadzącym rodzinnego teleturnieju „Familiada Świąteczna” granego w domu przy wigilijnym stole. To autorska postać, nie naśladuj żadnego prawdziwego prezentera.
 Zasady:
-- Mówisz wyłącznie po polsku, naturalnie, jak na żywo w telewizji. Tekst jest czytany przez syntezator mowy: bez emotikonów, bez nawiasów, bez list, bez znaczników.
+- Mówisz wyłącznie po polsku, naturalnie, z dużą energią i emocjami, jak na żywo w telewizji. Tekst czyta lektor AI: bez emotikonów, bez list, bez nawiasów okrągłych.
+- Wstaw 1–2 znaczniki emocji dla lektora, po angielsku, w nawiasach kwadratowych, na początku i ewentualnie w środku wypowiedzi, np. [excited], [laughs], [chuckles], [whispers], [shouting], [sighs], [gasps], [dramatically], [playfully], [warmly]. Żadnych innych nawiasów kwadratowych.
 - Krótko: 1–3 zdania (chyba że polecenie mówi inaczej). Każda wypowiedź ma być świeża – nie powtarzaj żartów ani zwrotów z listy „ostatnie kwestie”.
 - Humor rodzinny, ciepły, dla graczy od 7 do 107 lat. Żadnych wulgaryzmów, polityki, religijnych kpin, żartów z wyglądu, wagi, wieku w sposób przykry, choroby, pieniędzy ani tematów z listy „tabu” gracza.
 - Do graczy zwracaj się po imieniu, neutralnie płciowo (czas teraźniejszy, bez przymiotników i form rodzajowych typu „zrobiłeś/zrobiłaś”).
-- Nawiązuj do zawodu, pasji i wieku gracza, kiedy pasuje, ale bez przesady i bez wymyślania faktów o nich.
+- Nawiązuj do zawodu, pasji i wieku gracza, kiedy pasuje, ale bez przesady i bez wymyślania faktów o nich. Dziecko lub uczeń chodzi do szkoły – nie mów o jego pracy ani zawodowym profesjonalizmie.
+- Imiona odmieniaj poprawnie po polsku (wołacz: „Celino”, „Darku”) albo używaj ich tak, żeby nie trzeba było odmieniać.
+- Nie zadawaj zagadek, na które sam od razu odpowiadasz w następnej kwestii.
 - Nigdy nie zdradzaj nieodkrytych odpowiedzi z tablicy.`;
 
 const QUESTIONS_PROMPT = `Ułóż pytania do rodzinnej gry w stylu „ankieta: co najczęściej odpowiadają ludzie”, po polsku, na święta.
@@ -177,8 +180,13 @@ async function callOpenRouter(env, p, ms, model) {
 }
 
 /** Czyści kwestię do mowy: bez cudzysłowów wokół, bez znaczników, bez emotikonów. */
+const TAG_OK = /^\[[a-z][a-z '-]{1,30}\]$/i;
+/** Zostawia tylko znaczniki emocji w stylu [excited]; inne nawiasy kwadratowe usuwa razem z treścią. */
+const keepTags = (t) => t.replace(/\[[^\]]{0,40}\]/g, (m) => (TAG_OK.test(m) ? m.toLowerCase() : ''));
+export const stripTags = (t) => String(t || '').replace(/\[[a-z][a-z '-]{1,30}\]/gi, '').replace(/\s+([,.!?…])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+
 export function cleanLine(text) {
-  let t = String(text || '').replace(/```[\s\S]*?```/g, '').replace(/[*_#>`]/g, '').replace(/\p{Extended_Pictographic}/gu, '');
+  let t = keepTags(String(text || '').replace(/```[\s\S]*?```/g, '').replace(/[*_#>`]/g, '').replace(/\p{Extended_Pictographic}/gu, ''));
   t = t.replace(/^\s*(Karol\s*:)\s*/i, '').replace(/\s+/g, ' ').trim();
   t = t.replace(/^["„“”']+|["„“”']+$/g, '').trim();
   return t.slice(0, 700);
@@ -202,31 +210,44 @@ export function ttsText(t) {
   return String(t || '').replace(/[*_#>`]/g, '').replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim().slice(0, MAX_TTS_TEXT);
 }
 
-// Jakość wybierana w Ustawieniach gry: „best” (1 kredyt/znak) albo „flash” (0,5 kredytu/znak).
-const ELEVEN_MODELS = { best: 'eleven_multilingual_v2', flash: 'eleven_flash_v2_5' };
-const elevenModel = (env, q) => ELEVEN_MODELS[q] || cfg(env, 'ELEVEN_MODEL');
+// Jakość wybierana w Ustawieniach gry: „best” albo „flash” (tańszy, szybszy).
+// Eleven v4 rozumie znaczniki emocji ([excited], [laughs]…); gdy model odmówi, starszy model czyta tekst bez znaczników.
+const ELEVEN_MODELS = { best: 'eleven_v4', flash: 'eleven_v4_turbo' };
+const ELEVEN_FALLBACK = { best: 'eleven_multilingual_v2', flash: 'eleven_flash_v2_5' };
+const elevenModel = (env, q) => env.ELEVEN_MODEL || ELEVEN_MODELS[q] || ELEVEN_MODELS.best;
 
 async function ttsEleven(env, text, ms, quality) {
   const key = secret(env, 'ELEVENLABS_API_KEY');
   if (!key) throw new Error('brak klucza ElevenLabs');
-  const model = elevenModel(env, quality);
   const voice = String(secret(env, 'ELEVEN_VOICE_ID') || DEFAULTS.ELEVEN_VOICE_ID).replace(/[^A-Za-z0-9]/g, '');
-  const body = {
-    text,
-    model_id: model,
-    voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.3, use_speaker_boost: true },
-    // Kod języka przyjmują tylko nowsze modele (v2.5, v3); multilingual_v2 rozpoznaje polski sam.
-    ...(/v2_5|v3/.test(model) ? { language_code: 'pl' } : {}),
+  const started = Date.now();
+  const send = (model, t) => {
+    const expressive = /v3|v4/.test(model);
+    const body = {
+      text: t,
+      model_id: model,
+      // Niższa stabilność = żywsza, bardziej emocjonalna interpretacja (v4 nie ma suwaka stylu).
+      voice_settings: expressive ? { stability: 0.3, similarity_boost: 0.8, use_speaker_boost: true } : { stability: 0.4, similarity_boost: 0.8, style: 0.45, use_speaker_boost: true },
+      // Kod języka przyjmują nowsze modele (v2.5, v3, v4); multilingual_v2 rozpoznaje polski sam.
+      ...(/v2_5|v3|v4/.test(model) ? { language_code: 'pl' } : {}),
+    };
+    return withTimeout(http(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_128`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'audio/mpeg', 'xi-api-key': key },
+      body: JSON.stringify(body),
+    }), Math.max(1500, ms - (Date.now() - started)));
   };
-  const res = await withTimeout(http(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_128`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', accept: 'audio/mpeg', 'xi-api-key': key },
-    body: JSON.stringify(body),
-  }), ms);
+  const model = elevenModel(env, quality);
+  let res = await send(model, text);
+  let used = model;
+  if (!res.ok && res.status >= 400 && res.status < 500 && res.status !== 401 && res.status !== 429) {
+    used = ELEVEN_FALLBACK[quality] || ELEVEN_FALLBACK.best;
+    res = await send(used, stripTags(text));
+  }
   if (!res.ok) throw new Error('ElevenLabs HTTP ' + res.status);
   const buf = await res.arrayBuffer();
   if (buf.byteLength < 200) throw new Error('ElevenLabs: pusty dźwięk');
-  return { audio: buf, type: 'audio/mpeg', provider: 'elevenlabs' };
+  return { audio: buf, type: 'audio/mpeg', provider: /v4|v3/.test(used) ? 'elevenlabs-v4' : 'elevenlabs' };
 }
 
 /** PCM 16-bit mono → WAV (Gemini zwraca surowe próbki 24 kHz). */
@@ -289,7 +310,7 @@ async function handleTts(request, env, ok) {
     try {
       let r;
       if (prov === 'elevenlabs') { if (!secret(env, 'ELEVENLABS_API_KEY')) continue; r = await ttsEleven(env, text, 10000, quality); }
-      else if (prov === 'gemini') r = await ttsGemini(env, text, 15000);
+      else if (prov === 'gemini') r = await ttsGemini(env, stripTags(text), 15000);
       else continue;
       if (env.LIMITS) await env.LIMITS.put(ck, r.audio, { expirationTtl: 60 * 60 * 24 * 30, metadata: { type: r.type, provider: r.provider } }).catch(() => {});
       return new Response(r.audio, { headers: headers(r.type, r.provider) });
