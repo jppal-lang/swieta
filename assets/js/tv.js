@@ -283,7 +283,7 @@ function setText(id, text) { const el = $(id); if (el.textContent !== String(tex
 function render(prev, v) {
   const r = v.round;
   const g = v.game;
-  const mode = g.status === 'finished' ? 'summary' : r && (g.status === 'playing' || g.status === 'roundEnd') ? 'board' : 'splash';
+  const mode = v.finale && (g.status === 'finale' || g.status === 'finished') ? 'finale' : g.status === 'finished' ? 'summary' : r && (g.status === 'playing' || g.status === 'roundEnd') ? 'board' : 'splash';
   stage.className = 'stage mode-' + mode;
 
   v.teams.forEach((t) => {
@@ -304,10 +304,11 @@ function render(prev, v) {
   });
 
   const label = $('round-label');
-  if (g.status === 'finished') label.textContent = 'Koniec gry';
-  else if (r && g.roundIndex >= 0) label.textContent = g.final ? `Finał · ×${r.multiplier}` : `Runda ${g.roundIndex + 1}${r.multiplier > 1 ? ` · ×${r.multiplier}` : ''}`;
+  if (mode === 'finale') label.textContent = 'FINAŁ';
+  else if (g.status === 'finished') label.textContent = 'Koniec gry';
+  else if (r && g.roundIndex >= 0) label.textContent = g.tiebreak ? `Dogrywka · ×${r.multiplier}` : `Pytanie ${g.roundIndex + 1}${r.multiplier > 1 ? ` · ×${r.multiplier}` : ''}`;
   else label.textContent = g.status === 'intro' ? 'Poznajmy się!' : 'Familiada Świąteczna';
-  label.classList.toggle('final', !!g.final && g.status !== 'finished');
+  label.classList.toggle('final', mode === 'finale' || ((!!g.final || !!g.tiebreak) && g.status !== 'finished'));
   setText('bank', r && g.status !== 'finished' ? r.bank : 0);
   setText('phase', phaseText(v));
 
@@ -317,6 +318,8 @@ function render(prev, v) {
     renderBoard(prev?.round, r);
   }
 
+  if (mode === 'finale') renderFinale(prev?.finale, v.finale);
+  else stopClock();
   if (mode === 'splash') renderSplash(v);
   if (mode === 'summary') renderSummary(v);
   $('pause').hidden = !g.paused;
@@ -381,6 +384,66 @@ function renderSplash(v) {
   if (el.innerHTML !== teams) el.innerHTML = teams;
 }
 
+// ——— Finał ———
+let clock = null;
+let clockId = null;
+function stopClock() { clearInterval(clock); clock = null; clockId = null; $('fin-clock').textContent = ''; $('fin-clock').classList.remove('low'); }
+function startClock(t, sfxOn) {
+  stopClock();
+  clockId = t.id;
+  const end = Date.now() + t.seconds * 1000;
+  let last = null;
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    if (left !== last) {
+      last = left;
+      $('fin-clock').textContent = left;
+      $('fin-clock').classList.toggle('low', left <= 5);
+      if (sfxOn && left > 0 && left <= 5) playSfx('tick', 0.6);
+      if (left === 0) { if (sfxOn) playSfx('timeup'); clearInterval(clock); clock = null; }
+    }
+  };
+  tick();
+  clock = setInterval(tick, 200);
+}
+
+function renderFinale(prevF, f) {
+  $('fin-name1').textContent = f.names[0] || '';
+  $('fin-name2').textContent = f.phase === 'p1' ? '' : (f.names[1] || '');
+  if (f.timer && f.timer.id !== clockId && started) startClock(f.timer, view?.sfx !== false);
+  if (!f.timer && clockId !== null) stopClock();
+  const board = $('fin-board');
+  if (board.children.length !== f.rows.length) {
+    board.replaceChildren(...f.rows.map(() => {
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="ft a"></span><span class="fp a"></span><span class="fp b"></span><span class="ft b"></span>';
+      return li;
+    }));
+  }
+  f.rows.forEach((row, i) => {
+    const li = board.children[i];
+    const put = (cell, side) => {
+      const t = li.querySelector('.ft.' + side);
+      const p = li.querySelector('.fp.' + side);
+      const shown = cell && cell.text != null;
+      const nt = shown ? cell.text : cell?.filled ? '■■■■■■' : '';
+      const np = shown ? String(cell.points) : cell?.filled ? '■■' : '';
+      if (t.textContent !== nt) {
+        t.textContent = nt; p.textContent = np;
+        if (shown) { li.classList.remove('just'); void li.offsetWidth; li.classList.add('just'); }
+      }
+      t.classList.toggle('hidden', !shown && !!cell);
+      p.classList.toggle('zero', shown && !cell.points);
+    };
+    put(row.p1, 'a');
+    put(row.p2, 'b');
+  });
+  setText('fin-sum', f.total);
+  setText('fin-target', f.target);
+  $('fin-result').textContent = f.phase === 'done' ? (f.won ? `🏆 ${teamName(view, f.team)} wygrywa finał!` : `Zabrakło ${Math.max(0, f.target - f.total)} pkt`) : '';
+  $('fin-result').className = 'fin-result ' + (f.phase === 'done' ? (f.won ? 'win' : 'lose') : '');
+}
+
 function renderSummary(v) {
   const [A, B] = v.teams;
   const w = v.game.winner;
@@ -412,6 +475,11 @@ function playEvents(events, v) {
       case 'revealRest': case 'revealFree': if (sfxOn) playSfx('reveal'); break;
       case 'roundEnd': if (ev.team && ev.points && sfxOn) setTimeout(() => playSfx('bells'), 600); break;
       case 'gameEnd': if (sfxOn) playSfx('win'); confetti($('confetti')); break;
+      case 'finaleStart': if (sfxOn) playSfx('round'); break;
+      case 'finaleSecond': if (sfxOn) playSfx('switch'); break;
+      case 'finaleDuplicate': if (sfxOn) playSfx('buzzer'); flash('red'); break;
+      case 'finaleReveal': if (sfxOn) playSfx(ev.points ? 'hit' : 'miss'); flash(ev.points ? 'gold' : 'red'); break;
+      case 'finaleEnd': if (ev.won) { if (sfxOn) playSfx('win'); confetti($('confetti')); } else if (sfxOn) playSfx('bells'); break;
       default: break;
     }
   }

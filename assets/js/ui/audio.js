@@ -28,6 +28,12 @@ function tone(c, { freq, type = 'sine', start = 0, dur = 0.2, gain = 0.2, slide 
 }
 
 const SOUNDS = {
+  tick(c, out) { tone(c, { freq: 1500, type: 'square', start: 0, dur: 0.05, gain: 0.08, out }); },
+  buzzer(c, out) {
+    tone(c, { freq: 140, type: 'square', start: 0, dur: 0.7, gain: 0.25, out });
+    tone(c, { freq: 147, type: 'sawtooth', start: 0, dur: 0.7, gain: 0.15, out });
+  },
+  timeup(c, out) { [660, 520, 380].forEach((f, i) => tone(c, { freq: f, type: 'square', start: i * 0.18, dur: 0.22, gain: 0.18, out })); },
   hit(c, out) {
     [880, 1318.5, 1760].forEach((f, i) => tone(c, { freq: f, type: 'triangle', start: i * 0.07, dur: 0.5, gain: 0.22, out }));
     tone(c, { freq: 2637, type: 'sine', start: 0.21, dur: 0.6, gain: 0.08, out });

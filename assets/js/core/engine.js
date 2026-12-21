@@ -5,9 +5,16 @@ export const SCHEMA_VERSION = 1;
 export const MAX_STRIKES = 3;
 const DEDUPE_WINDOW = 30;
 
+// Format klasyczny (regulamin teleturnieju): 5 pytań – 6/6/6/5/3 odpowiedzi, mnożniki ×1 ×1 ×1 ×2 ×3,
+// dogrywka (×3, 3 odpowiedzi) aż któraś drużyna ma 300 pkt, potem finał na 200 pkt.
+export const FORMAT_VERSION = 2;
 export const DEFAULT_SETTINGS = {
+  formatV: FORMAT_VERSION,
   rounds: 5,
-  multipliers: [1, 1, 2, 2, 3],
+  multipliers: [1, 1, 1, 2, 3],
+  answerCounts: [6, 6, 6, 5, 3],
+  target: 300, // 0 = bez progu (gra kończy się po ostatnim pytaniu)
+  finale: { enabled: true, target: 200, times: [15, 20], questions: 5 },
   categories: [], // puste = wszystkie
   questionSource: 'random', // 'random' | 'set:<id>'
   faceoff: true,
@@ -27,6 +34,7 @@ export function createInitialState(overrides = {}) {
     settings: structuredClone(DEFAULT_SETTINGS),
     game: { status: 'setup', paused: false, roundIndex: -1, usedQuestionIds: [], history: [] },
     round: null,
+    finale: null,
     stats: {},
     host: { line: null, used: [] },
     recentActionIds: [],
@@ -41,8 +49,39 @@ export function multiplierFor(settings, roundIndex) {
   return m[roundIndex] ?? m[m.length - 1] ?? 1;
 }
 
+export function answersFor(settings, roundIndex) {
+  const c = settings.answerCounts || [];
+  const n = c[roundIndex] ?? c[c.length - 1] ?? 5;
+  return Math.max(1, Math.min(8, n));
+}
+
+/** Ostatnie pytanie gry głównej albo dogrywka. */
 export function isFinalRound(state, roundIndex = state.game.roundIndex) {
   return roundIndex >= state.settings.rounds - 1;
+}
+export const isTiebreak = (state, roundIndex = state.game.roundIndex) => roundIndex >= state.settings.rounds;
+
+/** Top-N odpowiedzi pytania (najwyżej punktowane), w kolejności od najwyższej. */
+export function boardAnswers(q, n) {
+  return [...q.answers].sort((a, b) => b.points - a.points).slice(0, n);
+}
+
+/** Co dalej po zakończonej rundzie: 'round' | 'tiebreak' | 'finale' | 'end'. */
+export function nextStep(state) {
+  const g = state.game;
+  if (g.status === 'finished' || g.status === 'finale') return 'end';
+  if (g.roundIndex + 1 < state.settings.rounds) return 'round';
+  const [A, B] = state.teams;
+  const target = Number(state.settings.target) || 0;
+  const best = Math.max(A.score, B.score);
+  if (target > 0 && best < target) return 'tiebreak';
+  if (A.score === B.score) return 'tiebreak';
+  return state.settings.finale?.enabled ? 'finale' : 'end';
+}
+
+export function leadingTeam(state) {
+  const [A, B] = state.teams;
+  return A.score === B.score ? null : A.score > B.score ? 'A' : 'B';
 }
 
 /** Poziom humoru: 0 otwarcie/rozmowa, 1..3 rundy, 4 finał */
@@ -128,10 +167,11 @@ export function reduce(prev, action) {
         qid: q.id,
         category: q.category,
         question: q.question,
-        answers: q.answers.slice(0, 5).map((a) => ({
+        answers: boardAnswers(q, answersFor(state.settings, g.roundIndex)).map((a) => ({
           text: a.text, points: a.points, synonyms: a.synonyms || [], revealed: false, by: null,
         })),
         multiplier: multiplierFor(state.settings, g.roundIndex),
+        tiebreak: isTiebreak(state),
         phase: state.settings.faceoff && !startTeam ? 'faceoff' : 'play',
         controlling: startTeam || (state.settings.faceoff ? null : 'A'),
         strikes: 0,
@@ -142,7 +182,7 @@ export function reduce(prev, action) {
         lastHit: null,
       };
       if (prev.round) { advancePlayer(state, 'A'); advancePlayer(state, 'B'); }
-      events.push({ type: 'roundStart', roundIndex: g.roundIndex, final: isFinalRound(state), multiplier: state.round.multiplier });
+      events.push({ type: 'roundStart', roundIndex: g.roundIndex, final: isFinalRound(state), tiebreak: isTiebreak(state), multiplier: state.round.multiplier });
       break;
     }
 
@@ -154,7 +194,7 @@ export function reduce(prev, action) {
       r.qid = q.id;
       r.category = q.category;
       r.question = q.question;
-      r.answers = q.answers.slice(0, 5).map((a) => ({ text: a.text, points: a.points, synonyms: a.synonyms || [], revealed: false, by: null }));
+      r.answers = boardAnswers(q, answersFor(state.settings, g.roundIndex)).map((a) => ({ text: a.text, points: a.points, synonyms: a.synonyms || [], revealed: false, by: null }));
       r.bank = 0;
       events.push({ type: 'questionReplaced' });
       break;
@@ -276,10 +316,103 @@ export function reduce(prev, action) {
       break;
     }
 
+    // ——— Finał ———
+    case 'FINALE_START': {
+      const qs = (action.questions || []).filter((q) => q && q.answers?.length);
+      const team = action.team || leadingTeam(state);
+      if (!team || qs.length < 1) throw new Error('Brak pytań do finału.');
+      if (r && r.phase !== 'done') finishRound(state, r.controlling, events, 'manual');
+      const fs = state.settings.finale || DEFAULT_SETTINGS.finale;
+      qs.forEach((q) => { if (!g.usedQuestionIds.includes(q.id)) g.usedQuestionIds.push(q.id); });
+      g.status = 'finale';
+      g.winner = team;
+      state.finale = {
+        team,
+        players: (action.players || []).slice(0, 2),
+        questions: qs.map((q) => ({ id: q.id, question: q.question, answers: [...q.answers].sort((a, b) => b.points - a.points).map((a) => ({ text: a.text, points: a.points, synonyms: a.synonyms || [] })) })),
+        phase: 'p1',
+        entries: [qs.map(() => null), qs.map(() => null)],
+        target: fs.target ?? 200,
+        times: fs.times || [15, 20],
+        timer: null,
+        total: 0,
+        won: null,
+      };
+      events.push({ type: 'finaleStart', team });
+      break;
+    }
+
+    case 'FINALE_PLAYERS': {
+      const f = state.finale;
+      if (!f) { changed = false; break; }
+      f.players = (action.players || []).slice(0, 2);
+      break;
+    }
+
+    case 'FINALE_TIMER': {
+      const f = state.finale;
+      if (!f || f.phase === 'done') { changed = false; break; }
+      const p = f.phase === 'p2' ? 1 : 0;
+      f.timer = action.stop ? null : { id: (f.timer?.id || 0) + 1, seconds: Number(action.seconds) || f.times[p] };
+      events.push({ type: action.stop ? 'finaleTimerStop' : 'finaleTimer', seconds: f.timer?.seconds || 0 });
+      break;
+    }
+
+    case 'FINALE_ENTRY': {
+      const f = state.finale;
+      const p = action.player === 1 ? 1 : 0;
+      const qi = Number(action.q);
+      if (!f || f.phase === 'done' || !f.questions[qi]) { changed = false; break; }
+      const ai = Number.isInteger(action.ai) && action.ai >= 0 && f.questions[qi].answers[action.ai] ? action.ai : -1;
+      if (p === 1 && ai >= 0 && f.entries[0][qi]?.ai === ai) {
+        events.push({ type: 'finaleDuplicate', q: qi });
+        break;
+      }
+      const text = String(action.text || (ai >= 0 ? f.questions[qi].answers[ai].text : '')).trim().slice(0, 60) || '—';
+      f.entries[p][qi] = { text, ai, points: ai >= 0 ? f.questions[qi].answers[ai].points : 0, revealed: false };
+      events.push({ type: 'finaleEntry', player: p, q: qi });
+      break;
+    }
+
+    case 'FINALE_REVEAL': {
+      const f = state.finale;
+      const p = action.player === 1 ? 1 : 0;
+      const e = f?.entries[p]?.[Number(action.q)];
+      if (!e || e.revealed) { changed = false; break; }
+      e.revealed = true;
+      f.total = f.entries.flat().filter((x) => x?.revealed).reduce((s2, x) => s2 + x.points, 0);
+      events.push({ type: 'finaleReveal', player: p, q: Number(action.q), points: e.points, total: f.total });
+      break;
+    }
+
+    case 'FINALE_NEXT': {
+      const f = state.finale;
+      if (!f || f.phase !== 'p1') { changed = false; break; }
+      f.phase = 'p2';
+      f.timer = null;
+      const p1 = f.entries[0].reduce((s2, x) => s2 + (x?.points || 0), 0);
+      events.push({ type: 'finaleSecond', need: Math.max(0, f.target - p1) });
+      break;
+    }
+
+    case 'FINALE_END': {
+      const f = state.finale;
+      if (!f || f.phase === 'done') { changed = false; break; }
+      f.entries.flat().forEach((x) => { if (x) x.revealed = true; });
+      f.total = f.entries.flat().reduce((s2, x) => s2 + (x?.points || 0), 0);
+      f.won = f.total >= f.target;
+      f.phase = 'done';
+      f.timer = null;
+      g.status = 'finished';
+      events.push({ type: 'finaleEnd', won: f.won, total: f.total, team: f.team });
+      break;
+    }
+
     case 'RESET_GAME': {
       state.teams.forEach((t) => { t.score = 0; });
       state.game = { status: 'setup', paused: false, roundIndex: -1, usedQuestionIds: action.keepUsed ? g.usedQuestionIds : [], history: [] };
       state.round = null;
+      state.finale = null;
       state.stats = {};
       state.host = { line: null, used: [] };
       events.push({ type: 'reset' });
@@ -354,6 +487,24 @@ function deepMerge(a, b) {
   return out;
 }
 
+function finaleView(state) {
+  const f = state.finale;
+  if (!f) return null;
+  const name = (id) => state.players.find((p) => p.id === id)?.name || '';
+  const cell = (e, hide) => (!e ? null : hide ? { filled: true } : e.revealed ? { text: e.text, points: e.points } : { filled: true });
+  return {
+    team: f.team,
+    names: f.players.map(name),
+    phase: f.phase,
+    target: f.target,
+    total: f.total,
+    won: f.won,
+    timer: f.timer,
+    // podczas gry drugiej osoby odpowiedzi pierwszej są zasłonięte (jak w programie)
+    rows: f.questions.map((q, i) => ({ p1: cell(f.entries[0][i], f.phase === 'p2'), p2: cell(f.entries[1][i], false) })),
+  };
+}
+
 /** Widok dla ekranu TV: bez treści nieodsłoniętych odpowiedzi i bez danych z profili poza imieniem. */
 export function tvView(state) {
   const r = state.round;
@@ -367,6 +518,8 @@ export function tvView(state) {
       roundIndex: state.game.roundIndex,
       rounds: state.settings.rounds,
       final: state.game.roundIndex >= 0 && isFinalRound(state),
+      tiebreak: state.game.roundIndex >= 0 && isTiebreak(state),
+      target: Number(state.settings.target) || 0,
       winner: state.game.winner ?? null,
       history: state.game.history,
     },
@@ -383,6 +536,7 @@ export function tvView(state) {
       current: { A: currentPlayer(state, 'A')?.name || null, B: currentPlayer(state, 'B')?.name || null },
       answers: r.answers.map((a, i) => (a.revealed ? { n: i + 1, revealed: true, text: a.text, points: a.points * r.multiplier, by: a.by, free: !!a.free } : { n: i + 1, revealed: false })),
     },
+    finale: finaleView(state),
     stats: state.game.status === 'finished' ? state.stats : null,
     host: state.host.line,
     voice: state.settings.voice,

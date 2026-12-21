@@ -27,7 +27,7 @@ export function validateQuestion(q) {
   if (!q.question || q.question.trim().length < 5) errors.push('Treść pytania jest za krótka.');
   if (!CATEGORIES[q.category]) errors.push('Nieznana kategoria.');
   const answers = (q.answers || []).filter((a) => a.text && a.text.trim());
-  if (answers.length < 3) errors.push('Pytanie potrzebuje co najmniej 3 odpowiedzi (zalecane 5).');
+  if (answers.length < 3) errors.push('Pytanie potrzebuje co najmniej 3 odpowiedzi (zalecane 6 – pierwsze rundy mają 6 odpowiedzi).');
   answers.forEach((a, i) => {
     if (!(Number(a.points) > 0)) errors.push(`Odpowiedź ${i + 1}: punkty muszą być dodatnie.`);
   });
@@ -37,7 +37,7 @@ export function validateQuestion(q) {
 export function cleanQuestion(q) {
   const answers = (q.answers || [])
     .filter((a) => a.text && a.text.trim())
-    .slice(0, 5)
+    .slice(0, 6)
     .map((a) => ({
       text: a.text.trim().slice(0, 40),
       points: Math.max(1, Math.round(Number(a.points) || 1)),
@@ -95,8 +95,9 @@ export class QuestionBank {
   deleteSet(id) { this.o.sets = this.o.sets.filter((s) => s.id !== id); }
 
   /** Losuje nieużyte pytanie wg ustawień. */
-  pickNext(settings, usedIds = [], rng = Math.random) {
+  pickNext(settings, usedIds = [], rng = Math.random, minAnswers = 0) {
     const used = new Set(usedIds);
+    const enough = (q) => q.answers.length >= minAnswers;
     let pool;
     if (settings.questionSource?.startsWith('set:')) {
       const set = this.o.sets.find((s) => 'set:' + s.id === settings.questionSource);
@@ -109,6 +110,8 @@ export class QuestionBank {
       const cats = settings.categories?.length ? new Set(settings.categories) : null;
       pool = this.all().filter((q) => (!cats || cats.has(q.category)) && !used.has(q.id));
     }
+    if (pool.some(enough)) pool = pool.filter(enough);
+    if (!pool.length) pool = this.all().filter((q) => !used.has(q.id) && enough(q));
     if (!pool.length) pool = this.all().filter((q) => !used.has(q.id));
     if (!pool.length) pool = this.all();
     return pool[Math.floor(rng() * pool.length)] || null;

@@ -1,7 +1,7 @@
 {
  "version": 1,
  "host": "Karol",
- "notes": "Kwestie autorskie. Zmienne: {name} {player} {job} {hobby} {hobbies} {trivia} {answer} {team} {other} {teamA} {teamB} {membersA} {membersB} {points} {bank} {round}. Zwroty do uczestników są neutralne płciowo (czas teraźniejszy, bez przymiotników rodzajowych). Poziomy humoru: 1 = runda 1, 2 = runda 2, 3 = runda 3+, 4 = finał.",
+ "notes": "Kwestie autorskie. Zmienne: {name} {player} {job} {hobby} {hobbies} {trivia} {answer} {team} {other} {teamA} {teamB} {membersA} {membersB} {points} {bank} {round}. Zwroty do uczestników są neutralne płciowo (czas teraźniejszy, bez przymiotników rodzajowych). Poziomy humoru: 1 = runda 1, 2 = runda 2, 3 = runda 3+, 4 = ostatnie pytanie ×3, dogrywka i finał.",
  "lines": {
   "opening": [
    "Dobry wieczór! Dlaczego choinka nie lubi matematyki? Bo zawsze gubi pierwiastek! A teraz powiedzcie: kto przy tym stole uważa, że zna odpowiedzi na wszystkie pytania? Proszę się nie wstydzić – za chwilę to zweryfikujemy!",
@@ -147,10 +147,10 @@
   },
   "final_announce": {
    "4": [
-    "Proszę państwa! Gasimy światła… no dobrze, nie gasimy, bo nic nie będzie widać. Ale to jest FINAŁ! Punkty potrójne, emocje poczwórne, a ja mam gęsią skórkę pod muszką!",
-    "Nadeszła chwila, na którą czekał cały świat, a przynajmniej cały ten salon. FINAŁ Familiady Świątecznej! Wszystko może się zmienić!",
-    "Werble, proszę! Wielki FINAŁ! W tej rundzie rodzą się legendy, a legendy dostają dokładkę sernika!",
-    "To już FINAŁ! Kto prowadzi, niech się nie cieszy za wcześnie. Kto przegrywa, niech wierzy w cuda – w końcu są święta!"
+    "Proszę państwa! Ostatnie pytanie gry głównej! Punkty potrójne, emocje poczwórne, a ja mam gęsią skórkę pod muszką!",
+    "Nadeszła chwila, na którą czekał cały ten salon. Pytanie za potrójne punkty! Wszystko może się jeszcze zmienić!",
+    "Werble, proszę! Pytanie za trzy razy tyle! Tu rodzą się legendy, a legendy dostają dokładkę sernika!",
+    "Ostatnie pytanie, punkty razy trzy! Kto prowadzi, niech się nie cieszy za wcześnie. Kto przegrywa, niech wierzy w cuda – w końcu są święta!"
    ]
   },
   "control": {
@@ -167,7 +167,7 @@
     "Drużyna {team} gra! Drużyna {other} w tym czasie może tylko trzymać kciuki… za porażkę rywali."
    ],
    "4": [
-    "Finałowe pytanie w rękach drużyny {team}! Historia patrzy, babcia patrzy, wszyscy patrzą!"
+    "Pytanie za potrójne punkty w rękach drużyny {team}! Historia patrzy, babcia patrzy, wszyscy patrzą!"
    ]
   },
   "switch_team": [
@@ -210,9 +210,9 @@
     "Bum! Na tablicy! Ankietowani chcieliby pogratulować osobiście, ale są zajęci jedzeniem sałatki jarzynowej."
    ],
    "4": [
-    "JEST! W FINALE! Proszę państwa, to są potrójne emocje i potrójne punkty!",
-    "Trafione w finale! Gdzieś w Laponii elf właśnie upuścił prezent z wrażenia!",
-    "TAK! To jest odpowiedź godna wielkiego finału. Ktoś tu pisze historię!",
+    "JEST! NA SAM KONIEC! Proszę państwa, to są potrójne emocje i potrójne punkty!",
+    "Trafione przy potrójnych punktach! Gdzieś w Laponii elf właśnie upuścił prezent z wrażenia!",
+    "TAK! To jest odpowiedź godna wielkiego wieczoru. Ktoś tu pisze historię!",
     "Jest! {points} punktów! Słyszycie ten dźwięk? To spada kamień z serca kapitana drużyny!"
    ]
   },
@@ -230,7 +230,7 @@
     "Szczyt tablicy! Wyżej już tylko gwiazda na czubku choinki!"
    ],
    "4": [
-    "NUMER JEDEN W FINALE! Tego nawet ja nie wymyśliłbym w scenariuszu! Owacja na stojąco!"
+    "NUMER JEDEN PRZY POTRÓJNYCH PUNKTACH! Tego nawet ja nie wymyśliłbym w scenariuszu! Owacja na stojąco!"
    ]
   },
   "hit_hobby": [
@@ -263,8 +263,8 @@
     "Niestety! Gdyby za oryginalność były punkty, prowadzilibyście z ogromną przewagą!"
    ],
    "4": [
-    "Nie ma w finale! Dramat jak w telenoweli, tylko z lepszym jedzeniem!",
-    "Pudło! Ale w finale wszystko może się jeszcze odwrócić. Głowa do góry!"
+    "Nie ma tego na tablicy! Dramat jak w telenoweli, tylko z lepszym jedzeniem!",
+    "Pudło! Ale przy potrójnych punktach wszystko może się jeszcze odwrócić. Głowa do góry!"
    ]
   },
   "miss2": {
@@ -281,7 +281,7 @@
     "Drugi błąd! Słyszę, jak drużyna {other} szepcze odpowiedzi. Szepczcie ciszej, wszystko słychać!"
    ],
    "4": [
-    "Dwa błędy w finale! Proszę państwa, ja tu dostaję palpitacji muszki!"
+    "Dwa błędy przy potrójnych punktach! Proszę państwa, ja tu dostaję palpitacji muszki!"
    ]
   },
   "miss_hobby": [
@@ -306,7 +306,7 @@
     "I mamy przejęcie! Drużyna {team} może zabrać {bank} punktów. Narada! Szeptem! Bo drużyna {other} ma bardzo dobry słuch!"
    ],
    "4": [
-    "Trzy błędy w finale! Drużyna {team}, macie przed sobą szansę życia. A przynajmniej szansę tego wieczoru! {bank} punktów czeka!"
+    "Trzy błędy przy potrójnych punktach! Drużyna {team}, macie przed sobą szansę życia. A przynajmniej szansę tego wieczoru! {bank} punktów czeka!"
    ]
   },
   "steal_success": [
@@ -370,6 +370,65 @@
    "4": [
     "REMIS! Proszę państwa, w święta wszyscy są zwycięzcami, a dziś to nawet oficjalnie! Dziękuję i wesołych świąt!",
     "Remis! Tego nie przewidział nikt, nawet ankietowani! Brawa dla obu drużyn!"
+   ]
+  },
+  "tiebreak_announce": {
+   "4": [
+    "Proszę państwa, nikt jeszcze nie ma {target} punktów! Dogrywka! Trzy odpowiedzi, punkty razy trzy, nerwy razy sto!",
+    "Dogrywka! Gramy, aż ktoś przekroczy {target} punktów. Ja mam czas, sernik ma czas, a wy?",
+    "Jeszcze nie koniec! Pytanie dodatkowe za potrójne punkty. Do {target} punktów, kochani!"
+   ]
+  },
+  "finale_start": {
+   "4": [
+    "Proszę państwa, drużyna {team} gra w FINALE! Dwie osoby, pięć pytań, dwieście punktów do zdobycia. Jedna osoba zostaje ze mną, druga wychodzi i zatyka uszy!",
+    "FINAŁ! Drużyna {team} wybiera dwie osoby. Pierwsza ma piętnaście sekund, druga dwadzieścia. Razem potrzebujecie dwustu punktów!",
+    "Wielki finał dla drużyny {team}! Druga osoba proszona jest o opuszczenie pokoju. Nie podsłuchujemy, Mikołaj wszystko widzi!"
+   ]
+  },
+  "finale_timer": {
+   "4": [
+    "Czas start!",
+    "Zegar rusza! Odpowiadamy szybko!",
+    "Piętnaście sekund… a nie, tyle, ile na zegarze. Start!"
+   ]
+  },
+  "finale_second": {
+   "4": [
+    "Zakrywamy odpowiedzi! Prosimy drugą osobę. Do dwustu punktów brakuje {need}. Uwaga, powtórzona odpowiedź nie przejdzie!",
+    "Druga osoba, zapraszam! Potrzebujemy jeszcze {need} punktów. Dwadzieścia sekund, pięć pytań, jedna szansa!",
+    "Wracamy do gry! Brakuje {need} punktów. Proszę nie powtarzać odpowiedzi poprzednika!"
+   ]
+  },
+  "finale_duplicate": {
+   "4": [
+    "To już padło! Proszę o inną odpowiedź!",
+    "Powtórka! Inna odpowiedź, szybko!"
+   ]
+  },
+  "finale_hit": {
+   "4": [
+    "{answer}! Ankietowani mówią… {points}!",
+    "Jest! {answer} daje {points} punktów!",
+    "{answer}… i na tablicy {points}!"
+   ]
+  },
+  "finale_zero": {
+   "4": [
+    "{answer}… niestety, zero. Ale odwaga bezcenna!",
+    "{answer}? Ankietowani pokręcili głową. Zero punktów!"
+   ]
+  },
+  "finale_win": {
+   "4": [
+    "DWIEŚCIE PUNKTÓW PĘKŁO! Drużyna {team} wygrywa finał! Proszę państwa, owacja, konfetti i drugi kawałek sernika dla wszystkich!",
+    "Mamy {total} punktów! Drużyna {team} zdobywa wielką wygraną Familiady Świątecznej! Gratulacje!"
+   ]
+  },
+  "finale_lose": {
+   "4": [
+    "{total} punktów. Zabrakło niewiele! Ale drużyna {team} i tak wygrała dziś cały wieczór. Brawa!",
+    "Tym razem {total} punktów i bez głównej nagrody. Za rok dwieście pęknie, obiecuję! Brawa dla drużyny {team}!"
    ]
   }
  },

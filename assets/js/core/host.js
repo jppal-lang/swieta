@@ -249,6 +249,7 @@ export class Host {
     switch (ev.type) {
       case 'intro': return null;
       case 'roundStart':
+        if (ev.tiebreak) return this.pick('tiebreak_announce', state, { ...opt, level: 4, vars: { ...base, target: state.settings.target || 300 } });
         return ev.final ? this.pick('final_announce', state, { ...opt, level: 4 }) : this.pick('round_start', state, opt);
       case 'control': return this.pick(ev.switched ? 'switch_team' : 'control', state, opt);
       case 'hit':
@@ -277,6 +278,20 @@ export class Host {
         const b = this.pick('consolation', state, { ...opt, vars: v, level: 4 });
         if (!a || !b) return a || b;
         return { id: `${a.id}+${b.id}`, parts: [a.id, b.id], text: `${a.text} ${b.text}`, at: Date.now() };
+      }
+      // ——— finał ———
+      case 'finaleStart': return this.pick('finale_start', state, { ...opt, level: 4 });
+      case 'finaleTimer': return this.pick('finale_timer', state, { ...opt, level: 4 });
+      case 'finaleSecond': return this.pick('finale_second', state, { ...opt, level: 4, vars: { ...base, need: ev.need } });
+      case 'finaleDuplicate': return this.pick('finale_duplicate', state, { ...opt, level: 4 });
+      case 'finaleReveal': {
+        const e = state.finale?.entries?.[ev.player]?.[ev.q];
+        const v = { ...base, answer: e?.text || '', points: ev.points };
+        return this.pick(ev.points ? 'finale_hit' : 'finale_zero', state, { ...opt, level: 4, vars: v });
+      }
+      case 'finaleEnd': {
+        const v = { ...base, team: teamOf(ev.team), total: ev.total };
+        return this.pick(ev.won ? 'finale_win' : 'finale_lose', state, { ...opt, level: 4, vars: v });
       }
       default: return null;
     }

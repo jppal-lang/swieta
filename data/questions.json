@@ -49,6 +49,14 @@
       "słodycze",
       "ciastka"
      ]
+    },
+    {
+     "text": "aniołki",
+     "points": 5,
+     "synonyms": [
+      "aniołek",
+      "anioły"
+     ]
     }
    ]
   },
@@ -95,6 +103,14 @@
      "points": 6,
      "synonyms": [
       "kucja"
+     ]
+    },
+    {
+     "text": "makowiec",
+     "points": 4,
+     "synonyms": [
+      "kluski z makiem",
+      "mak"
      ]
     }
    ]
@@ -145,6 +161,15 @@
       "sprzątanie",
       "porządki"
      ]
+    },
+    {
+     "text": "kąpiemy się",
+     "points": 6,
+     "synonyms": [
+      "kąpiel",
+      "myjemy się",
+      "prysznic"
+     ]
     }
    ]
   },
@@ -194,6 +219,14 @@
      "synonyms": [
       "rękawice"
      ]
+    },
+    {
+     "text": "broda",
+     "points": 6,
+     "synonyms": [
+      "białą brodę",
+      "siwą brodę"
+     ]
     }
    ]
   },
@@ -239,6 +272,14 @@
       "czary",
       "teleportacja"
      ]
+    },
+    {
+     "text": "pieszo",
+     "points": 3,
+     "synonyms": [
+      "na piechotę",
+      "chodzi"
+     ]
     }
    ]
   },
@@ -281,6 +322,13 @@
      "text": "nic",
      "points": 3,
      "synonyms": []
+    },
+    {
+     "text": "obrazek",
+     "points": 2,
+     "synonyms": [
+      "święty obrazek"
+     ]
     }
    ]
   },
@@ -320,6 +368,13 @@
      "points": 10,
      "synonyms": [
       "w betlejem"
+     ]
+    },
+    {
+     "text": "Pójdźmy wszyscy do stajenki",
+     "points": 7,
+     "synonyms": [
+      "pójdźmy wszyscy"
      ]
     }
    ]
@@ -364,6 +419,14 @@
      "points": 9,
      "synonyms": [
       "rózgę"
+     ]
+    },
+    {
+     "text": "rajstopy",
+     "points": 6,
+     "synonyms": [
+      "bieliznę",
+      "kalesony"
      ]
     }
    ]
@@ -410,6 +473,14 @@
       "bagażnik",
       "garaż"
      ]
+    },
+    {
+     "text": "u sąsiadów",
+     "points": 6,
+     "synonyms": [
+      "u babci",
+      "u rodziny"
+     ]
     }
    ]
   },
@@ -453,6 +524,13 @@
      "text": "szalik",
      "points": 6,
      "synonyms": []
+    },
+    {
+     "text": "miotła",
+     "points": 3,
+     "synonyms": [
+      "miotłę"
+     ]
     }
    ]
   },
@@ -501,6 +579,14 @@
       "zmywanie",
       "sprzątamy"
      ]
+    },
+    {
+     "text": "jemy dalej",
+     "points": 4,
+     "synonyms": [
+      "dojadamy",
+      "deser"
+     ]
     }
    ]
   },
@@ -542,6 +628,13 @@
      "points": 4,
      "synonyms": [
       "jabłecznik"
+     ]
+    },
+    {
+     "text": "babka",
+     "points": 3,
+     "synonyms": [
+      "babkę"
      ]
     }
    ]
@@ -587,6 +680,13 @@
      "synonyms": [
       "prezent"
      ]
+    },
+    {
+     "text": "opłatek",
+     "points": 6,
+     "synonyms": [
+      "opłatki"
+     ]
     }
    ]
   },
@@ -629,6 +729,13 @@
      "text": "łoś",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "osioł",
+     "points": 1,
+     "synonyms": [
+      "osiołek"
+     ]
     }
    ]
   },
@@ -674,6 +781,13 @@
      "synonyms": [
       "ciepłe mleko"
      ]
+    },
+    {
+     "text": "kawa",
+     "points": 4,
+     "synonyms": [
+      "kawę"
+     ]
     }
    ]
   },
@@ -716,6 +830,13 @@
      "text": "Gwiazdka",
      "points": 6,
      "synonyms": []
+    },
+    {
+     "text": "Papa Noel",
+     "points": 4,
+     "synonyms": [
+      "pere noel"
+     ]
     }
    ]
   },
@@ -764,6 +885,13 @@
       "królowie",
       "mędrcy"
      ]
+    },
+    {
+     "text": "pasterze",
+     "points": 5,
+     "synonyms": [
+      "pasterzy"
+     ]
     }
    ]
   },
@@ -804,6 +932,13 @@
      "text": "prezenty",
      "points": 6,
      "synonyms": []
+    },
+    {
+     "text": "dzwonek",
+     "points": 3,
+     "synonyms": [
+      "dzwoneczek"
+     ]
     }
    ]
   },
@@ -844,6 +979,13 @@
      "text": "opłatek",
      "points": 3,
      "synonyms": []
+    },
+    {
+     "text": "serwetka",
+     "points": 2,
+     "synonyms": [
+      "serwetkę"
+     ]
     }
    ]
   },
@@ -890,6 +1032,13 @@
      "synonyms": [
       "poręcz"
      ]
+    },
+    {
+     "text": "lustro",
+     "points": 5,
+     "synonyms": [
+      "lustra"
+     ]
     }
    ]
   },
@@ -932,6 +1081,13 @@
      "text": "post",
      "points": 6,
      "synonyms": []
+    },
+    {
+     "text": "Mikołajki",
+     "points": 4,
+     "synonyms": [
+      "mikołajki"
+     ]
     }
    ]
   },
@@ -980,6 +1136,14 @@
       "szampan",
       "toast"
      ]
+    },
+    {
+     "text": "oglądamy koncert",
+     "points": 4,
+     "synonyms": [
+      "telewizja",
+      "sylwester w telewizji"
+     ]
     }
    ]
   },
@@ -1020,6 +1184,13 @@
      "synonyms": [
       "karteczki"
      ]
+    },
+    {
+     "text": "naklejki",
+     "points": 4,
+     "synonyms": [
+      "puzzle"
+     ]
     }
    ]
   },
@@ -1057,6 +1228,14 @@
      "text": "zabawki",
      "points": 4,
      "synonyms": []
+    },
+    {
+     "text": "ubrania",
+     "points": 3,
+     "synonyms": [
+      "sweter",
+      "skarpetki"
+     ]
     }
    ]
   },
@@ -1100,6 +1279,13 @@
       "pieniądze",
       "dostatku"
      ]
+    },
+    {
+     "text": "miłości",
+     "points": 3,
+     "synonyms": [
+      "dużo miłości"
+     ]
     }
    ]
   },
@@ -1135,6 +1321,13 @@
      "text": "Opowieść wigilijna",
      "points": 6,
      "synonyms": []
+    },
+    {
+     "text": "Listy do M.",
+     "points": 4,
+     "synonyms": [
+      "listy do m"
+     ]
     }
    ]
   },
@@ -1184,6 +1377,14 @@
       "obiad",
       "grill"
      ]
+    },
+    {
+     "text": "chodzi na mecz",
+     "points": 7,
+     "synonyms": [
+      "na mecz",
+      "idzie na mecz"
+     ]
     }
    ]
   },
@@ -1229,6 +1430,13 @@
      "synonyms": [
       "jedzenie",
       "słodycze"
+     ]
+    },
+    {
+     "text": "o ubrania",
+     "points": 6,
+     "synonyms": [
+      "o ciuchy"
      ]
     }
    ]
@@ -1277,6 +1485,13 @@
       "spać",
       "do łóżka"
      ]
+    },
+    {
+     "text": "nie krzycz",
+     "points": 7,
+     "synonyms": [
+      "ciszej"
+     ]
     }
    ]
   },
@@ -1319,6 +1534,13 @@
      "points": 9,
      "synonyms": [
       "szuflada"
+     ]
+    },
+    {
+     "text": "w łazience",
+     "points": 6,
+     "synonyms": [
+      "w toalecie"
      ]
     }
    ]
@@ -1366,6 +1588,13 @@
       "piłka",
       "gry"
      ]
+    },
+    {
+     "text": "grilla",
+     "points": 5,
+     "synonyms": [
+      "kiełbaski"
+     ]
     }
    ]
   },
@@ -1411,6 +1640,13 @@
      "synonyms": [
       "but",
       "rękawiczki"
+     ]
+    },
+    {
+     "text": "parasola",
+     "points": 3,
+     "synonyms": [
+      "parasolki"
      ]
     }
    ]
@@ -1460,6 +1696,14 @@
       "opowiada",
       "wspomina"
      ]
+    },
+    {
+     "text": "piecze ciasto",
+     "points": 6,
+     "synonyms": [
+      "ciasto",
+      "pieczenie"
+     ]
     }
    ]
   },
@@ -1504,6 +1748,13 @@
      "points": 9,
      "synonyms": [
       "śmieci"
+     ]
+    },
+    {
+     "text": "mycie okien",
+     "points": 4,
+     "synonyms": [
+      "okna"
      ]
     }
    ]
@@ -1553,6 +1804,13 @@
       "gotujemy",
       "ciasto"
      ]
+    },
+    {
+     "text": "sprzątamy",
+     "points": 5,
+     "synonyms": [
+      "porządki"
+     ]
     }
    ]
   },
@@ -1591,6 +1849,14 @@
      "text": "jajka",
      "points": 5,
      "synonyms": []
+    },
+    {
+     "text": "owoce",
+     "points": 4,
+     "synonyms": [
+      "jabłka",
+      "banany"
+     ]
     }
    ]
   },
@@ -1630,6 +1896,13 @@
      "synonyms": [
       "ketchup",
       "musztarda"
+     ]
+    },
+    {
+     "text": "jogurt",
+     "points": 6,
+     "synonyms": [
+      "jogurty"
      ]
     }
    ]
@@ -1675,6 +1948,13 @@
      "text": "prezenty",
      "points": 7,
      "synonyms": []
+    },
+    {
+     "text": "wakacje",
+     "points": 5,
+     "synonyms": [
+      "wyjazdy"
+     ]
     }
    ]
   },
@@ -1720,6 +2000,13 @@
      "synonyms": [
       "telefon"
      ]
+    },
+    {
+     "text": "ubieramy się",
+     "points": 4,
+     "synonyms": [
+      "ubieranie"
+     ]
     }
    ]
   },
@@ -1762,6 +2049,13 @@
      "points": 4,
      "synonyms": [
       "przyjaciele"
+     ]
+    },
+    {
+     "text": "życzenia",
+     "points": 3,
+     "synonyms": [
+      "sto lat"
      ]
     }
    ]
@@ -1811,6 +2105,13 @@
       "kot",
       "zwierzęta"
      ]
+    },
+    {
+     "text": "wyłączyć prąd",
+     "points": 7,
+     "synonyms": [
+      "wyłączyć urządzenia"
+     ]
     }
    ]
   },
@@ -1856,6 +2157,14 @@
      "points": 6,
      "synonyms": [
       "urodziny"
+     ]
+    },
+    {
+     "text": "za święta",
+     "points": 4,
+     "synonyms": [
+      "na święta",
+      "na gwiazdkę"
      ]
     }
    ]
@@ -1904,6 +2213,14 @@
       "planszówki",
       "rozmawiamy"
      ]
+    },
+    {
+     "text": "opowiadamy historie",
+     "points": 4,
+     "synonyms": [
+      "opowiadamy",
+      "historie"
+     ]
     }
    ]
   },
@@ -1949,6 +2266,13 @@
      "synonyms": [
       "ptak",
       "kanarek"
+     ]
+    },
+    {
+     "text": "żółw",
+     "points": 2,
+     "synonyms": [
+      "żółwik"
      ]
     }
    ]
@@ -1998,6 +2322,14 @@
       "owoce",
       "warzywa"
      ]
+    },
+    {
+     "text": "sadzi kwiaty",
+     "points": 6,
+     "synonyms": [
+      "sadzi",
+      "sieje"
+     ]
     }
    ]
   },
@@ -2042,6 +2374,14 @@
      "synonyms": [
       "pizza"
      ]
+    },
+    {
+     "text": "do McDonalda",
+     "points": 3,
+     "synonyms": [
+      "na burgera",
+      "fast food"
+     ]
     }
    ]
   },
@@ -2084,6 +2424,14 @@
      "synonyms": [
       "jedzenie",
       "drugie śniadanie"
+     ]
+    },
+    {
+     "text": "dokumenty",
+     "points": 6,
+     "synonyms": [
+      "dowód",
+      "prawo jazdy"
      ]
     }
    ]
@@ -2129,6 +2477,13 @@
      "points": 9,
      "synonyms": [
       "ubieranie"
+     ]
+    },
+    {
+     "text": "śniadanie",
+     "points": 6,
+     "synonyms": [
+      "jedzenie śniadania"
      ]
     }
    ]
@@ -2176,6 +2531,14 @@
      "points": 8,
      "synonyms": [
       "zgadywanki"
+     ]
+    },
+    {
+     "text": "śpią",
+     "points": 6,
+     "synonyms": [
+      "spanie",
+      "drzemka"
      ]
     }
    ]
@@ -2225,6 +2588,13 @@
      "synonyms": [
       "rosół"
      ]
+    },
+    {
+     "text": "śpimy",
+     "points": 3,
+     "synonyms": [
+      "sen"
+     ]
     }
    ]
   },
@@ -2261,6 +2631,13 @@
      "synonyms": [
       "idź spać"
      ]
+    },
+    {
+     "text": "szybko",
+     "points": 4,
+     "synonyms": [
+      "pośpiesz się"
+     ]
     }
    ]
   },
@@ -2295,6 +2672,13 @@
      "text": "mama",
      "points": 5,
      "synonyms": []
+    },
+    {
+     "text": "babcia",
+     "points": 2,
+     "synonyms": [
+      "babunia"
+     ]
     }
    ]
   },
@@ -2341,6 +2725,13 @@
      "synonyms": [
       "parówka"
      ]
+    },
+    {
+     "text": "jogurt",
+     "points": 2,
+     "synonyms": [
+      "jogurt z owocami"
+     ]
     }
    ]
   },
@@ -2384,6 +2775,13 @@
      "synonyms": [
       "ananasa"
      ]
+    },
+    {
+     "text": "oliwki",
+     "points": 6,
+     "synonyms": [
+      "oliwka"
+     ]
     }
    ]
   },
@@ -2422,6 +2820,13 @@
      "text": "barszcz",
      "points": 4,
      "synonyms": []
+    },
+    {
+     "text": "grochówka",
+     "points": 2,
+     "synonyms": [
+      "grochowa"
+     ]
     }
    ]
   },
@@ -2461,6 +2866,13 @@
      "text": "ogórek",
      "points": 8,
      "synonyms": []
+    },
+    {
+     "text": "sałata",
+     "points": 4,
+     "synonyms": [
+      "liść sałaty"
+     ]
     }
    ]
   },
@@ -2504,6 +2916,13 @@
      "synonyms": [
       "gruszka"
      ]
+    },
+    {
+     "text": "śliwki",
+     "points": 3,
+     "synonyms": [
+      "śliwka"
+     ]
     }
    ]
   },
@@ -2543,6 +2962,13 @@
      "text": "hot dog",
      "points": 3,
      "synonyms": []
+    },
+    {
+     "text": "lody",
+     "points": 2,
+     "synonyms": [
+      "loda"
+     ]
     }
    ]
   },
@@ -2585,6 +3011,13 @@
      "text": "chleb",
      "points": 8,
      "synonyms": []
+    },
+    {
+     "text": "rybę",
+     "points": 3,
+     "synonyms": [
+      "łososia"
+     ]
     }
    ]
   },
@@ -2627,6 +3060,13 @@
      "text": "leniwe",
      "points": 5,
      "synonyms": []
+    },
+    {
+     "text": "ze szpinakiem",
+     "points": 2,
+     "synonyms": [
+      "szpinak"
+     ]
     }
    ]
   },
@@ -2668,6 +3108,14 @@
      "text": "niczym",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "cytryną",
+     "points": 1,
+     "synonyms": [
+      "cytryna",
+      "z cytryną"
+     ]
     }
    ]
   },
@@ -2713,6 +3161,13 @@
       "cukinia",
       "papryka"
      ]
+    },
+    {
+     "text": "ziemniaki",
+     "points": 3,
+     "synonyms": [
+      "ziemniaki w folii"
+     ]
     }
    ]
   },
@@ -2755,6 +3210,13 @@
      "synonyms": [
       "ciasteczka"
      ]
+    },
+    {
+     "text": "batoniki",
+     "points": 2,
+     "synonyms": [
+      "baton"
+     ]
     }
    ]
   },
@@ -2789,6 +3251,13 @@
      "text": "kalafior",
      "points": 7,
      "synonyms": []
+    },
+    {
+     "text": "fasolka",
+     "points": 3,
+     "synonyms": [
+      "fasolka szparagowa"
+     ]
     }
    ]
   },
@@ -2826,6 +3295,14 @@
      "points": 10,
      "synonyms": [
       "jajko"
+     ]
+    },
+    {
+     "text": "ogórek",
+     "points": 4,
+     "synonyms": [
+      "ogórki konserwowe",
+      "ogórki"
      ]
     }
    ]
@@ -2869,6 +3346,13 @@
      "text": "surówka",
      "points": 4,
      "synonyms": []
+    },
+    {
+     "text": "kompot",
+     "points": 2,
+     "synonyms": [
+      "deser"
+     ]
     }
    ]
   },
@@ -2914,6 +3398,13 @@
      "synonyms": [
       "cukier"
      ]
+    },
+    {
+     "text": "śmietana",
+     "points": 3,
+     "synonyms": [
+      "bita śmietana"
+     ]
     }
    ]
   },
@@ -2958,6 +3449,13 @@
      "synonyms": [
       "bagietka"
      ]
+    },
+    {
+     "text": "ciasto",
+     "points": 1,
+     "synonyms": [
+      "rogaliki"
+     ]
     }
    ]
   },
@@ -2996,6 +3494,13 @@
      "points": 6,
      "synonyms": [
       "chińskie"
+     ]
+    },
+    {
+     "text": "zapiekankę",
+     "points": 2,
+     "synonyms": [
+      "zapiekanka"
      ]
     }
    ]
@@ -3037,6 +3542,13 @@
       "mięso",
       "schabowy"
      ]
+    },
+    {
+     "text": "grzanki",
+     "points": 9,
+     "synonyms": [
+      "tosty z serem"
+     ]
     }
    ]
   },
@@ -3069,6 +3581,13 @@
      "text": "cynamon",
      "points": 4,
      "synonyms": []
+    },
+    {
+     "text": "bazylia",
+     "points": 2,
+     "synonyms": [
+      "oregano"
+     ]
     }
    ]
   },
@@ -3106,6 +3625,13 @@
      "text": "mleko",
      "points": 8,
      "synonyms": []
+    },
+    {
+     "text": "herbata",
+     "points": 3,
+     "synonyms": [
+      "herbatka"
+     ]
     }
    ]
   },
@@ -3144,6 +3670,13 @@
      "points": 6,
      "synonyms": [
       "warzywa"
+     ]
+    },
+    {
+     "text": "pomidor",
+     "points": 2,
+     "synonyms": [
+      "ogórek"
      ]
     }
    ]
@@ -3187,6 +3720,13 @@
      "text": "jogurt",
      "points": 9,
      "synonyms": []
+    },
+    {
+     "text": "płatki",
+     "points": 5,
+     "synonyms": [
+      "płatki z mlekiem"
+     ]
     }
    ]
   },
@@ -3224,6 +3764,14 @@
      "text": "rosół",
      "points": 7,
      "synonyms": []
+    },
+    {
+     "text": "pieczeń",
+     "points": 3,
+     "synonyms": [
+      "mięso",
+      "pieczony kurczak"
+     ]
     }
    ]
   },
@@ -3264,6 +3812,13 @@
      "synonyms": [
       "pizza"
      ]
+    },
+    {
+     "text": "kiełbaski",
+     "points": 2,
+     "synonyms": [
+      "kiełbasę z grilla"
+     ]
     }
    ]
   },
@@ -3303,6 +3858,13 @@
      "text": "słomka",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "widelec",
+     "points": 1,
+     "synonyms": [
+      "widelca"
+     ]
     }
    ]
   },
@@ -3343,6 +3905,13 @@
      "text": "oddajemy",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "mrozimy",
+     "points": 1,
+     "synonyms": [
+      "zamrażamy"
+     ]
     }
    ]
   },
@@ -3389,6 +3958,14 @@
       "woda",
       "sok"
      ]
+    },
+    {
+     "text": "strój na WF",
+     "points": 3,
+     "synonyms": [
+      "strój",
+      "dres"
+     ]
     }
    ]
   },
@@ -3425,6 +4002,13 @@
      "text": "angielski",
      "points": 5,
      "synonyms": []
+    },
+    {
+     "text": "historia",
+     "points": 3,
+     "synonyms": [
+      "historii"
+     ]
     }
    ]
   },
@@ -3462,6 +4046,13 @@
      "points": 8,
      "synonyms": [
       "przerwy"
+     ]
+    },
+    {
+     "text": "biologia",
+     "points": 6,
+     "synonyms": [
+      "biologię"
      ]
     }
    ]
@@ -3508,6 +4099,13 @@
      "synonyms": [
       "sklepik"
      ]
+    },
+    {
+     "text": "gramy w piłkę",
+     "points": 4,
+     "synonyms": [
+      "piłka"
+     ]
     }
    ]
   },
@@ -3551,6 +4149,13 @@
      "synonyms": [
       "tablica"
      ]
+    },
+    {
+     "text": "dzień dobry",
+     "points": 4,
+     "synonyms": [
+      "dzień dobry dzieci"
+     ]
     }
    ]
   },
@@ -3585,6 +4190,13 @@
      "text": "ślina",
      "points": 8,
      "synonyms": []
+    },
+    {
+     "text": "gumka na ołówku",
+     "points": 6,
+     "synonyms": [
+      "końcówka ołówka"
+     ]
     }
    ]
   },
@@ -3628,6 +4240,13 @@
      "points": 8,
      "synonyms": [
       "w domu"
+     ]
+    },
+    {
+     "text": "zgubiłem",
+     "points": 2,
+     "synonyms": [
+      "zgubiłam"
      ]
     }
    ]
@@ -3673,6 +4292,13 @@
      "text": "czyta",
      "points": 6,
      "synonyms": []
+    },
+    {
+     "text": "pracuje",
+     "points": 4,
+     "synonyms": [
+      "dorabia"
+     ]
     }
    ]
   },
@@ -3711,6 +4337,13 @@
      "text": "temperówka",
      "points": 7,
      "synonyms": []
+    },
+    {
+     "text": "linijka",
+     "points": 4,
+     "synonyms": [
+      "linijkę"
+     ]
     }
    ]
   },
@@ -3750,6 +4383,14 @@
      "text": "wakacje",
      "points": 4,
      "synonyms": []
+    },
+    {
+     "text": "książkę",
+     "points": 2,
+     "synonyms": [
+      "książki",
+      "nagrodę książkową"
+     ]
     }
    ]
   },
@@ -3794,6 +4435,13 @@
      "text": "pielęgniarkę",
      "points": 6,
      "synonyms": []
+    },
+    {
+     "text": "panią z sekretariatu",
+     "points": 3,
+     "synonyms": [
+      "sekretarkę"
+     ]
     }
    ]
   },
@@ -3839,6 +4487,13 @@
      "synonyms": [
       "fikołki"
      ]
+    },
+    {
+     "text": "gramy w siatkówkę",
+     "points": 3,
+     "synonyms": [
+      "siatkówka"
+     ]
     }
    ]
   },
@@ -3881,6 +4536,14 @@
      "synonyms": [
       "zoo"
      ]
+    },
+    {
+     "text": "do parku",
+     "points": 4,
+     "synonyms": [
+      "park",
+      "las"
+     ]
     }
    ]
   },
@@ -3920,6 +4583,13 @@
      "text": "śpiewać",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "kolorować",
+     "points": 1,
+     "synonyms": [
+      "kolorowanie"
+     ]
     }
    ]
   },
@@ -3962,6 +4632,13 @@
       "mapy",
       "globus"
      ]
+    },
+    {
+     "text": "kosz na śmieci",
+     "points": 3,
+     "synonyms": [
+      "kosz"
+     ]
     }
    ]
   },
@@ -4003,6 +4680,13 @@
      "text": "pochwały",
      "points": 4,
      "synonyms": []
+    },
+    {
+     "text": "nieobecności",
+     "points": 1,
+     "synonyms": [
+      "spóźnienia"
+     ]
     }
    ]
   },
@@ -4045,6 +4729,13 @@
      "text": "każda",
      "points": 3,
      "synonyms": []
+    },
+    {
+     "text": "bez oceny",
+     "points": 2,
+     "synonyms": [
+      "brak oceny"
+     ]
     }
    ]
   },
@@ -4089,6 +4780,13 @@
      "synonyms": [
       "zebranie"
      ]
+    },
+    {
+     "text": "rodziców",
+     "points": 2,
+     "synonyms": [
+      "rodzice"
+     ]
     }
    ]
   },
@@ -4129,6 +4827,13 @@
      "synonyms": [
       "nożyczki"
      ]
+    },
+    {
+     "text": "plastelina",
+     "points": 2,
+     "synonyms": [
+      "plastelinę"
+     ]
     }
    ]
   },
@@ -4161,6 +4866,13 @@
      "text": "rosyjski",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "włoski",
+     "points": 1,
+     "synonyms": [
+      "włoskiego"
+     ]
     }
    ]
   },
@@ -4201,6 +4913,13 @@
      "text": "tańczymy",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "klaszczemy",
+     "points": 1,
+     "synonyms": [
+      "rytm"
+     ]
     }
    ]
   },
@@ -4245,6 +4964,13 @@
      "synonyms": [
       "hulajnoga"
      ]
+    },
+    {
+     "text": "tramwajem",
+     "points": 2,
+     "synonyms": [
+      "tramwaj"
+     ]
     }
    ]
   },
@@ -4286,6 +5012,13 @@
      "synonyms": [
       "ferie"
      ]
+    },
+    {
+     "text": "kartkówki",
+     "points": 1,
+     "synonyms": [
+      "sprawdziany"
+     ]
     }
    ]
   },
@@ -4324,6 +5057,11 @@
     {
      "text": "dzwonek",
      "points": 8,
+     "synonyms": []
+    },
+    {
+     "text": "tupanie",
+     "points": 2,
      "synonyms": []
     }
    ]
@@ -4368,6 +5106,13 @@
       "zgoda",
       "podpis"
      ]
+    },
+    {
+     "text": "piórnik",
+     "points": 7,
+     "synonyms": [
+      "piórnika"
+     ]
     }
    ]
   },
@@ -4409,6 +5154,13 @@
      "synonyms": [
       "legitymacja"
      ]
+    },
+    {
+     "text": "szalik",
+     "points": 7,
+     "synonyms": [
+      "szal"
+     ]
     }
    ]
   },
@@ -4444,6 +5196,13 @@
      "points": 6,
      "synonyms": [
       "gazela"
+     ]
+    },
+    {
+     "text": "pantera",
+     "points": 4,
+     "synonyms": [
+      "puma"
      ]
     }
    ]
@@ -4489,6 +5248,14 @@
       "owce",
       "kozy"
      ]
+    },
+    {
+     "text": "kaczka",
+     "points": 4,
+     "synonyms": [
+      "kaczki",
+      "gęsi"
+     ]
     }
    ]
   },
@@ -4521,6 +5288,11 @@
     },
     {
      "text": "lampart",
+     "points": 1,
+     "synonyms": []
+    },
+    {
+     "text": "orangutan",
      "points": 1,
      "synonyms": []
     }
@@ -4558,6 +5330,13 @@
      "text": "hipopotam",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "nosorożec",
+     "points": 1,
+     "synonyms": [
+      "nosorożca"
+     ]
     }
    ]
   },
@@ -4603,6 +5382,13 @@
      "synonyms": [
       "merdać"
      ]
+    },
+    {
+     "text": "bawić się",
+     "points": 5,
+     "synonyms": [
+      "bawi się"
+     ]
     }
    ]
   },
@@ -4640,6 +5426,13 @@
      "text": "nietoperz",
      "points": 4,
      "synonyms": []
+    },
+    {
+     "text": "susły",
+     "points": 2,
+     "synonyms": [
+      "suseł"
+     ]
     }
    ]
   },
@@ -4672,6 +5465,13 @@
      "text": "wielbłąd",
      "points": 1,
      "synonyms": []
+    },
+    {
+     "text": "flaming",
+     "points": 1,
+     "synonyms": [
+      "flamingo"
+     ]
     }
    ]
   },
@@ -4682,7 +5482,7 @@
    "answers": [
     {
      "text": "krowa",
-     "points": 78,
+     "points": 77,
      "synonyms": [
       "krowy"
      ]
@@ -4710,6 +5510,13 @@
      "text": "wielbłąd",
      "points": 1,
      "synonyms": []
+    },
+    {
+     "text": "bawolica",
+     "points": 1,
+     "synonyms": [
+      "bawół"
+     ]
     }
    ]
   },
@@ -4746,6 +5553,13 @@
      "text": "wiewiórka",
      "points": 12,
      "synonyms": []
+    },
+    {
+     "text": "jeleń",
+     "points": 4,
+     "synonyms": [
+      "jelenie"
+     ]
     }
    ]
   },
@@ -4780,6 +5594,13 @@
      "text": "żółw",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "lis",
+     "points": 1,
+     "synonyms": [
+      "lisek"
+     ]
     }
    ]
   },
@@ -4822,6 +5643,13 @@
      "synonyms": [
       "meduza"
      ]
+    },
+    {
+     "text": "ośmiornice",
+     "points": 3,
+     "synonyms": [
+      "ośmiornica"
+     ]
     }
    ]
   },
@@ -4856,6 +5684,13 @@
      "text": "kolczatka",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "róża",
+     "points": 1,
+     "synonyms": [
+      "kwiat"
+     ]
     }
    ]
   },
@@ -4866,7 +5701,7 @@
    "answers": [
     {
      "text": "leniwiec",
-     "points": 62,
+     "points": 61,
      "synonyms": []
     },
     {
@@ -4888,6 +5723,13 @@
      "text": "pies",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "panda",
+     "points": 1,
+     "synonyms": [
+      "pandy"
+     ]
     }
    ]
   },
@@ -4922,6 +5764,13 @@
      "text": "zebra",
      "points": 10,
      "synonyms": []
+    },
+    {
+     "text": "tygrys",
+     "points": 3,
+     "synonyms": [
+      "tygrysy"
+     ]
     }
    ]
   },
@@ -4961,6 +5810,13 @@
      "text": "mięso",
      "points": 5,
      "synonyms": []
+    },
+    {
+     "text": "kiełbasę",
+     "points": 1,
+     "synonyms": [
+      "szynkę"
+     ]
     }
    ]
   },
@@ -4998,6 +5854,13 @@
      "points": 3,
      "synonyms": [
       "pasikonik"
+     ]
+    },
+    {
+     "text": "myszoskoczek",
+     "points": 1,
+     "synonyms": [
+      "skoczek"
      ]
     }
    ]
@@ -5046,6 +5909,13 @@
       "świnia",
       "kwik"
      ]
+    },
+    {
+     "text": "beczenie",
+     "points": 2,
+     "synonyms": [
+      "meczenie"
+     ]
     }
    ]
   },
@@ -5056,7 +5926,7 @@
    "answers": [
     {
      "text": "słoń",
-     "points": 89,
+     "points": 88,
      "synonyms": [
       "słonie"
      ]
@@ -5080,6 +5950,13 @@
      "text": "komar",
      "points": 1,
      "synonyms": []
+    },
+    {
+     "text": "słoń morski",
+     "points": 1,
+     "synonyms": [
+      "słonie morskie"
+     ]
     }
    ]
   },
@@ -5122,6 +5999,13 @@
      "synonyms": [
       "motyl"
      ]
+    },
+    {
+     "text": "biedronki",
+     "points": 2,
+     "synonyms": [
+      "biedronka"
+     ]
     }
    ]
   },
@@ -5156,6 +6040,13 @@
      "text": "żaba",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "płaszczka",
+     "points": 1,
+     "synonyms": [
+      "flądra"
+     ]
     }
    ]
   },
@@ -5194,6 +6085,13 @@
      "text": "osioł",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "sarna",
+     "points": 1,
+     "synonyms": [
+      "jeleń"
+     ]
     }
    ]
   },
@@ -5204,7 +6102,7 @@
    "answers": [
     {
      "text": "orzeł",
-     "points": 86,
+     "points": 85,
      "synonyms": [
       "orzeł biały",
       "bielik"
@@ -5229,6 +6127,13 @@
      "text": "wilk",
      "points": 1,
      "synonyms": []
+    },
+    {
+     "text": "koń",
+     "points": 1,
+     "synonyms": [
+      "konik polski"
+     ]
     }
    ]
   },
@@ -5239,7 +6144,7 @@
    "answers": [
     {
      "text": "niedźwiedź polarny",
-     "points": 42,
+     "points": 41,
      "synonyms": [
       "miś polarny",
       "biały niedźwiedź"
@@ -5268,6 +6173,13 @@
      "text": "lis polarny",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "renifer",
+     "points": 1,
+     "synonyms": [
+      "renifery"
+     ]
     }
    ]
   },
@@ -5309,6 +6221,13 @@
      "synonyms": [
       "ryba"
      ]
+    },
+    {
+     "text": "ważka",
+     "points": 2,
+     "synonyms": [
+      "ważki"
+     ]
     }
    ]
   },
@@ -5319,7 +6238,7 @@
    "answers": [
     {
      "text": "bocian",
-     "points": 86,
+     "points": 85,
      "synonyms": []
     },
     {
@@ -5341,6 +6260,13 @@
      "text": "anioł",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "gołąb",
+     "points": 1,
+     "synonyms": [
+      "gołąbek"
+     ]
     }
    ]
   },
@@ -5377,6 +6303,13 @@
      "text": "słoń",
      "points": 4,
      "synonyms": []
+    },
+    {
+     "text": "wół",
+     "points": 2,
+     "synonyms": [
+      "bawół"
+     ]
     }
    ]
   },
@@ -5420,6 +6353,13 @@
      "text": "parawan",
      "points": 10,
      "synonyms": []
+    },
+    {
+     "text": "kapelusz",
+     "points": 2,
+     "synonyms": [
+      "czapka z daszkiem"
+     ]
     }
    ]
   },
@@ -5466,6 +6406,14 @@
       "lody",
       "ryba"
      ]
+    },
+    {
+     "text": "zbieramy muszelki",
+     "points": 2,
+     "synonyms": [
+      "muszelki",
+      "muszle"
+     ]
     }
    ]
   },
@@ -5509,6 +6457,13 @@
       "jedzenie",
       "prowiant"
      ]
+    },
+    {
+     "text": "kijki",
+     "points": 2,
+     "synonyms": [
+      "kijki trekkingowe"
+     ]
     }
    ]
   },
@@ -5541,6 +6496,13 @@
      "text": "Wrocław",
      "points": 7,
      "synonyms": []
+    },
+    {
+     "text": "Toruń",
+     "points": 3,
+     "synonyms": [
+      "Torunia"
+     ]
     }
    ]
   },
@@ -5573,6 +6535,13 @@
      "text": "Barcelona",
      "points": 8,
      "synonyms": []
+    },
+    {
+     "text": "Wiedeń",
+     "points": 4,
+     "synonyms": [
+      "Wiednia"
+     ]
     }
    ]
   },
@@ -5614,6 +6583,13 @@
      "text": "rowerem",
      "points": 3,
      "synonyms": []
+    },
+    {
+     "text": "promem",
+     "points": 2,
+     "synonyms": [
+      "statkiem"
+     ]
     }
    ]
   },
@@ -5655,6 +6631,13 @@
      "text": "śnieg",
      "points": 12,
      "synonyms": []
+    },
+    {
+     "text": "kozice",
+     "points": 8,
+     "synonyms": [
+      "kozica"
+     ]
     }
    ]
   },
@@ -5690,6 +6673,14 @@
      "points": 3,
      "synonyms": [
       "maliny"
+     ]
+    },
+    {
+     "text": "orzechy",
+     "points": 1,
+     "synonyms": [
+      "orzechy laskowe",
+      "laskowe"
      ]
     }
    ]
@@ -5733,6 +6724,13 @@
      "text": "buty",
      "points": 10,
      "synonyms": []
+    },
+    {
+     "text": "leki",
+     "points": 2,
+     "synonyms": [
+      "apteczkę"
+     ]
     }
    ]
   },
@@ -5771,6 +6769,13 @@
      "points": 8,
      "synonyms": [
       "zapalniczka"
+     ]
+    },
+    {
+     "text": "nóż",
+     "points": 1,
+     "synonyms": [
+      "scyzoryk"
      ]
     }
    ]
@@ -5813,6 +6818,13 @@
      "text": "kubek",
      "points": 10,
      "synonyms": []
+    },
+    {
+     "text": "koszulkę",
+     "points": 4,
+     "synonyms": [
+      "koszulka"
+     ]
     }
    ]
   },
@@ -5851,6 +6863,13 @@
      "synonyms": [
       "zorza"
      ]
+    },
+    {
+     "text": "satelity",
+     "points": 2,
+     "synonyms": [
+      "satelitę"
+     ]
     }
    ]
   },
@@ -5883,6 +6902,13 @@
      "text": "San",
      "points": 3,
      "synonyms": []
+    },
+    {
+     "text": "Pilica",
+     "points": 1,
+     "synonyms": [
+      "Narew"
+     ]
     }
    ]
   },
@@ -5927,6 +6953,13 @@
      "synonyms": [
       "kawa"
      ]
+    },
+    {
+     "text": "oglądamy samoloty",
+     "points": 4,
+     "synonyms": [
+      "patrzymy na samoloty"
+     ]
     }
    ]
   },
@@ -5937,7 +6970,7 @@
    "answers": [
     {
      "text": "lato",
-     "points": 80,
+     "points": 79,
      "synonyms": []
     },
     {
@@ -5959,6 +6992,13 @@
      "text": "każda",
      "points": 1,
      "synonyms": []
+    },
+    {
+     "text": "długi weekend",
+     "points": 1,
+     "synonyms": [
+      "majówka"
+     ]
     }
    ]
   },
@@ -5995,6 +7035,13 @@
      "points": 10,
      "synonyms": [
       "rękawiczki"
+     ]
+    },
+    {
+     "text": "karnet",
+     "points": 2,
+     "synonyms": [
+      "skipass"
      ]
     }
    ]
@@ -6037,6 +7084,13 @@
      "synonyms": [
       "bagaż"
      ]
+    },
+    {
+     "text": "drożyzna",
+     "points": 4,
+     "synonyms": [
+      "ceny"
+     ]
     }
    ]
   },
@@ -6077,6 +7131,13 @@
      "text": "bursztyn",
      "points": 8,
      "synonyms": []
+    },
+    {
+     "text": "molo",
+     "points": 2,
+     "synonyms": [
+      "molo w Sopocie"
+     ]
     }
    ]
   },
@@ -6116,6 +7177,13 @@
      "text": "jagody",
      "points": 8,
      "synonyms": []
+    },
+    {
+     "text": "kwiaty",
+     "points": 2,
+     "synonyms": [
+      "zioła"
+     ]
     }
    ]
   },
@@ -6156,6 +7224,13 @@
      "text": "samochód",
      "points": 4,
      "synonyms": []
+    },
+    {
+     "text": "rezerwację",
+     "points": 1,
+     "synonyms": [
+      "nocleg"
+     ]
     }
    ]
   },
@@ -6190,6 +7265,13 @@
      "text": "tęcza",
      "points": 1,
      "synonyms": []
+    },
+    {
+     "text": "sople",
+     "points": 1,
+     "synonyms": [
+      "sopel"
+     ]
     }
    ]
   },
@@ -6200,7 +7282,7 @@
    "answers": [
     {
      "text": "bałwana",
-     "points": 62,
+     "points": 61,
      "synonyms": [
       "bałwan"
      ]
@@ -6230,6 +7312,13 @@
      "points": 4,
      "synonyms": [
       "orzełek"
+     ]
+    },
+    {
+     "text": "śnieżki",
+     "points": 1,
+     "synonyms": [
+      "kule śnieżne"
      ]
     }
    ]
@@ -6276,6 +7365,13 @@
       "guma",
       "przebita opona"
      ]
+    },
+    {
+     "text": "robimy zdjęcia",
+     "points": 3,
+     "synonyms": [
+      "zdjęcia"
+     ]
     }
    ]
   },
@@ -6317,6 +7413,13 @@
      "points": 10,
      "synonyms": [
       "nosorożec"
+     ]
+    },
+    {
+     "text": "hipopotamy",
+     "points": 2,
+     "synonyms": [
+      "hipopotam"
      ]
     }
    ]
@@ -6360,6 +7463,13 @@
      "points": 12,
      "synonyms": [
       "wiewiórka"
+     ]
+    },
+    {
+     "text": "fontanna",
+     "points": 2,
+     "synonyms": [
+      "fontannę"
      ]
     }
    ]
@@ -6406,6 +7516,13 @@
      "synonyms": [
       "panika"
      ]
+    },
+    {
+     "text": "idziemy na policję",
+     "points": 1,
+     "synonyms": [
+      "policja"
+     ]
     }
    ]
   },
@@ -6442,6 +7559,13 @@
      "text": "Calineczka",
      "points": 6,
      "synonyms": []
+    },
+    {
+     "text": "Śpiąca Królewna",
+     "points": 4,
+     "synonyms": [
+      "śpiąca królewna"
+     ]
     }
    ]
   },
@@ -6484,6 +7608,13 @@
      "synonyms": [
       "tuwim"
      ]
+    },
+    {
+     "text": "Jan Brzechwa",
+     "points": 3,
+     "synonyms": [
+      "Brzechwa"
+     ]
     }
    ]
   },
@@ -6523,6 +7654,13 @@
      "text": "flet",
      "points": 8,
      "synonyms": []
+    },
+    {
+     "text": "trąbka",
+     "points": 2,
+     "synonyms": [
+      "trąbkę"
+     ]
     }
    ]
   },
@@ -6557,6 +7695,13 @@
      "text": "galeria",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "balet",
+     "points": 1,
+     "synonyms": [
+      "na balet"
+     ]
     }
    ]
   },
@@ -6598,6 +7743,13 @@
      "text": "oddajemy książki",
      "points": 3,
      "synonyms": []
+    },
+    {
+     "text": "korzystamy z komputera",
+     "points": 1,
+     "synonyms": [
+      "komputer"
+     ]
     }
    ]
   },
@@ -6634,6 +7786,13 @@
      "text": "żółty",
      "points": 4,
      "synonyms": []
+    },
+    {
+     "text": "czarny",
+     "points": 1,
+     "synonyms": [
+      "czarnego"
+     ]
     }
    ]
   },
@@ -6668,6 +7827,13 @@
      "text": "bloger",
      "points": 4,
      "synonyms": []
+    },
+    {
+     "text": "tłumacz",
+     "points": 3,
+     "synonyms": [
+      "tłumaczka"
+     ]
     }
    ]
   },
@@ -6708,6 +7874,13 @@
      "points": 10,
      "synonyms": [
       "smerf"
+     ]
+    },
+    {
+     "text": "Kot w butach",
+     "points": 2,
+     "synonyms": [
+      "Shrek"
      ]
     }
    ]
@@ -6752,6 +7925,14 @@
      "synonyms": [
       "przewodnik"
      ]
+    },
+    {
+     "text": "zbroje",
+     "points": 4,
+     "synonyms": [
+      "zbroję",
+      "rycerzy"
+     ]
     }
    ]
   },
@@ -6762,7 +7943,7 @@
    "answers": [
     {
      "text": "Fryderyk Chopin",
-     "points": 78,
+     "points": 77,
      "synonyms": [
       "chopin",
       "szopen"
@@ -6793,6 +7974,13 @@
      "text": "Karol Szymanowski",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "Witold Lutosławski",
+     "points": 1,
+     "synonyms": [
+      "Lutosławski"
+     ]
     }
    ]
   },
@@ -6831,6 +8019,13 @@
      "text": "reklamy",
      "points": 8,
      "synonyms": []
+    },
+    {
+     "text": "nachosy",
+     "points": 2,
+     "synonyms": [
+      "napoje"
+     ]
     }
    ]
   },
@@ -6866,6 +8061,13 @@
      "points": 10,
      "synonyms": [
       "polka"
+     ]
+    },
+    {
+     "text": "mazur",
+     "points": 4,
+     "synonyms": [
+      "mazurek"
      ]
     }
    ]
@@ -6903,6 +8105,13 @@
      "text": "ołówkiem",
      "points": 4,
      "synonyms": []
+    },
+    {
+     "text": "kredą",
+     "points": 1,
+     "synonyms": [
+      "kreda"
+     ]
     }
    ]
   },
@@ -6945,6 +8154,13 @@
       "akrobata",
       "salta"
      ]
+    },
+    {
+     "text": "połyka ogień",
+     "points": 2,
+     "synonyms": [
+      "ogień"
+     ]
     }
    ]
   },
@@ -6983,6 +8199,13 @@
      "synonyms": [
       "stroje"
      ]
+    },
+    {
+     "text": "bilet",
+     "points": 2,
+     "synonyms": [
+      "bilety"
+     ]
     }
    ]
   },
@@ -7019,6 +8242,13 @@
      "synonyms": [
       "literaki"
      ]
+    },
+    {
+     "text": "Dobble",
+     "points": 2,
+     "synonyms": [
+      "dobble"
+     ]
     }
    ]
   },
@@ -7029,7 +8259,7 @@
    "answers": [
     {
      "text": "kropka",
-     "points": 46,
+     "points": 45,
      "synonyms": []
     },
     {
@@ -7053,6 +8283,13 @@
      "text": "dwukropek",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "średnik",
+     "points": 1,
+     "synonyms": [
+      "średnika"
+     ]
     }
    ]
   },
@@ -7093,6 +8330,13 @@
      "synonyms": [
       "huśtawka"
      ]
+    },
+    {
+     "text": "w gumę",
+     "points": 2,
+     "synonyms": [
+      "gumę"
+     ]
     }
    ]
   },
@@ -7130,6 +8374,13 @@
      "text": "figurki",
      "points": 10,
      "synonyms": []
+    },
+    {
+     "text": "kapsle",
+     "points": 3,
+     "synonyms": [
+      "kapsel"
+     ]
     }
    ]
   },
@@ -7140,7 +8391,7 @@
    "answers": [
     {
      "text": "pasterze",
-     "points": 34,
+     "points": 33,
      "synonyms": [
       "pasterz"
      ]
@@ -7173,6 +8424,13 @@
      "text": "Herod",
      "points": 4,
      "synonyms": []
+    },
+    {
+     "text": "gwiazda betlejemska",
+     "points": 1,
+     "synonyms": [
+      "gwiazda"
+     ]
     }
    ]
   },
@@ -7183,7 +8441,7 @@
    "answers": [
     {
      "text": "Sto lat",
-     "points": 82,
+     "points": 81,
      "synonyms": []
     },
     {
@@ -7207,6 +8465,13 @@
      "text": "Wesołych",
      "points": 1,
      "synonyms": []
+    },
+    {
+     "text": "Plurimos annos",
+     "points": 1,
+     "synonyms": [
+      "plurimos"
+     ]
     }
    ]
   },
@@ -7217,7 +8482,7 @@
    "answers": [
     {
      "text": "szczęśliwe zakończenie",
-     "points": 36,
+     "points": 35,
      "synonyms": [
       "happy end",
       "i żyli długo i szczęśliwie"
@@ -7249,6 +8514,13 @@
      "points": 10,
      "synonyms": [
       "dawno dawno temu"
+     ]
+    },
+    {
+     "text": "czary",
+     "points": 1,
+     "synonyms": [
+      "magia"
      ]
     }
    ]
@@ -7286,6 +8558,13 @@
      "text": "bilety",
      "points": 10,
      "synonyms": []
+    },
+    {
+     "text": "światła",
+     "points": 2,
+     "synonyms": [
+      "oświetlenie"
+     ]
     }
    ]
   },
@@ -7320,6 +8599,13 @@
      "text": "witraż",
      "points": 4,
      "synonyms": []
+    },
+    {
+     "text": "mozaika",
+     "points": 2,
+     "synonyms": [
+      "mozaikę"
+     ]
     }
    ]
   },
@@ -7359,6 +8645,13 @@
      "text": "Bazyliszek",
      "points": 5,
      "synonyms": []
+    },
+    {
+     "text": "Wars i Sawa",
+     "points": 1,
+     "synonyms": [
+      "warsiawa"
+     ]
     }
    ]
   },
@@ -7395,6 +8688,13 @@
      "text": "płaczemy",
      "points": 4,
      "synonyms": []
+    },
+    {
+     "text": "zasypiamy",
+     "points": 2,
+     "synonyms": [
+      "śpimy"
+     ]
     }
    ]
   },
@@ -7432,6 +8732,13 @@
      "text": "żużel",
      "points": 3,
      "synonyms": []
+    },
+    {
+     "text": "tenis",
+     "points": 2,
+     "synonyms": [
+      "tenisa"
+     ]
     }
    ]
   },
@@ -7468,6 +8775,13 @@
      "text": "drużyna",
      "points": 4,
      "synonyms": []
+    },
+    {
+     "text": "sędzia",
+     "points": 1,
+     "synonyms": [
+      "sędziego"
+     ]
     }
    ]
   },
@@ -7506,6 +8820,13 @@
      "text": "hokej",
      "points": 10,
      "synonyms": []
+    },
+    {
+     "text": "biathlon",
+     "points": 2,
+     "synonyms": [
+      "biatlon"
+     ]
     }
    ]
   },
@@ -7516,7 +8837,7 @@
    "answers": [
     {
      "text": "huśtamy się",
-     "points": 34,
+     "points": 33,
      "synonyms": [
       "huśtawka"
      ]
@@ -7548,6 +8869,13 @@
      "synonyms": [
       "karuzela"
      ]
+    },
+    {
+     "text": "zjeżdżamy na linie",
+     "points": 1,
+     "synonyms": [
+      "tyrolka"
+     ]
     }
    ]
   },
@@ -7558,7 +8886,7 @@
    "answers": [
     {
      "text": "bramkarz",
-     "points": 40,
+     "points": 39,
      "synonyms": []
     },
     {
@@ -7580,6 +8908,13 @@
      "text": "trener",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "skrzydłowy",
+     "points": 1,
+     "synonyms": [
+      "skrzydło"
+     ]
     }
    ]
   },
@@ -7590,7 +8925,7 @@
    "answers": [
     {
      "text": "medal",
-     "points": 48,
+     "points": 47,
      "synonyms": [
       "złoty medal"
      ]
@@ -7616,6 +8951,13 @@
      "text": "kwiaty",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "owacje",
+     "points": 1,
+     "synonyms": [
+      "brawa"
+     ]
     }
    ]
   },
@@ -7653,6 +8995,13 @@
      "text": "Mario",
      "points": 12,
      "synonyms": []
+    },
+    {
+     "text": "The Sims",
+     "points": 2,
+     "synonyms": [
+      "simsy"
+     ]
     }
    ]
   },
@@ -7691,6 +9040,13 @@
      "text": "kalambury",
      "points": 10,
      "synonyms": []
+    },
+    {
+     "text": "Scrabble",
+     "points": 4,
+     "synonyms": [
+      "scrabble"
+     ]
     }
    ]
   },
@@ -7701,7 +9057,7 @@
    "answers": [
     {
      "text": "pływamy",
-     "points": 56,
+     "points": 55,
      "synonyms": [
       "pływanie"
      ]
@@ -7729,6 +9085,13 @@
      "text": "chlapiemy się",
      "points": 4,
      "synonyms": []
+    },
+    {
+     "text": "skaczemy z trampoliny",
+     "points": 1,
+     "synonyms": [
+      "trampolina"
+     ]
     }
    ]
   },
@@ -7739,7 +9102,7 @@
    "answers": [
     {
      "text": "łyżwiarstwo",
-     "points": 48,
+     "points": 47,
      "synonyms": [
       "łyżwy",
       "jazda na łyżwach"
@@ -7766,6 +9129,13 @@
      "text": "short track",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "jazda szybka na lodzie",
+     "points": 1,
+     "synonyms": [
+      "łyżwiarstwo szybkie"
+     ]
     }
    ]
   },
@@ -7808,6 +9178,13 @@
      "synonyms": [
       "kubica"
      ]
+    },
+    {
+     "text": "Agnieszka Radwańska",
+     "points": 1,
+     "synonyms": [
+      "Radwańska"
+     ]
     }
    ]
   },
@@ -7849,6 +9226,13 @@
      "synonyms": [
       "krążenia"
      ]
+    },
+    {
+     "text": "przysiady",
+     "points": 1,
+     "synonyms": [
+      "przysiad"
+     ]
     }
    ]
   },
@@ -7888,6 +9272,13 @@
      "synonyms": [
       "siatkówka"
      ]
+    },
+    {
+     "text": "tenis",
+     "points": 2,
+     "synonyms": [
+      "tenisa"
+     ]
     }
    ]
   },
@@ -7923,6 +9314,13 @@
      "text": "dzwonek",
      "points": 6,
      "synonyms": []
+    },
+    {
+     "text": "kamizelkę odblaskową",
+     "points": 2,
+     "synonyms": [
+      "odblask"
+     ]
     }
    ]
   },
@@ -7965,6 +9363,13 @@
      "text": "u sąsiada",
      "points": 3,
      "synonyms": []
+    },
+    {
+     "text": "w kinie",
+     "points": 1,
+     "synonyms": [
+      "kino"
+     ]
     }
    ]
   },
@@ -8006,6 +9411,13 @@
      "text": "brawo",
      "points": 7,
      "synonyms": []
+    },
+    {
+     "text": "do boju",
+     "points": 1,
+     "synonyms": [
+      "do boju Polska"
+     ]
     }
    ]
   },
@@ -8016,7 +9428,7 @@
    "answers": [
     {
      "text": "rzucamy się śnieżkami",
-     "points": 38,
+     "points": 37,
      "synonyms": [
       "śnieżki",
       "bitwa na śnieżki"
@@ -8048,6 +9460,13 @@
      "text": "spacerujemy",
      "points": 4,
      "synonyms": []
+    },
+    {
+     "text": "pijemy herbatę z termosu",
+     "points": 1,
+     "synonyms": [
+      "herbata"
+     ]
     }
    ]
   },
@@ -8087,6 +9506,13 @@
      "text": "tenis",
      "points": 10,
      "synonyms": []
+    },
+    {
+     "text": "pływanie",
+     "points": 4,
+     "synonyms": [
+      "pływania"
+     ]
     }
    ]
   },
@@ -8097,7 +9523,7 @@
    "answers": [
     {
      "text": "tenis",
-     "points": 52,
+     "points": 51,
      "synonyms": []
     },
     {
@@ -8124,6 +9550,11 @@
      "text": "padel",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "speedminton",
+     "points": 1,
+     "synonyms": []
     }
    ]
   },
@@ -8134,7 +9565,7 @@
    "answers": [
     {
      "text": "broni",
-     "points": 60,
+     "points": 59,
      "synonyms": [
       "łapie piłkę",
       "obrona",
@@ -8164,6 +9595,13 @@
      "text": "czeka",
      "points": 6,
      "synonyms": []
+    },
+    {
+     "text": "rzuca się",
+     "points": 1,
+     "synonyms": [
+      "rzuca się na piłkę"
+     ]
     }
    ]
   },
@@ -8205,6 +9643,13 @@
      "text": "za samochodem",
      "points": 3,
      "synonyms": []
+    },
+    {
+     "text": "na stoku",
+     "points": 2,
+     "synonyms": [
+      "stok"
+     ]
     }
    ]
   },
@@ -8241,6 +9686,13 @@
      "text": "twister",
      "points": 10,
      "synonyms": []
+    },
+    {
+     "text": "Familiada",
+     "points": 2,
+     "synonyms": [
+      "familiada"
+     ]
     }
    ]
   },
@@ -8281,6 +9733,13 @@
      "text": "diabelski młyn",
      "points": 8,
      "synonyms": []
+    },
+    {
+     "text": "dom strachów",
+     "points": 2,
+     "synonyms": [
+      "dom strachu"
+     ]
     }
    ]
   },
@@ -8291,7 +9750,7 @@
    "answers": [
     {
      "text": "rakietą",
-     "points": 60,
+     "points": 59,
      "synonyms": [
       "rakieta"
      ]
@@ -8317,6 +9776,13 @@
      "text": "ręką",
      "points": 2,
      "synonyms": []
+    },
+    {
+     "text": "paletką",
+     "points": 1,
+     "synonyms": [
+      "paletka"
+     ]
     }
    ]
   },
@@ -8327,7 +9793,7 @@
    "answers": [
     {
      "text": "cieszymy się",
-     "points": 40,
+     "points": 39,
      "synonyms": [
       "radość"
      ]
@@ -8353,6 +9819,13 @@
      "text": "świętujemy",
      "points": 10,
      "synonyms": []
+    },
+    {
+     "text": "dzwonimy do znajomych",
+     "points": 1,
+     "synonyms": [
+      "telefon"
+     ]
     }
    ]
   },
@@ -8391,6 +9864,13 @@
      "text": "hokej",
      "points": 8,
      "synonyms": []
+    },
+    {
+     "text": "łyżwiarstwo figurowe",
+     "points": 2,
+     "synonyms": [
+      "łyżwy"
+     ]
     }
    ]
   }

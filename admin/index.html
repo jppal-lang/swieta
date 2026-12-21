@@ -94,6 +94,36 @@
       </details>
     </div>
 
+    <div id="finale-live" hidden>
+      <div class="card pad finale-card">
+        <h2 id="fin-title">Finał</h2>
+        <p class="small" id="fin-info"></p>
+        <div class="grid2" id="fin-players">
+          <label><span>Pierwsza osoba</span><select id="fin-p1"></select></label>
+          <label><span>Druga osoba</span><select id="fin-p2"></select></label>
+        </div>
+        <div class="row fin-timer-row">
+          <button class="btn gold" id="fin-timer" type="button">⏱ Start</button>
+          <b class="fin-clock" id="fin-clock"></b>
+          <span class="grow"></span>
+          <span class="small">Suma: <b id="fin-total">0</b> / <span id="fin-target">200</span></span>
+        </div>
+      </div>
+      <ol class="fin-list" id="fin-list"></ol>
+      <div class="say card" id="fin-say">
+        <div class="small muted" id="fin-q-label"></div>
+        <div class="say-row">
+          <input type="text" id="fin-input" placeholder="Wpisz lub podyktuj odpowiedź…" autocomplete="off" enterkeyhint="search">
+          <button class="btn mic" id="fin-mic" type="button" aria-label="Mikrofon">🎤</button>
+        </div>
+        <div class="suggest" id="fin-suggest"></div>
+      </div>
+      <div class="grid2">
+        <button class="btn small" id="fin-reveal-all" type="button">Odsłoń odpowiedzi tej osoby</button>
+        <button class="btn small" id="fin-skip" type="button">Pomiń pytanie (wróć później)</button>
+      </div>
+    </div>
+
     <div class="host-card card" id="host-card">
       <div class="host-line" id="host-line">Kwestie prowadzącego pojawią się tutaj i na ekranie TV.</div>
       <div class="row host-tools">
@@ -186,9 +216,13 @@
     <div class="card pad">
       <h2>Rozgrywka</h2>
       <div class="grid2">
-        <label><span>Liczba rund</span><input type="number" id="s-rounds" min="1" max="12"></label>
-        <label><span>Mnożniki rund</span><input type="text" id="s-mult" placeholder="1,1,2,2,3"></label>
+        <label><span>Liczba pytań w grze głównej</span><input type="number" id="s-rounds" min="1" max="12"></label>
+        <label><span>Mnożniki pytań</span><input type="text" id="s-mult" placeholder="1,1,1,2,3"></label>
+        <label><span>Odpowiedzi na tablicy</span><input type="text" id="s-answers" placeholder="6,6,6,5,3"></label>
+        <label><span>Próg wygranej (0 = bez dogrywki)</span><input type="number" id="s-target" min="0" max="2000" step="10"></label>
       </div>
+      <label class="check"><input type="checkbox" id="s-finale"> <span>Finał na <span id="s-finale-target">200</span> pkt (2 osoby, 5 pytań, 15 s i 20 s)</span></label>
+      <button class="btn small" id="btn-classic" type="button">Przywróć format klasyczny</button>
       <label class="check"><input type="checkbox" id="s-faceoff"> <span>Pojedynek na początku rundy</span></label>
       <label class="check"><input type="checkbox" id="s-sfx"> <span>Efekty dźwiękowe na TV</span></label>
     </div>

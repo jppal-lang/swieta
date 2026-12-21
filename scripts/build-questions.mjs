@@ -30,7 +30,7 @@ export function parseQuestions(text) {
     }).filter(Boolean);
     counters[cat] += 1;
     const id = `${PREFIX[cat]}-${String(counters[cat]).padStart(3, '0')}`;
-    if (answers.length !== 5) errors.push(`${id}: ma ${answers.length} odpowiedzi zamiast 5`);
+    if (answers.length !== 6) errors.push(`${id}: ma ${answers.length} odpowiedzi zamiast 6`);
     const sum = answers.reduce((s, a) => s + a.points, 0);
     if (sum > 100) errors.push(`${id}: suma punktów ${sum} > 100`);
     answers.forEach((a, k) => { if (k && a.points > answers[k - 1].points) errors.push(`${id}: punkty nie są malejące`); });

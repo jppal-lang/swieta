@@ -10,7 +10,10 @@ Wszystkie wyniki poniżej pochodzą z faktycznie uruchomionych testów. Pozycje 
 - ✔ Skan sekretów: brak kluczy API, tokenów i haseł w plikach.
 - ✔ `dist/`: 30 plików, ok. 660 KB (w tym 250 KB czytnika QR ładowanego tylko przy skanowaniu).
 
-## Testy jednostkowe (`npm test`): 42/42 zaliczone
+## Testy jednostkowe (`npm test`): 52/52 zaliczone (aktualizacja 2026-12-21)
+
+Nowe: format klasyczny (6/6/6/5/3, ×1 ×1 ×1 ×2 ×3), dogrywka i finał, migracja starego zapisu, klient MQTT (pakiety), kod pokoju, szyfrowanie AES-GCM (obcy klucz nic nie odczyta), wymiana wiadomości przez lokalny broker.
+
 - ✔ baza pytań: min. 200 pytań, po 5 odpowiedzi, stabilne ID, wszystkie kategorie
 - ✔ każda odpowiedź i każdy synonim dopasowuje się do własnej odpowiedzi
 - ✔ bank pytań: edycja, własne pytania, ukrywanie, zestawy, losowanie bez powtórzeń
@@ -54,7 +57,10 @@ Wszystkie wyniki poniżej pochodzą z faktycznie uruchomionych testów. Pozycje 
 - ✔ odtworzone SDP da się ponownie sparsować
 - ✔ uszkodzony kod daje czytelny błąd
 
-## Testy end-to-end w Chrome (`npm run e2e`): 15/15 zaliczone
+## Testy end-to-end w Chrome (`npm run e2e`): 18/18 zaliczone (aktualizacja 2026-12-21)
+
+Nowe scenariusze: kod dostępu do panelu; sam telewizor (QR z TV bez WebRTC i kamery, lokalny broker MQTT zamiast publicznego, broker nie widzi imion ani pytań, wznowienie po odświeżeniu TV i telefonu); format klasyczny z dogrywką; finał (zegar, powtórka, zasłanianie, suma i próg 200).
+
 TV i telefon działały w dwóch oddzielnych profilach przeglądarki (bez wspólnej pamięci), więc połączenie szło prawdziwym kanałem WebRTC zestawionym z kodów, a nie przez kanał lokalny.
 
 - ✔ Ścieżki pod /swieta/ zwracają 200
@@ -93,4 +99,5 @@ Co dokładnie sprawdzają scenariusze:
 - Fizyczny telefon (Android/iOS), Safari, Firefox, prawdziwy telewizor i kamera laptopa (skanowanie kamerą sprawdzono tylko pośrednio: QR dekoduje się poprawnie przez jsQR).
 - Połączenie między dwoma fizycznymi urządzeniami w domowym Wi-Fi i przez STUN (w środowisku testowym serwer STUN był niedostępny, połączenie szło po kandydatach lokalnych).
 - Rozpoznawanie mowy z prawdziwym mikrofonem (RØDE) i jakość polskiego głosu syntezy.
-- Publikacja na GitHub Pages i domena prografit.pl (jeszcze nie wykonane).
+- Publiczne brokery MQTT w testach automatycznych (testy używają lokalnego brokera); sprawdzenie na żywo – patrz wiadomość w wątku.
+- Przeglądarka prawdziwego telewizora (Tizen/webOS).

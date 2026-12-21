@@ -14,11 +14,11 @@ test('baza pytań: min. 200 pytań, po 5 odpowiedzi, stabilne ID, wszystkie kate
   for (const q of data.questions) {
     assert.ok(!ids.has(q.id)); ids.add(q.id);
     assert.ok(CATEGORIES[q.category], q.id);
-    assert.equal(q.answers.length, 5, q.id);
+    assert.equal(q.answers.length, 6, q.id);
     assert.deepEqual(validateQuestion(q), [], q.id);
   }
   for (const c of Object.keys(CATEGORIES)) assert.ok(data.questions.some((q) => q.category === c), c);
-  assert.ok(data.questions.reduce((n, q) => n + q.answers.length, 0) >= 1000);
+  assert.ok(data.questions.reduce((n, q) => n + q.answers.length, 0) >= 1240);
 });
 
 test('każda odpowiedź i każdy synonim dopasowuje się do własnej odpowiedzi', () => {

@@ -34,9 +34,9 @@ Do testu z prawdziwym telefonem potrzebny jest HTTPS (kamera i mikrofon w przegl
 
 ## Jak grać
 
-1. Na laptopie podłączonym do TV otwórz **Ekran TV** (`/swieta/tv/`) i kliknij „Włącz ekran TV” (to włącza dźwięk i pełny ekran).
-2. Zeskanuj aparatem telefonu kod QR z telewizora. Otworzy się **panel prowadzącego**.
-3. Telefon pokaże własny kod QR. Na TV kliknij „Włącz kamerę” i pokaż telefon kamerze laptopa. Gotowe.
+1. W przeglądarce telewizora (albo na laptopie podłączonym przez HDMI) otwórz **Ekran TV** (`/swieta/tv/`) i naciśnij „Włącz ekran TV” (OK na pilocie; to włącza dźwięk i pełny ekran).
+2. Zeskanuj aparatem telefonu kod QR z telewizora i wpisz kod dostępu. Otworzy się **panel prowadzącego** i połączy się z TV sam. Telewizor nie potrzebuje kamery.
+3. Po odświeżeniu TV albo telefonu połączenie wraca samo (ten sam kod pokoju).
 4. W panelu: zakładka **Osoby** (dodaj uczestników, przydziel do drużyn), potem **Rozmowa** (prowadzący poznaje każdą osobę), potem **Gra**.
 
 W trakcie rundy prowadzący wpisuje albo dyktuje odpowiedź, a aplikacja podpowiada pasującą pozycję z tablicy. Prowadzący stuka podpowiedź (lub dowolną pozycję na liście), żeby ją odsłonić, albo „✕ Błąd”. Na dole jest zawsze „Cofnij”.
@@ -68,9 +68,20 @@ tests/unit, tests/e2e testy jednostkowe i przeglądarkowe
 
 Ochrona przed podwójnym kliknięciem działa na dwóch poziomach: przyciski blokują się na chwilę po naciśnięciu, a silnik ignoruje powtórzone identyfikatory akcji i ponowne odsłonięcie tego samego pola.
 
-## Połączenie TV–telefon bez backendu
+## Format gry (jak w regulaminie teleturnieju)
 
-GitHub Pages nie daje serwera ani kanału realtime, a WebRTC wymaga wymiany danych (SDP) przed połączeniem. Rozwiązanie:
+- Gra główna: 5 pytań. Pytania 1–3: 6 odpowiedzi, ×1. Pytanie 4: 5 odpowiedzi, ×2. Pytanie 5: 3 odpowiedzi, ×3. Na tablicę trafiają najwyżej punktowane odpowiedzi pytania.
+- Jeśli po 5 pytaniach nikt nie ma 300 pkt (albo jest remis): dogrywka ×3 z 3 odpowiedziami, aż ktoś przekroczy próg.
+- Finał dla prowadzącej drużyny: dwie osoby, te same 5 pytań, 15 s i 20 s (zegar na TV), druga osoba nie słyszy pierwszej, odpowiedzi pierwszej są zasłonięte, powtórzona odpowiedź daje sygnał. Razem trzeba zdobyć 200 pkt.
+- Wszystko można zmienić w Opcjach (liczba pytań, mnożniki, liczba odpowiedzi, próg, finał) i przywrócić przyciskiem „Format klasyczny”.
+
+## Połączenie TV–telefon bez własnego backendu
+
+**Tryb domyślny – sam telewizor (przekaźnik):** TV losuje pokój (16 B) i klucz AES-GCM (16 B) i pokazuje QR z linkiem `…/swieta/admin/#r=<broker>.<pokój>.<klucz>`. Telefon i TV łączą się przez WebSocket z publicznym brokerem MQTT (HiveMQ, zapasowo EMQX i Mosquitto; minimalny klient w `net/mqtt.js`). Każda wiadomość jest szyfrowana AES-GCM, więc broker widzi tylko losową nazwę tematu i szyfrogram. Klucz jest w części `#` adresu i nie trafia do żadnego serwera. Wymaga internetu na obu urządzeniach. Publiczne brokery są darmowe i bez gwarancji działania; aplikacja próbuje kolejnych. (ntfy.sh odpada: blokuje publikowanie ze stron internetowych.)
+
+**Kod dostępu do panelu** (7309) to tylko lekka zapora: na stronie statycznej jego skrót jest w publicznym kodzie, a 4 cyfry da się zgadnąć. Rzeczywistą ochroną połączenia jest losowy klucz w QR.
+
+**Tryb bez internetu – WebRTC (laptop z kamerą):** na ekranie TV rozwiń „Połączenie bez internetu”. GitHub Pages nie daje serwera ani kanału realtime, a WebRTC wymaga wymiany danych (SDP) przed połączeniem. Rozwiązanie:
 
 1. TV tworzy ofertę WebRTC (DataChannel) i pokazuje ją jako QR z linkiem `…/swieta/admin/#p=<kod>`. Kod jest w części `#`, więc nie trafia do żadnego serwera. Panel usuwa go z paska adresu zaraz po odczycie.
 2. Telefon tworzy odpowiedź i pokazuje ją jako QR. Kamera laptopa odczytuje kod (BarcodeDetector albo jsQR).
@@ -91,7 +102,7 @@ GitHub Pages nie daje serwera ani kanału realtime, a WebRTC wymaga wymiany dany
 
 - **Rozpoznawanie mowy** (Web Speech API) działa w Chrome na Androidzie, Safari na iOS i Edge. Firefox go nie obsługuje. W Chrome nagranie jest domyślnie przetwarzane na serwerach Google, a w Safari przez usługi Apple. Dlatego mikrofon włącza się dopiero po świadomej zgodzie w okienku, które to wyjaśnia. Jeśli przeglądarka oferuje rozpoznawanie lokalne (`processLocally`, nowsze Chrome), aplikacja z niego korzysta i pozwala pobrać polski model. Bez mikrofonu działa ręczne wpisywanie.
 - **Mikrofon RØDE** podłączony do telefonu jest dla przeglądarki zwykłym mikrofonem systemowym. Strona nie wybiera wejścia audio, robi to system telefonu.
-- **Głos prowadzącego** (`speechSynthesis`) gra na laptopie przy TV, jeśli ma on polski głos (Windows: „Paulina”, macOS: „Zosia”, Chrome: głosy Google). Gdy go brak, kwestie są tylko wyświetlane. Panel ma wyciszenie, „Powtórz”, regulację szybkości i głośności. Brzmienie zależy od urządzenia i nie będzie identyczne wszędzie.
+- **Głos prowadzącego Karola** (`speechSynthesis`) gra na TV, jeśli przeglądarka telewizora ma polski głos (Windows: „Paulina”, macOS: „Zosia”, Chrome: głosy Google). Przeglądarki telewizorów często go nie mają – wtedy (ustawienie „Automatycznie”) mówi telefon prowadzącego, a na TV są napisy. Można też wybrać „Tylko telefon” albo „Telewizor i telefon”. Panel ma wyciszenie, „Powtórz”, regulację szybkości i głośności. Brzmienie zależy od urządzenia i nie będzie identyczne wszędzie.
 - **Efekty dźwiękowe** są syntezowane w Web Audio, bez plików i bez cudzych nagrań.
 
 ## Dane i prywatność
@@ -103,7 +114,7 @@ GitHub Pages nie daje serwera ani kanału realtime, a WebRTC wymaga wymiany dany
 
 ## Pytania i kwestie prowadzącego
 
-- `data/source/questions.txt` to wygodne źródło do edycji. `npm run questions` (wywoływane też przez build) generuje `data/questions.json` i sprawdza: 5 odpowiedzi, punkty malejąco, suma ≤ 100, brak duplikatów, co najmniej 200 pytań. **Nowe pytania dopisuj na końcu kategorii**, żeby identyfikatory (`sw-001`, `je-014`…) się nie zmieniały.
+- `data/source/questions.txt` to wygodne źródło do edycji. `npm run questions` (wywoływane też przez build) generuje `data/questions.json` i sprawdza: 6 odpowiedzi, punkty malejąco, suma ≤ 100, brak duplikatów, co najmniej 200 pytań. **Nowe pytania dopisuj na końcu kategorii**, żeby identyfikatory (`sw-001`, `je-014`…) się nie zmieniały.
 - Punkty to redakcyjna symulacja ankiety, a nie wyniki prawdziwego sondażu.
 - W panelu (zakładka Pytania) można edytować pytania, dodawać własne, ukrywać, przywracać i układać własne zestawy grane po kolei.
 - Dopasowanie odpowiedzi to proste porównywanie tekstu, a nie AI: normalizacja wielkości liter, polskich znaków i interpunkcji, usuwanie typowych końcówek, synonimy, tolerancja literówek. Jedno przypadkowe wspólne słowo w dłuższej wypowiedzi nie wystarcza. Wynik jest tylko podpowiedzią, a decyzję podejmuje prowadzący.
@@ -146,6 +157,8 @@ Wszystkie ścieżki w aplikacji są względne, więc działa ona pod `/swieta/`,
 
 ## Ograniczenia
 
+- **Tryb przekaźnika zależy od darmowych publicznych brokerów MQTT** (bez gwarancji dostępności). Gdy żaden nie działa, zostaje WebRTC albo tryb jednego urządzenia.
+- **Przeglądarki telewizorów** bywają stare: tryb przekaźnika wymaga WebSocket i WebCrypto (HTTPS). Polski głos syntezy jest na TV rzadkością – stąd głos z telefonu.
 - **Połączenie WebRTC bez TURN nie zadziała w każdej sieci.** Najpewniej działa, gdy laptop i telefon są w tej samej sieci Wi-Fi. Sieci z izolacją klientów (część sieci gościnnych, hotelowych, firmowych) blokują połączenie. Wtedy pomaga hotspot z telefonu, do którego podłącza się laptop, albo tryb jednego urządzenia.
 - Po zerwaniu połączenia trzeba ponownie zeskanować kody (kilka sekund). Automatyczne wznowienie bez ponownej wymiany kodów nie jest możliwe bez serwera sygnalizacyjnego.
 - Gdy telefon ma kilka otwartych kart panelu, wszystkie pracują na tym samym zapisie, ale sterować należy z jednej.

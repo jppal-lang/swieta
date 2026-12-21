@@ -41,7 +41,12 @@ export function migrateState(saved) {
   if (!saved || typeof saved !== 'object') return null;
   if (saved.v === SCHEMA_VERSION) {
     const base = createInitialState();
-    return { ...base, ...saved, settings: { ...base.settings, ...saved.settings, voice: { ...base.settings.voice, ...(saved.settings?.voice || {}) } } };
+    const settings = { ...base.settings, ...saved.settings, voice: { ...base.settings.voice, ...(saved.settings?.voice || {}) }, finale: { ...base.settings.finale, ...(saved.settings?.finale || {}) } };
+    if (saved.settings?.formatV !== base.settings.formatV) {
+      // starszy zapis: przechodzimy na klasyczny format (liczba odpowiedzi, mnożniki, próg 300, finał)
+      for (const k of ['formatV', 'rounds', 'multipliers', 'answerCounts', 'target', 'finale']) settings[k] = structuredClone(base.settings[k]);
+    }
+    return { ...base, ...saved, settings };
   }
   return null; // nieznana wersja — zaczynamy od nowa, nie psujemy gry
 }

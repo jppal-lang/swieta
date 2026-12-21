@@ -1,6 +1,6 @@
 // Panel prowadzącego: źródło prawdy o stanie gry. Każda zmiana jest zapisywana lokalnie
 // i wysyłana do ekranu TV jako pełny widok (spójność wyników na obu urządzeniach).
-import { reduce, createInitialState, tvView, currentPlayer, other, isFinalRound, sanitizePlayer, newId } from './core/engine.js';
+import { reduce, createInitialState, tvView, currentPlayer, other, isFinalRound, isTiebreak, sanitizePlayer, newId, nextStep, answersFor, leadingTeam, teamPlayers } from './core/engine.js';
 import { Host, HOST_NAME } from './core/host.js';
 import { matchAnswer } from './core/normalize.js';
 import { QuestionBank, CATEGORIES, loadOverrides, saveOverrides } from './core/questions.js';
@@ -268,7 +268,7 @@ function openLocalTv() {
 
 // ———————————————————— Rozgrywka ————————————————————
 function startRound() {
-  const q = bank.pickNext(state.settings, state.game.usedQuestionIds);
+  const q = bank.pickNext(state.settings, state.game.usedQuestionIds, Math.random, answersFor(state.settings, state.game.roundIndex + 1));
   if (!q) { toast('Brak pytań do wylosowania', 'err'); return; }
   dispatch({ type: 'START_ROUND', question: q });
   clearAnswerInput();
@@ -279,14 +279,153 @@ function nextAction() {
   const r = state.round;
   if (g.status === 'finished') return;
   if (g.status === 'setup' || g.status === 'intro') return startRound();
+  if (g.status === 'finale') return finaleNext();
   if (r && r.phase === 'done') {
-    if (isFinalRound(state)) return dispatch({ type: 'END_GAME' });
-    return startRound();
+    const step = nextStep(state);
+    if (step === 'round' || step === 'tiebreak') return startRound();
+    if (step === 'finale') return startFinale();
+    return dispatch({ type: 'END_GAME' });
   }
   if (r && r.phase !== 'done') {
     if (!confirm('Zakończyć rundę teraz? Pula trafi do drużyny, która ma pytanie.')) return;
     dispatch({ type: 'AWARD', team: r.controlling });
   }
+}
+
+// ———————————————————— Finał ————————————————————
+let finQ = 0; // bieżące pytanie finału (indeks)
+let finTick = null;
+
+function startFinale() {
+  const team = leadingTeam(state);
+  if (!team) { toast('Remis – zagrajcie dogrywkę.', 'err'); return; }
+  const n = state.settings.finale?.questions || 5;
+  const used = [...state.game.usedQuestionIds];
+  const qs = [];
+  for (let i = 0; i < n; i++) {
+    const q = bank.pickNext(state.settings, used, Math.random, 5);
+    if (!q) break;
+    used.push(q.id);
+    qs.push(q);
+  }
+  const ps = teamPlayers(state, team).map((p) => p.id);
+  finQ = 0;
+  dispatch({ type: 'FINALE_START', team, players: ps.slice(0, 2), questions: qs });
+}
+
+const finP = () => (state.finale?.phase === 'p2' ? 1 : 0);
+
+function finaleNext() {
+  const f = state.finale;
+  if (!f) return;
+  if (f.phase === 'p1') {
+    if (f.entries[0].some((e) => e && !e.revealed) && !confirm('Nie wszystkie odpowiedzi pierwszej osoby są odsłonięte. Przejść dalej?')) return;
+    finQ = 0;
+    stopFinTimer(false);
+    dispatch({ type: 'FINALE_NEXT' });
+  } else if (f.phase === 'p2') {
+    stopFinTimer(false);
+    dispatch({ type: 'FINALE_END' });
+  }
+}
+
+function finAdvance() {
+  const f = state.finale;
+  const p = finP();
+  const n = f.questions.length;
+  for (let k = 1; k <= n; k++) {
+    const i = (finQ + k) % n;
+    if (!f.entries[p][i]) { finQ = i; return; }
+  }
+}
+
+function finRecord(ai, text) {
+  const f = state.finale;
+  if (!f || f.phase === 'done') return;
+  const p = finP();
+  const before = f.entries[p][finQ];
+  dispatch({ type: 'FINALE_ENTRY', player: p, q: finQ, ai, text: text ?? $('#fin-input').value.trim() });
+  if (state.finale.entries[p][finQ] && !before) finAdvance();
+  $('#fin-input').value = '';
+  $('#fin-suggest').innerHTML = '';
+  renderFinale();
+}
+
+function finCheck() {
+  const f = state.finale;
+  if (!f) return;
+  const text = $('#fin-input').value.trim();
+  const q = f.questions[finQ];
+  if (!text || !q) { $('#fin-suggest').innerHTML = ''; return; }
+  const p1ai = f.entries[0][finQ]?.ai;
+  const sugg = matchAnswer(text, q.answers).slice(0, 3);
+  const chips = sugg.map((s) => {
+    const dup = finP() === 1 && p1ai === s.index;
+    return `<button class="chip ${dup ? 'warn' : 'ok'}" data-fin-ai="${s.index}" type="button">${dup ? '⚠ Powtórzone: ' : '✔ '}${esc(q.answers[s.index].text)} <small>${q.answers[s.index].points} pkt · ${s.label}</small></button>`;
+  });
+  chips.push(`<button class="chip" data-fin-ai="-1" type="button">✕ Brak na liście – 0 pkt</button>`);
+  $('#fin-suggest').innerHTML = chips.join('');
+}
+
+function finTimerToggle() {
+  const f = state.finale;
+  if (!f) return;
+  if (finTick) { stopFinTimer(true); return; }
+  const secs = f.times[finP()] || 15;
+  dispatch({ type: 'FINALE_TIMER', seconds: secs }, { undoable: false, speak: false });
+  const end = Date.now() + secs * 1000;
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    $('#fin-clock').textContent = left;
+    $('#fin-clock').classList.toggle('low', left <= 5);
+    if (left <= 0) stopFinTimer(false);
+  };
+  tick();
+  finTick = setInterval(tick, 250);
+  $('#fin-timer').textContent = '⏹ Stop';
+}
+function stopFinTimer(send) {
+  clearInterval(finTick);
+  finTick = null;
+  $('#fin-timer').textContent = '⏱ Start';
+  if (send && state.finale?.timer) dispatch({ type: 'FINALE_TIMER', stop: true }, { undoable: false, speak: false });
+}
+
+function renderFinale() {
+  const f = state.finale;
+  const show = !!f && (state.game.status === 'finale' || state.game.status === 'finished');
+  $('#finale-live').hidden = !show;
+  if (!show) return;
+  const p = finP();
+  const name = (id) => state.players.find((x) => x.id === id)?.name || '';
+  const p1sum = f.entries[0].reduce((a, e) => a + (e?.points || 0), 0);
+  $('#fin-title').textContent = `Finał · ${teamName(f.team)}`;
+  $('#fin-info').textContent = f.phase === 'done'
+    ? (f.won ? `🏆 Wygrana! ${f.total} pkt.` : `Koniec finału: ${f.total} pkt (cel ${f.target}).`)
+    : f.phase === 'p1'
+      ? `Odpowiada pierwsza osoba${name(f.players[0]) ? ': ' + name(f.players[0]) : ''} (${f.times[0]} s). Druga osoba wychodzi z pokoju.`
+      : `Odpowiada druga osoba${name(f.players[1]) ? ': ' + name(f.players[1]) : ''} (${f.times[1]} s). Brakuje ${Math.max(0, f.target - p1sum)} pkt. Powtórzenie odpowiedzi = sygnał.`;
+  $('#fin-total').textContent = f.total;
+  $('#fin-target').textContent = f.target;
+  const team = teamPlayers(state, f.team);
+  const opts = (sel) => '<option value="">—</option>' + team.map((x) => `<option value="${x.id}" ${x.id === sel ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+  $('#fin-p1').innerHTML = opts(f.players[0]);
+  $('#fin-p2').innerHTML = opts(f.players[1]);
+  $('#fin-players').hidden = f.phase !== 'p1' || !team.length;
+  $('#fin-say').hidden = f.phase === 'done';
+  $('#fin-timer').disabled = f.phase === 'done';
+  $('#fin-q-label').textContent = f.questions[finQ] ? `Pytanie ${finQ + 1}/${f.questions.length}: ${f.questions[finQ].question}` : '';
+  $('#fin-list').innerHTML = f.questions.map((q, i) => {
+    const cell = (e, k) => {
+      if (!e) return `<span class="muted">${k === p && f.phase !== 'done' ? '…' : '—'}</span>`;
+      return `<span>${esc(e.text)}</span> <span class="pts">${e.points}</span>${e.revealed ? ' <span class="muted">✓ na TV</span>' : ` <button class="btn small" data-fin-reveal="${k}:${i}" type="button">Odsłoń</button>`}`;
+    };
+    return `<li class="fin-row ${i === finQ && f.phase !== 'done' ? 'cur' : ''}" data-fin-q="${i}">
+      <span class="n">${i + 1}</span>
+      <div><div class="fq">${esc(q.question)}</div>
+      <div class="fa">1: ${cell(f.entries[0][i], 0)}</div>
+      ${f.phase !== 'p1' ? `<div class="fa">2: ${cell(f.entries[1][i], 1)}</div>` : ''}</div></li>`;
+  }).join('');
 }
 
 function reveal(index) {
@@ -499,7 +638,7 @@ function renderScores() {
     el.classList.toggle('stealing', !!(r && r.phase === 'steal' && !controls));
   });
   const g = state.game;
-  $('#round-label').textContent = g.status === 'finished' ? 'Koniec' : g.roundIndex >= 0 ? (isFinalRound(state) ? 'FINAŁ' : `Runda ${g.roundIndex + 1}/${state.settings.rounds}`) + (r ? ` ×${r.multiplier}` : '') : 'Start';
+  $('#round-label').textContent = g.status === 'finished' ? 'Koniec' : g.status === 'finale' ? 'FINAŁ' : g.roundIndex >= 0 ? (isTiebreak(state) ? 'Dogrywka' : `Pytanie ${g.roundIndex + 1}/${state.settings.rounds}`) + (r ? ` ×${r.multiplier}` : '') : 'Start';
   $('#bank').textContent = r ? r.bank : 0;
   $('#adj-a-name').textContent = state.teams[0].name;
   $('#adj-b-name').textContent = state.teams[1].name;
@@ -508,7 +647,8 @@ function renderScores() {
 function phaseText() {
   const r = state.round;
   const g = state.game;
-  if (g.status === 'finished') return g.winner ? `🏆 Wygrywa ${teamName(g.winner)}!` : 'Remis!';
+  if (g.status === 'finished') return state.finale ? (state.finale.won ? `🏆 ${teamName(state.finale.team)} wygrywa finał (${state.finale.total} pkt)!` : `Finał: ${state.finale.total} pkt – zabrakło do ${state.finale.target}`) : g.winner ? `🏆 Wygrywa ${teamName(g.winner)}!` : 'Remis!';
+  if (g.status === 'finale') return state.finale.phase === 'p1' ? 'Finał – pierwsza osoba' : 'Finał – druga osoba';
   if (g.paused) return '⏸ Pauza';
   if (!r) return g.status === 'intro' ? 'Trwa rozmowa z uczestnikami' : '';
   if (r.phase === 'faceoff') return 'Pojedynek – stuknij trafioną odpowiedź, potem wybierz drużynę';
@@ -521,8 +661,10 @@ function phaseText() {
 function renderGame() {
   const g = state.game;
   const r = state.round;
-  const live = !!r && (g.status === 'playing' || g.status === 'roundEnd' || g.status === 'finished');
-  $('#game-setup').hidden = live;
+  const inFinale = !!state.finale && (g.status === 'finale' || g.status === 'finished');
+  renderFinale();
+  const live = !inFinale && !!r && (g.status === 'playing' || g.status === 'roundEnd' || g.status === 'finished');
+  $('#game-setup').hidden = live || inFinale;
   $('#game-live').hidden = !live;
   $('#phase-line').textContent = phaseText();
 
@@ -550,14 +692,15 @@ function renderGame() {
 
   // pasek akcji
   const strikeBtn = $('#btn-strike');
-  strikeBtn.disabled = !r || r.phase === 'done' || g.status === 'finished';
+  strikeBtn.disabled = !r || r.phase === 'done' || g.status === 'finished' || inFinale;
   strikeBtn.textContent = r?.phase === 'steal' ? '✕ Przejęcie nieudane' : '✕ Błąd';
   $('#btn-undo').disabled = !undoStack.length;
   const next = $('#btn-next');
   next.disabled = g.status === 'finished';
   if (g.status === 'finished') next.textContent = 'Koniec gry';
+  else if (g.status === 'finale') next.textContent = state.finale.phase === 'p1' ? 'Druga osoba ▶' : '🏆 Wynik finału';
   else if (!r) next.textContent = 'Runda 1 ▶';
-  else if (r.phase === 'done') next.textContent = isFinalRound(state) ? '🏆 Podsumowanie' : (isFinalRound(state, g.roundIndex + 1) ? 'Finał ▶' : 'Następne pytanie ▶');
+  else if (r.phase === 'done') next.textContent = { round: 'Następne pytanie ▶', tiebreak: 'Dogrywka ▶', finale: '🏆 Finał ▶', end: '🏆 Podsumowanie' }[nextStep(state)];
   else next.textContent = 'Koniec rundy';
   $('#btn-pause').textContent = g.paused ? '▶ Wznów' : '⏸ Pauza';
   $('#btn-replace').disabled = !r || r.phase === 'done' || r.answers.some((a) => a.revealed) || r.strikes > 0;
@@ -630,6 +773,10 @@ function renderSettings() {
   const s = state.settings;
   $('#s-rounds').value = s.rounds;
   $('#s-mult').value = s.multipliers.join(',');
+  $('#s-answers').value = (s.answerCounts || []).join(',');
+  $('#s-target').value = s.target ?? 300;
+  $('#s-finale').checked = !!s.finale?.enabled;
+  $('#s-finale-target').textContent = s.finale?.target ?? 200;
   $('#s-faceoff').checked = !!s.faceoff;
   $('#s-sfx').checked = s.sfx !== false;
   $('#s-muted').checked = !!s.voice.muted;
@@ -676,7 +823,7 @@ function openQuestion(q) {
   f.elements.category.value = q?.category || 'swieta';
   f.elements.question.value = q?.question || '';
   const answers = q?.answers || [];
-  $('#qf-answers').innerHTML = Array.from({ length: 5 }, (_, i) => {
+  $('#qf-answers').innerHTML = Array.from({ length: 6 }, (_, i) => {
     const a = answers[i] || {};
     return `<div class="qf-row"><input type="text" name="text${i}" placeholder="Odpowiedź ${i + 1}" value="${esc(a.text || '')}" maxlength="40"><input type="number" name="pts${i}" min="1" max="100" placeholder="pkt" value="${a.points || ''}"><input type="text" name="syn${i}" placeholder="synonimy, po przecinku" value="${esc((a.synonyms || []).join(', '))}"></div>`;
   }).join('');
@@ -700,7 +847,7 @@ function saveQuestionForm(value) {
     custom: f.elements.custom.value === '1',
     category: f.elements.category.value,
     question: f.elements.question.value,
-    answers: Array.from({ length: 5 }, (_, i) => ({ text: f.elements[`text${i}`].value, points: f.elements[`pts${i}`].value, synonyms: f.elements[`syn${i}`].value })),
+    answers: Array.from({ length: 6 }, (_, i) => ({ text: f.elements[`text${i}`].value, points: f.elements[`pts${i}`].value, synonyms: f.elements[`syn${i}`].value })),
   };
   try {
     bank.upsert(q);
@@ -913,6 +1060,17 @@ function bindUi() {
     const m = e.target.value.split(/[,; ]+/).map((x) => Number.parseInt(x, 10)).filter((x) => x > 0 && x < 10);
     setS({ multipliers: m.length ? m : [1] });
   });
+  $('#s-answers').addEventListener('change', (e) => {
+    const m = e.target.value.split(/[,; ]+/).map((x) => Number.parseInt(x, 10)).filter((x) => x >= 1 && x <= 6);
+    setS({ answerCounts: m.length ? m : [6] });
+  });
+  $('#s-target').addEventListener('change', (e) => setS({ target: Math.max(0, Number.parseInt(e.target.value, 10) || 0) }));
+  $('#s-finale').addEventListener('change', (e) => setS({ finale: { enabled: e.target.checked } }));
+  $('#btn-classic').addEventListener('click', () => {
+    const d = createInitialState().settings;
+    setS({ rounds: d.rounds, multipliers: d.multipliers, answerCounts: d.answerCounts, target: d.target, finale: d.finale });
+    toast('Przywrócono format klasyczny: 6/6/6/5/3, ×1 ×1 ×1 ×2 ×3, do 300 pkt, finał 200 pkt');
+  });
   $('#s-faceoff').addEventListener('change', (e) => setS({ faceoff: e.target.checked }));
   $('#s-sfx').addEventListener('change', (e) => setS({ sfx: e.target.checked }));
   $('#s-muted').addEventListener('change', (e) => { setS({ voice: { muted: e.target.checked } }); if (e.target.checked) { hub.send({ t: 'stopSpeech' }); stopSpeaking(); } });
@@ -920,6 +1078,34 @@ function bindUi() {
   $('#s-rate').addEventListener('change', (e) => setS({ voice: { rate: Number(e.target.value) } }));
   $('#s-vol').addEventListener('change', (e) => setS({ voice: { volume: Number(e.target.value) } }));
   $('#btn-test-sound').addEventListener('click', () => { if (!hub.send({ t: 'testSound' })) toast('TV nie jest połączony', 'err'); });
+  // Finał
+  $('#fin-timer').addEventListener('click', finTimerToggle);
+  $('#fin-input').addEventListener('input', finCheck);
+  $('#fin-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); finCheck(); } });
+  $('#fin-mic').addEventListener('click', () => toggleMic($('#fin-input'), $('#fin-mic'), finCheck));
+  $('#fin-suggest').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-fin-ai]');
+    if (!b || !guard(b, 300)) return;
+    const ai = Number(b.dataset.finAi);
+    const q = state.finale.questions[finQ];
+    finRecord(ai, ai >= 0 ? q.answers[ai].text : ($('#fin-input').value.trim() || '—'));
+  });
+  $('#fin-list').addEventListener('click', (e) => {
+    const rv = e.target.closest('[data-fin-reveal]');
+    if (rv) { const [pl, q] = rv.dataset.finReveal.split(':').map(Number); dispatch({ type: 'FINALE_REVEAL', player: pl, q }); return; }
+    const row = e.target.closest('[data-fin-q]');
+    if (row && state.finale?.phase !== 'done') { finQ = Number(row.dataset.finQ); renderFinale(); $('#fin-input').focus(); }
+  });
+  $('#fin-reveal-all').addEventListener('click', () => {
+    const f = state.finale; if (!f) return;
+    const p = f.phase === 'done' ? 1 : finP();
+    f.entries[p].forEach((e, q) => { if (e && !e.revealed) dispatch({ type: 'FINALE_REVEAL', player: p, q }, { speak: q === f.entries[p].length - 1 }); });
+  });
+  $('#fin-skip').addEventListener('click', () => { finAdvance(); renderFinale(); });
+  const setFinPlayers = () => dispatch({ type: 'FINALE_PLAYERS', players: [$('#fin-p1').value, $('#fin-p2').value] }, { speak: false, undoable: false });
+  $('#fin-p1').addEventListener('change', setFinPlayers);
+  $('#fin-p2').addEventListener('change', setFinPlayers);
+
   $('#btn-test-phone').addEventListener('click', () => {
     if (ttsStatus() !== 'ok') { toast('Ten telefon nie ma polskiego głosu syntezy mowy.', 'err'); return; }
     speakOnPhone({ text: 'Dzień dobry, tu Karol! Sprawdzam głos na telefonie.' }, true);

@@ -329,39 +329,116 @@ await step('Utrata połączenia i ponowne parowanie (nowy kod)', async () => {
   await tv.waitForSelector('#pair-overlay', { state: 'hidden', timeout: 30000 });
 });
 
-await step('Kolejne rundy, mnożniki, finał i podsumowanie', async () => {
+await step('Format klasyczny: 6/6/6/5/3 odpowiedzi, ×1 ×1 ×1 ×2 ×3, dogrywka do 300', async () => {
   await admin.click('#btn-dlg-close', { timeout: 300 }).catch(() => {});
   await admin.evaluate(() => document.getElementById('dlg-pair').close());
-  let st = await admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
+  const readSt = () => admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
+  let st = await readSt();
+  ok(st.round.answers.length === 6, 'pierwsze pytanie: 6 odpowiedzi, jest ' + st.round.answers.length);
+  ok(await tv.evaluate(() => document.querySelectorAll('#board .slot').length) === 6, 'TV: 6 pól');
   const rounds = st.settings.rounds;
   const usedQ = new Set([st.round.qid]);
   for (let r = st.game.roundIndex + 1; r < rounds; r++) {
     await admin.click('#btn-next');
     await admin.waitForTimeout(900);
-    st = await admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
-    ok(st.game.roundIndex === r, 'runda ' + (r + 1));
+    st = await readSt();
+    ok(st.game.roundIndex === r, 'pytanie ' + (r + 1));
     ok(!usedQ.has(st.round.qid), 'pytanie się nie powtarza');
     usedQ.add(st.round.qid);
-    ok(st.round.multiplier === st.settings.multipliers[r], 'mnożnik rundy');
+    ok(st.round.multiplier === [1, 1, 1, 2, 3][r], `mnożnik pytania ${r + 1}: ${st.round.multiplier}`);
+    ok(st.round.answers.length === [6, 6, 6, 5, 3][r], `odpowiedzi w pytaniu ${r + 1}: ${st.round.answers.length}`);
+    await tv.waitForFunction((n) => document.querySelectorAll('#board .slot').length === n, [6, 6, 6, 5, 3][r], { timeout: 5000 });
+    const pts = st.round.answers.map((x) => x.points);
+    ok(pts.every((x, i) => !i || x <= pts[i - 1]), 'najwyżej punktowane odpowiedzi, malejąco');
     await admin.click('#faceoff [data-control="B"]');
     await admin.click('.ans[data-i="0"]');
     await admin.waitForTimeout(1050);
     await admin.click('#btn-next'); // koniec rundy (confirm -> accept)
     await admin.waitForTimeout(900);
   }
-  ok(await tv.isVisible('#round-label.final'), 'TV: plansza finałowa');
-  await admin.click('#btn-next'); // podsumowanie
-  await admin.waitForTimeout(600);
-  st = await admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
-  ok(st.game.status === 'finished', 'gra zakończona');
-  await tv.waitForSelector('#summary:visible', { timeout: 5000 }).catch(() => {});
-  ok(await tv.isVisible('#summary-title'), 'TV: podsumowanie');
-  const title = await tv.textContent('#summary-title');
-  ok(title.includes(st.game.winner === 'A' ? 'Bombki' : 'Renifery') || /Remis/.test(title), 'zwycięzca: ' + title);
+  const setTarget = async (v) => {
+    await admin.click('[data-go="settings"]');
+    await admin.fill('#s-target', String(v));
+    await admin.press('#s-target', 'Tab');
+    await admin.click('[data-go="game"]');
+  };
+  // wymuszamy dogrywkę wysokim progiem (prawdziwy próg to 300)
+  await setTarget(5000);
+  ok(/Dogrywka/.test(await admin.textContent('#btn-next')), 'przycisk: dogrywka');
+  await admin.click('#btn-next');
+  await admin.waitForTimeout(900);
+  st = await readSt();
+  ok(st.round.multiplier === 3 && st.round.answers.length === 3, 'dogrywka: ×3 i 3 odpowiedzi');
+  await tv.waitForFunction(() => /Dogrywka/.test(document.getElementById('round-label').textContent), null, { timeout: 5000 });
+  await admin.click('#faceoff [data-control="A"]');
+  await admin.click('.ans[data-i="0"]');
+  await admin.waitForTimeout(1050);
+  await setTarget(1);
+  await admin.click('#btn-next'); // koniec rundy
+  await admin.waitForTimeout(900);
+  st = await readSt();
+  ok(st.teams[0].score !== st.teams[1].score, 'jest lider');
+  ok(/Finał/.test(await admin.textContent('#btn-next')), 'przycisk: finał');
+});
+
+await step('Finał: dwie osoby, zegar, powtórzona odpowiedź, zasłanianie, wynik', async () => {
+  const readSt = () => admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
+  await admin.click('#btn-next');
+  await admin.waitForSelector('#finale-live', { state: 'visible' });
+  await tv.waitForSelector('#finale:visible', { timeout: 5000 });
+  let st = await readSt();
+  ok(st.game.status === 'finale' && st.finale.team === (st.teams[0].score > st.teams[1].score ? 'A' : 'B'), 'finał gra prowadząca drużyna');
+  ok(st.finale.questions.length === 5, '5 pytań finału');
+  ok(!st.finale.questions.some((q) => st.game.history.some((h) => h.qid === q.id)), 'pytania finału nie powtarzają się z gry');
+  ok(await tv.evaluate(() => document.querySelectorAll('#fin-board li').length) === 5, 'TV: 5 wierszy');
+  // zegar 15 s
+  await admin.click('#fin-timer');
+  await tv.waitForFunction(() => Number(document.getElementById('fin-clock').textContent) >= 13, null, { timeout: 3000 });
+  await admin.click('#fin-timer'); // stop
+  // pierwsza osoba: najlepsza odpowiedź w każdym pytaniu
+  for (let q = 0; q < 5; q++) {
+    const top = st.finale.questions[q].answers[0].text;
+    await admin.fill('#fin-input', top);
+    await admin.waitForSelector('#fin-suggest [data-fin-ai="0"]');
+    await admin.click('#fin-suggest [data-fin-ai="0"]');
+    await admin.waitForTimeout(330);
+  }
+  st = await readSt();
+  ok(st.finale.entries[0].every((e) => e && e.ai === 0), 'pięć odpowiedzi pierwszej osoby');
+  ok(await tv.evaluate(() => document.querySelectorAll('#fin-board .ft.a.hidden').length) === 5, 'TV: odpowiedzi zakryte do odsłonięcia');
+  await admin.click('#fin-reveal-all');
+  await tv.waitForFunction(() => document.querySelectorAll('#fin-board .ft.a.hidden').length === 0, null, { timeout: 5000 });
+  const p1 = st.finale.entries[0].reduce((a, e) => a + e.points, 0);
+  await tv.waitForFunction((x) => document.getElementById('fin-sum').textContent === String(x), p1, { timeout: 5000 });
+  await admin.click('#btn-next'); // druga osoba
+  await tv.waitForFunction(() => document.querySelectorAll('#fin-board .ft.a.hidden').length === 5, null, { timeout: 5000 });
+  // powtórzona odpowiedź -> sygnał, bez zapisu
+  await admin.fill('#fin-input', st.finale.questions[0].answers[0].text);
+  await admin.waitForSelector('#fin-suggest .chip.warn');
+  await admin.click('#fin-suggest .chip.warn');
+  st = await readSt();
+  ok(st.finale.entries[1][0] === null, 'powtórka nie została zapisana');
+  ok(/padło|Powtórka/.test(st.host.line?.text || ''), 'Karol reaguje na powtórkę: ' + st.host.line?.text);
+  for (let q = 0; q < 5; q++) {
+    await admin.fill('#fin-input', st.finale.questions[q].answers[1].text);
+    await admin.waitForSelector('#fin-suggest [data-fin-ai="1"]');
+    await admin.click('#fin-suggest [data-fin-ai="1"]');
+    await admin.waitForTimeout(330);
+  }
+  await admin.click('#btn-next'); // wynik
+  await admin.waitForTimeout(500);
+  st = await readSt();
+  const total = st.finale.entries.flat().reduce((a, e) => a + e.points, 0);
+  ok(st.game.status === 'finished' && st.finale.total === total, 'suma finału: ' + total);
+  ok(st.finale.won === (total >= 200), 'wynik zgodny z progiem 200');
+  await tv.waitForFunction(() => document.getElementById('fin-result').textContent.length > 3, null, { timeout: 5000 });
+  ok(await tv.evaluate(() => document.querySelectorAll('#fin-board .hidden').length) === 0, 'TV: wszystko odsłonięte');
   await tv.waitForTimeout(800);
-  await tv.screenshot({ path: path.join(OUT, 'tv-summary.png') });
+  await tv.screenshot({ path: path.join(OUT, 'tv-finale.png') });
+  await admin.screenshot({ path: path.join(OUT, 'admin-finale.png'), fullPage: true });
   const host = await tv.textContent('#host-text');
-  ok(host.length > 20, 'kwestia prowadzącego na końcu: ' + host);
+  ok(host.length > 20, 'kwestia Karola na końcu: ' + host);
+  console.log(`   finał: ${total} pkt, ${st.finale.won ? 'wygrana' : 'bez wygranej'}`);
 });
 
 await step('Tryb jednego urządzenia: panel i TV w jednej przeglądarce (bez WebRTC)', async () => {

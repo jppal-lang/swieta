@@ -132,3 +132,17 @@ dialog .card { max-height: 90vh; overflow: auto; display: grid; gap: 10px; }
 .lock-card { width: min(340px, 100%); display: grid; gap: .6em; text-align: center; }
 .lock-card input { font-size: 1.6em; text-align: center; letter-spacing: .3em; padding: .4em; border-radius: 10px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.06); color: inherit; }
 .err-text { color: #ff8a8a; min-height: 1.2em; margin: 0; }
+
+/* Finał */
+.finale-card h2 { margin: 0 0 .2em; }
+.fin-timer-row { align-items: center; gap: .6em; margin-top: .5em; }
+.fin-clock { font-size: 1.8em; min-width: 2.2em; text-align: center; font-variant-numeric: tabular-nums; }
+.fin-clock.low { color: #ff8a8a; }
+.fin-list { list-style: none; padding: 0; margin: .6em 0; display: grid; gap: .4em; }
+.fin-row { display: grid; grid-template-columns: 1.6em 1fr; gap: .4em; padding: .55em .7em; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+.fin-row.cur { border-color: #ffd54a; background: rgba(255,213,74,.1); }
+.fin-row .fq { font-size: .92em; }
+.fin-row .fa { display: flex; gap: .4em; align-items: center; flex-wrap: wrap; margin-top: .25em; font-size: .9em; }
+.fin-row .fa .pts { font-weight: 700; color: #ffd54a; }
+.fin-row .fa .muted { opacity: .6; }
+.fin-row .fa .hid { opacity: .55; font-style: italic; }
