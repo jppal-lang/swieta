@@ -19,6 +19,20 @@ const MAX_BODY = 12000;
 let http = (...a) => fetch(...a);
 const cfg = (env, k) => (env[k] ?? DEFAULTS[k]);
 
+// Nazwy sekretów: oficjalne + warianty wpisane ręcznie w panelu (wielkość liter i myślniki bez znaczenia).
+const ALIASES = {
+  GEMINI_API_KEY: ['geminiapikey', 'gemini', 'geminikey', 'googleapikey'],
+  OPENROUTER_API_KEY: ['openrouterapikey', 'openrouter', 'openroute', 'openrouterkey'],
+  ACCESS_CODE: ['accesscode', 'kod', 'koddostepu', 'pin'],
+};
+const norm = (k) => String(k).toLowerCase().replace(/[^a-z0-9]/g, '');
+export function secret(env, name) {
+  if (env[name]) return String(env[name]).trim();
+  const wanted = new Set([norm(name), ...(ALIASES[name] || [])]);
+  for (const [k, v] of Object.entries(env)) if (typeof v === 'string' && v && wanted.has(norm(k))) return v.trim();
+  return '';
+}
+
 export const KAROL = `Jesteś Karolem – ciepłym, dowcipnym prowadzącym rodzinnego teleturnieju „Familiada Świąteczna” granego w domu przy wigilijnym stole. To autorska postać, nie naśladuj żadnego prawdziwego prezentera.
 Zasady:
 - Mówisz wyłącznie po polsku, naturalnie, jak na żywo w telewizji. Tekst jest czytany przez syntezator mowy: bez emotikonów, bez nawiasów, bez list, bez znaczników.
@@ -105,7 +119,7 @@ async function withTimeout(promise, ms) {
 }
 
 async function callGemini(env, p, ms) {
-  if (!env.GEMINI_API_KEY) throw new Error('brak klucza Gemini');
+  if (!secret(env, 'GEMINI_API_KEY')) throw new Error('brak klucza Gemini');
   const body = {
     systemInstruction: { parts: [{ text: p.system }] },
     contents: [{ role: 'user', parts: [{ text: p.user }] }],
@@ -113,7 +127,7 @@ async function callGemini(env, p, ms) {
   };
   const level = cfg(env, 'GEMINI_THINKING');
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${cfg(env, 'GEMINI_MODEL')}:generateContent`;
-  const send = (b) => withTimeout(http(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify(b) }), ms);
+  const send = (b) => withTimeout(http(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': secret(env, 'GEMINI_API_KEY') }, body: JSON.stringify(b) }), ms);
   let res = await send(level ? { ...body, generationConfig: { ...body.generationConfig, thinkingConfig: { thinkingLevel: level } } } : body);
   if (res.status === 400 && level) res = await send(body); // model bez obsługi poziomu myślenia
   if (!res.ok) throw new Error('Gemini HTTP ' + res.status);
@@ -124,10 +138,10 @@ async function callGemini(env, p, ms) {
 }
 
 async function callOpenRouter(env, p, ms, model) {
-  if (!env.OPENROUTER_API_KEY) throw new Error('brak klucza OpenRouter');
+  if (!secret(env, 'OPENROUTER_API_KEY')) throw new Error('brak klucza OpenRouter');
   const res = await withTimeout(http('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.OPENROUTER_API_KEY, 'x-title': 'Familiada Swiateczna' },
+    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + secret(env, 'OPENROUTER_API_KEY'), 'x-title': 'Familiada Swiateczna' },
     body: JSON.stringify({
       model,
       max_tokens: p.maxTokens,
@@ -167,10 +181,11 @@ export async function handle(request, env, fetchImpl) {
   if (!ok) return json({ error: 'Niedozwolony adres strony.' }, 403);
   const url = new URL(request.url);
   if (request.method === 'GET' && url.pathname === '/health') {
-    return json({ ok: true, providers: String(cfg(env, 'PROVIDERS')).split(','), gemini: !!env.GEMINI_API_KEY, openrouter: !!env.OPENROUTER_API_KEY }, 200, ok);
+    return json({ ok: true, providers: String(cfg(env, 'PROVIDERS')).split(','), gemini: !!secret(env, 'GEMINI_API_KEY'), openrouter: !!secret(env, 'OPENROUTER_API_KEY'), code: !!secret(env, 'ACCESS_CODE') }, 200, ok);
   }
   if (request.method !== 'POST' || url.pathname !== '/ai') return json({ error: 'not found' }, 404, ok);
-  if (env.ACCESS_CODE && request.headers.get('x-familiada-code') !== await codeHash(env.ACCESS_CODE)) return json({ error: 'Zły kod dostępu.' }, 401, ok);
+  const code = secret(env, 'ACCESS_CODE');
+  if (code && request.headers.get('x-familiada-code') !== await codeHash(code)) return json({ error: 'Zły kod dostępu.' }, 401, ok);
   const raw = await request.text();
   if (raw.length > MAX_BODY) return json({ error: 'Za duże zapytanie.' }, 413, ok);
   let body;

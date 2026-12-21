@@ -54,3 +54,13 @@ test('worker: polecenia zawierają profil i zakaz powtórek', () => {
   assert.match(p.user, /Ola/); assert.match(p.user, /konie/); assert.match(p.user, /Tabu: waga/); assert.match(p.user, /stary żart/);
   assert.equal(cleanLine('„Cześć!” 😀'), 'Cześć!');
 });
+
+test('worker: przyjmuje sekrety wpisane pod innymi nazwami (access_code, Gemini-API-Key, open_route)', async () => {
+  const env2 = { access_code: '7309', 'Gemini-API-Key': 'g2', open_route: 'o2' };
+  let key;
+  const f = async (url, init) => { key = init.headers['x-goog-api-key']; return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'Hej!' }] } }] })); };
+  const ok = await handle(req({ task: 'line', data: { situation: 's' } }), env2, f);
+  assert.equal(ok.status, 200);
+  assert.equal(key, 'g2');
+  assert.equal((await handle(req({ task: 'line' }, { code: 'zly' }), env2, f)).status, 401);
+});
