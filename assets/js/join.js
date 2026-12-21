@@ -102,7 +102,7 @@ function render() {
   $('j-answer').hidden = !canAnswer;
   let status = 'Czekaj na swoją kolej…';
   if (s?.status === 'setup') status = s.canStart ? 'Wszyscy już są? Naciśnij „Zaczynamy”.' : s.missing ? `Czekamy na jeszcze ${s.missing} ${s.missing === 1 ? 'osobę' : s.missing < 5 ? 'osoby' : 'osób'} (minimum ${s.minPlayers}).` : 'Czekamy na pozostałych graczy…';
-  if (t.mode === 'ready') status = mine ? 'Gotowy na kolejne pytanie? Naciśnij przycisk!' : '✅ Gotowe – czekamy na pozostałych…';
+  if (t.mode === 'ready') status = mine ? 'Idziesz do pojedynku! Naciśnij „Gotowy”.' : 'Za chwilę pojedynek – trzymaj kciuki!';
   else if (t.mode === 'listen') status = '🎙️ Karol czyta pytanie…';
   else if (t.mode === 'buzz') status = mine ? 'Pojedynek! Naciśnij, gdy znasz odpowiedź!' : 'Pojedynek – trzymaj kciuki!';
   else if (t.mode === 'talk') status = mine ? 'Karol pyta Ciebie – odpowiedz!' : 'Karol rozmawia z innym graczem';

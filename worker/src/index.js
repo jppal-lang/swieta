@@ -21,6 +21,8 @@ const DEFAULTS = {
   GEMINI_TTS_MODEL: 'gemini-2.5-flash-preview-tts',
   GEMINI_TTS_VOICE: 'Puck',
   TTS_DAILY_LIMIT: '3000',
+  // Twardy limit kosztów lektora: tyle znaków dziennie może pójść do ElevenLabs/Gemini (nagrania z pamięci się nie liczą).
+  TTS_DAILY_CHARS: '8000',
 };
 const MAX_BODY = 12000;
 const MAX_AUDIO_BODY = 700000; // ok. 15 s nagrania z telefonu gracza
@@ -93,6 +95,21 @@ async function overLimit(env, kind = 'd') {
   await env.LIMITS.put(key, String(n + 1), { expirationTtl: 60 * 60 * 48 });
   return false;
 }
+
+/** Dzienny budżet znaków lektora: sprawdzany przed każdym płatnym nagraniem. */
+async function overCharBudget(env, chars) {
+  if (!env.LIMITS) return false;
+  const limit = Number(cfg(env, 'TTS_DAILY_CHARS')) || 8000;
+  const key = 'c:' + new Date().toISOString().slice(0, 10);
+  const n = Number(await env.LIMITS.get(key)) || 0;
+  if (n + chars > limit) return true;
+  await env.LIMITS.put(key, String(n + chars), { expirationTtl: 60 * 60 * 48 });
+  return false;
+}
+
+/** Wyłącznik awaryjny: po STOP pośrednik nie wysyła nic do płatnych usług przez 6 godzin albo do wznowienia. */
+const STOP_KEY = 'stop';
+async function stopped(env) { return env.LIMITS ? !!(await env.LIMITS.get(STOP_KEY)) : false; }
 
 /** Strona wysyła skrót kodu dostępu (ten sam, którym odblokowuje ekrany), a nie sam kod. */
 export async function codeHash(code) {
@@ -304,7 +321,7 @@ async function handleTts(request, env, ok) {
     const hit = await env.LIMITS.getWithMetadata(ck, 'arrayBuffer').catch(() => null);
     if (hit?.value) return new Response(hit.value, { headers: headers(hit.metadata?.type || 'audio/mpeg', (hit.metadata?.provider || '') + '-cache') });
   }
-  if (await overLimit(env, 't')) return json({ error: 'Dzienny limit lektora wyczerpany.' }, 429, ok);
+  if (await overLimit(env, 't') || await overCharBudget(env, text.length)) return json({ error: 'Dzienny limit lektora wyczerpany.' }, 429, ok);
   const errors = [];
   for (const prov of String(cfg(env, 'TTS_PROVIDERS')).split(',').map((x) => x.trim())) {
     try {
@@ -345,9 +362,12 @@ export async function handle(request, env, fetchImpl) {
   if (request.method === 'GET' && url.pathname === '/health') {
     return json({ ok: true, providers: String(cfg(env, 'PROVIDERS')).split(','), gemini: !!secret(env, 'GEMINI_API_KEY'), elevenlabs: !!secret(env, 'ELEVENLABS_API_KEY'), whisper: !!env.AI, voice: secret(env, 'ELEVEN_VOICE_ID') ? 'własny' : 'domyślny', openrouter: !!secret(env, 'OPENROUTER_API_KEY'), code: !!secret(env, 'ACCESS_CODE') }, 200, ok);
   }
-  if (request.method !== 'POST' || !['/ai', '/tts'].includes(url.pathname)) return json({ error: 'not found' }, 404, ok);
+  if (request.method !== 'POST' || !['/ai', '/tts', '/stop', '/resume'].includes(url.pathname)) return json({ error: 'not found' }, 404, ok);
   const code = secret(env, 'ACCESS_CODE');
   if (code && request.headers.get('x-familiada-code') !== await codeHash(code)) return json({ error: 'Zły kod dostępu.' }, 401, ok);
+  if (url.pathname === '/stop') { if (env.LIMITS) await env.LIMITS.put(STOP_KEY, String(Date.now()), { expirationTtl: 6 * 3600 }); return json({ ok: true, stopped: true }, 200, ok); }
+  if (url.pathname === '/resume') { if (env.LIMITS) await env.LIMITS.delete(STOP_KEY); return json({ ok: true, stopped: false }, 200, ok); }
+  if (await stopped(env)) return json({ error: 'Zatrzymano przyciskiem STOP.' }, 423, ok);
   if (url.pathname === '/tts') return handleTts(request, env, ok);
   const raw = await request.text();
   if (raw.length > MAX_AUDIO_BODY || (raw.length > MAX_BODY && !raw.includes('"task":"transcribe"'))) return json({ error: 'Za duże zapytanie.' }, 413, ok);

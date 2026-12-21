@@ -1137,18 +1137,31 @@ function apNextRound() {
   if (!r || r.phase !== 'done' || !['playing', 'roundEnd'].includes(state.game.status)) return;
   const step = nextStep(state);
   if (step === 'round' || step === 'tiebreak') return apReadyThen(() => startRound());
-  if (step === 'finale') return apReadyThen(() => startFinale());
+  if (step === 'finale') return startFinale();
   dispatch({ type: 'END_GAME' });
 }
 
 // ——— „Gotowy?” przed każdym pytaniem: telefony mogły zgasnąć ———
+/** Para do najbliższego pojedynku (ta sama kolejność co w silniku: w każdej rundzie następna osoba z drużyny). */
+function nextFaceoffPair() {
+  const out = [];
+  for (const t of ['A', 'B']) {
+    const list = teamPlayers(state, t);
+    if (!list.length) continue;
+    let i = state.round?.playerIdx?.[t] ?? 0;
+    if (state.round) i += 1;
+    out.push(list[i % list.length]);
+  }
+  return out;
+}
 function apReadyThen(fn) {
   if (apReady) return;
-  const need = state.players.map((p) => p.id);
+  const pair = nextFaceoffPair();
+  const need = pair.map((p) => p.id);
   if (!need.length) return fn();
   apReady = { need, got: new Set(), fn };
   aiToken++;
-  setHostLine({ text: '[excited] Gotowi na kolejne pytanie? Każdy naciska „Gotowy” na swoim telefonie!' });
+  setHostLine({ text: `[excited] Do pojedynku: ${pair.map((p) => p.name).join(' i ')}! Gotowi? Naciśnijcie „Gotowy” na telefonie!` });
   sendPlayersState();
   clearTimeout(apReadyTimer);
   apReadyTimer = setTimeout(apReadyGo, 45000 * (FAST ? 0.3 : 1)); // ktoś nie odpowiada – gramy dalej

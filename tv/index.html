@@ -82,6 +82,7 @@
 
   <div class="conn" id="conn" title="Ustawienia: P · pełny ekran: F · wycisz: M · pauza: spacja">
     <span class="status-dot off" id="conn-dot"></span><span id="conn-text">Karol</span>
+    <button class="btn small stop-btn" id="btn-stop" title="Natychmiast: cisza, koniec gry, blokada AI i lektora (Esc)">⛔ STOP</button>
     <button class="btn small ghost" id="btn-restart" title="Nowa gra z tymi samymi graczami">↺ Od nowa</button>
     <button class="btn small ghost" id="btn-end" title="Koniec gry, wszyscy wracają do ekranu z kodem QR">■ Zakończ grę</button>
     <button class="btn small ghost" id="btn-pair">⚙ Ustawienia</button>
@@ -98,6 +99,16 @@
     </div>
   </div>
 
+  <!-- Wyłącznik awaryjny -->
+  <div class="overlay" id="stop-overlay" hidden>
+    <div class="card settings-card">
+      <h2>⛔ Gra zatrzymana</h2>
+      <p>Karol milczy, gra jest zakończona u wszystkich, nic nie zużywa kredytów.</p>
+      <p class="small" id="stop-worker"></p>
+      <div class="stack"><button class="btn gold" id="btn-unstop" type="button">▶ Wznów – nowa gra</button></div>
+    </div>
+  </div>
+
   <!-- Ustawienia ekranu -->
   <div class="overlay" id="settings-overlay" hidden>
     <div class="card settings-card">
@@ -107,6 +118,7 @@
         <button class="btn" id="set-mute" type="button">🔇 Wycisz głos i muzykę</button>
         <button class="btn" id="set-pause" type="button">⏸ Pauza / wznów grę</button>
         <button class="btn" id="set-newgame" type="button">🔄 Nowa gra</button>
+        <button class="btn" id="set-exit" type="button">🏠 Zamknij grę i wróć do menu</button>
       </div>
       <h3>Gdy Karol nie może prowadzić</h3>
       <p class="small muted">Na co dzień grę prowadzi Karol sam. Jeśli skończą się mu kredyty albo coś pójdzie nie tak, podłącz telefon prowadzącego: przejmie grę w tym samym miejscu, a potem może ją oddać Karolowi.</p>

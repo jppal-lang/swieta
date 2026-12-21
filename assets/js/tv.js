@@ -9,7 +9,7 @@ import { music } from './ui/music.js';
 import { load, save, remove, KEYS, saveGame } from './core/storage.js';
 import { startSnow, confetti } from './ui/effects.js';
 import { toast } from './ui/dom.js';
-import { requirePin } from './ui/gate.js';
+import { requirePin, PIN_HASH } from './ui/gate.js';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
@@ -44,8 +44,9 @@ let brain = null;
 const karolAwake = () => !load(SLEEP_KEY);
 /** Minimum graczy (jak w mózgu Karola: 6, w szybkich testach lokalnych 3). */
 const MIN_PLAYERS = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && load('familiada.test.fast') ? 3 : 6;
+const STOP_KEY = 'familiada.swieta.stopped.v1'; // wyłącznik awaryjny: Karol nie wstaje, dopóki ktoś świadomie nie wznowi
 function ensureBrain() {
-  if (brain || !karolAwake()) return;
+  if (brain || !karolAwake() || load(STOP_KEY)) return;
   brain = document.createElement('iframe');
   brain.src = new URL('../admin/#brain', location.href).href;
   brain.title = 'Karol';
@@ -118,8 +119,56 @@ document.addEventListener('keydown', (e) => {
   if (e.key === ' ' && started && $('settings-overlay').hidden && $('pair-overlay').hidden) { e.preventDefault(); hub.send({ t: 'cmd', c: 'pause' }); }
   if (e.key === 'Enter' && started && view?.game?.status === 'setup' && $('settings-overlay').hidden && $('pair-overlay').hidden && document.activeElement === document.body) hub.send({ t: 'cmd', c: 'start' });
   if (e.key === 'm' || e.key === 'M') { muted = !muted; if (muted) stopSpeaking(); syncMusic(view); toast(muted ? 'Głos wyciszony na tym ekranie' : 'Głos włączony'); }
-  if (e.key === 'Escape') { closePairing(); closeSettings(); }
+  if (e.key === 'Escape') {
+    const open = !$('settings-overlay').hidden || !$('pair-overlay').hidden;
+    closePairing(); closeSettings();
+    if (!open && started && $('stop-overlay').hidden) emergencyStop();
+  }
 });
+
+// Ustawienia → zamknięcie gry: koniec u wszystkich i powrót do menu głównego (po powrocie – czysta poczekalnia).
+let exitArmed = 0;
+$('set-exit').addEventListener('click', () => {
+  if (Date.now() - exitArmed > 4000) { exitArmed = Date.now(); $('set-exit').textContent = '🏠 Na pewno? Naciśnij jeszcze raz'; return; }
+  hub.send({ t: 'cmd', c: 'newgame' });
+  muted = true;
+  stopSpeaking();
+  music.stop();
+  setTimeout(() => { stopBrain(); location.href = new URL('../', location.href).href; }, 900);
+});
+
+// ——— Wyłącznik awaryjny ———
+async function workerCall(path) {
+  const url = view?.voice?.aiUrl;
+  if (!url) return false;
+  try {
+    const r = await fetch(url.replace(/\/+$/, '') + path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-familiada-code': PIN_HASH }, body: '{}' });
+    return r.ok;
+  } catch { return false; }
+}
+async function emergencyStop() {
+  save(STOP_KEY, Date.now());
+  hub.send({ t: 'cmd', c: 'newgame' }); // koniec gry u wszystkich (telefony wracają do poczekalni)
+  muted = true;
+  stopSpeaking();
+  music.stop();
+  setTimeout(stopBrain, 700);
+  $('stop-overlay').hidden = false;
+  $('stop-worker').textContent = 'Blokuję AI i lektora w pośredniku…';
+  const ok = await workerCall('/stop');
+  $('stop-worker').textContent = ok ? '✅ Pośrednik zablokowany: żadnych wywołań AI i lektora (do wznowienia albo przez 6 godzin).' : '⚠ Nie udało się połączyć z pośrednikiem – gra i tak jest zatrzymana na tym ekranie.';
+}
+async function resumeFromStop() {
+  remove(STOP_KEY);
+  muted = false;
+  $('stop-overlay').hidden = true;
+  await workerCall('/resume');
+  ensureBrain();
+  syncMusic(view);
+}
+$('btn-stop').addEventListener('click', emergencyStop);
+$('btn-unstop').addEventListener('click', resumeFromStop);
+if (load(STOP_KEY)) { $('stop-overlay').hidden = false; $('stop-worker').textContent = 'Gra została zatrzymana przyciskiem STOP.'; }
 
 // ——— Parowanie ———
 const adminUrl = (code) => new URL(`../admin/#p=${code}`, location.href).href;

@@ -968,6 +968,15 @@ await step('„Od nowa” i „Zakończ grę” na TV: stara gra nie wraca z kop
   ok((await view()).game.status === 'setup', 'po odświeżeniu telefonów stara gra nie wraca');
   await t.click('#btn-end'); await t.click('#btn-end');
   await waitView((v) => v.game.status === 'setup' && v.players.length <= 3, 8000, '„Zakończ grę” nie zadziałało');
+  await t.click('#btn-stop');
+  await t.waitForSelector('#stop-overlay', { state: 'visible', timeout: 3000 });
+  await t.waitForTimeout(1200);
+  ok(await t.evaluate(() => !document.querySelector('iframe[title="Karol"]')), 'STOP: Karol (mózg gry) wyłączony');
+  await t.reload();
+  await t.waitForTimeout(1500);
+  ok(await t.isVisible('#stop-overlay') && await t.evaluate(() => !document.querySelector('iframe[title="Karol"]')), 'STOP trzyma po odświeżeniu TV');
+  await t.click('#btn-unstop');
+  await t.waitForFunction(() => !!document.querySelector('iframe[title="Karol"]'), null, { timeout: 5000 });
   for (const ph of phones) await ph.ctx.close();
   await tvc.close();
 });

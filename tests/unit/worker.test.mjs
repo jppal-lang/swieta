@@ -188,3 +188,39 @@ test('stałe kwestie: tylko teksty bez zmiennych, klucz nagrania niezależny od 
   assert.deepEqual(splitQuestion('Runda druga! Pytanie: Co jemy w Wigilię?'), ['Runda druga!', 'Pytanie: Co jemy w Wigilię?']);
   assert.equal(ttsChunks('Pytanie: Co jemy?').length, 1);
 });
+
+test('wyłącznik awaryjny: po /stop pośrednik nic nie wysyła do płatnych usług; /resume wznawia', async () => {
+  const store = new Map();
+  const LIMITS = {
+    get: async (k) => store.get(k)?.v ?? null,
+    put: async (k, v, o = {}) => { store.set(k, { v, m: o.metadata }); },
+    delete: async (k) => { store.delete(k); },
+    getWithMetadata: async (k) => (store.has(k) ? { value: store.get(k).v, metadata: store.get(k).m } : { value: null, metadata: null }),
+  };
+  let calls = 0;
+  const f = async () => { calls++; return new Response(new Uint8Array(1000)); };
+  const e2 = { ...env, ELEVENLABS_API_KEY: 'e', LIMITS };
+  assert.equal((await handle(req({}, { path: '/stop' }), e2, f)).status, 200);
+  assert.equal((await handle(req({ text: 'Halo?' }, { path: '/tts' }), e2, f)).status, 423);
+  assert.equal((await handle(req({ task: 'line', data: { situation: 'x' } }), e2, f)).status, 423);
+  assert.equal(calls, 0);
+  assert.equal((await handle(req({}, { path: '/stop' }, ), { ...e2, ACCESS_CODE: '7309' }, f)).status, 200);
+  assert.equal((await handle(req({}, { path: '/resume', code: '0000' }), e2, f)).status, 401, 'wznowienie tylko z kodem');
+  await handle(req({}, { path: '/resume' }), e2, f);
+  assert.equal((await handle(req({ text: 'Halo?' }, { path: '/tts' }), e2, f)).status, 200);
+});
+
+test('lektor: dzienny budżet znaków – po przekroczeniu nic nie idzie do ElevenLabs', async () => {
+  const store = new Map();
+  const LIMITS = {
+    get: async (k) => store.get(k)?.v ?? null,
+    put: async (k, v, o = {}) => { store.set(k, { v, m: o.metadata }); },
+    getWithMetadata: async (k) => (store.has(k) ? { value: store.get(k).v, metadata: store.get(k).m } : { value: null, metadata: null }),
+  };
+  let calls = 0;
+  const f = async () => { calls++; return new Response(new Uint8Array(1000)); };
+  const e2 = { ...env, ELEVENLABS_API_KEY: 'e', LIMITS, TTS_DAILY_CHARS: '25' };
+  assert.equal((await handle(req({ text: 'Pierwsze zdanie.' }, { path: '/tts' }), e2, f)).status, 200);
+  assert.equal((await handle(req({ text: 'Drugie, dłuższe zdanie.' }, { path: '/tts' }), e2, f)).status, 429);
+  assert.equal(calls, 1);
+});
