@@ -96,7 +96,8 @@ function broadcast(events = [], say = null) {
   view.join = playersCh ? joinUrl(playersCh.code) : null;
   view.clock = clockInfo();
   hub.send({ t: 'update', view, events, say });
-  if (say) { lastSayAt = Date.now(); speechBusyUntil = Math.max(speechBusyUntil, lastSayAt + speechMs(say.text) * SPEECH_K); speakOnPhone(say); }
+  // +2,5 s na pobranie nagrania (lektor AI zaczyna mówić z opóźnieniem).
+  if (say) { lastSayAt = Date.now(); speechBusyUntil = Math.max(speechBusyUntil, lastSayAt + (speechMs(say.text) + 2500) * SPEECH_K); speakOnPhone(say); }
   sendPlayersState();
 }
 
@@ -436,6 +437,9 @@ addEventListener('storage', (e) => {
 // ———————————————————— Połączenie ————————————————————
 hub.on('message', (msg, link) => {
   if (msg.t === 'speech' && msg.state === 'end' && msg.reveal) markQuestionShown();
+  // Lektor zaczął mówić: do zgłoszenia końca Karol „mówi” (szacunek bywa krótszy niż prawdziwe nagranie
+  // i wtedy następna kwestia ucinała poprzednią). Limit 45 s na wypadek, gdyby koniec nie dotarł.
+  if (msg.t === 'speech' && msg.state === 'start') speechBusyUntil = Math.max(speechBusyUntil, Date.now() + 45000 * SPEECH_K);
   if (msg.t === 'speech' && msg.state === 'end' && Date.now() - lastSayAt > 900) speechBusyUntil = Date.now();
   if (BRAIN) brainHubMsg(msg, link);
   else if (msg.t === 'adopt' && msg.state) adoptFromKarol(msg);
