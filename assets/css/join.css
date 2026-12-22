@@ -23,7 +23,6 @@ body[data-team="B"] { --tc: var(--team-b); }
 .j-form[hidden], .j-game[hidden] { display: none; }
 .j-form > .bulbs { position: absolute; }
 .j-form h1 { margin: 0; font: 900 1.7em/1.1 var(--font-display); text-align: center; text-wrap: balance; }
-.j-photo { justify-self: center; cursor: pointer; }
 .j-form label > span:first-child { font-weight: 800; }
 .j-form input { font-size: 1.1em; }
 .j-two { display: grid; grid-template-columns: 1fr 1.7fr; gap: 14px; }
@@ -97,21 +96,48 @@ body[data-team="B"] { --tc: var(--team-b); }
 .j-clock.low .j-clock-bar i { background: #ff4c50; }
 .j-clock.low b { color: #ffb0ad; }
 
-/* — dodatek do selfie — */
-.j-acc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.j-acc[hidden] { display: none; }
-.j-acc h2 { margin: 0; font: 900 1.25em/1.1 var(--font-display); }
-.j-acc-prev { position: relative; width: min(100%, 340px); aspect-ratio: 1; justify-self: center; border-radius: 24px; overflow: hidden; background: #17309c; box-shadow: 0 0 0 4px #f6c565, 0 10px 24px rgba(1,4,24,.5); }
-.j-acc-prev canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
-.j-acc-busy { position: absolute; inset: auto 0 0 0; padding: 10px; text-align: center; background: rgba(4,10,50,.85); font-weight: 800; }
-.j-acc-busy[hidden] { display: none; }
-.j-acc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 10px; }
-.j-acc-item { aspect-ratio: 1; border-radius: 18px; border: 0; background: rgba(4,10,50,.6); padding: 8px; display: grid; place-content: center; justify-items: center; color: #fff; font-weight: 800; cursor: pointer; }
-.j-acc-item img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
-.j-acc-item[aria-selected="true"] { box-shadow: 0 0 0 4px #ffd35c; background: #2c50d2; }
-.j-acc-size { display: flex; align-items: center; gap: 12px; }
-.j-acc-size[hidden] { display: none; }
-.j-acc-size input { flex: 1; accent-color: #ffc02e; }
+/* — podstrony „Zdjęcie” i „Dodatki”, bez przewijania — */
+button.j-avatar { border: 0; padding: 0; color: #fff; cursor: pointer; }
+.j-call { position: sticky; top: 8px; z-index: 30; min-height: 60px; font-size: 1.2em; font-weight: 900; margin-bottom: 20px; }
+.j-ed { display: flex; flex-direction: column; gap: 14px; margin: 14px 8px; padding: 22px 16px 18px; min-height: calc(100dvh - 116px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+.j-ed[hidden] { display: none; }
+.j-ed > .bulbs { position: absolute; }
+.j-ed h1 { margin: 0; font: 900 1.4em/1.1 var(--font-display); text-align: center; }
+.p-prev { position: relative; align-self: center; margin-block: auto; width: min(100%, 50dvh); aspect-ratio: 1; border-radius: 24px; overflow: hidden; background: #17309c; box-shadow: 0 0 0 4px #f6c565, 0 10px 24px rgba(1,4,24,.5); }
+.p-prev canvas { width: 100%; height: 100%; display: block; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.j-ed.acc .p-prev { width: min(100%, 34dvh); }
+.j-ed.acc .p-prev canvas { touch-action: none; cursor: grab; }
+.p-empty { position: absolute; inset: 0; border: 0; color: #fff; background: #17309c; display: grid; place-content: center; justify-items: center; gap: 8px; font-weight: 900; font-size: 1.3em; }
+.p-empty[hidden] { display: none; }
+.p-empty .ic { width: 72px; height: 72px; }
+.p-busy { position: absolute; inset: auto 0 0 0; padding: 10px; text-align: center; background: rgba(4,10,50,.88); font-weight: 800; }
+.p-err { margin: 0; text-align: center; font-weight: 800; color: #ffb0ad; }
+.p-src, .p-end { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.p-src[hidden] { display: none; }
+.p-src .btn { min-height: 58px; padding-inline: 8px; white-space: nowrap; }
+.p-end { margin-top: auto; grid-template-columns: 1fr 1.6fr; }
+.p-end .btn { min-height: 60px; font-size: 1.15em; font-weight: 900; }
+.p-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.p-tools[hidden] { display: none; }
+.p-list { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 68px); grid-auto-columns: 68px; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 4px 16px 8px; scroll-snap-type: x proximity; scroll-padding: 16px; }
+.p-item { width: 68px; height: 68px; scroll-snap-align: start; border-radius: 18px; border: 0; background: #0a1a6c; padding: 7px; display: grid; place-content: center; justify-items: center; color: #fff; font-weight: 800; cursor: pointer; }
+.p-item img { width: 54px; height: 54px; object-fit: contain; }
+.p-item[aria-pressed="true"] { box-shadow: 0 0 0 4px #ffd35c; background: #2c50d2; }
+.p-size { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; gap: 12px; align-items: center; transition: opacity .2s; }
+.p-size.off { opacity: .4; }
+.p-size .btn { min-height: 48px; padding: 0; font-size: 1.6em; font-weight: 900; }
+.p-size input { width: 100%; min-height: 44px; accent-color: #ffc02e; }
+.p-hint { margin: 0; text-align: center; color: #ccd8ff; font-weight: 700; line-height: 1.35; }
+@media (max-height: 740px) {
+  .j-ed { gap: 10px; padding: 16px 14px 14px; min-height: calc(100dvh - 100px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .j-ed h1 { font-size: 1.15em; }
+  .p-prev { width: min(100%, 44dvh); }
+  .j-ed.acc .p-prev { width: min(100%, 29dvh); }
+  .p-tools { gap: 6px; }
+  .p-list { grid-template-rows: 58px; grid-auto-columns: 58px; } .p-item { width: 58px; height: 58px; } .p-item img { width: 44px; height: 44px; }
+  .p-end .btn { min-height: 50px; }
+  .p-hint { font-size: .85em; }
+}
 @media (min-width: 560px) { .j-karol { height: 320px; } }
 /* Niski telefon: w chwili odpowiadania liczy się tylko pytanie, czas i mikrofon. */
 @media (max-height: 740px) {

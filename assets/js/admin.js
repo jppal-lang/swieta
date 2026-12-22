@@ -1245,6 +1245,7 @@ function apOnBuzz(pid) {
   if (questionShown === -1) {
     // Kliknięcie przed końcem pytania: Karol przerywa czytanie i czeka na odpowiedź.
     apFo.interrupted = true;
+    apReading = -2; // już nie czyta: po pojedynku trzeba przeczytać całe pytanie, inaczej gra by stanęła
     bumpStat('interrupts');
     clearTimeout(revealTimer);
     hub.send({ t: 'hush' });
@@ -1322,6 +1323,7 @@ function apFaceoffAnswer(p, text) {
     dispatch({ type: 'NEXT_PLAYER', team: chainNext }, { speak: false, undoable: false });
     const np = currentPlayer(state, chainNext);
     if (np) {
+      bumpStat('chains');
       apFo.expect = np.id;
       buzz = { pid: np.id, round: state.game.roundIndex };
       aiToken++;

@@ -56,6 +56,7 @@ const consoleErrors = [];
 function watch(page, label) {
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
+    if (/^INFO: Created TensorFlow Lite/.test(m.text())) return; // zwykła informacja MediaPipe, wypisywana jako błąd
     // Podgląd surowego JSON-a w karcie przeglądarki prosi o /favicon.ico w katalogu głównym domeny (poza aplikacją).
     if (label === 'paths' && /Failed to load resource/.test(m.text()) && /favicon/.test(m.location()?.url || 'favicon')) return;
     consoleErrors.push(`[${label}] ${m.text()} ${m.location()?.url || ''}`);
@@ -657,7 +658,7 @@ await step('Karol z AI: gracze przedstawiają się sami, kwestie na żywo, pytan
   await ph.waitForFunction(() => /Kwestia od AI/.test(document.getElementById('talk-line').textContent), null, { timeout: 8000 });
   ok(true, 'powitanie od AI');
   // zasady (szablon), powitanie gracza bez imienia, pytanie o imię
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 12; i++) {
     if (await ph.isVisible('#talk-answer') && /imię/.test(await ph.textContent('#talk-who'))) break;
     await ph.click('#btn-talk-next');
     await ph.waitForTimeout(400);
@@ -668,8 +669,8 @@ await step('Karol z AI: gracze przedstawiają się sami, kwestie na żywo, pytan
   await ph.waitForFunction(() => /po odpowiedzi Mam na imię Halina/.test(document.getElementById('talk-line').textContent), null, { timeout: 8000 });
   const names = await ph.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).players.map((p) => [p.name, !!p.anon]));
   ok(names[0][0] === 'Halina' && !names[0][1], 'gracz ma imię podane w rozmowie: ' + JSON.stringify(names));
-  // zawód, potem pytania pod graczy
-  for (let i = 0; i < 3 && !/zajęcie/.test(await ph.textContent('#talk-who')); i++) { await ph.click('#btn-talk-next'); await ph.waitForTimeout(300); }
+  // zawód, potem pytania pod graczy (panel celowo pomija dotknięcia „Dalej” częstsze niż co 0,5 s, więc klikamy do skutku)
+  for (let i = 0; i < 12 && !/zajęcie/.test(await ph.textContent('#talk-who')); i++) { await ph.click('#btn-talk-next'); await ph.waitForTimeout(300); }
   await ph.fill('#talk-input', 'pielęgniarka');
   await ph.click('#btn-talk-save');
   await ph.waitForFunction(() => /po odpowiedzi pielęgniarka/.test(document.getElementById('talk-line').textContent), null, { timeout: 8000 });
@@ -800,16 +801,66 @@ await step('Telefony graczy: QR, profil z selfie, „Znam!” w pojedynku, odpow
     const pg = await newPage(ctx, 'player-' + name, PHONE);
     await pg.goto(url);
     ok(!(await pg.isVisible('#lock')), 'gracz nie potrzebuje kodu dostępu');
-    await pg.setInputFiles('#j-photo', { name: 'me.png', mimeType: 'image/png', buffer: png });
-    await pg.waitForFunction(() => /data:image\/jpeg/.test(document.getElementById('j-avatar').style.backgroundImage));
     await pg.fill('[name="name"]', name);
     await pg.fill('[name="job"]', job);
     await pg.waitForFunction(() => document.getElementById('j-conn').classList.contains('on'), null, { timeout: 10000 }).catch(async () => { throw new Error('telefon gracza nie połączył się: ' + await pg.textContent('#j-conn')); });
     await pg.click('#j-form button[type="submit"]');
+    // pierwsze dołączenie: ankieta, potem podstrona „Zdjęcie”, potem „Dodatki” (można pominąć)
+    await pg.waitForSelector('#p-src', { state: 'visible' });
+    ok(await pg.isHidden('#p-tools'), 'na podstronie „Zdjęcie” nie ma dodatków');
+    await pg.setInputFiles('#j-photo', { name: 'me.png', mimeType: 'image/png', buffer: png });
+    await pg.click('#p-ok:not([disabled])');
+    await pg.waitForSelector('#p-tools', { state: 'visible' });
+    ok(await pg.isHidden('#p-src'), 'na podstronie „Dodatki” nie ma aparatu');
+    await pg.click('#p-cancel');
+    await pg.waitForFunction(() => /data:image\/jpeg/.test(document.getElementById('j-me-avatar').style.backgroundImage));
     phones.push({ ctx, pg, name });
   }
   await ad.waitForFunction(() => document.querySelectorAll('#people-list .person .ph').length === 2, null, { timeout: 10000 }).catch(async () => { throw new Error('panel: ' + await ad.textContent('#people-list')); });
   ok(true, 'panel widzi obu graczy ze zdjęciami');
+  // „Dodatki” w trakcie gry, także gdy telefon pamięta tylko gotowe zdjęcie (starszy profil): bez włączania aparatu
+  {
+    const pg = phones[0].pg;
+    await pg.evaluate(() => { const k = 'familiada.swieta.myprofile.v1'; const p = JSON.parse(localStorage.getItem(k)); delete p.photoRaw; delete p.acc; localStorage.setItem(k, JSON.stringify(p)); });
+    await pg.reload();
+    let camera = 0;
+    pg.on('filechooser', () => { camera++; });
+    await pg.waitForFunction(() => document.getElementById('j-conn').classList.contains('on'), null, { timeout: 10000 });
+    const phId = await pg.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.pid.v1')));
+    const onPanel = () => ad.evaluate((id) => document.querySelector(`.person:has([data-edit="${id}"]) .ph`)?.src || '', phId);
+    const before = await onPanel();
+    await pg.click('#j-edit');
+    await pg.click('#m-acc');
+    await pg.click('.p-item[data-id="czapka"]');
+    await pg.waitForSelector('.p-item[data-id="czapka"][aria-pressed="true"]');
+    await pg.waitForSelector('#p-ok:not([disabled])', { timeout: 15000 });
+    ok(await pg.isEnabled('#p-plus'), 'rozmiar dodatku można zmienić');
+    await pg.click('#p-plus');
+    const box = await pg.locator('#p-canvas').boundingBox();
+    await pg.mouse.move(box.x + 100, box.y + 100); await pg.mouse.down(); await pg.mouse.move(box.x + 130, box.y + 120, { steps: 4 }); await pg.mouse.up();
+    await pg.click('#p-ok');
+    ok(await pg.isVisible('#j-game'), 'po „Gotowe” gracz wraca prosto do gry');
+    ok(camera === 0, 'zmiana dodatku nie włącza aparatu');
+    const saved = await pg.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.myprofile.v1')));
+    ok(saved.acc?.id === 'czapka' && saved.acc.w > saved.acc.w0 && saved.photoRaw, 'dodatek i rozmiar zapisane');
+    for (let i = 0; i < 40 && (await onPanel()) === before; i++) await pg.waitForTimeout(200);
+    ok((await onPanel()) !== before, 'nowe zdjęcie dociera do Karola bez wysyłania ankiety');
+    // anulowanie niczego nie zmienia
+    await pg.click('#j-edit');
+    await pg.click('#m-acc');
+    await pg.click('.p-item[data-id=""]');
+    await pg.click('#p-cancel');
+    ok(await pg.evaluate((x) => localStorage.getItem('familiada.swieta.myprofile.v1') === x, JSON.stringify(saved)), '„Anuluj” zostawia poprzednie zdjęcie');
+    // „Moje dane” to sam formularz: zapis nie rusza zdjęcia ani dodatku
+    await pg.click('#j-edit');
+    await pg.click('#m-form');
+    ok(await pg.isHidden('#j-photo-ed'), '„Moje dane” bez zdjęcia i dodatków');
+    await pg.fill('[name="hobbies"]', 'szachy');
+    await pg.click('#j-submit');
+    ok(await pg.isVisible('#j-game'), 'po „Zapisz” gracz wraca do gry');
+    const after = await pg.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.myprofile.v1')));
+    ok(after.hobbies === 'szachy' && after.photo === saved.photo && after.acc?.id === 'czapka', 'dane zapisane, zdjęcie i dodatek bez zmian');
+  }
   const ids = await ad.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).players.map((p) => p.id));
   await ad.click(`[data-assign="A"][data-id="${ids[0]}"]`);
   await ad.click(`[data-assign="B"][data-id="${ids[1]}"]`);
@@ -858,6 +909,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
     await pg.fill('[name="hobbies"]', 'narty');
     await pg.waitForFunction(() => document.getElementById('j-conn').classList.contains('on'), null, { timeout: 10000 });
     await pg.click('#j-form button[type="submit"]');
+    await pg.click('#p-cancel'); // bez zdjęcia
     phones.push({ ctx, pg, name });
   }
   await phones[0].pg.waitForSelector('#j-start', { state: 'visible', timeout: 15000 });
@@ -868,7 +920,9 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   let k = 0;
   let stop = false;
   const seen = new Set();
-  let interrupts = 0, rereads = 0, choices = 0, passes = 0, chains = 0;
+  let interrupts = 0, rereads = 0, choices = 0, passes = 0, chains = 0, topCuts = 0;
+  // Przycisk mógł zniknąć w międzyczasie (np. kliknął go obserwator): bez krótkiego limitu cała pętla stałaby 30 s.
+  const QUICK = { timeout: 1000 };
   const play = async () => {
     while (!stop) {
       const s = await game(t).catch(() => null);
@@ -885,30 +939,34 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
           const b = document.getElementById('j-buzz');
           window.__buzzObs = new MutationObserver(() => { if (window.__eager && !b.hidden) setTimeout(() => { if (!b.hidden) b.click(); }, 30); });
           window.__buzzObs.observe(b, { attributes: true, attributeFilter: ['hidden'] });
-        }, rereads === 0).then(() => ph.pg.evaluate(() => ({
+        }, rereads === 0 || topCuts === 0).then(() => ph.pg.evaluate(() => ({
           ready: !document.getElementById('j-ready').hidden,
           buzz: !document.getElementById('j-buzz').hidden,
           choice: !document.getElementById('j-choice').hidden,
           ans: !document.getElementById('j-answer').hidden,
           q: document.getElementById('j-q').hidden ? '' : document.getElementById('j-q').textContent,
         }))).catch(() => ({}));
-        if (st.ready) { await ph.pg.click('#j-ready').catch(() => {}); continue; }
-        if (st.buzz) { await ph.pg.click('#j-buzz').catch(() => {}); continue; }
-        if (st.choice) { choices++; const pass = choices % 2 === 0; if (pass) passes++; await ph.pg.click(pass ? '#j-pass' : '#j-play').catch(() => {}); continue; }
+        if (st.ready) { await ph.pg.click('#j-ready', QUICK).catch(() => {}); continue; }
+        if (st.buzz && !(rereads === 0 || topCuts === 0)) { await ph.pg.click('#j-buzz', QUICK).catch(() => {}); continue; }
+        if (st.choice) { choices++; const pass = choices % 2 === 0; if (pass) passes++; await ph.pg.click(pass ? '#j-pass' : '#j-play', QUICK).catch(() => {}); continue; }
         if (!st.ans || !s) continue;
+        const now = (await game(t).catch(() => null)) || s; // świeży stan: poprzedni mógł być jeszcze sprzed pytania
         let text = 'lubię pierniki';
-        if (s.game.status === 'finale' && s.finale) {
-          const fq = s.finale.questions.find((q) => q.question === st.q);
+        if (now.game.status === 'finale' && now.finale) {
+          const fq = now.finale.questions.find((q) => q.question === st.q);
           text = fq ? fq.answers[(k++) % 3].text : 'nie wiem';
-        } else if (s.round && s.game.status === 'playing') {
-          seen.add(s.game.roundIndex);
-          const open = s.round.answers.filter((a) => !a.revealed);
-          // w 2. rundzie obie osoby z pojedynku pudłują – pytanie ma przejść do kolejnych osób
-          const forceMiss = s.round.phase === 'faceoff' && s.game.roundIndex === 1 && chains === 0;
-          text = (forceMiss || k++ % 4 === 3 || !open.length) ? 'zupełnie nie wiem' : open[k % open.length].text;
+        } else if (now.round && now.game.status === 'playing') {
+          seen.add(now.game.roundIndex);
+          const open = now.round.answers.filter((a) => !a.revealed);
+          // przerwane czytanie i od razu najlepsza odpowiedź: Karol ma doczytać pytanie i grać dalej (kiedyś gra tu stawała)
+          const topCut = now.round.phase === 'faceoff' && !st.q && topCuts === 0;
+          // potem, aż do skutku (w dowolnej rundzie), obie osoby z pojedynku pudłują – pytanie ma przejść do kolejnych osób
+          const forceMiss = !topCut && now.round.phase === 'faceoff' && now.game.roundIndex >= 1 && chains === 0;
+          if (topCut) topCuts++;
+          text = topCut ? now.round.answers[0].text : (forceMiss || k++ % 4 === 3 || !open.length) ? 'zupełnie nie wiem' : open[k % open.length].text;
         }
-        await ph.pg.fill('#j-text', text).catch(() => {});
-        await ph.pg.click('#j-send').catch(() => {});
+        await ph.pg.fill('#j-text', text, QUICK).catch(() => {});
+        await ph.pg.click('#j-send', QUICK).catch(() => {});
       }
       await new Promise((r) => setTimeout(r, 250));
     }
@@ -948,10 +1006,12 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   const ap = await t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.apstats.v1') || '{}')).catch(() => ({}));
   interrupts = Math.max(interrupts, ap.interrupts || 0);
   rereads = Math.max(rereads, ap.rereads || 0);
+  chains = Math.max(chains, ap.chains || 0);
   console.log(`   przerwania „Znam!” w trakcie pytania: ${interrupts}, ponowne czytanie pytania: ${rereads}`);
   console.log(`   wybór po pojedynku: ${choices} (oddane: ${passes}), pytanie przechodzi dalej po pudłach: ${chains}`);
   ok(interrupts > 0 && rereads > 0, 'Karol przerywa czytanie po „Znam!” i czyta pytanie jeszcze raz drugiej osobie');
   ok(choices > 0 && passes > 0, 'zwycięzca pojedynku wybiera „Gramy” albo „Oddajemy” na telefonie');
+  ok(topCuts > 0, 'przerwane pytanie z najlepszą odpowiedzią nie zatrzymuje gry');
   ok(chains > 0, 'po pudłach obu osób z pojedynku pytanie przechodzi do kolejnych osób');
   console.log(`   rundy: ${fin.game.roundIndex + 1}, wynik ${fin.teams.map((x) => `${x.name} ${x.score}`).join(' : ')}, finał: ${fin.finale ? fin.finale.total + ' pkt' : 'brak'}`);
   for (const ph of phones) await ph.ctx.close();
@@ -977,6 +1037,7 @@ await step('„Od nowa” i „Zakończ grę” na TV: stara gra nie wraca z kop
     await pg.fill('[name="hobbies"]', 'test');
     await pg.waitForFunction(() => document.getElementById('j-conn').classList.contains('on'), null, { timeout: 10000 });
     await pg.click('#j-form button[type="submit"]');
+    await pg.click('#p-cancel'); // bez zdjęcia
     phones.push({ ctx, pg });
   }
   const view = () => t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.tvview.v1') || 'null'));
@@ -1032,6 +1093,7 @@ await step('Awaryjnie: telefon prowadzącego przejmuje grę od Karola i oddaje j
   await gp.fill('[name="name"]', 'Halina');
   await gp.waitForFunction(() => document.getElementById('j-conn').classList.contains('on'), null, { timeout: 10000 });
   await gp.click('#j-form button[type="submit"]');
+  await gp.click('#p-cancel');
   await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || '{}').players?.length === 1, null, { timeout: 15000 });
   await t.click('#btn-pair');
   await t.click('#set-host');
@@ -1067,6 +1129,7 @@ await step('„Uzupełnij składy”: wirtualni goście grają sami i znikają z
   await ph.fill('[name="age"]', '44');
   await ph.waitForFunction(() => document.getElementById('j-conn').classList.contains('on'), null, { timeout: 10000 });
   await ph.click('#j-form button[type="submit"]');
+  await ph.click('#p-cancel');
   const game = () => t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || 'null'));
   await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || 'null')?.players?.length === 1, null, { timeout: 10000 });
   await t.waitForSelector('#btn-fill', { state: 'visible', timeout: 5000 });
