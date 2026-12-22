@@ -156,7 +156,8 @@ function turnInfo() {
   }
   if (r && g.status === 'playing' && !g.paused) {
     // Po pojedynku zwycięzca decyduje: gramy czy oddajemy pytanie rywalom.
-    if (BRAIN && r.phase === 'faceoff' && apFo?.choice && !apFo.final) return { mode: 'choice', pids: [apFo.choice.pid] };
+    // Przyciski „Gramy/Oddajemy” dopiero, gdy Karol zapowie decyzję (inaczej wybór przepada, zanim ktokolwiek go usłyszy).
+    if (BRAIN && r.phase === 'faceoff' && apFo?.choice && !apFo.final) return apFo.choice.asked ? { mode: 'choice', pids: [apFo.choice.pid] } : { mode: 'listen', pids: [] };
     // Pojedynek: „Znam!” działa już w trakcie czytania pytania (Karol wtedy przerywa i czeka na odpowiedź).
     if (BRAIN && r.phase === 'faceoff' && questionShown === -1 && state.settings.faceoff !== false) {
       const both = [id(currentPlayer(state, 'A')), id(currentPlayer(state, 'B'))].filter(Boolean);
@@ -1443,6 +1444,11 @@ function apFaceoffAnswer(p, text) {
     const a = state.round.answers[index];
     aiToken++;
     setHostLine({ id: 'fo-' + Date.now(), text: index === 0 ? `[excited] Jest ${a.text}! Najwyżej punktowana odpowiedź!` : `[excited] Jest ${a.text}! Pojedynek rozstrzygnięty!` }, { player: p.id });
+  } else if (index < 0 && apFo.control && !chainNext) {
+    // Pudło, które kończy pojedynek: bez „szansa dla rywali” – zaraz Karol ogłosi zwycięzcę i decyzję.
+    dispatch({ type: 'STRIKE', team: p.team }, { speak: false });
+    aiToken++;
+    setHostLine({ id: 'fo-' + Date.now(), text: '[disappointed] Niestety, tego nie ma na tablicy.' }, { player: p.id });
   } else if (index >= 0) dispatch({ type: 'REVEAL', index, team: p.team }); else dispatch({ type: 'STRIKE', team: p.team });
   if (apFo.interrupted && apFo.expect && !apFo.control) {
     // Druga osoba ma prawo usłyszeć całe pytanie (nawet gdy pierwsza trafiła, ale nie najwyżej punktowaną).
@@ -1478,7 +1484,8 @@ function apAskChoice() {
   apQuiet(() => {
     if (apFo?.round !== ri || apFo.final) return;
     aiToken++;
-    setHostLine({ id: 'choice-' + Date.now(), text: `[excited] Pojedynek dla drużyny ${teamName(team)}! ${p.name}, decyduj: gracie czy oddajecie pytanie?`, at: Date.now() }, { player: p.id });
+    setHostLine({ id: 'choice-' + Date.now(), text: `[excited] Pojedynek wygrywa drużyna ${teamName(team)}! Teraz drużyna decyduje: gracie dalej czy oddajecie pytanie rywalom? ${p.name}, wybierz na telefonie!`, at: Date.now() }, { player: p.id });
+    apFo.choice.asked = true;
     sendPlayersState();
     apArm(15000, () => apDecide(true));
   }, 1400);

@@ -473,7 +473,9 @@ function showSpotlight(line) {
   const people = ids.map((id) => view?.players?.find((p) => p.id === id)).filter(Boolean);
   if (!people.length || !['playing', 'finale', 'roundEnd'].includes(st)) { el.hidden = true; el.replaceChildren(); return; }
   el.classList.toggle('duel', people.length === 2);
-  el.innerHTML = people.map((p) => `<figure style="--tc: var(--team-${String(p.team || 'a').toLowerCase()})">${faceHtml(p)}<figcaption>${esc(p.name)}</figcaption></figure>`).join(people.length === 2 ? '<b class="vs">VS</b>' : '');
+  // W pojedynku przy zdjęciu awatar drużyny: Melo (Ogon Mela, A) i Pluto (Nos Pluta, B).
+  const teamAv = (p) => (people.length === 2 && (p.team === 'A' || p.team === 'B') ? `<img class="team-av" src="../assets/images/druzyny/${p.team === 'A' ? 'melo' : 'pluto'}.webp" alt="">` : '');
+  el.innerHTML = people.map((p) => `<figure style="--tc: var(--team-${String(p.team || 'a').toLowerCase()})">${faceHtml(p)}${teamAv(p)}<figcaption>${esc(p.name)}</figcaption></figure>`).join(people.length === 2 ? '<b class="vs">VS</b>' : '');
   el.hidden = false;
   el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
 }

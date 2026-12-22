@@ -147,13 +147,16 @@ body.host-quiet .splash-sub { top: 79cqh; font-size: 2.2cqw; }
 /* — pojedynek i zdjęcia osób, do których mówi Karol — */
 .spotlight { position: absolute; z-index: 24; pointer-events: none; }
 .spotlight[hidden] { display: none; }
-.spotlight figure { margin: 0; display: grid; justify-items: center; }
+.spotlight figure { margin: 0; display: grid; justify-items: center; position: relative; }
+.spotlight .team-av { position: absolute; top: calc(var(--s) * -.04); width: calc(var(--s) * .4); height: calc(var(--s) * .4); border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 calc(var(--s) * .02) var(--tc), 0 0 0 calc(var(--s) * .035) #fff, 0 1cqh 3cqh rgba(1,4,24,.6); }
+.spotlight.duel figure:first-child .team-av { left: calc(50% - var(--s) * .62); }
+.spotlight.duel figure:last-child .team-av { right: calc(50% - var(--s) * .62); }
 .spotlight img, .spotlight .ini { width: var(--s); height: var(--s); border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 calc(var(--s) * .03) var(--tc), 0 0 0 calc(var(--s) * .05) #fff, 0 2cqh 5cqh rgba(1,4,24,.75); }
 .spotlight figcaption { margin-top: calc(var(--s) * -.12); padding: .5cqh 2.4cqh; border-radius: 1.6cqh; background: #fff; color: #0c1a5a; font: 900 calc(var(--s) * .17)/1.15 var(--font-display); white-space: nowrap; }
-.spotlight:not(.duel) { --s: 19cqh; right: 2.4cqw; bottom: 21.5cqh; }
+.spotlight:not(.duel) { --s: 25cqh; right: 1cqw; bottom: 21cqh; }
 .spotlight:not(.duel).pop { animation: solo-in .6s cubic-bezier(.16,1,.3,1), away .5s ease-in 5.5s forwards; }
 @keyframes solo-in { from { transform: translateX(26cqw) rotate(12deg); } }
-.spotlight.duel { --s: 37cqh; left: 0; right: 0; top: 19cqh; height: 56cqh; display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+.spotlight.duel { --s: 46cqh; left: 0; right: 0; top: 16cqh; height: 62cqh; display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
 .spotlight.duel::before, .spotlight.duel::after { content: ''; position: absolute; inset: 0; z-index: -1; }
 .spotlight.duel::before { background: linear-gradient(90deg, #0d49c8, #2f8bff); clip-path: polygon(0 0, 54% 0, 46% 100%, 0 100%); }
 .spotlight.duel::after { background: linear-gradient(90deg, #ff4b47, #b10c1d); clip-path: polygon(54.4% 0, 100% 0, 100% 100%, 46.4% 100%); }

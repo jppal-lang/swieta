@@ -1155,6 +1155,7 @@ await step('„Uzupełnij składy”: wirtualni goście grają sami i znikają z
     if (st.ready) await ph.click('#j-ready').catch(() => {});
     else if (st.choice) await ph.click('#j-play').catch(() => {});
     else if (st.ans) { await ph.fill('#j-text', 'nie wiem').catch(() => {}); await ph.click('#j-send').catch(() => {}); }
+    if (await t.isVisible('#spotlight:not([hidden])').catch(() => false)) { const dv = await t.evaluate(() => document.getElementById('spotlight').className); if (!globalThis.__sp?.[dv.includes('duel') ? 'd' : 's']) { (globalThis.__sp ||= {})[dv.includes('duel') ? 'd' : 's'] = 1; await t.waitForTimeout(1200); await t.screenshot({ path: path.join(OUT, 'spot-' + (dv.includes('duel') ? 'duel' : 'solo') + '.png') }); } }
     s = await game().catch(() => s);
     botHits += (s?.round?.answers || []).filter((a) => a.revealed && a.by && !a.free).length > 0 && !botHits ? 1 : 0; // człowiek mówi tylko „nie wiem”, więc trafienia są gości
     if (s && s.game.roundIndex >= 1 && botHits) break;
