@@ -1323,6 +1323,7 @@ function apFaceoffAnswer(p, text) {
     dispatch({ type: 'NEXT_PLAYER', team: chainNext }, { speak: false, undoable: false });
     const np = currentPlayer(state, chainNext);
     if (np) {
+      bumpStat('chains');
       apFo.expect = np.id;
       buzz = { pid: np.id, round: state.game.roundIndex };
       aiToken++;

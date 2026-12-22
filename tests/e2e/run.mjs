@@ -958,10 +958,10 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
         } else if (now.round && now.game.status === 'playing') {
           seen.add(now.game.roundIndex);
           const open = now.round.answers.filter((a) => !a.revealed);
-          // w 2. rundzie obie osoby z pojedynku pudłują – pytanie ma przejść do kolejnych osób
-          const forceMiss = now.round.phase === 'faceoff' && now.game.roundIndex === 1 && chains === 0;
           // przerwane czytanie i od razu najlepsza odpowiedź: Karol ma doczytać pytanie i grać dalej (kiedyś gra tu stawała)
-          const topCut = now.round.phase === 'faceoff' && now.game.roundIndex !== 1 && !st.q && topCuts === 0;
+          const topCut = now.round.phase === 'faceoff' && !st.q && topCuts === 0;
+          // potem, aż do skutku (w dowolnej rundzie), obie osoby z pojedynku pudłują – pytanie ma przejść do kolejnych osób
+          const forceMiss = !topCut && now.round.phase === 'faceoff' && now.game.roundIndex >= 1 && chains === 0;
           if (topCut) topCuts++;
           text = topCut ? now.round.answers[0].text : (forceMiss || k++ % 4 === 3 || !open.length) ? 'zupełnie nie wiem' : open[k % open.length].text;
         }
@@ -1006,6 +1006,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   const ap = await t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.apstats.v1') || '{}')).catch(() => ({}));
   interrupts = Math.max(interrupts, ap.interrupts || 0);
   rereads = Math.max(rereads, ap.rereads || 0);
+  chains = Math.max(chains, ap.chains || 0);
   console.log(`   przerwania „Znam!” w trakcie pytania: ${interrupts}, ponowne czytanie pytania: ${rereads}`);
   console.log(`   wybór po pojedynku: ${choices} (oddane: ${passes}), pytanie przechodzi dalej po pudłach: ${chains}`);
   ok(interrupts > 0 && rereads > 0, 'Karol przerywa czytanie po „Znam!” i czyta pytanie jeszcze raz drugiej osobie');
