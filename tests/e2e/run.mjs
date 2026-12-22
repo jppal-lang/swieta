@@ -658,7 +658,7 @@ await step('Karol z AI: gracze przedstawiają się sami, kwestie na żywo, pytan
   await ph.waitForFunction(() => /Kwestia od AI/.test(document.getElementById('talk-line').textContent), null, { timeout: 8000 });
   ok(true, 'powitanie od AI');
   // zasady (szablon), powitanie gracza bez imienia, pytanie o imię
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 12; i++) {
     if (await ph.isVisible('#talk-answer') && /imię/.test(await ph.textContent('#talk-who'))) break;
     await ph.click('#btn-talk-next');
     await ph.waitForTimeout(400);
@@ -669,8 +669,8 @@ await step('Karol z AI: gracze przedstawiają się sami, kwestie na żywo, pytan
   await ph.waitForFunction(() => /po odpowiedzi Mam na imię Halina/.test(document.getElementById('talk-line').textContent), null, { timeout: 8000 });
   const names = await ph.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).players.map((p) => [p.name, !!p.anon]));
   ok(names[0][0] === 'Halina' && !names[0][1], 'gracz ma imię podane w rozmowie: ' + JSON.stringify(names));
-  // zawód, potem pytania pod graczy
-  for (let i = 0; i < 3 && !/zajęcie/.test(await ph.textContent('#talk-who')); i++) { await ph.click('#btn-talk-next'); await ph.waitForTimeout(300); }
+  // zawód, potem pytania pod graczy (panel celowo pomija dotknięcia „Dalej” częstsze niż co 0,5 s, więc klikamy do skutku)
+  for (let i = 0; i < 12 && !/zajęcie/.test(await ph.textContent('#talk-who')); i++) { await ph.click('#btn-talk-next'); await ph.waitForTimeout(300); }
   await ph.fill('#talk-input', 'pielęgniarka');
   await ph.click('#btn-talk-save');
   await ph.waitForFunction(() => /po odpowiedzi pielęgniarka/.test(document.getElementById('talk-line').textContent), null, { timeout: 8000 });
