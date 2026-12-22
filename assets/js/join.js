@@ -1,4 +1,5 @@
 // Telefon gracza: profil z selfie, przycisk „Znam!” w pojedynku i odpowiedź do własnego mikrofonu.
+import { fixTeamPhrase, teamSign } from './core/teamnames.js';
 import { PlayerLink, extractJoinCode } from './net/players.js';
 import { listenOnce, recognitionCtor, playSfx, audioContext } from './ui/audio.js';
 import { AiClient } from './net/ai.js';
@@ -143,7 +144,7 @@ function render() {
   const s = pstate;
   const me = s?.players?.find((p) => p.id === pid);
   const team = me?.team ? s.teams.find((t) => t.id === me.team) : null;
-  $('j-me-team').textContent = !s ? 'Czekam na Karola…' : !me ? 'Dołączam…' : team ? `Drużyna ${team.name}` : 'Drużyna zostanie wylosowana';
+  $('j-me-team').textContent = !s ? 'Czekam na Karola…' : !me ? 'Dołączam…' : team ? fixTeamPhrase(`Drużyna ${team.name}`) : 'Drużyna zostanie wylosowana';
   $('j-me-name').parentElement.parentElement.className = 'j-me card pad' + (me?.team ? ' team-' + me.team : '');
   document.body.dataset.team = me?.team || '';
   const playing = s && !['setup', 'intro'].includes(s.status);
@@ -153,6 +154,7 @@ function render() {
       const d = document.createElement('div');
       d.className = `team-${t.id}${me?.team === t.id ? ' mine' : ''}`;
       const n = document.createElement('span'); n.textContent = t.name;
+      d.innerHTML = teamSign(t.name);
       const b = document.createElement('b'); b.textContent = t.score;
       d.append(n, b);
       return d;

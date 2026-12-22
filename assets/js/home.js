@@ -8,6 +8,6 @@ if (saved && (saved.players || saved.status !== 'setup') && document.getElementB
   document.getElementById('resume').hidden = false;
 }
 
-// Po wpisaniu kodu (np. pilotem na telewizorze) fokus od razu na „Ekran TV”.
+// Po wpisaniu kodu (np. pilotem na telewizorze) fokus od razu na „Graj”.
 const gated = !isUnlocked();
-requirePin().then(() => { if (gated) document.querySelector('.medal-tv')?.focus({ preventScroll: true }); });
+requirePin().then(() => { if (gated) document.querySelector('.play')?.focus({ preventScroll: true }); });

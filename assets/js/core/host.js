@@ -2,6 +2,7 @@
 // rosnący poziom humoru i unikanie powtórzeń. Czysta logika (bez DOM).
 import { normalizeText, contentStems } from './normalize.js';
 import { humorLevel, currentPlayer, other } from './engine.js';
+import { fixTeamPhrase } from './teamnames.js';
 
 export const HOST_NAME = 'Karol';
 
@@ -77,7 +78,7 @@ function fill(template, vars) {
     if (v === undefined || v === null || v === '') { missing = true; return ''; }
     return String(v);
   });
-  return missing ? null : text.replace(/\s+([,.!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+  return missing ? null : fixTeamPhrase(text.replace(/\s+([,.!?])/g, '$1').replace(/\s{2,}/g, ' ').trim());
 }
 
 export class Host {

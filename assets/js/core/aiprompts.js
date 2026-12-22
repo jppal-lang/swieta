@@ -1,6 +1,8 @@
 // Opisy sytuacji dla Karola z AI. Czysta logika: z wydarzeń gry i profili buduje krótki opis,
 // który pośrednik zamienia w polecenie dla modelu. Nieodkryte odpowiedzi nigdy tu nie trafiają.
 
+import { fixTeamPhrase } from './teamnames.js';
+
 const FIELD = { age: 'wiek', job: 'czym się zajmuje na co dzień', hobbies: 'pasje i zainteresowania', name: 'imię' };
 
 export function profileOf(p, state) {
@@ -92,7 +94,7 @@ export function eventSituation(events, state) {
       // Krótkie, powtarzalne reakcje (trafienie, pudło, przejęcie) Karol mówi stałymi tekstami
       // nagranymi wcześniej (assets/audio/karol) – bez AI i bez kosztów. AI zostaje do rozmów i podsumowań.
       case 'hit':
-        if (ev.phase === 'steal') return { ...base, situation: `${q} Drużyna ${tn(ev.team)} przejęła punkty odpowiedzią „${ans}”.`, instruction: 'Pogratuluj udanego przejęcia jednym zdaniem.' };
+        if (ev.phase === 'steal') return { ...base, situation: fixTeamPhrase(`${q} Drużyna ${tn(ev.team)} przejęła punkty odpowiedzią „${ans}”.`), instruction: 'Pogratuluj udanego przejęcia jednym zdaniem.' };
         return null;
       case 'strike': case 'faceoffMiss': case 'stealChance': case 'stealFail':
         return null;
@@ -101,7 +103,7 @@ export function eventSituation(events, state) {
         if (!ev.points || !ev.team) return { ...base, situation: 'Runda bez punktów.', instruction: 'Jedno zdanie.' };
         return { ...base, situation: `Koniec rundy: ${tn(ev.team)} zdobywa ${ev.points} pkt${ev.reason === 'cleared' ? ', odkryli całą tablicę' : ''}.`, instruction: 'Podsumuj rundę jednym lub dwoma zdaniami, wspomnij wynik.' };
       case 'gameEnd':
-        return { ...base, situation: ev.winner ? `Koniec gry. Wygrywa drużyna ${tn(ev.winner)}.` : 'Koniec gry, remis.', instruction: 'Ogłoś wynik, pogratuluj zwycięzcom i pociesz przegranych. 2–3 zdania.', length: 'long' };
+        return { ...base, situation: ev.winner ? fixTeamPhrase(`Koniec gry. Wygrywa drużyna ${tn(ev.winner)}.`) : 'Koniec gry, remis.', instruction: 'Ogłoś wynik, pogratuluj zwycięzcom i pociesz przegranych. 2–3 zdania.', length: 'long' };
       case 'finaleEnd':
         return { ...base, situation: `Koniec finału: ${tn(ev.team)} zdobywa ${ev.total} pkt${ev.won ? ' i wygrywa finał!' : ', nie udało się osiągnąć celu.'}`, instruction: 'Ogłoś wynik finału z emocjami. 2–3 zdania.', length: 'long' };
       case 'teamsDraw':

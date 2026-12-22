@@ -1,5 +1,6 @@
 // Panel prowadzącego: źródło prawdy o stanie gry. Każda zmiana jest zapisywana lokalnie
 // i wysyłana do ekranu TV jako pełny widok (spójność wyników na obu urządzeniach).
+import { fixTeamPhrase } from './core/teamnames.js';
 import { reduce, createInitialState, tvView, currentPlayer, other, isFinalRound, isTiebreak, sanitizePlayer, newId, nextStep, answersFor, leadingTeam, teamPlayers } from './core/engine.js';
 import { Host, HOST_NAME } from './core/host.js';
 import { matchAnswer, normalizeText } from './core/normalize.js';
@@ -329,7 +330,7 @@ function dispatch(action, { undoable = true, speak = true } = {}) {
     const s2 = res.events.find((e) => e.type === 'strike' && e.strikes === 2);
     if (s2 && (line || aiSit?.fallback)) {
       const base = line || aiSit.fallback;
-      line = { ...base, text: `${base.text} Drużyna ${teamName(other(s2.team))}, możecie się już naradzać!` };
+      line = { ...base, text: fixTeamPhrase(`${base.text} Drużyna ${teamName(other(s2.team))}, możecie się już naradzać!`) };
       aiSit = null;
     }
     if (line && res.events.some((e) => e.type === 'roundStart') && state.round?.question) {
@@ -379,7 +380,7 @@ function lineForEvents(events) {
 
 function setHostLine(line, extra = {}) {
   if (!line) return;
-  const l = { ...line, ...extra, at: Date.now() };
+  const l = { ...line, ...extra, text: fixTeamPhrase(line.text), at: Date.now() };
   state = reduce(state, { type: 'HOST_LINE', line: l }).state;
   persist();
   broadcast([], l);

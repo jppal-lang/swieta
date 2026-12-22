@@ -7,22 +7,17 @@
   <title>Familiada Świąteczna – rodzinny teleturniej</title>
   <meta name="description" content="Rodzinny teleturniej na święta. Telewizor jest sceną, telefon prowadzi grę, a gracze dołączają własnymi telefonami. Prowadzi Karol.">
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/images/scena-poczekalnia.jpg" as="image">
+  <link rel="preload" href="assets/images/scena-start.webp" as="image" media="(min-aspect-ratio: 1/1)">
+  <link rel="preload" href="assets/images/scena-start-telefon.webp" as="image" media="(max-aspect-ratio: 1/1)">
   <link rel="stylesheet" href="assets/css/common.css">
   <link rel="stylesheet" href="assets/css/home.css">
 </head>
 <body class="home">
   <main>
     <section class="hero" aria-labelledby="title">
+      <h1 class="title" id="title">Świąteczna Familiada: Kot vs Pies</h1>
       <div class="stage-fit">
-        <h1 class="title brand-title" id="title">Familiada <span>Świąteczna</span></h1>
-        <div class="hero-board marquee">
-          <svg class="bulbs" aria-hidden="true"><rect class="off"/><rect class="on"/></svg>
-          <a class="pick medal-tv" href="tv/"><img src="assets/images/show/tv.webp" alt=""><b>Ekran TV</b><small>Otwórz na telewizorze</small></a>
-          <a class="pick medal-player" href="#gracze"><img src="assets/images/show/telefon.webp" alt=""><b>Gracz</b><small>Zeskanuj kod z telewizora</small></a>
-        </div>
-        <p class="hero-lead">Rodzinny teleturniej na wieczór przy choince. Prowadzi Karol.</p>
-        <img class="hero-karol" src="assets/images/show/karol-wave.webp" alt="Karol, prowadzący">
+        <a class="play" href="tv/"><svg class="ic" aria-hidden="true"><use href="assets/images/ikony.svg#play"></use></svg><b>Graj</b></a>
       </div>
     </section>
 
@@ -30,8 +25,8 @@
       <section class="steps" id="jak" aria-labelledby="jak-h">
         <h2 id="jak-h">Jak zacząć</h2>
         <ol>
-          <li><b>Telewizor.</b> Otwórz tę stronę na telewizorze albo na laptopie podłączonym przez HDMI, wybierz „Ekran TV” i wpisz kod dostępu. Na ekranie pojawi się kod QR.</li>
-          <li id="gracze"><b>Gracze.</b> Każdy skanuje kod „Dołącz do gry” z telewizora swoim telefonem, wpisuje imię (prawdziwe albo zmyślone), kilka słów o sobie i robi selfie. Kod dostępu nie jest potrzebny. Gramy od 6 osób.</li>
+          <li><b>Telewizor.</b> Otwórz tę stronę na telewizorze albo na laptopie podłączonym przez HDMI, wpisz kod dostępu i naciśnij „Graj”. Na ekranie pojawi się kod QR.</li>
+          <li><b>Gracze.</b> Każdy skanuje kod „Dołącz do gry” z telewizora swoim telefonem, wpisuje imię (prawdziwe albo zmyślone), kilka słów o sobie i robi selfie. Kod dostępu nie jest potrzebny. Gramy od 6 osób.</li>
           <li><b>Karol.</b> Wita wszystkich, losuje drużyny i prowadzi całą grę sam. W pojedynku klikasz „Znam!” i odpowiadasz do mikrofonu telefonu.</li>
           <li><b>Awaryjnie.</b> Przycisk „STOP” na telewizorze natychmiast ucisza Karola i kończy grę.</li>
         </ol>

@@ -1,4 +1,5 @@
 // Ekran TV: wyświetla stan otrzymany z panelu prowadzącego, odtwarza efekty i czyta kwestie.
+import { fixTeamPhrase, teamSign } from './core/teamnames.js';
 import { Hub, PeerLink, webrtcSupported } from './net/link.js';
 import { RelayLink, makeRoomCode, parseRoomCode, brokers, relaySupported } from './net/relay.js';
 import { qrSvg, scanQr, extractCode } from './ui/qr.js';
@@ -557,7 +558,7 @@ function render(prev, v) {
 
   v.teams.forEach((t) => {
     const nm = $(`team${t.id}-name`);
-    if (nm.textContent !== t.name || nm.dataset.mode !== mode) { nm.textContent = t.name; nm.dataset.mode = mode; fit(nm); }
+    if (nm.textContent !== t.name || nm.dataset.mode !== mode) { nm.textContent = t.name; nm.dataset.mode = mode; fit(nm); $(`team${t.id}-sign`).innerHTML = teamSign(t.name); }
     setText(`team${t.id}-score`, t.score);
     led[t.id].set(t.score, !!prev);
     const el = document.querySelector(`.team[data-team="${t.id}"]`);
@@ -606,12 +607,12 @@ function phaseText(v) {
   if (!r || v.game.status === 'finished') return '';
   if (r.phase === 'faceoff') return 'Pojedynek o pytanie';
   if (r.phase === 'play') return `Odpowiada: ${teamName(v, r.controlling)}`;
-  if (r.phase === 'steal') return `Drużyna ${teamName(v, r.controlling === 'A' ? 'B' : 'A')} może przejąć pulę!`;
-  if (r.phase === 'done') return r.awardedTo ? `Drużyna ${teamName(v, r.awardedTo)} zdobywa ${r.awarded} pkt` : 'Runda zakończona';
+  if (r.phase === 'steal') return fixTeamPhrase(`Drużyna ${teamName(v, r.controlling === 'A' ? 'B' : 'A')} może przejąć pulę!`);
+  if (r.phase === 'done') return r.awardedTo ? fixTeamPhrase(`Drużyna ${teamName(v, r.awardedTo)} zdobywa ${r.awarded} pkt`) : 'Runda zakończona';
   return '';
 }
 
-const TEAM_COLOR = { A: '#7cc0ff', B: '#ff7f7a' };
+const TEAM_COLOR = { A: '#7be89a', B: '#ff7f7a' };
 /** Rząd tablicy: numer, odpowiedź i punkty z punktów świetlnych (jak w teleturnieju). */
 function slotSpec(a) {
   const num = { text: String(a.n), from: 0.012, to: 0.05, color: a.revealed && !a.free ? TEAM_COLOR[a.by] : '#ffffff', sweep: false };
@@ -677,7 +678,7 @@ function startDrawAnimation(order, v) {
   const sfxOn = v.sfx !== false;
   const people = new Map(v.players.map((p) => [p.id, p]));
   const el = $('splash-teams');
-  el.innerHTML = v.teams.map((t) => `<div class="st" style="--tc: var(--team-${t.id.toLowerCase()})"><h3>${esc(t.name)}</h3><section class="draw-list" data-team="${t.id}"></section></div>`).join('');
+  el.innerHTML = v.teams.map((t) => `<div class="st" style="--tc: var(--team-${t.id.toLowerCase()})"><h3>${teamSign(t.name)}${esc(t.name)}</h3><section class="draw-list" data-team="${t.id}"></section></div>`).join('');
   $('splash').classList.remove('lobby');
   $('splash-sub').textContent = 'Losujemy drużyny…';
   el.classList.add('drawing');
@@ -758,7 +759,7 @@ function renderSplash(v) {
   const cols = count <= 6 ? 3 : count <= 8 ? 4 : count <= 15 ? 5 : 6;
   const teams = lobby ? `<div class="st lobby-list" style="--tc: var(--gold-300); --cols: ${lobbyOn ? cols : Math.min(count, 7)}; --rows: ${Math.ceil(count / (lobbyOn ? cols : 7))}"><h3>${lobbyOn ? 'Zeskanuj kod telefonem i dołącz' : 'Nasi zawodnicy'}</h3><div class="seats">${v.players.map(card).join('')}${seats}</div></div>` : v.teams.map((t) => {
     const names = v.players.filter((p) => p.team === t.id);
-    return `<div class="st" style="--tc: var(--team-${t.id.toLowerCase()})"><h3>${esc(t.name)}</h3><section class="draw-list${crowd(names.length)}">${names.map((p) => `<div class="drop${p.id === now ? ' now' : ''}">${faceHtml(p, 'ph')}<span>${esc(p.name)}</span></div>`).join('') || '<div class="muted">Skład poznamy za chwilę</div>'}</section></div>`;
+    return `<div class="st" style="--tc: var(--team-${t.id.toLowerCase()})"><h3>${teamSign(t.name)}${esc(t.name)}</h3><section class="draw-list${crowd(names.length)}">${names.map((p) => `<div class="drop${p.id === now ? ' now' : ''}">${faceHtml(p, 'ph')}<span>${esc(p.name)}</span></div>`).join('') || '<div class="muted">Skład poznamy za chwilę</div>'}</section></div>`;
   }).join('');
   const el = $('splash-teams');
   if (renderSplash.last !== teams || !el.children.length || el.dataset.drawn) { renderSplash.last = teams; delete el.dataset.drawn; el.innerHTML = teams; }
@@ -834,9 +835,9 @@ function renderFinale(prevF, f) {
 function renderSummary(v) {
   const [A, B] = v.teams;
   const w = v.game.winner;
-  $('summary-title').textContent = w ? `Wygrywa drużyna ${teamName(v, w)}!` : 'Remis! Wszyscy wygrywają!';
+  $('summary-title').textContent = w ? fixTeamPhrase(`Wygrywa drużyna ${teamName(v, w)}!`) : 'Remis! Wszyscy wygrywają!';
   $('summary').classList.toggle('draw', !w);
-  $('summary-scores').innerHTML = [A, B].map((t) => `<div class="${w === t.id ? 'win' : ''}" style="--tc: var(--team-${t.id.toLowerCase()})"><span>${esc(t.name)}</span><b class="sr">${t.score}</b><canvas aria-hidden="true"></canvas></div>`).join('');
+  $('summary-scores').innerHTML = [A, B].map((t) => `<div class="${w === t.id ? 'win' : ''}" style="--tc: var(--team-${t.id.toLowerCase()})"><span>${teamSign(t.name)}${esc(t.name)}</span><b class="sr">${t.score}</b><canvas aria-hidden="true"></canvas></div>`).join('');
   $('summary-scores').querySelectorAll('canvas').forEach((c, i) => { const n = new LedNumber(c); n.set(0); n.set([A, B][i].score); });
   const stats = v.stats || {};
   const items = v.players

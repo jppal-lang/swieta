@@ -109,7 +109,7 @@ await step('Strona startowa: nawigacja i zasady', async () => {
   const p = await newPage(adminCtx, 'home', PHONE);
   await p.goto(BASE);
   await p.waitForSelector('#lock', { state: 'visible' });
-  ok(!(await p.isVisible('.medal-tv')), 'przed kodem strona główna jest ukryta');
+  ok(!(await p.isVisible('.play')), 'przed kodem strona główna jest ukryta');
   await p.fill('#lock-pin', '1234');
   await p.press('#lock-pin', 'Enter');
   await p.waitForFunction(() => /Nieprawidłowy/.test(document.getElementById('lock-err').textContent));
@@ -118,11 +118,10 @@ await step('Strona startowa: nawigacja i zasady', async () => {
   await p.press('#lock-pin', 'Enter');
   await p.waitForSelector('#lock', { state: 'hidden' });
   ok(await p.isVisible('text=od 7 do 107 lat'), 'stopka: gra dla graczy od 7 do 107 lat');
-  ok(await p.evaluate(() => document.activeElement?.classList.contains('medal-tv')), 'po kodzie fokus na „Ekran TV” (pilot)');
-  ok(await p.getAttribute('.medal-tv', 'href') === 'tv/' && !(await p.$('.medal-host')), 'role: Ekran TV i Gracz (prowadzącego nie ma na starcie)');
+  ok(await p.evaluate(() => document.activeElement?.classList.contains('play')), 'po kodzie fokus na „Graj” (pilot)');
+  ok(await p.locator('.hero a').count() === 1 && await p.getAttribute('.play', 'href') === 'tv/', 'na starcie jest tylko „Graj”');
   ok(await p.isVisible('a[href="admin/#demo"]'), 'link do demo');
-  await p.click('.medal-player');
-  ok(/#gracze$/.test(p.url()) && await p.isVisible('#gracze >> text=Dołącz do gry'), 'gracz dostaje instrukcję ze skanowaniem kodu');
+  ok(await p.isVisible('#jak >> text=Dołącz do gry'), 'niżej jest instrukcja ze skanowaniem kodu');
   ok(await p.isVisible('#zasady >> text=Po trzech błędach') && await p.isVisible('#zasady >> text=do 300 punktów'), 'zasady w skrócie, z aktualnym formatem');
   await p.screenshot({ path: path.join(OUT, 'home-phone.png'), fullPage: true });
   await p.close();
@@ -864,7 +863,7 @@ await step('Telefony graczy: QR, profil z selfie, „Znam!” w pojedynku, odpow
   const ids = await ad.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).players.map((p) => p.id));
   await ad.click(`[data-assign="A"][data-id="${ids[0]}"]`);
   await ad.click(`[data-assign="B"][data-id="${ids[1]}"]`);
-  await phones[0].pg.waitForFunction(() => /Drużyna/.test(document.getElementById('j-me-team').textContent), null, { timeout: 8000 });
+  await phones[0].pg.waitForFunction(() => /^Ekipa (Nos Pluta|Ogon Mela)$/.test(document.getElementById('j-me-team').textContent), null, { timeout: 8000 });
   await ad.click('[data-go="game"]');
   await ad.click('#btn-go-round');
   await phones[0].pg.waitForFunction(() => /Karol czyta/.test(document.getElementById('j-status').textContent), null, { timeout: 8000 });
@@ -1235,7 +1234,7 @@ await step('Gracz wychodzi z gry i wraca: w poczekalni, po odświeżeniu i w tra
   // 4) odświeżenie telefonu w trakcie gry
   await ph.reload();
   await ph.waitForSelector('#j-game', { state: 'visible', timeout: 10000 });
-  await ph.waitForFunction(() => /Bombki|Pierniki|drużyn/i.test(document.body.textContent), null, { timeout: 10000 });
+  await ph.waitForFunction(() => /^Ekipa (Ogon Mela|Nos Pluta)$/.test(document.getElementById('j-me-team').textContent), null, { timeout: 10000 });
   me = (await players()).find((p) => p.id === pid);
   ok(me && me.team === team, 'po odświeżeniu w grze ta sama drużyna');
   const s = await game();
