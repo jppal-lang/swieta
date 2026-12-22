@@ -921,6 +921,8 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   let stop = false;
   const seen = new Set();
   let interrupts = 0, rereads = 0, choices = 0, passes = 0, chains = 0, topCuts = 0;
+  // Przycisk mógł zniknąć w międzyczasie (np. kliknął go obserwator): bez krótkiego limitu cała pętla stałaby 30 s.
+  const QUICK = { timeout: 1000 };
   const play = async () => {
     while (!stop) {
       const s = await game(t).catch(() => null);
@@ -944,9 +946,9 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
           ans: !document.getElementById('j-answer').hidden,
           q: document.getElementById('j-q').hidden ? '' : document.getElementById('j-q').textContent,
         }))).catch(() => ({}));
-        if (st.ready) { await ph.pg.click('#j-ready').catch(() => {}); continue; }
-        if (st.buzz) { await ph.pg.click('#j-buzz').catch(() => {}); continue; }
-        if (st.choice) { choices++; const pass = choices % 2 === 0; if (pass) passes++; await ph.pg.click(pass ? '#j-pass' : '#j-play').catch(() => {}); continue; }
+        if (st.ready) { await ph.pg.click('#j-ready', QUICK).catch(() => {}); continue; }
+        if (st.buzz && !(rereads === 0 || topCuts === 0)) { await ph.pg.click('#j-buzz', QUICK).catch(() => {}); continue; }
+        if (st.choice) { choices++; const pass = choices % 2 === 0; if (pass) passes++; await ph.pg.click(pass ? '#j-pass' : '#j-play', QUICK).catch(() => {}); continue; }
         if (!st.ans || !s) continue;
         const now = (await game(t).catch(() => null)) || s; // świeży stan: poprzedni mógł być jeszcze sprzed pytania
         let text = 'lubię pierniki';
@@ -963,8 +965,8 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
           if (topCut) topCuts++;
           text = topCut ? now.round.answers[0].text : (forceMiss || k++ % 4 === 3 || !open.length) ? 'zupełnie nie wiem' : open[k % open.length].text;
         }
-        await ph.pg.fill('#j-text', text).catch(() => {});
-        await ph.pg.click('#j-send').catch(() => {});
+        await ph.pg.fill('#j-text', text, QUICK).catch(() => {});
+        await ph.pg.click('#j-send', QUICK).catch(() => {});
       }
       await new Promise((r) => setTimeout(r, 250));
     }
