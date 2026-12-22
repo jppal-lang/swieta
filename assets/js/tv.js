@@ -167,12 +167,16 @@ document.addEventListener('keydown', (e) => {
 let exitArmed = 0;
 $('set-exit').addEventListener('click', () => {
   if (Date.now() - exitArmed > 4000) { exitArmed = Date.now(); setLabel($('set-exit'), 'Na pewno? Naciśnij jeszcze raz'); return; }
+  exitToMenu();
+});
+/** Koniec gry u wszystkich (gracze, wirtualni goście, telefony), cisza i powrót TV do ekranu głównego. */
+function exitToMenu() {
   hub.send({ t: 'cmd', c: 'newgame' });
   muted = true;
   stopSpeaking();
   music.stop();
   setTimeout(() => { stopBrain(); location.href = new URL('../', location.href).href; }, 900);
-});
+}
 
 // ——— Wyłącznik awaryjny ———
 async function workerCall(path) {
@@ -388,7 +392,7 @@ function confirmPress(id, label, fn) {
 }
 confirmPress('btn-restart', 'Od nowa', () => hub.send({ t: 'cmd', c: 'restart' }));
 $('btn-fill').addEventListener('click', () => { hub.send({ t: 'cmd', c: 'fillBots' }); toast('Dolosowuję gości na wolne miejsca…', 'ok'); });
-confirmPress('btn-end', 'Zakończ grę', () => hub.send({ t: 'cmd', c: 'newgame' }));
+confirmPress('btn-end', 'Zakończ grę', exitToMenu);
 
 $('set-newgame').addEventListener('click', () => {
   if (Date.now() - newGameArmed > 4000) { newGameArmed = Date.now(); setLabel($('set-newgame'), 'Na pewno? Naciśnij jeszcze raz'); return; }

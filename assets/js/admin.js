@@ -957,6 +957,8 @@ function apArm(ms, fn) {
 
 /** Nowa gra na tym ekranie: wyniki od zera, lista graczy pusta (telefony dołączą od nowa same). */
 function brainNewGame({ keepPlayers = false } = {}) {
+  // „Zakończ grę”: najpierw mówimy telefonom, że gra skończona – inaczej, widząc pustą listę graczy, same by dołączyły.
+  if (!keepPlayers) playersCh?.send({ t: 'ended' });
   clearTimeout(apTimer);
   botAct.clear();
   leftTeams.clear();

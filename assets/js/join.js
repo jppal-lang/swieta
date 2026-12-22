@@ -12,6 +12,7 @@ const code = extractJoinCode(location.hash);
 // ?gracz=N: osobny profil na tym samym urządzeniu (np. dwie osoby na jednym telefonie albo test w kilku kartach)
 const SLOT = (/[?&]gracz=(\d{1,2})\b/.exec(location.search) || [])[1] || '';
 const PROFILE_KEY = 'familiada.swieta.myprofile.v1' + (SLOT ? '.' + SLOT : '');
+const OUT_KEY = 'familiada.swieta.out.v1' + (SLOT ? '.' + SLOT : ''); // gracz poza grą (wyszedł albo gra się skończyła) – nie dołączamy sami po odświeżeniu
 const PID_KEY = 'familiada.swieta.pid.v1' + (SLOT ? '.' + SLOT : '');
 // Kopia stanu gry od Karola: gdy telewizor padnie, nowy ekran przejmie grę z tego telefonu.
 const SNAP_KEY = 'familiada.swieta.snap.v1' + (SLOT ? '.' + SLOT : '');
@@ -44,7 +45,7 @@ function showForm() {
   $('j-submit').textContent = joined ? 'Zapisz' : 'Dołącz do gry';
   const f = $('j-form');
   if (profile) for (const k of ['name', 'age', 'job', 'city', 'hobbies', 'taboo']) f.elements[k].value = profile[k] ?? '';
-  $('j-form-title').textContent = joined ? 'Moje dane' : 'Przedstaw się Karolowi';
+  $('j-form-title').textContent = joined ? 'Moje dane' : load(OUT_KEY) && profile ? 'Jesteś poza grą – dołącz ponownie' : 'Przedstaw się Karolowi';
   $('j-form-back').hidden = !joined;
   scrollTo(0, 0);
   renderCall();
@@ -114,6 +115,7 @@ $('m-leave').addEventListener('click', () => {
   toggleMenu(false);
   joined = false;
   remove(SNAP_KEY);
+  save(OUT_KEY, true);
   showForm();
   $('j-status').textContent = '';
 });
@@ -123,6 +125,7 @@ function sendJoin() {
   const { photo: ph, photoRaw: _raw, acc: _acc, ...prof } = profile;
   link.send({ t: 'join', pid, profile: prof, photo: ph || null, snap: snapMeta() });
   joined = true;
+  remove(OUT_KEY);
 }
 
 // ——— Gra ———
@@ -339,13 +342,19 @@ async function connect() {
     if (msg.t === 'snap' && msg.snap?.state) save(SNAP_KEY, { at: Date.now(), snap: msg.snap });
     if (msg.t === 'needSnap' && msg.pid === pid) { const s = load(SNAP_KEY); if (s?.snap) link.send({ t: 'snapOffer', pid, snap: s.snap, at: s.at }); }
     if (msg.t === 'snapClear') remove(SNAP_KEY); // gra zakończona na TV – stara kopia już niepotrzebna
+    if (msg.t === 'ended' && joined) { // „Zakończ grę” na TV: koniec udziału; do nowej gry dołącza się od nowa
+      joined = false;
+      remove(SNAP_KEY);
+      save(OUT_KEY, true);
+      showForm();
+    }
     if (msg.t === 'nope' && msg.pid === pid) { sentFor = ''; $('j-live').textContent = 'To nie Twoja kolej.'; render(); }
   });
   await link.start();
   setInterval(() => { if (link.up) link.send({ t: 'hello', pid, snap: snapMeta() }); }, 15000);
 }
 
-if (profile?.name) showGame(); else showForm();
+if (profile?.name && !load(OUT_KEY)) showGame(); else showForm();
 connect();
 
 // Nowy kod z innego ekranu (np. laptop zamiast TV) otwarty w tej samej karcie: łączymy się od nowa.
