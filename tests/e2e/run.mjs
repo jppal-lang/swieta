@@ -1064,6 +1064,12 @@ await step('„Od nowa” i „Zakończ grę” na TV: stara gra nie wraca z kop
   ok((await view()).game.status === 'setup', 'po odświeżeniu telefonów stara gra nie wraca');
   await t.click('#btn-end'); await t.click('#btn-end');
   await waitView((v) => v.game.status === 'setup' && v.players.length <= 3, 8000, '„Zakończ grę” nie zadziałało');
+  await t.waitForURL((u) => !/\/tv\//.test(u.pathname), { timeout: 8000 });
+  ok(await t.evaluate(() => !document.querySelector('iframe[title="Karol"]')), '„Zakończ grę”: TV wraca do ekranu głównego, Karol wyłączony');
+  ok(!(await t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || 'null')?.players || [])).length, '„Zakończ grę”: nowa gra bez starych graczy');
+  await t.goto(BASE + 'tv/');
+  await t.click('#btn-start');
+  await t.waitForSelector('#join-box', { state: 'visible', timeout: 20000 });
   await t.click('#btn-stop');
   await t.waitForSelector('#stop-overlay', { state: 'visible', timeout: 3000 });
   await t.waitForTimeout(1200);
@@ -1159,6 +1165,7 @@ await step('„Uzupełnij składy”: wirtualni goście grają sami i znikają z
   ok(botHits > 0, 'goście sami trafiają odpowiedzi');
   await t.hover('#conn');
   await t.click('#btn-end'); await t.click('#btn-end');
+  await t.waitForURL((u) => !/\/tv\//.test(u.pathname), { timeout: 8000 });
   await t.waitForFunction(() => (JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || 'null')?.players || []).every((p) => !p.bot), null, { timeout: 8000 });
   s = await game();
   ok(s.game.status === 'setup' && !s.players.some((p) => p.bot), 'po „Zakończ grę” gości nie ma');
