@@ -26,6 +26,9 @@ function stopSpeaking() { aiVoice.stop(); stopDeviceSpeech(); music.duck(false);
 function syncMusic(v) {
   const m = v?.music || {};
   if (!started || muted || m.on === false) { music.stop(); return; }
+  // Utwory Jana: czołówka w poczekalni, przy losowaniu i powitaniu, podkład pod pytania w rundach, osobny w finale, fanfara przy wygranej.
+  const st = v?.game?.status;
+  music.setTrack(st === 'setup' || st === 'intro' ? 'czolowka' : st === 'playing' || st === 'roundEnd' ? 'tlo' : st === 'finale' ? 'final' : st === 'finished' ? 'wygrana' : null);
   music.setVolume(m.volume ?? 0.35);
   music.start();
 }
@@ -896,6 +899,9 @@ function say(line, voice = {}, force = false) {
   if (!force && lastLine && lastLine.id === line.id && lastLine.at === line.at) return;
   lastLine = line;
   showSpotlight(line);
+  // Wywołanie pary do pojedynku: krótka wstawka; milknie, zanim Karol zacznie czytać pytanie.
+  if (line.players?.length === 2 && view?.game?.status === 'playing') music.sting('pojedynek');
+  else if (line.reveal === 'question' || line.players?.length !== 2) music.endSting();
   // Pytanie pojawia się na ekranie (także w dymku) dopiero, gdy Karol skończy je czytać.
   const reveal = line.reveal === 'question';
   const cut = reveal ? line.text.search(/Pytanie:/) : -1;

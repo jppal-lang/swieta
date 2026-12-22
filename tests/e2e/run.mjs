@@ -61,7 +61,11 @@ function watch(page, label) {
     consoleErrors.push(`[${label}] ${m.text()} ${m.location()?.url || ''}`);
   });
   page.on('pageerror', (e) => consoleErrors.push(`[${label}] pageerror: ${e.message}`));
-  page.on('requestfailed', (r) => { if (!r.url().includes('stun')) consoleErrors.push(`[${label}] request failed: ${r.url()}`); });
+  page.on('requestfailed', (r) => {
+    // Muzyka przerwana przy zmianie utworu (np. koniec poczekalni) to nie błąd – przeglądarka porzuca pobieranie.
+    if (r.url().includes('/audio/muzyka/') && /ABORTED/i.test(r.failure()?.errorText || '')) return;
+    if (!r.url().includes('stun')) consoleErrors.push(`[${label}] request failed: ${r.url()} ${r.failure()?.errorText || ''}`);
+  });
   page.on('response', (r) => { if (r.status() >= 400) consoleErrors.push(`[${label}] HTTP ${r.status()}: ${r.url()}`); });
   page.on('dialog', (d) => d.accept(d.type() === 'prompt' ? (page._promptAnswer || '') : undefined));
 }
