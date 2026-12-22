@@ -1266,6 +1266,8 @@ function apAfterChange() {
 let apCalled = '';
 const turnKey = (ri) => { const r = state.round; return `${ri}:${currentPlayer(state, r.controlling)?.id}:${r.controlling}:${r.strikes}:${r.answers.filter((a) => a.revealed).length}`; };
 const CALL_LINES = ['{n}, Twoja kolej!', '{n}, słuchamy!', 'Teraz {n}. Proszę!', '{n}, co mówią ankietowani?'];
+const CALL_MORE = ['Szukamy dalej! {n}, słuchamy!', 'Szukamy dalej. {n}?', '{n}, szukamy dalej!'];
+const POS = ['na pierwszym miejscu', 'na drugim miejscu', 'na trzecim miejscu', 'na czwartym miejscu', 'na piątym miejscu', 'na szóstym miejscu'];
 // Gdy coś już jest na tablicy, Karol czasem dopytuje krótko: „Zenon, co jeszcze robimy w szkole?”.
 function apCallNext(ri) {
   const p = currentPlayer(state, state.round.controlling);
@@ -1277,7 +1279,9 @@ function apCallNext(ri) {
     if (apJudging || state.round?.phase !== 'play' || state.game.roundIndex !== ri || turnKey(ri) !== key) return;
     aiToken++;
     const more = state.round.answers.some((a) => a.revealed) && Math.random() < 0.45 ? moreQuestion(state.round.question) : null;
-    const text = more ? `${p.name}, ${more.charAt(0).toLowerCase()}${more.slice(1)}` : CALL_LINES[Math.floor(Math.random() * CALL_LINES.length)].replace('{n}', p.name);
+    const found = state.round.answers.some((a) => a.revealed);
+    const pool = found && Math.random() < 0.5 ? CALL_MORE : CALL_LINES; // po pierwszym trafieniu „szukamy dalej”
+    const text = more ? `${p.name}, ${more.charAt(0).toLowerCase()}${more.slice(1)}` : pool[Math.floor(Math.random() * pool.length)].replace('{n}', p.name);
     setHostLine({ id: 'call-' + Date.now(), text, at: Date.now() }, { player: p.id });
     bumpStat('calls');
     sendPlayersState();
@@ -1434,7 +1438,9 @@ function apJudgeRound(p, text) {
       const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
       let say = top
         ? pick([`[excited] Jest ${a.text}! Najwyżej punktowana odpowiedź!`, `[shouting] ${name}! Numer jeden na tablicy!`, `[excited] No pewnie, ${a.text}! To była najczęstsza odpowiedź.`])
-        : pick([`[excited] Jest ${a.text}! Brawo!`, `[happily] ${name}! Zgadza się!`, `[excited] Jest! ${name}!`, `[happily] Tak jest, ${a.text}!`]);
+        : pick([`[excited] Jest ${a.text}! Brawo!`, `[happily] ${name}! Zgadza się!`, `[excited] Jest! ${name}!`, `[happily] Tak jest, ${a.text}!`,
+          // jak w teleturnieju: krótko, z miejscem na tablicy
+          `[excited] Patrzymy… jest! ${name}, ${POS[index] || 'na tablicy'}!`, `[happily] Mamy to! ${name} ${POS[index] || 'na tablicy'}!`]);
       if (top || Math.random() < 0.4) say += ` ${pick(['Za', 'To jest'])} ${pts} ${ptsWord(pts)}.`;
       aiToken++;
       setHostLine({ id: 'pts-' + Date.now(), text: say }, { player: p.id });
