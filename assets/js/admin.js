@@ -352,7 +352,7 @@ function dispatch(action, { undoable = true, speak = true } = {}) {
 }
 
 /** Kwestia z AI (albo szablon, gdy AI nie zdąży). Spóźniona odpowiedź nie nadpisze nowszej kwestii. */
-async function sayWithAi(sit, fallback, { timeout = 6000, player = null, onDone } = {}) {
+async function sayWithAi(sit, fallback, { timeout = 6000, player = null, onDone, suffix = '' } = {}) {
   const token = ++aiToken;
   const { fallback: _f, ...data } = sit;
   $('#host-line').classList.add('thinking');
@@ -361,7 +361,7 @@ async function sayWithAi(sit, fallback, { timeout = 6000, player = null, onDone 
   try { line = await ai.line(data, timeout); } finally { aiBusy--; }
   $('#host-line').classList.remove('thinking');
   if (token !== aiToken) return;
-  const l = line || fallback;
+  const l = line ? { ...line, text: line.text + suffix, src: 'ai' } : fallback;
   if (l) setHostLine(l, player ? { player } : {});
   renderAiStatus();
   onDone?.();
@@ -382,9 +382,23 @@ function setHostLine(line, extra = {}) {
   if (!line) return;
   const l = { ...line, ...extra, text: fixTeamPhrase(line.text), at: Date.now() };
   state = reduce(state, { type: 'HOST_LINE', line: l }).state;
+  logKarol(l);
   persist();
   broadcast([], l);
   renderHost();
+}
+
+// ——— Log wypowiedzi Karola (tylko na tym urządzeniu; TV: Ustawienia → „Pobierz log Karola”) ———
+const KAROL_LOG_KEY = 'familiada.swieta.karollog.v1';
+function logKarol(l) {
+  try {
+    const r = state.round;
+    const who = l.player ? state.players.find((p) => p.id === l.player)?.name : '';
+    const src = l.src || (/^(call|check|pts|choice|nobuzz)-/.test(l.id || '') ? 'kod' : l.id ? 'szablon' : 'kod');
+    const log = load(KAROL_LOG_KEY) || [];
+    log.push({ at: new Date(l.at).toISOString(), status: state.game.status, round: state.game.roundIndex + 1, phase: r?.phase || '', question: r?.question || '', to: who || '', src, text: l.text });
+    save(KAROL_LOG_KEY, log.slice(-3000));
+  } catch { /* log nie może zatrzymać gry */ }
 }
 
 function undo() {
@@ -1257,11 +1271,14 @@ function apChatEnd(p, text) {
   if (!apChat || apChat.pid !== p.id) return;
   apChat.phase = 'react';
   sendPlayersState();
-  const back = { text: `[excited] ${p.name}, a teraz do rzeczy: Twoja odpowiedź?` };
+  // Powrót do gry zawsze z dokładnym pytaniem z tablicy (AI nie może go przekręcić ani wymyślić innego).
+  const q = String(state.round?.question || '').trim();
+  const backTo = q ? `${p.name}, wracamy do pytania: ${q}` : `${p.name}, a teraz Twoja odpowiedź?`;
+  const back = { text: `[excited] ${p.name}, a teraz do rzeczy. ${q ? `Pytanie brzmi: ${q}` : 'Twoja odpowiedź?'}` };
   if (text) {
     const r = host.reactToAnswer('followup', text, p, state);
-    const fallback = r ? { ...r, text: `${r.text} ${p.name}, a teraz Twoja odpowiedź?` } : back;
-    if (ai.available) sayWithAi(chatReactSituation(text, p, state), fallback, { timeout: 5000, player: p.id });
+    const fallback = r ? { ...r, text: `${r.text} ${backTo}` } : back;
+    if (ai.available) sayWithAi(chatReactSituation(text, p, state), fallback, { timeout: 5000, player: p.id, suffix: ` ${backTo}` });
     else { aiToken++; setHostLine(fallback, { player: p.id }); }
   } else { aiToken++; setHostLine(back, { player: p.id }); }
   apChatQuiet(() => { apChat = null; sendPlayersState(); apAfterChange(); }, 400);

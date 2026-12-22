@@ -64,13 +64,14 @@ export function chatSituation(p, state, { theme = null, memory = null } = {}) {
   if (theme) about = `o jego mieście (${theme}); możesz połączyć to z zawodem albo pasją`;
   let extra = '';
   if (memory) extra = ` W poprzedniej grze na pytanie „${String(memory.q).slice(0, 90)}” odpowiedział: „${String(memory.a).slice(0, 90)}”. Jeśli to było ciekawe, możesz krótko do tego wrócić, ale nie na siłę – albo zapytaj o pasję.`;
-  const situation = `Trwa runda. Za chwilę ten gracz odpowiada na pytanie z tablicy, ale najpierw krótka, osobista rozmowa.${player?.city ? ` Gracz pochodzi z: ${player.city}.` : ''}${extra}`;
-  return { situation, instruction: `Zwróć się do gracza po imieniu i zadaj jedno krótkie, zabawne pytanie ${about}. Najwyżej 18 słów. Tylko pytanie, nie zdradzaj odpowiedzi z tablicy.`, player };
+  const q = state.round?.question ? ` Pytanie z tablicy w tej rundzie: „${state.round.question}” – nie zadawaj go, Karol przeczyta je sam.` : '';
+  const situation = `Trwa runda. Za chwilę ten gracz odpowiada na pytanie z tablicy, ale najpierw krótka, osobista rozmowa.${q}${player?.city ? ` Gracz pochodzi z: ${player.city}.` : ''}${extra}`;
+  return { situation, instruction: `Zwróć się do gracza po imieniu i zadaj jedno krótkie, zabawne pytanie ${about}. Najwyżej 18 słów. Pytanie ma być wyraźnie osobiste (o życie gracza), nie może brzmieć jak pytanie z ankiety ani dotyczyć innego pytania z teleturnieju. Nie zdradzaj odpowiedzi z tablicy.`, player };
 }
 
 /** Riposta na odpowiedź w rozmowie w rundzie i powrót do pytania z tablicy. */
 export function chatReactSituation(answer, p, state) {
-  return { situation: 'Trwa runda. Gracz odpowiedział na Twoje osobiste pytanie; teraz ma odpowiedzieć na pytanie z tablicy.', instruction: 'Zareaguj jednym krótkim, życzliwym zdaniem i poproś gracza o odpowiedź na pytanie z tablicy. Razem najwyżej 2 krótkie zdania.', player: profileOf(p, state), answer };
+  return { situation: 'Trwa runda. Gracz odpowiedział na Twoje osobiste pytanie; teraz ma odpowiedzieć na pytanie z tablicy.', instruction: 'Zareaguj jednym krótkim, życzliwym zdaniem. Nie zadawaj żadnego pytania i nie wymyślaj pytań z ankiety – pytanie z tablicy Karol powtórzy sam zaraz po Twoim zdaniu.', player: profileOf(p, state), answer };
 }
 
 /** Riposta na odpowiedź gracza w rozmowie. */

@@ -165,6 +165,18 @@ document.addEventListener('keydown', (e) => {
 
 // Ustawienia → zamknięcie gry: koniec u wszystkich i powrót do menu głównego (po powrocie – czysta poczekalnia).
 let exitArmed = 0;
+$('set-log').addEventListener('click', () => {
+  // Wypowiedzi Karola z tego urządzenia: czas, runda, pytanie, do kogo, źródło (ai / szablon / kod), tekst.
+  const log = load('familiada.swieta.karollog.v1') || [];
+  if (!log.length) { toast('Log jest pusty – Karol jeszcze nic nie powiedział na tym urządzeniu.'); return; }
+  const txt = log.map((e) => `${e.at.replace('T', ' ').slice(0, 19)} | ${e.status} r${e.round} ${e.phase} | ${e.src}${e.to ? ' → ' + e.to : ''} | ${e.text}${e.question ? `  [pytanie: ${e.question}]` : ''}`).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt + '\n'], { type: 'text/plain;charset=utf-8' }));
+  a.download = `karol-log-${new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-')}.txt`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast(`Pobrano log: ${log.length} wypowiedzi`, 'ok');
+});
 $('set-exit').addEventListener('click', () => {
   if (Date.now() - exitArmed > 4000) { exitArmed = Date.now(); setLabel($('set-exit'), 'Na pewno? Naciśnij jeszcze raz'); return; }
   exitToMenu();
