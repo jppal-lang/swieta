@@ -1,4 +1,5 @@
 // Ekran TV: wyświetla stan otrzymany z panelu prowadzącego, odtwarza efekty i czyta kwestie.
+import { fixTeamPhrase } from './core/teamnames.js';
 import { Hub, PeerLink, webrtcSupported } from './net/link.js';
 import { RelayLink, makeRoomCode, parseRoomCode, brokers, relaySupported } from './net/relay.js';
 import { qrSvg, scanQr, extractCode } from './ui/qr.js';
@@ -602,8 +603,8 @@ function phaseText(v) {
   if (!r || v.game.status === 'finished') return '';
   if (r.phase === 'faceoff') return 'Pojedynek o pytanie';
   if (r.phase === 'play') return `Odpowiada: ${teamName(v, r.controlling)}`;
-  if (r.phase === 'steal') return `Drużyna ${teamName(v, r.controlling === 'A' ? 'B' : 'A')} może przejąć pulę!`;
-  if (r.phase === 'done') return r.awardedTo ? `Drużyna ${teamName(v, r.awardedTo)} zdobywa ${r.awarded} pkt` : 'Runda zakończona';
+  if (r.phase === 'steal') return fixTeamPhrase(`Drużyna ${teamName(v, r.controlling === 'A' ? 'B' : 'A')} może przejąć pulę!`);
+  if (r.phase === 'done') return r.awardedTo ? fixTeamPhrase(`Drużyna ${teamName(v, r.awardedTo)} zdobywa ${r.awarded} pkt`) : 'Runda zakończona';
   return '';
 }
 
@@ -830,7 +831,7 @@ function renderFinale(prevF, f) {
 function renderSummary(v) {
   const [A, B] = v.teams;
   const w = v.game.winner;
-  $('summary-title').textContent = w ? `Wygrywa drużyna ${teamName(v, w)}!` : 'Remis! Wszyscy wygrywają!';
+  $('summary-title').textContent = w ? fixTeamPhrase(`Wygrywa drużyna ${teamName(v, w)}!`) : 'Remis! Wszyscy wygrywają!';
   $('summary').classList.toggle('draw', !w);
   $('summary-scores').innerHTML = [A, B].map((t) => `<div class="${w === t.id ? 'win' : ''}" style="--tc: var(--team-${t.id.toLowerCase()})"><span>${esc(t.name)}</span><b class="sr">${t.score}</b><canvas aria-hidden="true"></canvas></div>`).join('');
   $('summary-scores').querySelectorAll('canvas').forEach((c, i) => { const n = new LedNumber(c); n.set(0); n.set([A, B][i].score); });

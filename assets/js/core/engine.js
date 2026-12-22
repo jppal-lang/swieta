@@ -1,6 +1,8 @@
 // Silnik rozgrywki: czysta funkcja reduce(state, action) -> { state, events }.
 // Nie dotyka DOM ani sieci, dzięki czemu da się go testować w Node.
 
+import { TEAM_NAMES } from './teamnames.js';
+
 export const SCHEMA_VERSION = 1;
 export const MAX_STRIKES = 3;
 const DEDUPE_WINDOW = 30;
@@ -30,8 +32,8 @@ export function createInitialState(overrides = {}) {
     v: SCHEMA_VERSION,
     rev: 0,
     teams: [
-      { id: 'A', name: 'Bombki', score: 0 },
-      { id: 'B', name: 'Pierniki', score: 0 },
+      { id: 'A', name: TEAM_NAMES[0], score: 0 },
+      { id: 'B', name: TEAM_NAMES[1], score: 0 },
     ],
     players: [],
     settings: structuredClone(DEFAULT_SETTINGS),

@@ -863,7 +863,7 @@ await step('Telefony graczy: QR, profil z selfie, „Znam!” w pojedynku, odpow
   const ids = await ad.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).players.map((p) => p.id));
   await ad.click(`[data-assign="A"][data-id="${ids[0]}"]`);
   await ad.click(`[data-assign="B"][data-id="${ids[1]}"]`);
-  await phones[0].pg.waitForFunction(() => /Drużyna/.test(document.getElementById('j-me-team').textContent), null, { timeout: 8000 });
+  await phones[0].pg.waitForFunction(() => /^Ekipa (Nos Pluta|Ogon Mela)$/.test(document.getElementById('j-me-team').textContent), null, { timeout: 8000 });
   await ad.click('[data-go="game"]');
   await ad.click('#btn-go-round');
   await phones[0].pg.waitForFunction(() => /Karol czyta/.test(document.getElementById('j-status').textContent), null, { timeout: 8000 });

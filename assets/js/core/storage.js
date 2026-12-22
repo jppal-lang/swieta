@@ -1,4 +1,5 @@
 // Lokalny zapis w przeglądarce (localStorage). Nic nie jest wysyłane na serwer.
+import { renameOldDefaults } from './teamnames.js';
 import { SCHEMA_VERSION, createInitialState } from './engine.js';
 
 export const KEYS = {
@@ -46,7 +47,9 @@ export function migrateState(saved) {
       // starszy zapis: przechodzimy na klasyczny format (liczba odpowiedzi, mnożniki, próg 300, finał)
       for (const k of ['formatV', 'rounds', 'multipliers', 'answerCounts', 'target', 'finale']) settings[k] = structuredClone(base.settings[k]);
     }
-    return { ...base, ...saved, settings };
+    const out = { ...base, ...saved, settings };
+    out.teams = renameOldDefaults(out.teams.map((t) => ({ ...t })));
+    return out;
   }
   return null; // nieznana wersja — zaczynamy od nowa, nie psujemy gry
 }
