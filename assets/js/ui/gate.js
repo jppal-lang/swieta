@@ -3,6 +3,8 @@
 // Prawdziwą ochroną połączenia jest losowy klucz w kodzie QR wyświetlanym na TV.
 import { load, save } from '../core/storage.js';
 
+const BULBS = '<svg class="bulbs" aria-hidden="true"><rect class="off"/><rect class="on"/></svg>';
+
 export const PIN_HASH = 'fe54ce07a18b1cf710c8ac822c198a337d890039cca73e9252b427e189b77738';
 export const UNLOCK_KEY = 'familiada.swieta.unlocked.v1';
 
@@ -18,9 +20,9 @@ function buildLock() {
   box.className = 'lock';
   box.id = 'lock';
   box.innerHTML = `
-    <form class="lock-card" id="lock-form" autocomplete="off">
-      <div class="lock-icon" aria-hidden="true">🎄</div>
-      <h1>Familiada Świąteczna</h1>
+    <form class="lock-card marquee" id="lock-form" autocomplete="off">
+      ${BULBS}
+      <h1 class="brand-title">Familiada Świąteczna</h1>
       <p>Podaj kod dostępu</p>
       <input type="password" id="lock-pin" inputmode="numeric" pattern="[0-9]*" maxlength="8" aria-label="Kod dostępu" required>
       <button class="btn gold block" type="submit">Wejdź</button>

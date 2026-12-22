@@ -10,6 +10,10 @@ import { load, save, remove, KEYS, saveGame } from './core/storage.js';
 import { startSnow, confetti } from './ui/effects.js';
 import { toast } from './ui/dom.js';
 import { requirePin, PIN_HASH } from './ui/gate.js';
+import { LedRow, LedNumber } from './ui/matrix.js';
+import { StageLights } from './ui/lights.js';
+import { Karol } from './ui/karol.js';
+import { icon, setLabel } from './ui/icons.js';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
@@ -64,7 +68,7 @@ function stopBrain() {
 function showSaid(m) {
   const el = $('buzz-banner');
   el.classList.add('said');
-  el.innerHTML = `${photos[m.pid] ? `<img src="${photos[m.pid]}" alt="">` : '💬'} <span>${esc(m.name)}: <b>„${esc(m.text)}”</b></span>`;
+  el.innerHTML = `${faceHtml({ id: m.pid, name: m.name })}<span>${esc(m.name)}<b>„${esc(m.text)}”</b></span>`;
   el.style.setProperty('--tc', `var(--team-${String(m.team || 'a').toLowerCase()})`);
   el.hidden = false;
   clearTimeout(showBuzz.t);
@@ -73,15 +77,38 @@ function showSaid(m) {
 function showBuzz(m) {
   const el = $('buzz-banner');
   el.classList.remove('said');
-  el.innerHTML = `${photos[m.pid] ? `<img src="${photos[m.pid]}" alt="">` : '🔔'} <span>Pierwsza ręka: <b>${esc(m.name)}</b></span>`;
+  el.innerHTML = `${faceHtml({ id: m.pid, name: m.name })}<span>Pierwsza ręka<b>${esc(m.name)}</b></span>`;
   el.style.setProperty('--tc', `var(--team-${String(m.team || 'a').toLowerCase()})`);
   el.hidden = false;
   if (view?.sfx !== false) playSfx('switch');
+  lights.play('hit', 1200);
   clearTimeout(showBuzz.t);
   showBuzz.t = setTimeout(() => { el.hidden = true; }, 3500);
 }
 
 startSnow($('snow'));
+
+// ——— Scena: światła, Karol i liczniki na matrycy ———
+const SHOW = new URL('../images/show/', import.meta.url).href;
+const lights = new StageLights($('lights'));
+const karol = new Karol($('host-avatar'));
+const led = {
+  A: new LedNumber($('teamA-led')), B: new LedNumber($('teamB-led')), bank: new LedNumber($('bank-led')),
+  sum: new LedNumber($('fin-sum-led')), clock: new LedNumber($('fin-clock-led'), { color: '#ffffff' }),
+};
+const initial = (name) => esc((name || '?').trim().charAt(0).toUpperCase());
+const faceHtml = (p, cls = '') => (photos[p?.id] ? `<img class="${cls}" src="${photos[p.id]}" alt="">` : `<span class="ini ${cls}">${initial(p?.name)}</span>`);
+/** Zmniejsza pismo, aż napis zmieści się w swoim polu (długie nazwy drużyn i pytania). */
+function fit(el, min = 0.55) {
+  el.style.fontSize = '';
+  const base = parseFloat(getComputedStyle(el).fontSize);
+  for (let k = 1; k > min && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1); k -= 0.06) el.style.fontSize = `${(base * k / $('stage').clientWidth) * 100}cqw`;
+}
+/** Światła przygasają, gdy Karol czyta pytanie, a pulsują przy przejęciu puli. */
+function syncLights() {
+  const dim = stage.classList.contains('q-hidden');
+  lights.setBase(dim ? 'dim' : view?.round?.phase === 'steal' && view.game.status === 'playing' ? 'steal' : 'idle');
+}
 
 // ——— Start (gest użytkownika) ———
 function updateTtsInfo() {
@@ -115,6 +142,12 @@ function requestFullscreen() {
 document.addEventListener('fullscreenchange', () => document.body.classList.toggle('fullscreen', !!document.fullscreenElement));
 $('btn-fs').addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : requestFullscreen()));
 
+// Przyciski ekranu pokazują się na chwilę po ruszeniu myszką albo pilotem.
+let awakeT = 0;
+const wakeUi = () => { document.body.classList.add('awake'); clearTimeout(awakeT); awakeT = setTimeout(() => document.body.classList.remove('awake'), 4000); };
+addEventListener('pointermove', wakeUi);
+addEventListener('keydown', wakeUi);
+
 document.addEventListener('keydown', (e) => {
   if (e.target.matches('input, textarea') || document.documentElement.classList.contains('locked')) return;
   if (e.key === 'f' || e.key === 'F') $('btn-fs').click();
@@ -132,7 +165,7 @@ document.addEventListener('keydown', (e) => {
 // Ustawienia → zamknięcie gry: koniec u wszystkich i powrót do menu głównego (po powrocie – czysta poczekalnia).
 let exitArmed = 0;
 $('set-exit').addEventListener('click', () => {
-  if (Date.now() - exitArmed > 4000) { exitArmed = Date.now(); $('set-exit').textContent = '🏠 Na pewno? Naciśnij jeszcze raz'; return; }
+  if (Date.now() - exitArmed > 4000) { exitArmed = Date.now(); setLabel($('set-exit'), 'Na pewno? Naciśnij jeszcze raz'); return; }
   hub.send({ t: 'cmd', c: 'newgame' });
   muted = true;
   stopSpeaking();
@@ -159,7 +192,7 @@ async function emergencyStop() {
   $('stop-overlay').hidden = false;
   $('stop-worker').textContent = 'Blokuję AI i lektora w pośredniku…';
   const ok = await workerCall('/stop');
-  $('stop-worker').textContent = ok ? '✅ Pośrednik zablokowany: żadnych wywołań AI i lektora (do wznowienia albo przez 6 godzin).' : '⚠ Nie udało się połączyć z pośrednikiem – gra i tak jest zatrzymana na tym ekranie.';
+  $('stop-worker').textContent = ok ? 'Pośrednik zablokowany: żadnych wywołań AI i lektora (do wznowienia albo przez 6 godzin).' : 'Nie udało się połączyć z pośrednikiem – gra i tak jest zatrzymana na tym ekranie.';
 }
 async function resumeFromStop() {
   remove(STOP_KEY);
@@ -321,7 +354,7 @@ function stopScan() { scanner?.stop(); scanner = null; }
 // ——— Ustawienia ekranu (telefon prowadzącego tylko awaryjnie, gdy Karol „śpi”) ———
 function openSettings() {
   $('settings-overlay').hidden = false;
-  $('set-mute').textContent = muted ? '🔊 Włącz głos i muzykę' : '🔇 Wycisz głos i muzykę';
+  $('set-mute').innerHTML = `${icon(muted ? 'speaker-high' : 'speaker-slash')}<span class="lbl">${muted ? 'Włącz głos i muzykę' : 'Wycisz głos i muzykę'}</span>`;
   $('set-sleep-info').hidden = karolAwake();
   setTimeout(() => $('btn-close-settings').focus(), 50);
 }
@@ -343,22 +376,22 @@ function confirmPress(id, label, fn) {
   $(id).addEventListener('click', () => {
     if (Date.now() - (armed[id] || 0) > 4000) {
       armed[id] = Date.now();
-      $(id).textContent = 'Na pewno? Jeszcze raz';
-      setTimeout(() => { if (Date.now() - armed[id] >= 3900) $(id).textContent = label; }, 4000);
+      setLabel($(id), 'Na pewno? Jeszcze raz');
+      setTimeout(() => { if (Date.now() - armed[id] >= 3900) setLabel($(id), label); }, 4000);
       return;
     }
     armed[id] = 0;
-    $(id).textContent = label;
+    setLabel($(id), label);
     fn();
   });
 }
-confirmPress('btn-restart', '↺ Od nowa', () => hub.send({ t: 'cmd', c: 'restart' }));
-confirmPress('btn-end', '■ Zakończ grę', () => hub.send({ t: 'cmd', c: 'newgame' }));
+confirmPress('btn-restart', 'Od nowa', () => hub.send({ t: 'cmd', c: 'restart' }));
+confirmPress('btn-end', 'Zakończ grę', () => hub.send({ t: 'cmd', c: 'newgame' }));
 
 $('set-newgame').addEventListener('click', () => {
-  if (Date.now() - newGameArmed > 4000) { newGameArmed = Date.now(); $('set-newgame').textContent = '🔄 Na pewno? Naciśnij jeszcze raz'; return; }
+  if (Date.now() - newGameArmed > 4000) { newGameArmed = Date.now(); setLabel($('set-newgame'), 'Na pewno? Naciśnij jeszcze raz'); return; }
   newGameArmed = 0;
-  $('set-newgame').textContent = '🔄 Nowa gra';
+  setLabel($('set-newgame'), 'Nowa gra');
   hub.send({ t: 'cmd', c: 'newgame' });
   closeSettings();
 });
@@ -416,7 +449,8 @@ function showSpotlight(line) {
   const st = view?.game?.status;
   const people = ids.map((id) => view?.players?.find((p) => p.id === id)).filter(Boolean);
   if (!people.length || !['playing', 'finale', 'roundEnd'].includes(st)) { el.hidden = true; el.replaceChildren(); return; }
-  el.innerHTML = people.map((p) => `<figure style="--tc: var(--team-${String(p.team || 'a').toLowerCase()})">${photos[p.id] ? `<img src="${photos[p.id]}" alt="">` : `<span class="ini">${esc((p.name || '?').trim().charAt(0).toUpperCase())}</span>`}<figcaption>${esc(p.name)}</figcaption></figure>`).join(people.length === 2 ? '<b class="vs">VS</b>' : '');
+  el.classList.toggle('duel', people.length === 2);
+  el.innerHTML = people.map((p) => `<figure style="--tc: var(--team-${String(p.team || 'a').toLowerCase()})">${faceHtml(p)}<figcaption>${esc(p.name)}</figcaption></figure>`).join(people.length === 2 ? '<b class="vs">VS</b>' : '');
   el.hidden = false;
   el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
 }
@@ -505,20 +539,22 @@ function render(prev, v) {
   const r = v.round;
   const g = v.game;
   const mode = v.finale && (g.status === 'finale' || g.status === 'finished') ? 'finale' : g.status === 'finished' ? 'summary' : r && (g.status === 'playing' || g.status === 'roundEnd') ? 'board' : 'splash';
-  stage.className = 'stage mode-' + mode + (stage.classList.contains('q-hidden') ? ' q-hidden' : '');
+  stage.className = 'stage mode-' + mode + (stage.classList.contains('q-hidden') ? ' q-hidden' : '') + (stage.classList.contains('shake') ? ' shake' : '');
   const pregame = mode === 'splash' && ['setup', 'intro'].includes(g.status);
-  document.body.classList.toggle('boardview', mode === 'board'); // plansza na scenie (tło od Jana)
+  document.body.classList.toggle('boardview', mode === 'board' || mode === 'finale'); // plansza na scenie (tło od Jana)
+  document.body.classList.toggle('lobbyview', mode === 'splash' || mode === 'summary');
+  lights.setScene(mode === 'board' || mode === 'finale' ? 'board' : 'lobby');
+  karol.setIdle(pregame && !v.host ? 'wave' : mode === 'summary' ? 'happy' : 'smile');
+  syncLights();
   document.body.classList.toggle('pregame', pregame); // poczekalnia i powitanie: scena zamiast paska drużyn
   document.body.classList.toggle('host-quiet', pregame && !v.host); // po zakończeniu gry stara kwestia Karola znika
   if (!v.host && prev?.host) { $('host-text').textContent = ''; }
 
   v.teams.forEach((t) => {
-    setText(`team${t.id}-name`, t.name);
-    const sc = $(`team${t.id}-score`);
-    if (sc.textContent !== String(t.score)) {
-      sc.textContent = t.score;
-      if (prev) { sc.classList.remove('bump'); void sc.offsetWidth; sc.classList.add('bump'); }
-    }
+    const nm = $(`team${t.id}-name`);
+    if (nm.textContent !== t.name || nm.dataset.mode !== mode) { nm.textContent = t.name; nm.dataset.mode = mode; fit(nm); }
+    setText(`team${t.id}-score`, t.score);
+    led[t.id].set(t.score, !!prev);
     const el = document.querySelector(`.team[data-team="${t.id}"]`);
     const active = r && r.phase !== 'done' && r.controlling === t.id && r.phase !== 'steal';
     const stealing = r && r.phase === 'steal' && r.controlling !== t.id;
@@ -532,15 +568,17 @@ function render(prev, v) {
   const label = $('round-label');
   if (mode === 'finale') label.textContent = 'FINAŁ';
   else if (g.status === 'finished') label.textContent = 'Koniec gry';
-  else if (r && g.roundIndex >= 0) label.textContent = g.tiebreak ? `Dogrywka · ×${r.multiplier}` : `Pytanie ${g.roundIndex + 1}${r.multiplier > 1 ? ` · ×${r.multiplier}` : ''}`;
+  else if (r && g.roundIndex >= 0) label.textContent = g.tiebreak ? `Dogrywka ×${r.multiplier}` : `Pytanie ${g.roundIndex + 1}${r.multiplier > 1 ? ` ×${r.multiplier}` : ''}`;
   else label.textContent = g.status === 'intro' ? 'Poznajmy się!' : 'Familiada Świąteczna';
   label.classList.toggle('final', mode === 'finale' || ((!!g.final || !!g.tiebreak) && g.status !== 'finished'));
-  setText('bank', r && g.status !== 'finished' && mode !== 'finale' ? r.bank : 0);
+  const bank = r && g.status !== 'finished' && mode !== 'finale' ? r.bank : 0;
+  setText('bank', bank);
+  led.bank.set(bank, !!prev);
   setText('phase', mode === 'finale' ? '' : phaseText(v));
 
   if (r) {
     setText('category', categoryName(r.category));
-    setText('question-text', r.question);
+    if ($('question-text').textContent !== r.question) { $('question-text').textContent = r.question; fit($('question'), 0.6); }
     renderBoard(prev?.round, r);
   }
 
@@ -561,21 +599,31 @@ function teamName(v, id) { return v.teams.find((t) => t.id === id)?.name || ''; 
 function phaseText(v) {
   const r = v.round;
   if (!r || v.game.status === 'finished') return '';
-  if (r.phase === 'faceoff') return 'Pojedynek o przejęcie pytania';
+  if (r.phase === 'faceoff') return 'Pojedynek o pytanie';
   if (r.phase === 'play') return `Odpowiada: ${teamName(v, r.controlling)}`;
   if (r.phase === 'steal') return `Drużyna ${teamName(v, r.controlling === 'A' ? 'B' : 'A')} może przejąć pulę!`;
   if (r.phase === 'done') return r.awardedTo ? `Drużyna ${teamName(v, r.awardedTo)} zdobywa ${r.awarded} pkt` : 'Runda zakończona';
   return '';
 }
 
+const TEAM_COLOR = { A: '#7cc0ff', B: '#ff7f7a' };
+/** Rząd tablicy: numer, odpowiedź i punkty z punktów świetlnych (jak w teleturnieju). */
+function slotSpec(a) {
+  const num = { text: String(a.n), from: 0.012, to: 0.05, color: a.revealed && !a.free ? TEAM_COLOR[a.by] : '#ffffff', sweep: false };
+  if (!a.revealed) return { cells: [num, { leader: true, from: 0.065, to: 0.9 }, { text: '--', from: 0.9, to: 0.988, align: 'r', alpha: 0.55 }] };
+  const color = a.free ? '#d9862b' : undefined;
+  return { cells: [num, { text: a.text, from: 0.065, to: 0.885, color }, { text: String(a.points), from: 0.9, to: 0.988, align: 'r', color: a.free ? color : '#ffffff' }] };
+}
 function renderBoard(prevRound, r) {
   const board = $('board');
   const sameQuestion = prevRound && prevRound.question === r.question && board.children.length === r.answers.length;
   if (!sameQuestion) {
+    board.style.setProperty('--n', Math.max(5, r.answers.length));
     board.replaceChildren(...r.answers.map((a) => {
       const li = document.createElement('li');
       li.className = 'slot';
-      li.innerHTML = `<div class="tile"><div class="face front"><span class="num">${a.n}</span><span class="dots"></span></div><div class="face back"><span class="num">${a.n}</span><span class="txt"></span><span class="pts"></span></div></div>`;
+      li.innerHTML = '<span class="sr"><span class="txt"></span> <span class="pts"></span></span><canvas aria-hidden="true"></canvas>';
+      li.led = new LedRow(li.querySelector('canvas'));
       return li;
     }));
   }
@@ -595,23 +643,43 @@ function renderBoard(prevRound, r) {
     } else if (was) {
       li.className = 'slot';
     }
+    li.led.draw(slotSpec(a), (a.revealed && !was) || !sameQuestion);
   });
+}
+/** Punkty z odsłoniętej odpowiedzi lecą do puli. */
+function flyPoints() {
+  const li = [...document.querySelectorAll('#board .slot.just:not(.free)')].pop();
+  if (!li || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const s = stage.getBoundingClientRect(); const a = li.getBoundingClientRect(); const b = $('bank-led').getBoundingClientRect();
+  const el = document.createElement('b');
+  el.className = 'fly';
+  el.textContent = '+' + li.querySelector('.pts').textContent;
+  el.style.left = `${a.right - s.left - a.height}px`; el.style.top = `${a.top + a.height / 2 - s.top}px`;
+  stage.appendChild(el);
+  const dx = b.left + b.width / 2 - (a.right - a.height); const dy = b.top + b.height / 2 - (a.top + a.height / 2);
+  el.animate([
+    { transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 },
+    { transform: 'translate(-50%,-70%) scale(1.5)', opacity: 1, offset: 0.3 },
+    { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.6)`, opacity: 0.2 },
+  ], { duration: 1100, delay: 450, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'both' }).onfinish = () => el.remove();
 }
 
 // ——— Losowanie drużyn: duże zdjęcie gracza na środku, potem przelatuje do swojej drużyny ———
 let drawAnim = null;
+const crowd = (n) => (n > 8 ? ' crowd' : n > 3 ? ' many' : '');
 function startDrawAnimation(order, v) {
   if (drawAnim) { clearTimeout(drawAnim.timer); drawAnim.fly?.remove(); }
   const sfxOn = v.sfx !== false;
   const people = new Map(v.players.map((p) => [p.id, p]));
   const el = $('splash-teams');
-  el.innerHTML = v.teams.map((t) => `<div class="st" style="--tc: var(--team-${t.id.toLowerCase()})"><h3>${esc(t.name)}</h3><div class="draw-list" data-team="${t.id}"></div></div>`).join('');
-  $('splash-sub').textContent = '🎲 Losujemy drużyny…';
+  el.innerHTML = v.teams.map((t) => `<div class="st" style="--tc: var(--team-${t.id.toLowerCase()})"><h3>${esc(t.name)}</h3><section class="draw-list" data-team="${t.id}"></section></div>`).join('');
+  $('splash').classList.remove('lobby');
+  $('splash-sub').textContent = 'Losujemy drużyny…';
   el.classList.add('drawing');
+  el.dataset.drawn = '1';
   $('join-box').hidden = true;
   let i = 0;
   drawAnim = { timer: null, fly: null };
-  const face = (p) => (photos[p?.id] ? `<img src="${photos[p.id]}" alt="">` : `<span class="ini">${esc((p?.name || '?').trim().charAt(0).toUpperCase())}</span>`);
   const finish = () => {
     drawAnim?.fly?.remove();
     drawAnim = null;
@@ -629,7 +697,7 @@ function startDrawAnimation(order, v) {
     const fly = document.createElement('figure');
     fly.className = 'draw-big';
     fly.style.setProperty('--tc', `var(--team-${o.team.toLowerCase()})`);
-    fly.innerHTML = `${face(p)}<figcaption>${esc(p?.name || '')}</figcaption>`;
+    fly.innerHTML = `${faceHtml(p)}<figcaption>${esc(p?.name || '')}</figcaption>`;
     stage.appendChild(fly);
     drawAnim.fly = fly;
     if (sfxOn) playSfx('tick');
@@ -639,8 +707,9 @@ function startDrawAnimation(order, v) {
       const from = (fly.querySelector('img, .ini') || fly).getBoundingClientRect();
       const slot = document.createElement('div');
       slot.className = 'drop pending';
-      slot.innerHTML = `${photos[p?.id] ? `<img class="ph" src="${photos[p.id]}" alt="">` : ''}${esc(p?.name || '')}`;
+      slot.innerHTML = `${faceHtml(p, 'ph')}<span>${esc(p?.name || '')}</span>`;
       list?.appendChild(slot);
+      if (list) list.className = 'draw-list' + crowd(order.filter((x) => x.team === o.team).length);
       const to = (slot.querySelector('.ph') || slot).getBoundingClientRect();
       const k = Math.max(0.08, to.height / from.height);
       fly.style.transform = `translate(calc(-50% + ${to.left + to.width / 2 - (from.left + from.width / 2)}px), calc(-50% + ${to.top + to.height / 2 - (from.top + from.height / 2)}px)) scale(${k})`;
@@ -674,23 +743,28 @@ function renderSplash(v) {
   const lobbyOn = lobby && !$('join-box').hidden;
   $('splash').classList.toggle('lobby', lobbyOn);
   const miss = Math.max(0, MIN_PLAYERS - v.players.length);
-  if (v.game.status === 'setup' && karolAwake() && miss) sub.textContent = `Gramy od ${MIN_PLAYERS} osób – brakuje jeszcze ${miss}. Zeskanujcie kod!`;
-  const card = (p) => `<figure class="pcard${p.id === now ? ' now' : ''}">${photos[p.id] ? `<img src="${photos[p.id]}" alt="">` : `<span class="ini">${esc((p.name || '?').trim().charAt(0).toUpperCase())}</span>`}<figcaption>${esc(p.name)}</figcaption></figure>`;
-  const teams = lobby ? `<div class="st lobby-list" style="--tc: var(--gold-300)"><h3>Dołączyli: ${v.players.length}${miss && v.game.status === 'setup' ? ` <small>/ min. ${MIN_PLAYERS}</small>` : ''}</h3>${v.players.map(card).join('') || '<div class="muted">jeszcze nikt</div>'}</div>` : v.teams.map((t) => {
+  if (v.game.status === 'setup' && karolAwake() && miss) sub.textContent = `Gramy od ${MIN_PLAYERS} osób. ${miss === 1 ? 'Brakuje jeszcze jednej!' : `Brakuje jeszcze ${miss}.`}`;
+  if (lobbyOn) sub.innerHTML = `<b>Zeskanuj kod telefonem i dołącz</b>${esc(sub.textContent)}`;
+  const card = (p) => `<figure class="pcard${p.id === now ? ' now' : ''}">${faceHtml(p)}<figcaption>${esc(p.name)}</figcaption></figure>`;
+  const seats = lobbyOn ? '<figure class="pcard free"><span class="ini"></span><figcaption>wolne</figcaption></figure>'.repeat(miss) : '';
+  const count = Math.max(1, v.players.length + (lobbyOn ? miss : 0));
+  const cols = count <= 6 ? 3 : count <= 8 ? 4 : count <= 15 ? 5 : 6;
+  const teams = lobby ? `<div class="st lobby-list" style="--tc: var(--gold-300); --cols: ${lobbyOn ? cols : Math.min(count, 7)}; --rows: ${Math.ceil(count / (lobbyOn ? cols : 7))}"><h3>${lobbyOn ? 'Zeskanuj kod telefonem i dołącz' : 'Nasi zawodnicy'}</h3><div class="seats">${v.players.map(card).join('')}${seats}</div></div>` : v.teams.map((t) => {
     const names = v.players.filter((p) => p.team === t.id);
-    return `<div class="st" style="--tc: var(--team-${t.id.toLowerCase()})"><h3>${esc(t.name)}</h3>${names.map((p) => `<div class="${p.id === now ? 'now' : ''}">${photos[p.id] ? `<img class="ph" src="${photos[p.id]}" alt="">` : ''}${esc(p.name)}</div>`).join('') || '<div class="muted">—</div>'}</div>`;
+    return `<div class="st" style="--tc: var(--team-${t.id.toLowerCase()})"><h3>${esc(t.name)}</h3><section class="draw-list${crowd(names.length)}">${names.map((p) => `<div class="drop${p.id === now ? ' now' : ''}">${faceHtml(p, 'ph')}<span>${esc(p.name)}</span></div>`).join('') || '<div class="muted">Skład poznamy za chwilę</div>'}</section></div>`;
   }).join('');
   const el = $('splash-teams');
-  if (el.innerHTML !== teams) el.innerHTML = teams;
+  if (renderSplash.last !== teams || !el.children.length || el.dataset.drawn) { renderSplash.last = teams; delete el.dataset.drawn; el.innerHTML = teams; }
 }
 
 // ——— Finał ———
 let clock = null;
 let clockId = null;
-function stopClock() { clearInterval(clock); clock = null; clockId = null; $('fin-clock').textContent = ''; $('fin-clock').classList.remove('low'); }
+function stopClock() { clearInterval(clock); clock = null; clockId = null; $('fin-clock').textContent = ''; document.body.classList.remove('fin-ticking', 'fin-low'); }
 function startClock(t, sfxOn) {
   stopClock();
   clockId = t.id;
+  document.body.classList.add('fin-ticking');
   const end = Date.now() + t.seconds * 1000;
   let last = null;
   const tick = () => {
@@ -698,7 +772,9 @@ function startClock(t, sfxOn) {
     if (left !== last) {
       last = left;
       $('fin-clock').textContent = left;
-      $('fin-clock').classList.toggle('low', left <= 5);
+      led.clock.color = left <= 5 ? '#ff5a52' : '#ffffff';
+      led.clock.set(left, false);
+      document.body.classList.toggle('fin-low', left <= 5);
       if (sfxOn && left > 0 && left <= 5) playSfx('tick', 0.6);
       if (left === 0) { if (sfxOn) playSfx('timeup'); clearInterval(clock); clock = null; }
     }
@@ -716,46 +792,52 @@ function renderFinale(prevF, f) {
   if (board.children.length !== f.rows.length) {
     board.replaceChildren(...f.rows.map(() => {
       const li = document.createElement('li');
-      li.innerHTML = '<span class="ft a"></span><span class="fp a"></span><span class="fp b"></span><span class="ft b"></span>';
+      li.innerHTML = '<span class="sr ft a"></span> <span class="sr ft b"></span><canvas aria-hidden="true"></canvas>';
+      li.led = new LedRow(li.querySelector('canvas'));
       return li;
     }));
   }
+  const cells = (cell, left) => {
+    const T = left ? { from: 0.012, to: 0.4 } : { from: 0.6, to: 0.988, align: 'r' };
+    const P = left ? { from: 0.41, to: 0.485, align: 'r' } : { from: 0.515, to: 0.59 };
+    if (!cell) return [{ leader: true, ...T, align: 'l' }];
+    if (cell.text == null) return [{ text: '×××××', ...T, alpha: 0.35 }, { text: '--', ...P, alpha: 0.5 }];
+    return [{ text: cell.text || '--', ...T }, { text: String(cell.points), ...P, color: cell.points ? '#ffffff' : '#ff5a52' }];
+  };
   f.rows.forEach((row, i) => {
     const li = board.children[i];
-    const put = (cell, side) => {
-      const t = li.querySelector('.ft.' + side);
-      const p = li.querySelector('.fp.' + side);
-      const shown = cell && cell.text != null;
-      const nt = shown ? cell.text : cell?.filled ? '■■■■■■' : '';
-      const np = shown ? String(cell.points) : cell?.filled ? '■■' : '';
-      if (t.textContent !== nt) {
-        t.textContent = nt; p.textContent = np;
-        if (shown) { li.classList.remove('just'); void li.offsetWidth; li.classList.add('just'); }
-      }
-      t.classList.toggle('hidden', !shown && !!cell);
-      p.classList.toggle('zero', shown && !cell.points);
-    };
-    put(row.p1, 'a');
-    put(row.p2, 'b');
+    let fresh = false;
+    for (const [side, c] of [['a', row.p1], ['b', row.p2]]) {
+      const el = li.querySelector('.ft.' + side);
+      const txt = c?.text != null ? `${c.text} ${c.points}` : '';
+      if (txt && el.textContent !== txt) fresh = true;
+      el.textContent = txt;
+      el.classList.toggle('hidden', !!c && c.text == null); // odpowiedź już jest, ale jeszcze zakryta
+    }
+    li.led.draw({ cells: [...cells(row.p1, true), ...cells(row.p2, false)] }, fresh);
   });
+  led.sum.set(f.total, !!prevF);
   setText('fin-sum', f.total);
   setText('fin-target', f.target);
-  $('fin-result').textContent = f.phase === 'done' ? (f.won ? `🏆 ${teamName(view, f.team)} wygrywa finał!` : `Zabrakło ${Math.max(0, f.target - f.total)} pkt`) : '';
+  $('fin-result').textContent = f.phase === 'done' ? (f.won ? `${teamName(view, f.team)} wygrywa finał!` : `Zabrakło ${Math.max(0, f.target - f.total)} pkt`) : '';
+  document.body.classList.toggle('fin-done', f.phase === 'done');
   $('fin-result').className = 'fin-result ' + (f.phase === 'done' ? (f.won ? 'win' : 'lose') : '');
 }
 
 function renderSummary(v) {
   const [A, B] = v.teams;
   const w = v.game.winner;
-  $('summary-title').textContent = w ? `Wygrywa: ${teamName(v, w)}!` : 'Remis! Wszyscy wygrywają!';
-  $('summary-scores').innerHTML = [A, B].map((t) => `<div class="${w === t.id ? 'win' : ''}">${esc(t.name)}<b>${t.score}</b></div>`).join('');
+  $('summary-title').textContent = w ? `Wygrywa drużyna ${teamName(v, w)}!` : 'Remis! Wszyscy wygrywają!';
+  $('summary').classList.toggle('draw', !w);
+  $('summary-scores').innerHTML = [A, B].map((t) => `<div class="${w === t.id ? 'win' : ''}" style="--tc: var(--team-${t.id.toLowerCase()})"><span>${esc(t.name)}</span><b class="sr">${t.score}</b><canvas aria-hidden="true"></canvas></div>`).join('');
+  $('summary-scores').querySelectorAll('canvas').forEach((c, i) => { const n = new LedNumber(c); n.set(0); n.set([A, B][i].score); });
   const stats = v.stats || {};
   const items = v.players
     .map((p) => ({ p, s: stats[p.id] || { hits: 0, points: 0 } }))
     .filter((x) => x.s.hits > 0)
     .sort((a, b) => b.s.points - a.s.points)
-    .slice(0, 6)
-    .map((x, i) => `<li>${i === 0 ? '⭐ ' : ''}${esc(x.p.name)}: ${x.s.hits} traf. · ${x.s.points} pkt</li>`);
+    .slice(0, 3)
+    .map((x) => `<li>${faceHtml(x.p)}<span><b>${esc(x.p.name)}</b>${x.s.points} pkt</span></li>`);
   $('summary-stats').innerHTML = items.join('');
 }
 
@@ -766,20 +848,20 @@ function playEvents(events, v) {
   const sfxOn = v.sfx !== false;
   for (const ev of events) {
     switch (ev.type) {
-      case 'hit': if (sfxOn) playSfx(ev.top ? 'top' : 'hit'); flash('gold'); break;
-      case 'strike': showX(ev.strikes); if (sfxOn) playSfx('miss'); flash('red'); break;
-      case 'faceoffMiss': case 'stealFail': showX(1); if (sfxOn) playSfx('miss'); flash('red'); break;
+      case 'hit': if (sfxOn) playSfx(ev.top ? 'top' : 'hit'); flash('gold'); lights.play('hit', 1900); karol.react('happy'); flyPoints(); break;
+      case 'strike': lights.play('miss', 1100); karol.react('sad'); showX(ev.strikes); if (sfxOn) playSfx('miss'); flash('red'); break;
+      case 'faceoffMiss': case 'stealFail': lights.play('miss', 1100); karol.react('sad'); showX(1); if (sfxOn) playSfx('miss'); flash('red'); break;
       case 'stealChance': if (sfxOn) setTimeout(() => playSfx('steal'), 900); break;
       case 'control': if (sfxOn) playSfx('switch'); break;
       case 'roundStart': if (sfxOn) playSfx('round'); break;
       case 'revealRest': case 'revealFree': if (sfxOn) playSfx('reveal'); break;
       case 'roundEnd': if (ev.team && ev.points && sfxOn) setTimeout(() => playSfx('bells'), 600); break;
-      case 'gameEnd': if (sfxOn) playSfx('win'); confetti($('confetti')); break;
+      case 'gameEnd': lights.play('win', 9000); karol.react('happy', 9000); if (sfxOn) playSfx('win'); confetti($('confetti')); break;
       case 'finaleStart': if (sfxOn) playSfx('round'); break;
       case 'finaleSecond': if (sfxOn) playSfx('switch'); break;
       case 'finaleDuplicate': if (sfxOn) playSfx('buzzer'); flash('red'); break;
-      case 'finaleReveal': if (sfxOn) playSfx(ev.points ? 'hit' : 'miss'); flash(ev.points ? 'gold' : 'red'); break;
-      case 'finaleEnd': if (ev.won) { if (sfxOn) playSfx('win'); confetti($('confetti')); } else if (sfxOn) playSfx('bells'); break;
+      case 'finaleReveal': lights.play(ev.points ? 'hit' : 'miss', 1100); karol.react(ev.points ? 'happy' : 'sad', 1300); if (sfxOn) playSfx(ev.points ? 'hit' : 'miss'); flash(ev.points ? 'gold' : 'red'); break;
+      case 'finaleEnd': if (ev.won) { lights.play('win', 9000); karol.react('happy', 9000); if (sfxOn) playSfx('win'); confetti($('confetti')); } else if (sfxOn) playSfx('bells'); break;
       default: break;
     }
   }
@@ -787,8 +869,9 @@ function playEvents(events, v) {
 
 function showX(n) {
   const el = $('big-x');
-  el.innerHTML = Array.from({ length: Math.min(3, n) }, () => '<span>✕</span>').join('');
-  setTimeout(() => { el.innerHTML = ''; }, 1200);
+  el.innerHTML = Array.from({ length: Math.min(3, n) }, (_, i) => `<img src="${SHOW}x.webp" alt="" style="--i: ${i}">`).join('');
+  stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake');
+  setTimeout(() => { el.innerHTML = ''; stage.classList.remove('shake'); }, 1500);
 }
 function flash(color) {
   const el = $('flash');
@@ -802,13 +885,14 @@ function showLine(line) {
   const t = $('host-text');
   const shown = stripTags(line.text);
   t.textContent = shown;
-  t.classList.toggle('long', shown.length > 160 && shown.length <= 260);
-  t.classList.toggle('xlong', shown.length > 260);
+  t.classList.toggle('short', shown.length <= 70);
+  t.classList.toggle('long', shown.length > 150 && shown.length <= 240);
+  t.classList.toggle('xlong', shown.length > 240);
   const b = $('host-bubble');
   b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
 }
 
-function setSpeaking(on) { $('host').classList.toggle('speaking', on); }
+function setSpeaking(on) { $('host').classList.toggle('speaking', on); karol.speak(on); }
 
 function say(line, voice = {}, force = false) {
   if (!line?.text) return;
@@ -822,9 +906,9 @@ function say(line, voice = {}, force = false) {
   const reveal = line.reveal === 'question';
   const cut = reveal ? line.text.search(/Pytanie:/) : -1;
   showLine(cut >= 0 ? { ...line, text: line.text.slice(0, cut) + 'Pytanie: …' } : line);
-  if (reveal) stage.classList.add('q-hidden');
+  if (reveal) { stage.classList.add('q-hidden'); syncLights(); }
   hushed = false;
-  const done = () => { if (reveal) { stage.classList.remove('q-hidden'); if (cut >= 0) showLine(line); } };
+  const done = () => { if (reveal) { stage.classList.remove('q-hidden'); syncLights(); if (cut >= 0) showLine(line); } };
   if (muted || voice?.muted || !started) { done(); if (reveal) hub.send({ t: 'speech', state: 'end', reveal }); return; }
   const opts = {
     rate: voice?.rate ?? 1,
@@ -846,3 +930,22 @@ function say(line, voice = {}, force = false) {
 }
 
 if (view) render(null, view);
+
+// Słabszy telewizor: jeśli obraz nie nadąża, zatrzymujemy ruchome ozdoby (snopy świateł, cień Karola), gra zostaje płynna.
+function watchFps() {
+  let slow = 0;
+  const measure = () => {
+    if (document.hidden) { setTimeout(measure, 5000); return; }
+    let n = 0;
+    const t0 = performance.now();
+    const tick = (t) => {
+      n++;
+      if (t - t0 < 2000) { requestAnimationFrame(tick); return; }
+      slow = n / 2 < 40 ? slow + 1 : 0;
+      if (slow >= 2) document.body.classList.add('lite'); else setTimeout(measure, slow ? 1000 : 15000);
+    };
+    requestAnimationFrame(tick);
+  };
+  setTimeout(measure, 4000);
+}
+watchFps();

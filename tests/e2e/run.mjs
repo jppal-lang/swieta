@@ -19,7 +19,10 @@ function ok(cond, msg) {
   if (!cond) throw new Error(msg);
 }
 async function step(name, fn) {
-  if (process.env.ONLY && !name.includes(process.env.ONLY)) return; // uruchom tylko wybrane scenariusze
+  // ONLY / SKIP: fragmenty nazw rozdzielone „|” (można dzielić testy na równoległe części)
+  const has = (list) => list.split('|').some((x) => name.includes(x));
+  if (process.env.ONLY && !has(process.env.ONLY)) return;
+  if (process.env.SKIP && has(process.env.SKIP)) return;
   current = name;
   const t = Date.now();
   try {
@@ -372,7 +375,8 @@ await step('Utrata połączenia i ponowne parowanie (nowy kod)', async () => {
   await tv.waitForSelector('#pair-status.err');
   ok(/starszego QR/.test(await tv.textContent('#pair-status')), 'odrzucony kod do starego QR');
   await admin.goto(url2);
-  await admin.waitForSelector('#answer-code:not(:empty)', { state: 'attached', timeout: 10000 });
+  // zmienia się tylko #kod, więc strona się nie przeładowuje: czekamy na nową odpowiedź, a nie na poprzednią
+  await admin.waitForFunction((prev) => { const t = document.getElementById('answer-code').textContent; return t && t !== prev; }, stale, { timeout: 10000 });
   await tv.fill('#answer-input', await admin.textContent('#answer-code'));
   await tv.click('#btn-answer');
   await tv.waitForSelector('#pair-overlay', { state: 'hidden', timeout: 30000 });
@@ -629,7 +633,8 @@ await step('Ekran TV w proporcji 16:9 i w innym oknie (1366×768)', async () => 
   const ratio = await tv.evaluate(() => { const r = document.getElementById('stage').getBoundingClientRect(); return r.width / r.height; });
   ok(Math.abs(ratio - 16 / 9) < 0.01, 'proporcja ' + ratio);
   await tv.setViewportSize({ width: 1366, height: 768 });
-  const fits = await tv.evaluate(() => [...document.querySelectorAll('.stage *')].every((el) => { const r = el.getBoundingClientRect(); return r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }));
+  // Ozdoby (tło, snopy światła, Karol) celowo wychodzą poza kadr; treść nie może.
+  const fits = await tv.evaluate(() => [...document.querySelectorAll('.stage *')].filter((el) => !el.closest('[aria-hidden="true"]')).every((el) => { const r = el.getBoundingClientRect(); return r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }));
   ok(fits, 'elementy mieszczą się w oknie');
 });
 
@@ -873,13 +878,20 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
       if (/Pytanie przechodzi dalej/.test(lt) && play.ch !== s.host.line.at) { chains++; play.ch = s.host.line.at; }
       for (const ph of phones) {
         if (stop) break;
-        const st = await ph.pg.evaluate(() => ({
+        // Dopóki nie widzieliśmy przerwania, gracz klika „Znam!” od razu po pojawieniu się przycisku (niezależnie od szybkości maszyny).
+        const st = await ph.pg.evaluate((eager) => {
+          window.__eager = eager;
+          if (window.__buzzObs) return;
+          const b = document.getElementById('j-buzz');
+          window.__buzzObs = new MutationObserver(() => { if (window.__eager && !b.hidden) setTimeout(() => { if (!b.hidden) b.click(); }, 30); });
+          window.__buzzObs.observe(b, { attributes: true, attributeFilter: ['hidden'] });
+        }, rereads === 0).then(() => ph.pg.evaluate(() => ({
           ready: !document.getElementById('j-ready').hidden,
           buzz: !document.getElementById('j-buzz').hidden,
           choice: !document.getElementById('j-choice').hidden,
           ans: !document.getElementById('j-answer').hidden,
           q: document.getElementById('j-q').hidden ? '' : document.getElementById('j-q').textContent,
-        })).catch(() => ({}));
+        }))).catch(() => ({}));
         if (st.ready) { await ph.pg.click('#j-ready').catch(() => {}); continue; }
         if (st.buzz) { await ph.pg.click('#j-buzz').catch(() => {}); continue; }
         if (st.choice) { choices++; const pass = choices % 2 === 0; if (pass) passes++; await ph.pg.click(pass ? '#j-pass' : '#j-play').catch(() => {}); continue; }

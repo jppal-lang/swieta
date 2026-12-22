@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1430">
+  <meta name="theme-color" content="#071033">
   <meta name="robots" content="noindex">
   <title>Panel prowadzącego · Familiada Świąteczna</title>
   <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
@@ -32,9 +32,9 @@
       <h2>Gotowi do gry?</h2>
       <p class="muted small" id="setup-summary"></p>
       <div class="stack">
-        <button class="btn gold block" id="btn-go-interview" type="button">🎙️ Zacznij od rozmowy z uczestnikami</button>
+        <button class="btn gold block" id="btn-go-interview" type="button">Zacznij od rozmowy z uczestnikami</button>
         <button class="btn block" id="btn-go-round" type="button">▶ Od razu pierwsza runda</button>
-        <button class="btn ghost block" id="btn-demo" type="button">🎬 Tryb demo: przykładowa rodzina, od razu gra</button>
+        <button class="btn ghost block" id="btn-demo" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#star"></use></svg>Tryb demo: przykładowa rodzina, od razu gra</button>
       </div>
     </div>
 
@@ -55,7 +55,7 @@
       <div class="say card">
         <div class="say-row">
           <input type="text" id="answer-input" placeholder="Wpisz lub podyktuj odpowiedź…" autocomplete="off" enterkeyhint="search">
-          <button class="btn mic" id="btn-mic" type="button" aria-label="Mikrofon">🎤</button>
+          <button class="btn mic" id="btn-mic" type="button" aria-label="Mikrofon"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#microphone"></use></svg></button>
         </div>
         <div class="suggest" id="suggest"></div>
         <div class="small muted" id="mic-info"></div>
@@ -65,7 +65,7 @@
         <summary>Więcej opcji</summary>
         <div class="grid2">
           <button class="btn small" id="btn-switch" type="button">⇄ Zmień drużynę</button>
-          <button class="btn small" id="btn-replace" type="button">🎲 Inne pytanie</button>
+          <button class="btn small" id="btn-replace" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#dice-five"></use></svg>Inne pytanie</button>
           <button class="btn small" id="btn-next-a" type="button">Następny gracz A</button>
           <button class="btn small" id="btn-next-b" type="button">Następny gracz B</button>
           <button class="btn small" id="btn-award-a" type="button">Pula dla A</button>
@@ -107,7 +107,7 @@
         <div class="small muted" id="fin-q-label"></div>
         <div class="say-row">
           <input type="text" id="fin-input" placeholder="Wpisz lub podyktuj odpowiedź…" autocomplete="off" enterkeyhint="search">
-          <button class="btn mic" id="fin-mic" type="button" aria-label="Mikrofon">🎤</button>
+          <button class="btn mic" id="fin-mic" type="button" aria-label="Mikrofon"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#microphone"></use></svg></button>
         </div>
         <div class="suggest" id="fin-suggest"></div>
       </div>
@@ -120,8 +120,8 @@
     <div class="host-card card" id="host-card">
       <div class="host-line" id="host-line">Kwestie prowadzącego pojawią się tutaj i na ekranie TV.</div>
       <div class="row host-tools">
-        <button class="btn small" id="btn-replay" type="button">🔁 Powtórz</button>
-        <button class="btn small" id="btn-reroll" type="button">🎲 Inna kwestia</button>
+        <button class="btn small" id="btn-replay" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#arrow-counter-clockwise"></use></svg>Powtórz</button>
+        <button class="btn small" id="btn-reroll" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#dice-five"></use></svg>Inna kwestia</button>
         <button class="btn small" id="btn-mute" type="button">🔊 Głos</button>
       </div>
     </div>
@@ -143,14 +143,14 @@
       <div id="talk-answer" hidden>
         <div class="say-row">
           <input type="text" id="talk-input" placeholder="Odpowiedź uczestnika…" autocomplete="off">
-          <button class="btn mic" id="btn-talk-mic" type="button" aria-label="Mikrofon">🎤</button>
+          <button class="btn mic" id="btn-talk-mic" type="button" aria-label="Mikrofon"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#microphone"></use></svg></button>
         </div>
         <button class="btn green block" id="btn-talk-save" type="button">Zapisz i niech prowadzący zareaguje</button>
       </div>
       <div class="row talk-nav">
         <button class="btn" id="btn-talk-back" type="button">◀</button>
-        <button class="btn small" id="btn-talk-reroll" type="button">🎲 Inaczej</button>
-        <button class="btn small" id="btn-talk-replay" type="button">🔁</button>
+        <button class="btn small" id="btn-talk-reroll" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#dice-five"></use></svg>Inaczej</button>
+        <button class="btn small" id="btn-talk-replay" type="button" aria-label="Powtórz"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#arrow-counter-clockwise"></use></svg></button>
         <span class="grow"></span>
         <button class="btn gold" id="btn-talk-next" type="button">Dalej ▶</button>
       </div>
@@ -173,12 +173,12 @@
     <div class="row pad-x">
       <button class="btn gold grow" id="btn-add-player" type="button">+ Dodaj osobę</button>
       <button class="btn" id="btn-quick-add" type="button">+ Kilka naraz</button>
-      <button class="btn" id="btn-anon-add" type="button">🎙️ Przedstawią się sami</button>
-      <button class="btn" id="btn-shuffle" type="button">🎲 Losuj drużyny</button>
+      <button class="btn" id="btn-anon-add" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#microphone"></use></svg>Przedstawią się sami</button>
+      <button class="btn" id="btn-shuffle" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#dice-five"></use></svg>Losuj drużyny</button>
     </div>
     <p class="small pad-x players-join" id="players-join"></p>
     <div id="people-list"></div>
-    <p class="small muted pad-x">🔒 Profile są zapisane tylko w tej przeglądarce. Na ekran TV trafia wyłącznie imię i kwestie prowadzącego.</p>
+    <p class="small muted pad-x"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#lock-simple"></use></svg>Profile są zapisane tylko w tej przeglądarce. Na ekran TV trafia wyłącznie imię i kwestie prowadzącego.</p>
   </section>
 
   <!-- ================= PYTANIA ================= -->
@@ -220,7 +220,7 @@
       <label class="switch"><input type="checkbox" id="s-sfx"><span class="sw"></span><span><b>Efekty dźwiękowe</b> – trafienia, pudła, zegar</span></label>
       <label class="switch"><input type="checkbox" id="s-music"><span class="sw"></span><span><b>Muzyka w tle</b> – świąteczna, ściszana, gdy mówi Karol</span></label>
       <label><span>Głośność muzyki</span><input type="range" id="s-music-vol" min="0.05" max="1" step="0.05"></label>
-      <div class="row"><button class="btn small" id="btn-test-tts" type="button">🎙️ Test lektora na TV</button></div>
+      <div class="row"><button class="btn small" id="btn-test-tts" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#microphone"></use></svg>Test lektora na TV</button></div>
     </div>
     <div class="card pad">
       <h2>Rozgrywka</h2>
@@ -252,16 +252,16 @@
       <p class="small muted">Lektor AI mówi na telewizorze. Telefon i telewizor bez lektora używają syntezatora mowy wbudowanego w urządzenie. Gdy żadne urządzenie nie ma polskiego głosu, kwestie Karola są wyświetlane jako napisy.</p>
     </div>
     <div class="card pad">
-      <h2>🤖 Karol z AI</h2>
+      <h2>Karol z AI</h2>
       <label class="check"><input type="checkbox" id="s-ai"> <span>Karol układa kwestie na żywo (rozmowa, riposty, komentarze)</span></label>
       <p class="small" id="ai-status"></p>
-      <button class="btn gold block" id="btn-ai-questions" type="button">🎯 Ułóż pytania pod graczy</button>
+      <button class="btn gold block" id="btn-ai-questions" type="button">Ułóż pytania pod graczy</button>
       <p class="small muted">Pytania nawiązują do zawodów i pasji graczy. Punkty to szacunek AI, a nie prawdziwa ankieta. Gra zagra je jako pierwsze, potem wraca do bazy.</p>
       <details><summary class="small">Zaawansowane</summary>
         <label><span>Adres pośrednika AI</span><input type="url" id="s-ai-url" inputmode="url" autocomplete="off"></label>
         <button class="btn small" id="btn-ai-test" type="button">Sprawdź połączenie</button>
       </details>
-      <p class="small muted">🔒 W trybie AI imiona, wiek, zajęcie, pasje i tematy tabu graczy oraz przebieg gry trafiają przez pośrednika do dostawcy AI (Google Gemini lub OpenRouter). Klucze są tylko w pośredniku, nie w telefonie ani na stronie. Gdy AI nie odpowie, Karol mówi z szablonów.</p>
+      <p class="small muted"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#lock-simple"></use></svg>W trybie AI imiona, wiek, zajęcie, pasje i tematy tabu graczy oraz przebieg gry trafiają przez pośrednika do dostawcy AI (Google Gemini lub OpenRouter). Klucze są tylko w pośredniku, nie w telefonie ani na stronie. Gdy AI nie odpowie, Karol mówi z szablonów.</p>
     </div>
     <div class="card pad">
       <h2>Mikrofon (rozpoznawanie mowy)</h2>
@@ -270,7 +270,7 @@
       <button class="btn small" id="btn-mic-install" type="button" hidden>Pobierz polski model do pracy lokalnej</button>
       <p class="small muted">Mikrofon RØDE podłączony do telefonu działa jak zwykły mikrofon systemowy. Strona nie wybiera wejścia audio – robi to system telefonu. Wpisywanie ręczne działa zawsze.</p>
       <div class="stereo-test">
-        <h3>🎚️ Dwa mikrofony: czerwoni (L) i niebiescy (P)</h3>
+        <h3>Dwa mikrofony: czerwoni (L) i niebiescy (P)</h3>
         <p class="small muted">RØDE ustaw w tryb <b>Split</b> (nadajnik 1 → lewy kanał, nadajnik 2 → prawy). Podłącz odbiornik do telefonu, wybierz go poniżej i mów po kolei do każdego nadajnika.</p>
         <label><span>Wejście audio</span><select id="st-device"><option value="">Domyślne</option></select></label>
         <div class="meters">
@@ -285,12 +285,12 @@
       <h2>Połączenie z TV</h2>
       <label class="check"><input type="checkbox" id="s-stun"> <span>Używaj publicznego serwera STUN (pomaga, gdy urządzenia są w różnych sieciach)</span></label>
       <div class="stack">
-        <button class="btn" id="btn-open-tv" type="button">🖥️ Otwórz ekran TV w nowym oknie (tryb jednego urządzenia)</button>
-        <button class="btn" id="btn-scan-tv" type="button">📷 Zeskanuj kod z TV w aplikacji</button>
+        <button class="btn" id="btn-open-tv" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#television"></use></svg>Otwórz ekran TV w nowym oknie (tryb jednego urządzenia)</button>
+        <button class="btn" id="btn-scan-tv" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#camera"></use></svg>Zeskanuj kod z TV w aplikacji</button>
       </div>
       <div class="stack" id="handback-box" hidden>
         <p class="small">Prowadzisz grę zamiast Karola. Gdy Karol znów może prowadzić, oddaj mu grę – telewizor przejmie ją w tym samym miejscu.</p>
-        <button class="btn gold" id="btn-handback" type="button">🎙️ Oddaj prowadzenie Karolowi</button>
+        <button class="btn gold" id="btn-handback" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#microphone"></use></svg>Oddaj prowadzenie Karolowi</button>
       </div>
     </div>
     <div class="card pad">
@@ -306,11 +306,11 @@
   </section>
 
   <nav class="tabs" id="tabs">
-    <button data-go="game" class="on" type="button"><i>🎯</i>Gra</button>
-    <button data-go="talk" type="button"><i>🎙️</i>Rozmowa</button>
-    <button data-go="people" type="button"><i>👪</i>Osoby</button>
-    <button data-go="questions" type="button"><i>❓</i>Pytania</button>
-    <button data-go="settings" type="button"><i>⚙️</i>Ustawienia</button>
+    <button data-go="game" class="on" type="button"><i><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#crosshair"></use></svg></i>Gra</button>
+    <button data-go="talk" type="button"><i><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#chat-circle-dots"></use></svg></i>Rozmowa</button>
+    <button data-go="people" type="button"><i><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#users-three"></use></svg></i>Osoby</button>
+    <button data-go="questions" type="button"><i><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#question"></use></svg></i>Pytania</button>
+    <button data-go="settings" type="button"><i><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#gear-six"></use></svg></i>Ustawienia</button>
   </nav>
 
   <!-- Dialog: profil osoby -->
@@ -350,7 +350,7 @@
   <!-- Dialog: losowanie drużyn -->
   <dialog id="dlg-draw">
     <form class="card" method="dialog" id="draw-form">
-      <h2>🎲 Losowanie drużyn</h2>
+      <h2>Losowanie drużyn</h2>
       <label><span>Sposób losowania</span>
         <select id="draw-mode">
           <option value="balanced">Wyrównaj wiek: dzieci, młodzież, dorośli i seniorzy po równo</option>
@@ -367,8 +367,8 @@
       <div class="row">
         <button class="btn ghost" value="cancel" type="submit">Anuluj</button>
         <span class="grow"></span>
-        <button class="btn" id="btn-draw-roll" type="button">🎲 Losuj</button>
-        <button class="btn gold" id="btn-draw-ok" value="ok" type="submit" disabled>📺 Pokaż na TV i zatwierdź</button>
+        <button class="btn" id="btn-draw-roll" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#dice-five"></use></svg>Losuj</button>
+        <button class="btn gold" id="btn-draw-ok" value="ok" type="submit" disabled><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#television"></use></svg>Pokaż na TV i zatwierdź</button>
       </div>
     </form>
   </dialog>
@@ -422,9 +422,9 @@
       </ol>
       <p class="small muted">Połączenie idzie przez publiczny przekaźnik w internecie, ale jest zaszyfrowane kluczem z kodu QR – przekaźnik nie widzi treści gry.</p>
       <div class="stack">
-        <button class="btn gold" id="btn-conn-scan" type="button">📷 Zeskanuj kod z TV</button>
+        <button class="btn gold" id="btn-conn-scan" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#camera"></use></svg>Zeskanuj kod z TV</button>
         <button class="btn" id="btn-conn-paste" type="button">Wklej kod z TV</button>
-        <button class="btn" id="btn-conn-local" type="button">🖥️ Ekran TV w nowym oknie (to samo urządzenie)</button>
+        <button class="btn" id="btn-conn-local" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#television"></use></svg>Ekran TV w nowym oknie (to samo urządzenie)</button>
       </div>
       <div class="row"><span class="grow"></span><button class="btn" id="btn-conn-close" type="button">Zamknij</button></div>
     </div>

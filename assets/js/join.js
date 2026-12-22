@@ -3,6 +3,7 @@ import { PlayerLink, extractJoinCode } from './net/players.js';
 import { listenOnce, recognitionCtor, playSfx, audioContext } from './ui/audio.js';
 import { AiClient } from './net/ai.js';
 import { load, save, remove } from './core/storage.js';
+import { icon, setLabel } from './ui/icons.js';
 import { ACCESSORIES, accessoryById, accessoryUrl, loadImage, detectFace, guessFace, placeAccessory, composePhoto } from './ui/accessories.js';
 
 const $ = (id) => document.getElementById(id);
@@ -78,7 +79,7 @@ function drawAccPreview(base, ai) {
 function renderAccList() {
   const list = $('j-acc-list');
   if (!list.children.length) {
-    list.innerHTML = `<button type="button" class="j-acc-item none" data-id="">✕<small>Bez</small></button>` +
+    list.innerHTML = `<button type="button" class="j-acc-item none" data-id="">${icon('x')}<small>Bez</small></button>` +
       ACCESSORIES.map((a) => `<button type="button" class="j-acc-item" data-id="${a.id}" title="${a.name}"><img src="${accessoryUrl(a.id)}" alt="${a.name}"></button>`).join('');
   }
   for (const b of list.children) b.setAttribute('aria-selected', String((acc?.id || '') === b.dataset.id));
@@ -173,7 +174,7 @@ $('j-form').addEventListener('submit', (e) => {
 function toggleMenu(open = $('j-menu').hidden) {
   $('j-menu').hidden = !open;
   $('j-edit').setAttribute('aria-expanded', String(open));
-  if (!open) { leaveArmed = false; $('m-leave').textContent = '🚪 Wyjdź z gry'; }
+  if (!open) { leaveArmed = false; setLabel($('m-leave'), 'Wyjdź z gry'); }
 }
 $('j-edit').addEventListener('click', () => toggleMenu());
 $('m-form').addEventListener('click', () => { toggleMenu(false); showForm(); });
@@ -186,7 +187,7 @@ $('m-acc').addEventListener('click', () => {
 });
 let leaveArmed = false;
 $('m-leave').addEventListener('click', () => {
-  if (!leaveArmed) { leaveArmed = true; $('m-leave').textContent = '🚪 Na pewno? Naciśnij jeszcze raz'; return; }
+  if (!leaveArmed) { leaveArmed = true; setLabel($('m-leave'), 'Na pewno? Naciśnij jeszcze raz'); return; }
   link?.send({ t: 'leave', pid });
   joined = false;
   toggleMenu(false);
@@ -208,7 +209,7 @@ function showGame() {
   $('j-game').hidden = false;
   $('j-me-name').textContent = profile.name;
   setAvatar($('j-me-avatar'), photo);
-  if (!photo) $('j-me-avatar').textContent = '🙂';
+  if (!photo) $('j-me-avatar').textContent = (profile.name || '?').trim().charAt(0).toUpperCase();
   render();
 }
 
@@ -219,10 +220,22 @@ function render() {
   const team = me?.team ? s.teams.find((t) => t.id === me.team) : null;
   $('j-me-team').textContent = !s ? 'Czekam na Karola…' : !me ? 'Dołączam…' : team ? `Drużyna ${team.name}` : 'Drużyna zostanie wylosowana';
   $('j-me-name').parentElement.parentElement.className = 'j-me card pad' + (me?.team ? ' team-' + me.team : '');
-  $('j-score').textContent = s ? s.teams.map((t) => `${t.name}: ${t.score}`).join('  ·  ') : '';
+  document.body.dataset.team = me?.team || '';
+  const playing = s && !['setup', 'intro'].includes(s.status);
+  $('j-score').hidden = !playing;
+  if (playing) {
+    $('j-score').replaceChildren(...s.teams.map((t) => {
+      const d = document.createElement('div');
+      d.className = `team-${t.id}${me?.team === t.id ? ' mine' : ''}`;
+      const n = document.createElement('span'); n.textContent = t.name;
+      const b = document.createElement('b'); b.textContent = t.score;
+      d.append(n, b);
+      return d;
+    }));
+  }
   $('j-q').hidden = !s?.question;
   $('j-q').textContent = s?.question || '';
-  $('j-line').textContent = s?.line ? `Karol: „${s.line}”` : '';
+  $('j-line').textContent = s?.line || '';
   const t = s?.turn || { mode: 'idle', pids: [] };
   const mine = t.pids?.includes(pid);
   const key = `${t.mode}:${(t.pids || []).join(',')}:${s?.question || ''}`;
@@ -237,15 +250,23 @@ function render() {
   if (s?.status === 'setup') status = s.canStart ? 'Wszyscy już są? Naciśnij „Zaczynamy”.' : s.missing ? `Czekamy na jeszcze ${s.missing} ${s.missing === 1 ? 'osobę' : s.missing < 5 ? 'osoby' : 'osób'} (minimum ${s.minPlayers}).` : 'Czekamy na pozostałych graczy…';
   if (t.mode === 'ready') status = mine ? 'Idziesz do pojedynku! Naciśnij „Gotowy”.' : 'Za chwilę pojedynek – trzymaj kciuki!';
   else if (t.mode === 'choice') status = mine ? 'Wygraliście pojedynek! Gracie dalej czy oddajecie pytanie rywalom?' : 'Zwycięzca pojedynku decyduje: gramy czy oddajemy…';
-  else if (t.mode === 'listen') status = '🎙️ Karol czyta pytanie…';
+  else if (t.mode === 'listen') status = 'Karol czyta pytanie…';
   else if (t.mode === 'buzz') status = mine ? 'Pojedynek! Naciśnij, gdy znasz odpowiedź!' : 'Pojedynek – trzymaj kciuki!';
   else if (t.mode === 'talk') status = mine ? 'Karol pyta Ciebie – odpowiedz!' : 'Karol rozmawia z innym graczem';
   else if (t.mode === 'finale') status = mine ? 'FINAŁ – odpowiadaj szybko!' : 'Finał – kibicuj!';
-  else if (t.mode === 'answer') status = mine ? (sentFor === key ? '✅ Wysłano – Karol sprawdza' : t.first === pid ? 'Pierwsza ręka jest Twoja – mów!' : 'Twoja kolej – mów!') : 'Odpowiada ktoś inny';
-  if (mine && sentFor === key && t.mode !== 'buzz') status = '✅ Wysłano – Karol sprawdza';
+  else if (t.mode === 'answer') status = mine ? (sentFor === key ? 'Wysłano – Karol sprawdza' : t.first === pid ? 'Pierwsza ręka jest Twoja – mów!' : 'Twoja kolej – mów!') : 'Odpowiada ktoś inny';
+  if (mine && sentFor === key && t.mode !== 'buzz') status = 'Wysłano – Karol sprawdza';
   const myTeam = s?.players?.find((x) => x.id === pid)?.team;
-  if (s?.confer && myTeam === s.confer) status = t.mode === 'answer' && mine && sentFor !== key ? '🤫 Narada! Jedna odpowiedź za całą drużynę – kto pierwszy wyśle, ta się liczy.' : sentFor === key ? status : '🤫 Rywale mają dwa błędy – naradzajcie się po cichu!';
+  if (s?.confer && myTeam === s.confer) status = t.mode === 'answer' && mine && sentFor !== key ? 'Narada! Jedna odpowiedź za całą drużynę – kto pierwszy wyśle, ta się liczy.' : sentFor === key ? status : 'Rywale mają dwa błędy – naradzajcie się po cichu!';
   $('j-status').textContent = status;
+  dressPanel();
+}
+
+// Gdy nic nie trzeba robić, w ramce stoi Karol.
+function dressPanel() {
+  const busy = ['j-buzz', 'j-ready', 'j-choice', 'j-answer'].some((id) => !$(id).hidden);
+  $('j-karol').hidden = busy;
+  $('j-panel').classList.toggle('mine', busy);
 }
 
 // Odliczanie z TV. Wiadomość idzie chwilę przez sieć, więc telefon kończy liczyć trochę wcześniej (zapas),
@@ -273,18 +294,20 @@ function setClock(c) {
 $('j-start').addEventListener('click', () => {
   link?.send({ t: 'start', pid });
   $('j-start').hidden = true;
-  $('j-status').textContent = '▶ Zaczynamy!';
+  $('j-status').textContent = 'Zaczynamy!';
 });
 $('j-ready').addEventListener('click', () => {
   link?.send({ t: 'ready', pid });
   $('j-ready').hidden = true;
-  $('j-status').textContent = '✅ Gotowe – czekamy na pozostałych…';
+  $('j-status').textContent = 'Gotowe – czekamy na pozostałych…';
+  dressPanel();
 });
 
 function sendChoice(play) {
   link?.send({ t: 'choice', pid, play });
   $('j-choice').hidden = true;
-  $('j-status').textContent = play ? '💪 Gramy!' : '🤝 Oddajemy pytanie';
+  $('j-status').textContent = play ? 'Gramy!' : 'Oddajemy pytanie';
+  dressPanel();
 }
 $('j-play').addEventListener('click', () => sendChoice(true));
 $('j-pass').addEventListener('click', () => sendChoice(false));
@@ -300,7 +323,8 @@ document.addEventListener('click', keepAwake);
 $('j-buzz').addEventListener('click', () => {
   link?.send({ t: 'buzz', pid, at: Date.now() });
   $('j-buzz').hidden = true;
-  $('j-status').textContent = '🔔 Zgłoszono!';
+  $('j-status').textContent = 'Zgłoszono!';
+  dressPanel();
   navigator.vibrate?.(80);
 });
 
