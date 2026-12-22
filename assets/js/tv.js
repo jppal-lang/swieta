@@ -976,10 +976,10 @@ function say(line, voice = {}, force = false) {
   hushed = false;
   const done = () => { if (reveal) { stage.classList.remove('q-hidden'); syncLights(); if (cut >= 0) showLine(line); } };
   if (muted || voice?.muted || !started) { done(); if (reveal) hub.send({ t: 'speech', state: 'end', reveal }); return; }
-  // Finał: pytania czytane szybciej (to samo nagranie, odtwarzane ok. 25% szybciej – bez nowych nagrań).
+  // Finał: pytania czytane szybciej (to samo nagranie, odtwarzane o połowę szybciej, wysokość głosu bez zmian – bez nowych nagrań).
   const finQ = view?.game?.status === 'finale' && /^fq-/.test(line.id || '');
   const opts = {
-    rate: (voice?.rate ?? 1) * (finQ ? 1.25 : 1),
+    rate: (voice?.rate ?? 1) * (finQ ? 1.5 : 1),
     volume: voice?.volume ?? 1,
     onStart: () => { setSpeaking(true); music.duck(true); hub.send({ t: 'speech', state: 'start' }); },
     onEnd: () => {

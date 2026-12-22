@@ -176,7 +176,14 @@ export class AiVoice {
       const a = new Audio(src);
       this.audio = a;
       a.volume = Math.max(0, Math.min(1, volume));
-      a.playbackRate = Math.max(0.7, Math.min(1.4, rate));
+      // Tempo ustawiamy też jako domyślne i jeszcze raz przy starcie: część przeglądarek (np. Safari, telewizory)
+      // przy wczytywaniu nagrania wraca do tempa domyślnego i szybsze czytanie w finale ginęło.
+      const pr = Math.max(0.7, Math.min(1.6, rate));
+      a.preservesPitch = true;
+      a.defaultPlaybackRate = pr;
+      a.playbackRate = pr;
+      a.addEventListener('loadedmetadata', () => { a.playbackRate = pr; }, { once: true });
+      a.addEventListener('playing', () => { if (a.playbackRate !== pr) a.playbackRate = pr; }, { once: true });
       let guard = null;
       const done = () => { clearTimeout(guard); a.onended = a.onerror = null; this._done = null; resolve(); };
       this._done = done;
