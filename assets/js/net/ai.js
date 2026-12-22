@@ -3,7 +3,7 @@
 // Karol mówi kwestią z szablonów.
 import { PIN_HASH } from '../ui/gate.js';
 
-const JOKE_PAUSE = 'Jeśli mówisz żart albo zagadkę, tuż przed puentą wstaw krótką pauzę: wielokropek i znacznik [short pause], np. „…a wiecie dlaczego? [short pause] Puenta!”.';
+const JOKE_PAUSE = 'Tylko gdy kwestia jest żartem albo zagadką z puentą, tuż przed puentą wstaw krótką pauzę: znacznik [short pause] (np. „…a wiecie dlaczego? [short pause] Puenta!”). W zwykłych zdaniach nie wstawiaj pauz ani wielokropków.';
 
 // Adres pośrednika po wdrożeniu Workera (publiczny, to nie jest sekret).
 export const DEFAULT_AI_URL = 'https://familiada-ai.jp-palczewski.workers.dev';

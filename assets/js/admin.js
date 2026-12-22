@@ -217,6 +217,13 @@ function onPlayerMsg(msg) {
       const team = p?.team ?? (back && state.game.status !== 'setup' ? back : null) ?? (state.settings.teamsAfterTalk === false ? autoTeam() : null);
       leftTeams.delete(pid);
       if (validPhoto(msg.photo)) { photos[pid] = msg.photo; save(PHOTOS_KEY, photos); }
+      // Prawdziwa osoba ma pierwszeństwo do imienia: wirtualny gość o tym samym imieniu dostaje inne.
+      const twin = state.players.find((x) => x.bot && x.id !== pid && normalizeText(x.name) === normalizeText(name));
+      if (twin) {
+        const taken = new Set([...state.players.map((x) => normalizeText(x.name)), normalizeText(name)]);
+        const alt = BOT_POOL.find((b) => !taken.has(normalizeText(b.name)));
+        if (alt) dispatch({ type: 'UPSERT_PLAYER', player: sanitizePlayer({ ...twin, name: alt.name, age: alt.age, job: alt.job, hobbies: alt.hobbies }) }, { speak: false, undoable: false });
+      }
       dispatch({ type: 'UPSERT_PLAYER', player: sanitizePlayer({ ...(p || {}), id: pid, name, age: prof.age, job: prof.job, city: prof.city, hobbies: prof.hobbies, taboo: prof.taboo, team, phone: true }) }, { speak: false, undoable: false });
       sendPhotosToTv();
       if (!p) toast(`📱 ${name} dołącza do gry`, 'ok');
@@ -341,7 +348,7 @@ function dispatch(action, { undoable = true, speak = true } = {}) {
       clearTimeout(revealTimer);
       revealTimer = setTimeout(() => markQuestionShown(), (4500 + line.text.length * 85) * SPEECH_K); // zapas na lektora AI
     }
-    if (line) { aiToken++; state = reduce(state, { type: 'HOST_LINE', line }).state; }
+    if (line) { aiToken++; state = reduce(state, { type: 'HOST_LINE', line }).state; logKarol(line); }
   }
   persist();
   broadcast(res.events, line);
@@ -396,7 +403,7 @@ function logKarol(l) {
     const who = l.player ? state.players.find((p) => p.id === l.player)?.name : '';
     const src = l.src || (/^(call|check|pts|choice|nobuzz)-/.test(l.id || '') ? 'kod' : l.id ? 'szablon' : 'kod');
     const log = load(KAROL_LOG_KEY) || [];
-    log.push({ at: new Date(l.at).toISOString(), status: state.game.status, round: state.game.roundIndex + 1, phase: r?.phase || '', question: r?.question || '', to: who || '', src, text: l.text });
+    log.push({ at: new Date(l.at || Date.now()).toISOString(), status: state.game.status, round: state.game.roundIndex + 1, phase: r?.phase || '', question: r?.question || '', to: who || '', src, text: l.text });
     save(KAROL_LOG_KEY, log.slice(-3000));
   } catch { /* log nie może zatrzymać gry */ }
 }
@@ -1120,6 +1127,8 @@ function botTick() {
     if (questionShown !== ri) return;
     for (const pid of bots) botLater(`buzz:${ri}:${pid}`, [1500, 5500], () => send({ t: 'buzz', pid }));
   } else if (t.mode === 'answer' || t.mode === 'finale') {
+    // W rundzie gość odpowiada dopiero, gdy Karol go wywoła (zaplanowana kwestia Karola jeszcze czeka).
+    if (t.mode === 'answer' && state.round?.phase === 'play' && (apTimer || apJudging)) return;
     const pid = bots[0];
     const step = t.mode === 'finale' ? `fin:${state.finale?.phase}:${finQ}` : `ans:${ri}:${state.round?.phase}:${state.round?.strikes}:${state.round?.answers.filter((a) => a.revealed).length}:${buzz?.pid || ''}:${apFo?.tries?.length || 0}`;
     botLater(step, t.mode === 'finale' ? [1500, 4000] : t.pids.some((id) => !isBot(id)) ? [6000, 9000] : [2000, 4500], () => send({ t: 'answer', pid, text: botAnswerText(pid) }));
@@ -1219,7 +1228,8 @@ function apCallNext(ri) {
   if (!p || apCalled === key) return false;
   apCalled = key;
   apQuiet(() => {
-    if (state.round?.phase !== 'play' || state.game.roundIndex !== ri || turnKey(ri) !== key) return;
+    // Gracz już odpowiedział i Karol ją sprawdza – nie wołamy go w pół „Sprawdźmy…”.
+    if (apJudging || state.round?.phase !== 'play' || state.game.roundIndex !== ri || turnKey(ri) !== key) return;
     aiToken++;
     const text = CALL_LINES[Math.floor(Math.random() * CALL_LINES.length)].replace('{n}', p.name);
     setHostLine({ id: 'call-' + Date.now(), text, at: Date.now() }, { player: p.id });
