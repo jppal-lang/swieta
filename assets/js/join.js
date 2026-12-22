@@ -166,7 +166,7 @@ function render() {
   const t = s?.turn || { mode: 'idle', pids: [] };
   const mine = t.pids?.includes(pid);
   const key = `${t.mode}:${(t.pids || []).join(',')}:${s?.question || ''}`;
-  if (key !== lastTurnKey) { lastTurnKey = key; sentFor = ''; $('j-live').textContent = ''; if (mine && t.mode !== 'idle') { navigator.vibrate?.(200); playSfx('switch', 0.5); } }
+  if (key !== lastTurnKey) { lastTurnKey = key; sentFor = ''; $('j-live').textContent = ''; if (mine && t.mode !== 'idle') { buzzPhone(200); playSfx('switch', 0.5); } }
   $('j-buzz').hidden = !(t.mode === 'buzz' && mine);
   $('j-ready').hidden = !(t.mode === 'ready' && mine);
   $('j-choice').hidden = !(t.mode === 'choice' && mine);
@@ -260,7 +260,7 @@ $('j-buzz').addEventListener('click', () => {
   $('j-buzz').hidden = true;
   $('j-status').textContent = 'Zgłoszono!';
   dressPanel();
-  navigator.vibrate?.(80);
+  buzzPhone(80);
 });
 
 function sendAnswer(text) {
@@ -362,3 +362,6 @@ addEventListener('hashchange', () => {
   const next = extractJoinCode(location.hash);
   if (next && next !== code) location.reload();
 });
+
+// Wibracja tylko po pierwszym dotknięciu ekranu – inaczej przeglądarka ją blokuje i zgłasza błąd.
+function buzzPhone(ms) { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(ms); }
