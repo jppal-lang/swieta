@@ -12,7 +12,7 @@ import { drawTeams, ageGroupOf } from './core/teams.js';
 import { AiClient } from './net/ai.js';
 import { startStereoMeter, listInputs } from './ui/stereo.js';
 import { PlayersChannel, joinUrl, validPhoto } from './net/players.js';
-import { stepSituation, answerSituation, eventSituation, chatSituation, chatReactSituation } from './core/aiprompts.js';
+import { stepSituation, answerSituation, eventSituation, chatSituation, chatReactSituation, capWords } from './core/aiprompts.js';
 import { cityTheme } from './core/cities.js';
 import { loadGame, saveGame, load, save, remove, KEYS, buildExport, parseImport, wipeAll } from './core/storage.js';
 import { Hub, PeerLink, deviceSettings, saveDeviceSettings, webrtcSupported } from './net/link.js';
@@ -378,13 +378,14 @@ function dispatch(action, { undoable = true, speak = true } = {}) {
 }
 
 /** Kwestia z AI (albo szablon, gdy AI nie zdąży). Spóźniona odpowiedź nie nadpisze nowszej kwestii. */
-async function sayWithAi(sit, fallback, { timeout = 6000, player = null, onDone, suffix = '' } = {}) {
+async function sayWithAi(sit, fallback, { timeout = 6000, player = null, onDone, suffix = '', maxWords = 0, question = false } = {}) {
   const token = ++aiToken;
   const { fallback: _f, ...data } = sit;
   $('#host-line').classList.add('thinking');
   aiBusy++;
   let line = null;
   try { line = await ai.line(data, timeout); } finally { aiBusy--; }
+  if (line && maxWords) { const cut = capWords(line.text, maxWords, { question }); line = cut ? { ...line, text: cut } : null; } // za długie = zapasowa kwestia
   $('#host-line').classList.remove('thinking');
   if (token !== aiToken) return;
   const l = line ? { ...line, text: line.text + suffix, src: 'ai' } : fallback;
@@ -974,14 +975,14 @@ let snapTimer = null;
 let snapAsked = 0;
 
 /** Wykonuje fn, gdy Karol skończy mówić (i nie czeka na AI), z dodatkową pauzą. Jeden krok naraz. */
-function apQuiet(fn, extra = 700) {
+function apQuiet(fn, extra = 350) {
   clearTimeout(apTimer);
   const tick = () => {
-    if (!apStarted || state.game.paused || aiBusy > 0 || Date.now() < speechBusyUntil + extra * WAIT_K) { apTimer = setTimeout(tick, 250); return; }
+    if (!apStarted || state.game.paused || aiBusy > 0 || Date.now() < speechBusyUntil + extra * WAIT_K) { apTimer = setTimeout(tick, 100); return; }
     apTimer = null;
     fn();
   };
-  apTimer = setTimeout(tick, 250);
+  apTimer = setTimeout(tick, 100); // krótkie przerwy między kwestiami (Jan: jak w programie, ok. 0,3–0,7 s)
 }
 /** Jak apQuiet, ale z osobnym zegarem (rozmowa w rundzie nie może zgubić swojego kroku). */
 let apChatTimer = null;
@@ -1310,7 +1311,7 @@ function apChatMaybe(ri) {
     const mem = (load(CHAT_MEM_KEY) || {})[memKey(p)];
     const memory = mem && Date.now() - mem.at < 3 * 86400e3 && Math.random() < 0.5 ? mem : null;
     const theme = !memory && p.city && Math.random() < 0.7 ? cityTheme(p.city, apCityUsed) : null;
-    if (ai.available) sayWithAi(chatSituation(p, state, { theme, memory }), fallback, { timeout: 5000, player: p.id, onDone: () => { if (apChat?.pid === p.id) apChat.q = stripTags(state.host.line?.text || ''); } });
+    if (ai.available) sayWithAi(chatSituation(p, state, { theme, memory }), fallback, { timeout: 5000, player: p.id, maxWords: 18, question: true, onDone: () => { if (apChat?.pid === p.id) apChat.q = stripTags(state.host.line?.text || ''); } });
     else if (fallback) { aiToken++; setHostLine(fallback, { player: p.id }); }
     sendPlayersState();
     apChatQuiet(() => { if (apChat?.pid === p.id && apChat.phase === 'ask') { apChat.asked = true; sendPlayersState(); apArm(15000, () => apChatEnd(p, null)); } }, 300);
@@ -1339,7 +1340,7 @@ function apChatEnd(p, text) {
   if (text) {
     const r = host.reactToAnswer('followup', text, p, state);
     const fallback = r ? { ...r, text: `${r.text} ${backTo}` } : back;
-    if (ai.available) sayWithAi(chatReactSituation(text, p, state), fallback, { timeout: 5000, player: p.id, suffix: ` ${backTo}` });
+    if (ai.available) sayWithAi(chatReactSituation(text, p, state), fallback, { timeout: 5000, player: p.id, maxWords: 14, suffix: ` ${backTo}` });
     else { aiToken++; setHostLine(fallback, { player: p.id }); }
   } else { aiToken++; setHostLine(back, { player: p.id }); }
   apChatQuiet(() => { apChat = null; sendPlayersState(); apAfterChange(); }, 400);
@@ -1510,12 +1511,12 @@ function apCheck(p, text, then, custom = '') {
   // Osobny zegar: inne kroki Karola (apQuiet) nie mogą skasować oceny odpowiedzi.
   clearTimeout(apCheckTimer);
   const tick = () => {
-    if (!apStarted || state.game.paused || aiBusy > 0 || Date.now() < speechBusyUntil + 250 * WAIT_K) { apCheckTimer = setTimeout(tick, 250); return; }
+    if (!apStarted || state.game.paused || aiBusy > 0 || Date.now() < speechBusyUntil + 250 * WAIT_K) { apCheckTimer = setTimeout(tick, 100); return; }
     apJudging = false;
     if (state.game.roundIndex !== ri || state.round?.phase !== phase) return;
     try { then(); } catch (e) { console.error('Karol: ocena odpowiedzi', e); }
   };
-  apCheckTimer = setTimeout(tick, 250);
+  apCheckTimer = setTimeout(tick, 100);
 }
 let apCheckTimer = null;
 

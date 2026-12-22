@@ -66,12 +66,12 @@ export function chatSituation(p, state, { theme = null, memory = null } = {}) {
   if (memory) extra = ` W poprzedniej grze na pytanie „${String(memory.q).slice(0, 90)}” odpowiedział: „${String(memory.a).slice(0, 90)}”. Jeśli to było ciekawe, możesz krótko do tego wrócić, ale nie na siłę – albo zapytaj o pasję.`;
   const q = state.round?.question ? ` Pytanie z tablicy w tej rundzie: „${state.round.question}” – nie zadawaj go, Karol przeczyta je sam.` : '';
   const situation = `Trwa runda. Za chwilę ten gracz odpowiada na pytanie z tablicy, ale najpierw krótka, osobista rozmowa.${q}${player?.city ? ` Gracz pochodzi z: ${player.city}.` : ''}${extra}`;
-  return { situation, instruction: `Zwróć się do gracza po imieniu i zadaj jedno krótkie, zabawne pytanie ${about}. Najwyżej 18 słów. Pytanie ma być wyraźnie osobiste (o życie gracza), nie może brzmieć jak pytanie z ankiety ani dotyczyć innego pytania z teleturnieju. Nie zdradzaj odpowiedzi z tablicy.`, player };
+  return { situation, instruction: `Zwróć się do gracza po imieniu i zadaj jedno krótkie, zabawne pytanie ${about}. Najwyżej 14 słów, samo pytanie bez wstępu. Pytanie ma być wyraźnie osobiste (o życie gracza), nie może brzmieć jak pytanie z ankiety ani dotyczyć innego pytania z teleturnieju. Nie zdradzaj odpowiedzi z tablicy.`, player };
 }
 
 /** Riposta na odpowiedź w rozmowie w rundzie i powrót do pytania z tablicy. */
 export function chatReactSituation(answer, p, state) {
-  return { situation: 'Trwa runda. Gracz odpowiedział na Twoje osobiste pytanie; teraz ma odpowiedzieć na pytanie z tablicy.', instruction: 'Zareaguj jednym krótkim, życzliwym zdaniem. Nie zadawaj żadnego pytania i nie wymyślaj pytań z ankiety – pytanie z tablicy Karol powtórzy sam zaraz po Twoim zdaniu.', player: profileOf(p, state), answer };
+  return { situation: 'Trwa runda. Gracz odpowiedział na Twoje osobiste pytanie; teraz ma odpowiedzieć na pytanie z tablicy.', instruction: 'Zareaguj jednym krótkim, życzliwym zdaniem, najwyżej 12 słów. Nie zadawaj żadnego pytania i nie wymyślaj pytań z ankiety – pytanie z tablicy Karol powtórzy sam zaraz po Twoim zdaniu.', player: profileOf(p, state), answer };
 }
 
 /** Riposta na odpowiedź gracza w rozmowie. */
@@ -113,4 +113,25 @@ export function eventSituation(events, state) {
     }
   }
   return null;
+}
+
+/**
+ * Twardy limit długości kwestii z AI (Jan: small talk krótki – jedno pytanie, jedna krótka reakcja).
+ * Zostawia pełne zdania mieszczące się w limicie; question: wynik musi kończyć się pytajnikiem. null = użyj zapasowej.
+ */
+export function capWords(text, max, { question = false } = {}) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!t) return null;
+  const words = (x) => x.replace(/\[[^\]]*\]/g, '').split(/\s+/).filter(Boolean).length;
+  const parts = t.match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g) || [t];
+  let out = '';
+  for (const s of parts) {
+    const next = (out + ' ' + s).trim();
+    if (words(next) > max) break;
+    out = next;
+    if (question && /\?$/.test(out)) break; // jedno pytanie i koniec
+  }
+  if (!out) return null;
+  if (question && !/\?$/.test(out)) return null;
+  return out;
 }
