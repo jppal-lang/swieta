@@ -155,8 +155,10 @@ function turnInfo() {
     const pid = f.players?.[f.phase === 'p2' ? 1 : 0];
     // Kapitan wybiera finalistów (Jan): dwie osoby z drużyny, w kolejności, może też siebie.
     if (BRAIN && apFinPick && !apFinPick.done && f.phase === 'p1') return apFinPick.asked ? { mode: 'finpick', pids: [apFinPick.pid], options: apFinPick.options } : { mode: 'listen', pids: [] };
+    // Przed turą finalisty: „Gotowy” na telefonie (pierwszy po wyjściu drugiego z pokoju, drugi plecami do TV).
+    if (BRAIN && apFin && !apFin.ready && apFin.key === f.phase) return apFin.gateAsked && pid ? { mode: 'ready', pids: [pid] } : { mode: 'listen', pids: [] };
     if (BRAIN && !apFin?.asked) return { mode: f.phase === 'done' ? 'idle' : 'listen', pids: [] };
-    return pid ? { mode: 'finale', pids: [pid] } : { mode: 'idle', pids: [] };
+    return pid ? { mode: 'finale', pids: [pid], try: apFin?.tries || 0 } : { mode: 'idle', pids: [] };
   }
   if (r && g.status === 'playing' && !g.paused) {
     // Po pojedynku zwycięzca decyduje: gramy czy oddajemy pytanie rywalom.
@@ -244,7 +246,7 @@ function onPlayerMsg(msg) {
       if (BRAIN) brainSnapCheck(pid, msg.snap);
       break;
     }
-    case 'ready': if (BRAIN) apReadyMark(pid); break;
+    case 'ready': if (BRAIN) { if (apFin && !apFin.ready && apFin.gateAsked && state.finale?.players[finP()] === pid) apFinGo(); else apReadyMark(pid); } break;
     case 'leave': {
       if (!p) return;
       if (p.team) leftTeams.set(pid, p.team);
@@ -1149,7 +1151,7 @@ function botTick() {
   const ri = state.game.roundIndex;
   const send = (m) => onPlayerMsg(m);
   if (t.mode === 'ready') {
-    for (const pid of bots) botLater(`ready:${ri}:${apReadyAt}:${pid}`, [600, 1800], () => send({ t: 'ready', pid }));
+    for (const pid of bots) botLater(`ready:${ri}:${apReadyAt}:${state.game.status}:${state.finale?.phase || ''}:${pid}`, [600, 1800], () => send({ t: 'ready', pid }));
   } else if (t.mode === 'choice') {
     botLater(`choice:${ri}`, [1500, 3000], () => send({ t: 'choice', pid: bots[0], play: Math.random() < 0.85 }));
   } else if (t.mode === 'buzz') {
@@ -1168,7 +1170,7 @@ function botTick() {
     // W rundzie gość odpowiada dopiero, gdy Karol go wywoła (zaplanowana kwestia Karola jeszcze czeka).
     if (t.mode === 'answer' && state.round?.phase === 'play' && (apTimer || apJudging)) return;
     const pid = bots[0];
-    const step = t.mode === 'finale' ? `fin:${state.finale?.phase}:${finQ}` : `ans:${ri}:${state.round?.phase}:${state.round?.strikes}:${state.round?.answers.filter((a) => a.revealed).length}:${buzz?.pid || ''}:${apFo?.tries?.length || 0}`;
+    const step = t.mode === 'finale' ? `fin:${state.finale?.phase}:${finQ}:${apFin?.tries || 0}` : `ans:${ri}:${state.round?.phase}:${state.round?.strikes}:${state.round?.answers.filter((a) => a.revealed).length}:${buzz?.pid || ''}:${apFo?.tries?.length || 0}`;
     botLater(step, t.mode === 'finale' ? [1500, 4000] : t.pids.some((id) => !isBot(id)) ? [6000, 9000] : [2000, 4500], () => send({ t: 'answer', pid, text: botAnswerText(pid) }));
   } else if (t.mode === 'talk') {
     const p = state.players.find((x) => x.id === bots[0]);
@@ -1728,73 +1730,137 @@ function apFinale() {
   if (!f || f.phase === 'done') { apFin = null; apClearDeadline(); return; }
   if (f.phase === 'p1' && (!apFinPick || !apFinPick.done)) { if (!apFinPick) apFinPickStart(); return; }
   const p = finP();
-  if (!apFin || apFin.key !== f.phase) apFin = { key: f.phase, left: f.times[p] || 15, asked: false, startedAt: 0, revealing: false };
-  if (apFin.revealing || apFin.asked) return;
-  const pending = f.entries[p].findIndex((e) => !e);
-  if (pending < 0 || apFin.left <= 0.5) { apFinReveal(); return; }
+  if (!apFin || apFin.key !== f.phase) apFin = { key: f.phase, left: f.times[p] || 15, ready: false, gateAsked: false, asked: false, clock: false, first: true, tries: 0, revealing: false };
+  if (apFin.revealing) return;
+  if (!apFin.ready) { if (!apFin.gateAsked) apFinGate(); return; }
+  if (apFin.asked) return;
+  // Kolejne pytanie bez odpowiedzi, po kolei; „dalej” pomija pytanie, a po piątym wracamy do pominiętych.
+  const n = f.questions.length;
+  let pending = -1;
+  for (let k = apFin.first ? 0 : 1; k <= n; k++) { const i = (finQ + k) % n; if (!f.entries[p][i]) { pending = i; break; } }
+  if (pending < 0 || (apFin.clock && Date.now() >= apFin.endsAt)) {
+    apClearDeadline();
+    const fin = apFin;
+    apFinReveal(); // najpierw znacznik odsłaniania – zatrzymanie zegara poniżej wywołuje apFinale jeszcze raz
+    if (fin === apFin) dispatch({ type: 'FINALE_TIMER', stop: true }, { undoable: false, speak: false });
+    return;
+  }
+  apFin.first = false;
   finQ = pending;
-  apQuiet(apFinAsk, 900);
+  apQuiet(apFinAsk, 200);
+}
+
+/** Zapowiedź tury finalisty i czekanie na „Gotowy” na jego telefonie. */
+let apFinGateT = null;
+function apFinGate() {
+  const f = state.finale;
+  const p = finP();
+  const name = (id) => state.players.find((x) => x.id === id)?.name || '';
+  const [n1, n2] = f.players.map(name);
+  const me = f.players[p];
+  const secs = f.times[p] || (p ? 20 : 15);
+  const words = { 15: 'piętnaście', 20: 'dwadzieścia' }[secs] || String(secs);
+  let text;
+  if (p === 0) {
+    text = `[dramatically] ${n2 ? `${n2}, prosimy wyjść z pokoju, żeby nic nie słyszeć! ` : ''}${n1}, zasady są proste: pięć pytań i ${words} sekund. Czas rusza po pierwszym pytaniu. Nie znasz odpowiedzi? Powiedz „dalej”, wrócimy do tego pytania później. Gdy będziesz gotowy, kliknij „Gotowy” na telefonie!`;
+  } else {
+    const p1 = f.entries[0].reduce((s2, x) => s2 + (x?.points || 0), 0);
+    const need = Math.max(0, f.target - p1);
+    text = `[excited] ${n2}, wracaj do nas! Stań plecami do telewizora. Masz ${words} sekund, te same pytania, a powtórzona odpowiedź nie przejdzie. Do ${f.target} punktów brakuje ${need}. Kliknij „Gotowy” na telefonie!`;
+  }
+  apFin.gateAsked = true;
+  apQuiet(() => {
+    if (!apFin || apFin.ready) return;
+    aiToken++;
+    setHostLine({ id: 'fingate-' + Date.now(), text, at: Date.now() }, { player: me });
+    sendPlayersState();
+    clearTimeout(apFinGateT);
+    apFinGateT = setTimeout(() => apFinGo(), 60000 * (FAST ? 0.1 : 1)); // nikt nie kliknął: gramy dalej
+  }, 600);
+}
+function apFinGo() {
+  if (!apFin || apFin.ready || state.game.status !== 'finale') return;
+  clearTimeout(apFinGateT);
+  apFin.ready = true;
+  // Druga osoba stoi plecami do TV: dopiero teraz widownia widzi odpowiedzi pierwszej.
+  if (finP() === 1) dispatch({ type: 'FINALE_SHOW_P1' }, { undoable: false, speak: false });
+  aiToken++;
+  setHostLine({ id: 'fingo-' + Date.now(), text: '[excited] Zaczynamy!', at: Date.now() });
+  sendPlayersState();
+  apFinale();
 }
 
 function apFinAsk() {
   const f = state.finale;
-  if (!f || f.phase === 'done' || apFin.asked) return;
+  if (!f || f.phase === 'done' || !apFin || apFin.asked) return;
   const q = f.questions[finQ];
   apFin.asked = true;
+  apFin.tries = 0;
   setHostLine({ id: 'fq-' + Date.now(), text: q.question, at: Date.now() }, { player: f.players[finP()] || null });
   sendPlayersState();
+  if (apFin.clock) return;
+  // Zegar rusza, gdy Karol naprawdę skończy czytać pierwsze pytanie, i potem biegnie bez przerwy.
   apQuiet(() => {
-    if (!apFin?.asked) return;
-    apFin.startedAt = Date.now();
+    if (!apFin?.ready || apFin.clock) return;
+    apFin.clock = true;
+    apFin.endsAt = Date.now() + apFin.left * 1000 * (FAST ? 0.3 : 1);
     dispatch({ type: 'FINALE_TIMER', seconds: Math.max(1, Math.ceil(apFin.left)) }, { undoable: false, speak: false });
     apArm(apFin.left * 1000, apFinTimeUp);
   }, 150);
 }
 
-function apFinStopClock() {
-  if (apFin?.startedAt) apFin.left = Math.max(0, apFin.left - (Date.now() - apFin.startedAt) / 1000);
-  if (apFin) { apFin.startedAt = 0; apFin.asked = false; }
-  apClearDeadline();
-  clearTimeout(apTimer);
-}
-
+const SKIP = /^(dalej|pas|pasuje|pasuję|nastepne|następne|następne pytanie|nastepne pytanie|nie wiem dalej|dalej prosze|dalej proszę)[.!]*$/i;
 function apFinaleAnswer(p, text) {
   const f = state.finale;
   if (!f || f.phase === 'done' || !apFin?.asked || f.players[finP()] !== p.id) return false;
-  apFinStopClock();
+  if (SKIP.test(String(text).trim())) { apFin.asked = false; sendPlayersState(); apFinale(); return true; } // wrócimy do niego później
   showSaid(p, text);
   const q = f.questions[finQ];
   const ai = judgeFinale(text, q.answers);
-  dispatch({ type: 'FINALE_TIMER', stop: true }, { undoable: false, speak: false });
   dispatch({ type: 'FINALE_ENTRY', player: finP(), q: finQ, ai, text });
+  if (!state.finale.entries[finP()][finQ]) { apFin.tries++; sendPlayersState(); return true; } // „Było!” – inna odpowiedź na to samo pytanie
+  apFin.asked = false;
   renderFinale();
+  apFinale();
   return true;
 }
 
 function apFinTimeUp() {
   const f = state.finale;
-  if (!f || f.phase === 'done') return;
-  apFinStopClock();
-  apFin.left = 0;
+  if (!f || f.phase === 'done' || !apFin) return;
+  apFin.asked = false;
+  apFin.endsAt = 0;
+  clearTimeout(apTimer);
   const p = finP();
   f.entries[p].forEach((e, i) => { if (!e) dispatch({ type: 'FINALE_ENTRY', player: p, q: i, ai: -1, text: '—' }, { speak: false, undoable: false }); });
   dispatch({ type: 'FINALE_TIMER', stop: true }, { undoable: false, speak: false });
   setHostLine({ id: 'finlate-' + Date.now(), text: 'Czas minął! Sprawdzamy odpowiedzi.', at: Date.now() });
-  apFinale();
+  apFinReveal();
 }
 
+let apRevealTimer = null;
+/** Jak apQuiet, ale z własnym zegarem: inne kroki Karola nie mogą skasować odsłaniania finału. */
+function apRevealLater(fn, extra) {
+  clearTimeout(apRevealTimer);
+  const tick = () => {
+    if (!apStarted || state.game.paused || aiBusy > 0 || Date.now() < speechBusyUntil + extra * WAIT_K) { apRevealTimer = setTimeout(tick, 250); return; }
+    fn();
+  };
+  apRevealTimer = setTimeout(tick, 250);
+}
 function apFinReveal() {
+  if (!apFin || apFin.revealing) return;
   apFin.revealing = true;
   const step = () => {
     const f = state.finale;
     if (!f || f.phase === 'done') return;
     const p = finP();
     const i = f.entries[p].findIndex((e) => e && !e.revealed);
-    if (i >= 0) { dispatch({ type: 'FINALE_REVEAL', player: p, q: i }); apQuiet(step, 900); return; }
-    if (f.phase === 'p1') { apFin = null; finQ = 0; dispatch({ type: 'FINALE_NEXT' }); return; }
+    if (i >= 0) { dispatch({ type: 'FINALE_REVEAL', player: p, q: i }); apRevealLater(step, 900); return; }
+    if (f.phase === 'p1') { apFin = null; finQ = 0; dispatch({ type: 'FINALE_NEXT' }, { speak: false }); return; }
     dispatch({ type: 'FINALE_END' });
   };
-  apQuiet(step, 1200);
+  apRevealLater(step, 1200);
 }
 
 // ——— Migawka stanu na telefonach graczy (zmiana ekranu w trakcie gry) ———

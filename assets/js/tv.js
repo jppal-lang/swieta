@@ -1031,3 +1031,17 @@ function watchFps() {
   setTimeout(measure, 4000);
 }
 watchFps();
+
+// ——— Wersja strony: numer w ustawieniach, a nowa wersja wczytuje się sama między grami (poczekalnia, koniec gry) ———
+let myVersion = null;
+async function fetchVersion() {
+  try { const r = await fetch(new URL('../version.json', location.href).href + '?t=' + Date.now(), { cache: 'no-store' }); return r.ok ? (await r.json()).v : null; } catch { return null; }
+}
+fetchVersion().then((v) => { myVersion = v; $('set-version').textContent = v ? `Wersja: ${v}` : 'Wersja: lokalna'; });
+setInterval(async () => {
+  if (!myVersion || document.hidden) return;
+  const v = await fetchVersion();
+  const st = view?.game?.status;
+  const between = !view || st === 'setup' || st === 'finished';
+  if (v && v !== myVersion && between && !drawAnim) { $('set-version').textContent = `Wczytuję nową wersję ${v}…`; location.reload(); }
+}, 90000);

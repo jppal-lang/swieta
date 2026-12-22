@@ -60,5 +60,9 @@ for (const f of files) {
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.copyFileSync(f, out);
 }
+// 6. Numer wersji: TV pokazuje go w ustawieniach i sam wczytuje nową wersję między grami.
+let sha = process.env.GITHUB_SHA || '';
+try { if (!sha) sha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root }).toString().trim(); } catch { /* bez gita */ }
+fs.writeFileSync(path.join(dist, 'version.json'), JSON.stringify({ v: (sha || 'lokalna').slice(0, 7), at: new Date().toISOString() }));
 const size = walk(dist).reduce((n, f) => n + fs.statSync(f).size, 0);
 console.log(`dist/: ${walk(dist).length} plików, ${(size / 1024).toFixed(0)} KB`);

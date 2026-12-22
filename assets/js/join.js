@@ -165,7 +165,7 @@ function render() {
   $('j-line').textContent = s?.line || '';
   const t = s?.turn || { mode: 'idle', pids: [] };
   const mine = t.pids?.includes(pid);
-  const key = `${t.mode}:${(t.pids || []).join(',')}:${s?.question || ''}`;
+  const key = `${t.mode}:${(t.pids || []).join(',')}:${s?.question || ''}:${t.try || 0}`; // try: „Było!” w finale – kolejna odpowiedź
   if (key !== lastTurnKey) { lastTurnKey = key; sentFor = ''; $('j-live').textContent = ''; if (mine && t.mode !== 'idle') { buzzPhone(200); playSfx('switch', 0.5); } }
   $('j-buzz').hidden = !(t.mode === 'buzz' && mine);
   $('j-ready').hidden = !(t.mode === 'ready' && mine);
@@ -179,7 +179,8 @@ function render() {
   syncFinaleMic(t, mine);
   let status = 'Czekaj na swoją kolej…';
   if (s?.status === 'setup') status = s.canStart ? 'Wszyscy już są? Naciśnij „Zaczynamy”.' : s.missing ? `Czekamy na jeszcze ${s.missing} ${s.missing === 1 ? 'osobę' : s.missing < 5 ? 'osoby' : 'osób'} (minimum ${s.minPlayers}).` : 'Czekamy na pozostałych graczy…';
-  if (t.mode === 'ready') status = mine ? 'Idziesz do pojedynku! Naciśnij „Gotowy”.' : 'Za chwilę pojedynek – trzymaj kciuki!';
+  if (t.mode === 'ready' && s?.status === 'finale') status = mine ? 'FINAŁ! Posłuchaj Karola i naciśnij „Gotowy”.' : 'Finalista szykuje się do gry…';
+  else if (t.mode === 'ready') status = mine ? 'Idziesz do pojedynku! Naciśnij „Gotowy”.' : 'Za chwilę pojedynek – trzymaj kciuki!';
   else if (t.mode === 'choice') status = mine ? 'Wygraliście pojedynek! Gracie dalej czy oddajecie pytanie rywalom?' : 'Zwycięzca pojedynku decyduje: gramy czy oddajemy…';
   else if (t.mode === 'listen') status = 'Karol czyta pytanie…';
   else if (t.mode === 'buzz') status = mine ? 'Pojedynek! Naciśnij, gdy znasz odpowiedź!' : 'Pojedynek – trzymaj kciuki!';

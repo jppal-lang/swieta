@@ -418,6 +418,13 @@ export function reduce(prev, action) {
       break;
     }
 
+    case 'FINALE_SHOW_P1': { // druga osoba stoi plecami do TV: widownia widzi odpowiedzi pierwszej
+      const f = state.finale;
+      if (!f || f.phase !== 'p2' || f.showP1) { changed = false; break; }
+      f.showP1 = true;
+      break;
+    }
+
     case 'FINALE_NEXT': {
       const f = state.finale;
       if (!f || f.phase !== 'p1') { changed = false; break; }
@@ -555,7 +562,7 @@ function finaleView(state) {
     won: f.won,
     timer: f.timer,
     // podczas gry drugiej osoby odpowiedzi pierwszej są zasłonięte (jak w programie)
-    rows: f.questions.map((q, i) => ({ p1: cell(f.entries[0][i], f.phase === 'p2'), p2: cell(f.entries[1][i], false) })),
+    rows: f.questions.map((q, i) => ({ p1: cell(f.entries[0][i], f.phase === 'p2' && !f.showP1), p2: cell(f.entries[1][i], false) })),
   };
 }
 

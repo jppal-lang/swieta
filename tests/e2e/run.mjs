@@ -488,7 +488,7 @@ await step('Finał: dwie osoby, zegar, powtórzona odpowiedź, zasłanianie, wyn
   await admin.click('#fin-suggest .chip.warn');
   st = await readSt();
   ok(st.finale.entries[1][0] === null, 'powtórka nie została zapisana');
-  ok(/padło|Powtórka/.test(st.host.line?.text || ''), 'Karol reaguje na powtórkę: ' + st.host.line?.text);
+  ok(/Było/.test(st.host.line?.text || ''), 'Karol reaguje na powtórkę: ' + st.host.line?.text);
   for (let q = 0; q < 5; q++) {
     await admin.fill('#fin-input', st.finale.questions[q].answers[1].text);
     await admin.waitForSelector('#fin-suggest [data-fin-ai="1"]');
@@ -1006,7 +1006,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
     const s = await game(page).catch(() => null);
     const sts = await Promise.all(phones.map((ph) => ph.pg.textContent('#j-status').catch(() => '?')));
     console.log('   telefony:', sts.join(' | '), '| kontrola:', s?.round?.controlling, 'pytanie widoczne:', !!s?.round?.question);
-    throw new Error(`${what}: status=${s?.game?.status} runda=${s?.game?.roundIndex} faza=${s?.round?.phase} linia=${s?.host?.line?.text}`);
+    throw new Error(`${what}: status=${s?.game?.status} runda=${s?.game?.roundIndex} faza=${s?.round?.phase} linia=${s?.host?.line?.text} finał=${s?.finale ? JSON.stringify({ ph: s.finale.phase, pl: s.finale.players, e: s.finale.entries.map((x) => x.map((y) => (y ? y.text : null))), t: s.finale.timer }) : "-"}`);
   };
   await waitGame(t, (s) => s.game.status === 'intro', 15000, 'rozmowa się nie zaczęła');
   await waitGame(t, (s) => s.players.every((p) => p.team), 120000, 'Karol nie wylosował drużyn');
