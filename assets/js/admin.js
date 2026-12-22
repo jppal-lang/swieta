@@ -104,6 +104,7 @@ const PLAYERS_CODE_KEY = 'familiada.swieta.players.code.v1';
 const PHOTOS_KEY = 'familiada.swieta.photos.v1';
 let playersCh = null;
 let photos = load(PHOTOS_KEY) || {};
+const leftTeams = new Map(); // gracze, którzy wyszli w trakcie gry: pid -> drużyna (wracają do niej)
 const botAct = new Map(); // wirtualni goście: klucz ruchu -> czas reakcji (ten sam ruch nie idzie dwa razy)
 let buzz = null; // { pid, round } – kto pierwszy nacisnął w pojedynku
 let questionShown = -2; // runda, której pytanie Karol już przeczytał (-1 = czyta)
@@ -210,7 +211,10 @@ function onPlayerMsg(msg) {
       const prof = msg.profile || {};
       const name = String(prof.name || '').trim().slice(0, 40);
       if (!name) return;
-      const team = p?.team ?? (state.settings.teamsAfterTalk === false ? autoTeam() : null);
+      // Powrót po „Wyjdź z gry”: ta sama osoba wraca do swojej drużyny.
+      const back = leftTeams.get(pid);
+      const team = p?.team ?? (back && state.game.status !== 'setup' ? back : null) ?? (state.settings.teamsAfterTalk === false ? autoTeam() : null);
+      leftTeams.delete(pid);
       if (validPhoto(msg.photo)) { photos[pid] = msg.photo; save(PHOTOS_KEY, photos); }
       dispatch({ type: 'UPSERT_PLAYER', player: sanitizePlayer({ ...(p || {}), id: pid, name, age: prof.age, job: prof.job, city: prof.city, hobbies: prof.hobbies, taboo: prof.taboo, team, phone: true }) }, { speak: false, undoable: false });
       sendPhotosToTv();
@@ -222,7 +226,8 @@ function onPlayerMsg(msg) {
     case 'ready': if (BRAIN) apReadyMark(pid); break;
     case 'leave': {
       if (!p) return;
-      dispatch({ type: 'REMOVE_PLAYER', id: pid }, { speak: false, undoable: false });
+      if (p.team) leftTeams.set(pid, p.team);
+      dispatch({ type: 'REMOVE_PLAYER', pid: pid }, { speak: false, undoable: false });
       delete photos[pid]; save(PHOTOS_KEY, photos);
       sendPhotosToTv();
       toast(`📱 ${p.name} wychodzi z gry`);
@@ -953,6 +958,7 @@ function apArm(ms, fn) {
 function brainNewGame({ keepPlayers = false } = {}) {
   clearTimeout(apTimer);
   botAct.clear();
+  leftTeams.clear();
   apReady = null;
   clearTimeout(apReadyTimer);
   apClearDeadline();
@@ -970,7 +976,7 @@ function brainNewGame({ keepPlayers = false } = {}) {
   dispatch({ type: 'RESET_GAME', keepUsed: true }, { speak: false, undoable: false });
   for (const p of [...state.players]) {
     if (keepPlayers) dispatch({ type: 'UPSERT_PLAYER', player: { ...p, team: null } }, { speak: false, undoable: false });
-    else dispatch({ type: 'REMOVE_PLAYER', id: p.id }, { speak: false, undoable: false });
+    else dispatch({ type: 'REMOVE_PLAYER', pid: p.id }, { speak: false, undoable: false });
   }
   undoStack = [];
   save(RESET_AT_KEY, Date.now());
@@ -2023,7 +2029,7 @@ const DEMO_FAMILY = [
 function startDemo({ ask = true } = {}) {
   const real = state.players.length && !state.players.every((p) => p.demo);
   if (ask && real && !confirm('Tryb demo zastąpi obecnych uczestników przykładową rodziną (6 osób). Kontynuować?')) return;
-  for (const p of [...state.players]) dispatch({ type: 'REMOVE_PLAYER', id: p.id }, { speak: false, undoable: false });
+  for (const p of [...state.players]) dispatch({ type: 'REMOVE_PLAYER', pid: p.id }, { speak: false, undoable: false });
   dispatch({ type: 'SET_TEAMS', names: ['Renifery', 'Bałwanki'] }, { speak: false, undoable: false });
   for (const p of DEMO_FAMILY) dispatch({ type: 'UPSERT_PLAYER', player: sanitizePlayer(p) }, { speak: false, undoable: false });
   dispatch({ type: 'RESET_GAME', keepUsed: false }, { speak: false, undoable: false });
@@ -2166,7 +2172,7 @@ function bindUi() {
     if (!p) return;
     if (t.dataset.assign) dispatch({ type: 'UPSERT_PLAYER', player: { ...p, team: p.team === t.dataset.assign ? null : t.dataset.assign } }, { speak: false });
     if (t.dataset.edit) openPlayer(p);
-    if (t.dataset.del && confirm(`Usunąć profil: ${p.name}?`)) dispatch({ type: 'REMOVE_PLAYER', id: p.id }, { speak: false });
+    if (t.dataset.del && confirm(`Usunąć profil: ${p.name}?`)) dispatch({ type: 'REMOVE_PLAYER', pid: p.id }, { speak: false });
   });
 
   // Pytania
@@ -2300,7 +2306,7 @@ function bindUi() {
     try {
       const data = parseImport(await file.text());
       if (!confirm(`Zaimportować ${data.players.length} osób${data.questions ? ' oraz pytania i zestawy' : ''}? Obecni uczestnicy zostaną zastąpieni.`)) return;
-      state.players.forEach((p) => dispatch({ type: 'REMOVE_PLAYER', id: p.id }, { speak: false, undoable: false }));
+      state.players.forEach((p) => dispatch({ type: 'REMOVE_PLAYER', pid: p.id }, { speak: false, undoable: false }));
       data.players.forEach((p) => dispatch({ type: 'UPSERT_PLAYER', player: sanitizePlayer(p) }, { speak: false, undoable: false }));
       if (data.teams.length) dispatch({ type: 'SET_TEAMS', names: data.teams.map((t) => t.name) }, { speak: false, undoable: false });
       if (data.settings) dispatch({ type: 'SET_SETTINGS', patch: data.settings }, { speak: false, undoable: false });

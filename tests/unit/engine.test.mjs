@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { reduce, createInitialState, tvView, humorLevel, sanitizePlayer } from '../../assets/js/core/engine.js';
+import { reduce, createInitialState, tvView, humorLevel, sanitizePlayer, newId } from '../../assets/js/core/engine.js';
 
 const Q = { id: 'q1', category: 'swieta', question: 'Co wieszamy na choince?', answers: [
   { text: 'bombki', points: 36 }, { text: 'lampki', points: 24 }, { text: 'łańcuch', points: 14 }, { text: 'gwiazda', points: 10 }, { text: 'pierniczki', points: 7 },
@@ -158,4 +158,17 @@ test('rev rośnie przy każdej zmianie, a nie przy akcji bez skutku', () => {
   const s1 = reduce(s0, { type: 'START_ROUND', question: Q, team: 'A' }).state;
   assert.equal(s1.rev, s0.rev + 1);
   assert.equal(reduce(s1, { type: 'REVEAL', index: 99 }).state.rev, s1.rev);
+});
+
+test('ten sam gracz może wyjść drugi raz (po powrocie do gry)', () => {
+  let s = createInitialState();
+  const add = () => { s = reduce(s, { id: newId('a'), type: 'UPSERT_PLAYER', player: sanitizePlayer({ id: 'pabcdef1', name: 'Halina' }) }).state; };
+  const rm = () => reduce(s, { id: newId('a'), type: 'REMOVE_PLAYER', pid: 'pabcdef1' });
+  add();
+  s = rm().state;
+  assert.equal(s.players.length, 0);
+  add();
+  const r = rm();
+  assert.ok(!r.ignored, 'drugie wyjście nie jest duplikatem');
+  assert.equal(r.state.players.length, 0);
 });

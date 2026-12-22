@@ -1166,6 +1166,77 @@ await step('„Uzupełnij składy”: wirtualni goście grają sami i znikają z
   await tvc.close();
 });
 
+await step('Gracz wychodzi z gry i wraca: w poczekalni, po odświeżeniu i w trakcie gry (ta sama osoba, ta sama drużyna)', async () => {
+  const tvc = await prepCtx(await browser.newContext({ viewport: { width: 1280, height: 720 } }));
+  await tvc.addInitScript(() => { if (location.protocol !== 'about:') localStorage.setItem('familiada.test.fast', '1'); });
+  const t = await newPage(tvc, 'rejoin-tv', { width: 1280, height: 720 });
+  await t.goto(BASE + 'tv/');
+  await t.click('#btn-start');
+  await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.tvview.v1') || 'null')?.join, null, { timeout: 20000 });
+  const url = await t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.tvview.v1')).join);
+  const game = () => t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || 'null'));
+  const players = async () => ((await game())?.players || []);
+  const ctx = await prepCtx(await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true }), { unlock: false });
+  const ph = await newPage(ctx, 'rejoin-phone', PHONE);
+  await ph.goto(url);
+  await ph.fill('[name="name"]', 'Halina');
+  await ph.fill('[name="age"]', '44');
+  await ph.waitForFunction(() => document.getElementById('j-conn').classList.contains('on'), null, { timeout: 10000 });
+  await ph.click('#j-form button[type="submit"]');
+  await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || 'null')?.players?.some((p) => p.name === 'Halina'), null, { timeout: 10000 });
+  const pid = (await players()).find((p) => p.name === 'Halina').id;
+  const closeEditor = async () => { for (let i = 0; i < 3 && await ph.isVisible('#j-photo-ed'); i++) { await ph.click('#p-cancel').catch(() => {}); await ph.waitForTimeout(300); } };
+  await closeEditor();
+  const leave = async () => {
+    await ph.click('#j-edit');
+    await ph.click('#m-leave'); await ph.click('#m-leave');
+    await ph.waitForSelector('#j-form', { state: 'visible', timeout: 5000 });
+  };
+  const rejoin = async () => {
+    await ph.click('#j-form button[type="submit"]');
+    await closeEditor();
+    await ph.waitForSelector('#j-game', { state: 'visible', timeout: 5000 });
+  };
+  // 1) poczekalnia: wyjście i powrót
+  await leave();
+  await t.waitForFunction((id) => !JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).players.some((p) => p.id === id), pid, { timeout: 8000 });
+  ok(true, 'wyjście z poczekalni usuwa gracza z TV');
+  await rejoin();
+  await t.waitForFunction((id) => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).players.some((p) => p.id === id), pid, { timeout: 8000 });
+  ok(true, 'powrót do poczekalni: ta sama osoba');
+  // 2) odświeżenie telefonu w poczekalni
+  await ph.reload();
+  await ph.waitForSelector('#j-game', { state: 'visible', timeout: 10000 });
+  ok((await players()).filter((p) => p.name === 'Halina').length === 1, 'po odświeżeniu jedna Halina');
+  // 3) w trakcie gry
+  await t.click('#btn-fill');
+  await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).players.length >= 4, null, { timeout: 5000 });
+  await ph.waitForSelector('#j-start', { state: 'visible', timeout: 15000 });
+  await ph.click('#j-start');
+  await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).game.status === 'playing', null, { timeout: 90000 });
+  const team = (await players()).find((p) => p.id === pid).team;
+  ok(team === 'A' || team === 'B', 'Halina w drużynie ' + team);
+  await ph.waitForSelector('#j-game', { state: 'visible', timeout: 5000 });
+  await leave();
+  await t.waitForFunction((id) => !JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).players.some((p) => p.id === id), pid, { timeout: 8000 });
+  ok(true, 'wyjście w trakcie gry: gracz znika z TV');
+  await ph.waitForTimeout(1000);
+  await rejoin();
+  await t.waitForFunction((id) => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).players.some((p) => p.id === id), pid, { timeout: 8000 });
+  let me = (await players()).find((p) => p.id === pid);
+  ok(me.team === team, `po powrocie ta sama drużyna (${me.team} = ${team})`);
+  // 4) odświeżenie telefonu w trakcie gry
+  await ph.reload();
+  await ph.waitForSelector('#j-game', { state: 'visible', timeout: 10000 });
+  await ph.waitForFunction(() => /Bombki|Pierniki|drużyn/i.test(document.body.textContent), null, { timeout: 10000 });
+  me = (await players()).find((p) => p.id === pid);
+  ok(me && me.team === team, 'po odświeżeniu w grze ta sama drużyna');
+  const s = await game();
+  ok(['playing', 'roundEnd', 'finale', 'finished'].includes(s.game.status), 'gra trwa dalej: ' + s.game.status);
+  await t.hover('#conn'); await t.click('#btn-end'); await t.click('#btn-end');
+  await ctx.close(); await tvc.close();
+});
+
 await step('Konsola i sieć bez błędów', async () => {
   const filtered = consoleErrors.filter((e) => !/favicon|about:blank/.test(e));
   ok(filtered.length === 0, filtered.join('\n'));

@@ -140,7 +140,7 @@ function finishRound(state, team, events, reason) {
  *  START_GAME, START_INTRO, START_ROUND {question}, SET_CONTROL {team}, REVEAL {index},
  *  STRIKE, SWITCH_TEAM, NEXT_PLAYER {team}, AWARD {team|null}, REVEAL_REST,
  *  ADJUST_SCORE {team, delta}, PAUSE, RESUME, END_GAME, RESET_GAME,
- *  SET_TEAMS {names}, UPSERT_PLAYER {player}, REMOVE_PLAYER {id}, SET_SETTINGS {patch}
+ *  SET_TEAMS {names}, UPSERT_PLAYER {player}, REMOVE_PLAYER {pid}, SET_SETTINGS {patch}
  * Każda akcja może mieć `id` — powtórzone id (podwójne kliknięcie, ponowne wysłanie) jest ignorowane.
  */
 export function reduce(prev, action) {
@@ -449,10 +449,15 @@ export function reduce(prev, action) {
       break;
     }
 
-    case 'REMOVE_PLAYER':
-      state.players = state.players.filter((p) => p.id !== action.id);
-      delete state.stats[action.id];
+    case 'REMOVE_PLAYER': {
+      // Gracza wskazuje `pid`. Pole `id` akcji służy do odsiewania powtórzeń – gdyby niosło id gracza,
+      // drugie wyjście tej samej osoby (np. po powrocie do gry) zostałoby uznane za duplikat i zignorowane.
+      const pid = action.pid;
+      if (!state.players.some((p) => p.id === pid)) { changed = false; break; }
+      state.players = state.players.filter((p) => p.id !== pid);
+      delete state.stats[pid];
       break;
+    }
 
     case 'SET_SETTINGS':
       state.settings = deepMerge(state.settings, action.patch || {});
