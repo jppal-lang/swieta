@@ -56,6 +56,7 @@ const consoleErrors = [];
 function watch(page, label) {
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
+    if (/^INFO: Created TensorFlow Lite/.test(m.text())) return; // zwykła informacja MediaPipe, wypisywana jako błąd
     // Podgląd surowego JSON-a w karcie przeglądarki prosi o /favicon.ico w katalogu głównym domeny (poza aplikacją).
     if (label === 'paths' && /Failed to load resource/.test(m.text()) && /favicon/.test(m.location()?.url || 'favicon')) return;
     consoleErrors.push(`[${label}] ${m.text()} ${m.location()?.url || ''}`);
@@ -800,16 +801,66 @@ await step('Telefony graczy: QR, profil z selfie, „Znam!” w pojedynku, odpow
     const pg = await newPage(ctx, 'player-' + name, PHONE);
     await pg.goto(url);
     ok(!(await pg.isVisible('#lock')), 'gracz nie potrzebuje kodu dostępu');
-    await pg.setInputFiles('#j-photo', { name: 'me.png', mimeType: 'image/png', buffer: png });
-    await pg.waitForFunction(() => /data:image\/jpeg/.test(document.getElementById('j-avatar').style.backgroundImage));
     await pg.fill('[name="name"]', name);
     await pg.fill('[name="job"]', job);
     await pg.waitForFunction(() => document.getElementById('j-conn').classList.contains('on'), null, { timeout: 10000 }).catch(async () => { throw new Error('telefon gracza nie połączył się: ' + await pg.textContent('#j-conn')); });
     await pg.click('#j-form button[type="submit"]');
+    // pierwsze dołączenie: ankieta, potem podstrona „Zdjęcie”, potem „Dodatki” (można pominąć)
+    await pg.waitForSelector('#p-src', { state: 'visible' });
+    ok(await pg.isHidden('#p-tools'), 'na podstronie „Zdjęcie” nie ma dodatków');
+    await pg.setInputFiles('#j-photo', { name: 'me.png', mimeType: 'image/png', buffer: png });
+    await pg.click('#p-ok:not([disabled])');
+    await pg.waitForSelector('#p-tools', { state: 'visible' });
+    ok(await pg.isHidden('#p-src'), 'na podstronie „Dodatki” nie ma aparatu');
+    await pg.click('#p-cancel');
+    await pg.waitForFunction(() => /data:image\/jpeg/.test(document.getElementById('j-me-avatar').style.backgroundImage));
     phones.push({ ctx, pg, name });
   }
   await ad.waitForFunction(() => document.querySelectorAll('#people-list .person .ph').length === 2, null, { timeout: 10000 }).catch(async () => { throw new Error('panel: ' + await ad.textContent('#people-list')); });
   ok(true, 'panel widzi obu graczy ze zdjęciami');
+  // „Dodatki” w trakcie gry, także gdy telefon pamięta tylko gotowe zdjęcie (starszy profil): bez włączania aparatu
+  {
+    const pg = phones[0].pg;
+    await pg.evaluate(() => { const k = 'familiada.swieta.myprofile.v1'; const p = JSON.parse(localStorage.getItem(k)); delete p.photoRaw; delete p.acc; localStorage.setItem(k, JSON.stringify(p)); });
+    await pg.reload();
+    let camera = 0;
+    pg.on('filechooser', () => { camera++; });
+    await pg.waitForFunction(() => document.getElementById('j-conn').classList.contains('on'), null, { timeout: 10000 });
+    const phId = await pg.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.pid.v1')));
+    const onPanel = () => ad.evaluate((id) => document.querySelector(`.person:has([data-edit="${id}"]) .ph`)?.src || '', phId);
+    const before = await onPanel();
+    await pg.click('#j-edit');
+    await pg.click('#m-acc');
+    await pg.click('.p-item[data-id="czapka"]');
+    await pg.waitForSelector('.p-item[data-id="czapka"][aria-pressed="true"]');
+    await pg.waitForSelector('#p-ok:not([disabled])', { timeout: 15000 });
+    ok(await pg.isEnabled('#p-plus'), 'rozmiar dodatku można zmienić');
+    await pg.click('#p-plus');
+    const box = await pg.locator('#p-canvas').boundingBox();
+    await pg.mouse.move(box.x + 100, box.y + 100); await pg.mouse.down(); await pg.mouse.move(box.x + 130, box.y + 120, { steps: 4 }); await pg.mouse.up();
+    await pg.click('#p-ok');
+    ok(await pg.isVisible('#j-game'), 'po „Gotowe” gracz wraca prosto do gry');
+    ok(camera === 0, 'zmiana dodatku nie włącza aparatu');
+    const saved = await pg.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.myprofile.v1')));
+    ok(saved.acc?.id === 'czapka' && saved.acc.w > saved.acc.w0 && saved.photoRaw, 'dodatek i rozmiar zapisane');
+    for (let i = 0; i < 40 && (await onPanel()) === before; i++) await pg.waitForTimeout(200);
+    ok((await onPanel()) !== before, 'nowe zdjęcie dociera do Karola bez wysyłania ankiety');
+    // anulowanie niczego nie zmienia
+    await pg.click('#j-edit');
+    await pg.click('#m-acc');
+    await pg.click('.p-item[data-id=""]');
+    await pg.click('#p-cancel');
+    ok(await pg.evaluate((x) => localStorage.getItem('familiada.swieta.myprofile.v1') === x, JSON.stringify(saved)), '„Anuluj” zostawia poprzednie zdjęcie');
+    // „Moje dane” to sam formularz: zapis nie rusza zdjęcia ani dodatku
+    await pg.click('#j-edit');
+    await pg.click('#m-form');
+    ok(await pg.isHidden('#j-photo-ed'), '„Moje dane” bez zdjęcia i dodatków');
+    await pg.fill('[name="hobbies"]', 'szachy');
+    await pg.click('#j-submit');
+    ok(await pg.isVisible('#j-game'), 'po „Zapisz” gracz wraca do gry');
+    const after = await pg.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.myprofile.v1')));
+    ok(after.hobbies === 'szachy' && after.photo === saved.photo && after.acc?.id === 'czapka', 'dane zapisane, zdjęcie i dodatek bez zmian');
+  }
   const ids = await ad.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).players.map((p) => p.id));
   await ad.click(`[data-assign="A"][data-id="${ids[0]}"]`);
   await ad.click(`[data-assign="B"][data-id="${ids[1]}"]`);
@@ -858,6 +909,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
     await pg.fill('[name="hobbies"]', 'narty');
     await pg.waitForFunction(() => document.getElementById('j-conn').classList.contains('on'), null, { timeout: 10000 });
     await pg.click('#j-form button[type="submit"]');
+    await pg.click('#p-cancel'); // bez zdjęcia
     phones.push({ ctx, pg, name });
   }
   await phones[0].pg.waitForSelector('#j-start', { state: 'visible', timeout: 15000 });
@@ -977,6 +1029,7 @@ await step('„Od nowa” i „Zakończ grę” na TV: stara gra nie wraca z kop
     await pg.fill('[name="hobbies"]', 'test');
     await pg.waitForFunction(() => document.getElementById('j-conn').classList.contains('on'), null, { timeout: 10000 });
     await pg.click('#j-form button[type="submit"]');
+    await pg.click('#p-cancel'); // bez zdjęcia
     phones.push({ ctx, pg });
   }
   const view = () => t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.tvview.v1') || 'null'));
@@ -1032,6 +1085,7 @@ await step('Awaryjnie: telefon prowadzącego przejmuje grę od Karola i oddaje j
   await gp.fill('[name="name"]', 'Halina');
   await gp.waitForFunction(() => document.getElementById('j-conn').classList.contains('on'), null, { timeout: 10000 });
   await gp.click('#j-form button[type="submit"]');
+  await gp.click('#p-cancel');
   await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || '{}').players?.length === 1, null, { timeout: 15000 });
   await t.click('#btn-pair');
   await t.click('#set-host');

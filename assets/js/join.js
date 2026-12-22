@@ -4,7 +4,7 @@ import { listenOnce, recognitionCtor, playSfx, audioContext } from './ui/audio.j
 import { AiClient } from './net/ai.js';
 import { load, save, remove } from './core/storage.js';
 import { icon, setLabel } from './ui/icons.js';
-import { ACCESSORIES, accessoryById, accessoryUrl, loadImage, detectFace, guessFace, placeAccessory, composePhoto } from './ui/accessories.js';
+import { PhotoEditor } from './ui/photo-editor.js';
 
 const $ = (id) => document.getElementById(id);
 const code = extractJoinCode(location.hash);
@@ -29,6 +29,7 @@ let link = null;
 let joined = false;
 let lastTurnKey = '';
 let sentFor = '';
+let listening = null;
 
 function setAvatar(el, data) {
   el.style.backgroundImage = data ? `url("${data}")` : '';
@@ -39,120 +40,41 @@ function setAvatar(el, data) {
 function showForm() {
   $('j-form').hidden = false;
   $('j-game').hidden = true;
-  $('j-submit').textContent = joined ? 'Zapisz i wróć do gry' : 'Dołącz do gry';
+  $('j-submit').textContent = joined ? 'Zapisz' : 'Dołącz do gry';
   const f = $('j-form');
   if (profile) for (const k of ['name', 'age', 'job', 'city', 'hobbies', 'taboo']) f.elements[k].value = profile[k] ?? '';
-  if (photo) setAvatar($('j-avatar'), photo);
+  $('j-form-title').textContent = joined ? 'Moje dane' : 'Przedstaw się Karolowi';
+  $('j-form-back').hidden = !joined;
+  scrollTo(0, 0);
+  renderCall();
 }
-// ——— Selfie i dodatek (czapka, poroże, okulary…) ———
-const RAW = 480; // kwadrat, na którym dopasowujemy dodatek
+// ——— Podstrony „Zdjęcie” i „Dodatki” (dane gracza to osobny formularz) ———
 let raw = profile?.photoRaw || null; // selfie bez dodatku (zostaje tylko na tym telefonie)
-let acc = profile?.acc || null;      // { id, x, y, w } w pikselach RAW
-let face = null;
-async function squareJpeg(file, size) {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await loadImage(url);
-    const s = Math.min(img.naturalWidth, img.naturalHeight);
-    const c = document.createElement('canvas');
-    c.width = size; c.height = size;
-    c.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, size, size);
-    return c.toDataURL('image/jpeg', 0.85);
-  } finally { URL.revokeObjectURL(url); }
-}
-async function rebuildPhoto() {
-  if (!raw) return;
-  const base = await loadImage(raw);
-  const a = acc && accessoryById(acc.id);
-  const ai = a ? await loadImage(accessoryUrl(a.id)) : null;
-  photo = composePhoto(base, ai, a ? acc : null, RAW);
-  setAvatar($('j-avatar'), photo);
-  drawAccPreview(base, ai);
-}
-function drawAccPreview(base, ai) {
-  const c = $('j-acc-canvas');
-  const g = c.getContext('2d');
-  g.clearRect(0, 0, RAW, RAW);
-  g.drawImage(base, 0, 0, RAW, RAW);
-  if (ai && acc) g.drawImage(ai, acc.x, acc.y, acc.w, acc.w * (ai.naturalHeight / ai.naturalWidth));
-}
-function renderAccList() {
-  const list = $('j-acc-list');
-  if (!list.children.length) {
-    list.innerHTML = `<button type="button" class="j-acc-item none" data-id="">${icon('x')}<small>Bez</small></button>` +
-      ACCESSORIES.map((a) => `<button type="button" class="j-acc-item" data-id="${a.id}" title="${a.name}"><img src="${accessoryUrl(a.id)}" alt="${a.name}"></button>`).join('');
-  }
-  for (const b of list.children) b.setAttribute('aria-selected', String((acc?.id || '') === b.dataset.id));
-  $('j-acc').hidden = !raw;
-  $('j-acc-size-row').hidden = !acc;
-  $('j-acc-hint').hidden = !acc;
-}
-async function chooseAcc(id) {
-  const a = accessoryById(id);
-  if (!a) { acc = null; renderAccList(); await rebuildPhoto(); return; }
-  const base = await loadImage(raw);
-  if (!face) {
-    $('j-acc-busy').hidden = false;
-    face = (await detectFace(base, RAW)) || guessFace(RAW);
-    $('j-acc-busy').hidden = true;
-  }
-  const ai = await loadImage(accessoryUrl(a.id));
-  acc = { id: a.id, ...placeAccessory(a, ai, face) };
-  acc.w0 = acc.w;
-  $('j-acc-size').value = 100;
-  renderAccList();
-  await rebuildPhoto();
-}
-$('j-acc-list').addEventListener('click', (e) => {
-  const b = e.target.closest('.j-acc-item');
-  if (b) chooseAcc(b.dataset.id);
+let acc = profile?.acc || null;      // { id, x, y, w, w0 } na kwadracie 480 px
+const editor = new PhotoEditor({
+  onOpen() {
+    $('j-form').hidden = true;
+    $('j-game').hidden = true;
+    $('j-photo-ed').hidden = false;
+    scrollTo(0, 0);
+    renderCall();
+  },
+  onClose(result, next) {
+    $('j-photo-ed').hidden = true;
+    if (result) { // zapis od razu, bez wysyłania formularza
+      ({ photo, raw, acc } = result);
+      profile = { ...profile, photo, photoRaw: raw, acc };
+      save(PROFILE_KEY, profile);
+      sendJoin();
+    }
+    showGame();
+    scrollTo(0, 0);
+    if (next && !myTurn()) openEditor('acc', editor.first);
+  },
 });
-$('j-acc-size').addEventListener('input', () => {
-  if (!acc) return;
-  const k = Number($('j-acc-size').value) / 100;
-  const w = (acc.w0 || acc.w) * k;
-  // skalowanie od środka dodatku (bez obracania)
-  const ai = imgCache.get(acc.id);
-  const ratio = ai ? ai.naturalHeight / ai.naturalWidth : 1;
-  acc.x += (acc.w - w) / 2;
-  acc.y += (acc.w - w) * ratio / 2;
-  acc.w = w;
-  rebuildPhoto();
-});
-const imgCache = new Map();
-ACCESSORIES.forEach((a) => loadImage(accessoryUrl(a.id)).then((i) => imgCache.set(a.id, i)).catch(() => {}));
-// przesuwanie palcem po podglądzie
-let drag = null;
-$('j-acc-canvas').addEventListener('pointerdown', (e) => {
-  if (!acc) return;
-  const r = e.currentTarget.getBoundingClientRect();
-  drag = { x: e.clientX, y: e.clientY, k: RAW / r.width, ax: acc.x, ay: acc.y };
-  e.currentTarget.setPointerCapture(e.pointerId);
-});
-$('j-acc-canvas').addEventListener('pointermove', (e) => {
-  if (!drag || !acc) return;
-  acc.x = drag.ax + (e.clientX - drag.x) * drag.k;
-  acc.y = drag.ay + (e.clientY - drag.y) * drag.k;
-  loadImage(raw).then((base) => drawAccPreview(base, imgCache.get(acc.id)));
-});
-const endDrag = () => { if (drag) { drag = null; rebuildPhoto(); } };
-$('j-acc-canvas').addEventListener('pointerup', endDrag);
-$('j-acc-canvas').addEventListener('pointercancel', endDrag);
+const openEditor = (mode, first = false) => editor.open(mode, { photo, raw, acc }, first);
+$('j-me-avatar').addEventListener('click', () => openEditor('photo'));
 
-$('j-photo').addEventListener('change', async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  try {
-    raw = await squareJpeg(file, RAW);
-    face = null;
-    const keep = acc?.id;
-    acc = null;
-    renderAccList();
-    if (keep) await chooseAcc(keep); else await rebuildPhoto();
-  } catch { alert('Nie udało się wczytać zdjęcia.'); }
-});
-renderAccList();
-if (raw) rebuildPhoto();
 $('j-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const f = e.target;
@@ -167,10 +89,14 @@ $('j-form').addEventListener('submit', (e) => {
   if (!profile.name) return;
   save(PROFILE_KEY, profile);
   audioContext(); // odblokowanie dźwięku gestem
+  const first = !joined && !photo;
   sendJoin();
   showGame();
+  scrollTo(0, 0);
+  if (first) openEditor('photo', true); // gracz już jest w grze, zdjęcie i dodatek może pominąć
 });
-// ——— Menu gracza: nowe zdjęcie, dodatek, ankieta, wyjście ———
+$('j-form-back').addEventListener('click', () => { showGame(); scrollTo(0, 0); });
+// ——— Menu gracza: zdjęcie, dodatki, dane, wyjście ———
 function toggleMenu(open = $('j-menu').hidden) {
   $('j-menu').hidden = !open;
   $('j-edit').setAttribute('aria-expanded', String(open));
@@ -178,19 +104,14 @@ function toggleMenu(open = $('j-menu').hidden) {
 }
 $('j-edit').addEventListener('click', () => toggleMenu());
 $('m-form').addEventListener('click', () => { toggleMenu(false); showForm(); });
-$('m-photo').addEventListener('click', () => { toggleMenu(false); showForm(); $('j-photo').click(); });
-$('m-acc').addEventListener('click', () => {
-  toggleMenu(false);
-  showForm();
-  if (!raw) { $('j-photo').click(); return; }
-  $('j-acc').scrollIntoView({ behavior: 'smooth', block: 'start' });
-});
+$('m-photo').addEventListener('click', () => { toggleMenu(false); openEditor('photo'); });
+$('m-acc').addEventListener('click', () => { toggleMenu(false); openEditor('acc'); });
 let leaveArmed = false;
 $('m-leave').addEventListener('click', () => {
   if (!leaveArmed) { leaveArmed = true; setLabel($('m-leave'), 'Na pewno? Naciśnij jeszcze raz'); return; }
   link?.send({ t: 'leave', pid });
-  joined = false;
   toggleMenu(false);
+  joined = false;
   remove(SNAP_KEY);
   showForm();
   $('j-status').textContent = '';
@@ -207,6 +128,7 @@ function sendJoin() {
 function showGame() {
   $('j-form').hidden = true;
   $('j-game').hidden = false;
+  renderCall();
   $('j-me-name').textContent = profile.name;
   setAvatar($('j-me-avatar'), photo);
   if (!photo) $('j-me-avatar').textContent = (profile.name || '?').trim().charAt(0).toUpperCase();
@@ -246,6 +168,7 @@ function render() {
   $('j-start').hidden = !(s?.canStart && me);
   const canAnswer = mine && ['answer', 'talk', 'finale'].includes(t.mode) && sentFor !== key;
   $('j-answer').hidden = !canAnswer;
+  if (!canAnswer) listening?.stop(); // kolej minęła albo odpowiedź poszła z klawiatury
   let status = 'Czekaj na swoją kolej…';
   if (s?.status === 'setup') status = s.canStart ? 'Wszyscy już są? Naciśnij „Zaczynamy”.' : s.missing ? `Czekamy na jeszcze ${s.missing} ${s.missing === 1 ? 'osobę' : s.missing < 5 ? 'osoby' : 'osób'} (minimum ${s.minPlayers}).` : 'Czekamy na pozostałych graczy…';
   if (t.mode === 'ready') status = mine ? 'Idziesz do pojedynku! Naciśnij „Gotowy”.' : 'Za chwilę pojedynek – trzymaj kciuki!';
@@ -261,6 +184,13 @@ function render() {
   $('j-status').textContent = status;
   dressPanel();
 }
+
+// Gracz poprawia zdjęcie albo dane, a Karol właśnie na niego czeka: pasek u góry zapisuje zmiany i wraca do gry.
+const myTurn = () => { const t = pstate?.turn; return !!t && t.mode !== 'idle' && !!t.pids?.includes(pid); };
+function renderCall() { $('j-call').hidden = !(joined && $('j-game').hidden && myTurn()); }
+$('j-call').addEventListener('click', () => {
+  if (editor.isOpen) { editor.next = false; editor.commit(); } else $('j-form').requestSubmit();
+});
 
 // Gdy nic nie trzeba robić, w ramce stoi Karol.
 function dressPanel() {
@@ -341,10 +271,12 @@ $('j-send').addEventListener('click', () => sendAnswer($('j-text').value));
 $('j-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendAnswer($('j-text').value); });
 
 // Mikrofon: rozpoznawanie mowy przeglądarki, a gdy go nie ma – nagranie i zamiana na tekst przez Gemini.
-let listening = null;
 $('j-mic').addEventListener('click', async () => {
   const btn = $('j-mic');
   if (listening) { listening.stop(); return; }
+  const turn = lastTurnKey;
+  // Wynik liczy się tylko w tej samej kolejce i gdy nic jeszcze nie wysłano.
+  const heard = (x) => { if (lastTurnKey === turn && sentFor !== turn) sendAnswer(x); };
   btn.classList.add('on');
   $('j-live').textContent = 'Słucham…';
   try {
@@ -355,10 +287,10 @@ $('j-mic').addEventListener('click', async () => {
     } else {
       text = await recordAndTranscribe();
     }
-    if (text) sendAnswer(text); else $('j-live').textContent = 'Nic nie usłyszałem – spróbuj jeszcze raz albo wpisz.';
+    if (text) heard(text); else $('j-live').textContent = 'Nic nie usłyszałem – spróbuj jeszcze raz albo wpisz.';
   } catch (e) {
     if (recognitionCtor() && /niedostępne|usługą|not-allowed|Błąd/.test(e.message)) {
-      try { const text = await recordAndTranscribe(); if (text) { sendAnswer(text); return; } } catch (e2) { $('j-live').textContent = e2.message; }
+      try { const text = await recordAndTranscribe(); if (text) { heard(text); return; } } catch (e2) { $('j-live').textContent = e2.message; }
     } else $('j-live').textContent = e.message;
   } finally {
     listening = null;
@@ -392,7 +324,7 @@ async function connect() {
   link.onBroker = (up) => {
     $('j-conn').textContent = up ? 'połączono' : 'łączę ponownie…';
     $('j-conn').classList.toggle('on', up);
-    if (up) { link.send({ t: 'hello', pid, snap: snapMeta() }); if (profile && !$('j-game').hidden) sendJoin(); }
+    if (up) { link.send({ t: 'hello', pid, snap: snapMeta() }); if (profile && (joined || !$('j-game').hidden)) sendJoin(); }
   };
   link.onMessage((msg) => {
     if (msg.t === 'pstate') {
@@ -400,6 +332,7 @@ async function connect() {
       setClock(msg.clock);
       if (joined && profile && !msg.players.some((p) => p.id === pid)) sendJoin(); // panel nas nie zna (np. nowa gra)
       render();
+      renderCall();
     }
     if (msg.t === 'snap' && msg.snap?.state) save(SNAP_KEY, { at: Date.now(), snap: msg.snap });
     if (msg.t === 'needSnap' && msg.pid === pid) { const s = load(SNAP_KEY); if (s?.snap) link.send({ t: 'snapOffer', pid, snap: s.snap, at: s.at }); }
