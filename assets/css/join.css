@@ -72,7 +72,14 @@ body[data-team="B"] { --tc: var(--team-b); }
 @keyframes ring { from { box-shadow: 0 0 0 0 rgba(255,211,92,.8); } to { box-shadow: 0 0 0 22px rgba(255,211,92,0); } }
 @keyframes glow { 50% { filter: drop-shadow(0 14px 18px rgba(1,4,24,.6)) brightness(1.22); } }
 .j-choice { display: grid; gap: 14px; }
-.j-choice[hidden], .j-answer[hidden] { display: none; }
+.j-choice[hidden], .j-answer[hidden], .j-props[hidden] { display: none; }
+.j-props { display: grid; gap: 10px; }
+.j-props-h { margin: 0; font-weight: 700; text-align: center; }
+.j-props-list { display: grid; gap: 8px; max-height: 46vh; overflow-y: auto; }
+.j-prop { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-height: 52px; text-align: left; }
+.j-prop b { font-size: 1.15em; overflow-wrap: anywhere; }
+.j-prop small { opacity: .75; white-space: nowrap; }
+.j-prop[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--gold-300, #f6c565); }
 .j-buzz { position: relative; align-self: center; width: min(100%, 350px); padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .j-buzz img { display: block; width: 100%; filter: drop-shadow(0 14px 18px rgba(1,4,24,.6)); animation: glow .8s ease-in-out infinite; }
 .j-buzz img.down { position: absolute; inset: 0; opacity: 0; }

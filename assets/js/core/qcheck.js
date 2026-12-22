@@ -1,5 +1,6 @@
 // Sprawdzanie sensowności pytań: wspólne dla bazy (scripts/build-questions.mjs)
 // i pytań układanych przez AI (panel prowadzącego). Bez AI, czysty kod.
+import { pointsTo100 } from './engine.js';
 import { normalizeText, contentStems, tokenSimilarity, matchAnswer, phraseScore } from './normalize.js';
 
 const covers = (bigStems, smallStems) => smallStems.length > 0
@@ -51,7 +52,7 @@ export function auditQuestion(q) {
 
 /**
  * Naprawia pytanie z AI albo je odrzuca. Usuwa powtórzenia, odpowiedzi zawarte w pytaniu,
- * synonimy mylące odpowiedzi, porządkuje punkty (malejąco, suma ≤ 100).
+ * synonimy mylące odpowiedzi, porządkuje punkty (malejąco, suma dokładnie 100).
  * @returns {{question:object|null, fixes:string[], reason?:string}}
  */
 export function repairQuestion(raw, { minAnswers = 5 } = {}) {
@@ -86,11 +87,11 @@ export function repairQuestion(raw, { minAnswers = 5 } = {}) {
   answers.sort((a, b) => b.points - a.points);
   answers = answers.slice(0, 6);
   if (answers.length < minAnswers) return { question: null, fixes, reason: `tylko ${answers.length} sensownych odpowiedzi` };
-  let sum = answers.reduce((s, a) => s + a.points, 0);
-  if (sum > 100) {
-    const k = 100 / sum;
-    answers.forEach((a) => { a.points = Math.max(1, Math.floor(a.points * k)); });
-    fixes.push(`punkty przeskalowane z ${sum} do 100`);
+  const sum = answers.reduce((s, a) => s + a.points, 0);
+  if (sum !== 100) { // ankieta 100 osób: punkty razem dają dokładnie 100
+    const pts = pointsTo100(answers.map((a) => a.points));
+    answers.forEach((a, i) => { a.points = pts[i]; });
+    fixes.push(`punkty przeliczone z ${sum} na 100`);
   }
   // Remis na górze: zwycięzca pojedynku musi być jednoznaczny.
   if (answers[1] && answers[0].points === answers[1].points) {

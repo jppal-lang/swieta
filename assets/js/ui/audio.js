@@ -192,3 +192,40 @@ export function listenOnce({ local = false, onInterim } = {}) {
   try { rec.start(); } catch (e) { return { stop() {}, result: Promise.reject(e) }; }
   return { stop: () => { try { rec.stop(); } catch { /* */ } }, result };
 }
+
+/**
+ * Ciągłe nasłuchiwanie (finał): mikrofon zostaje włączony, a gdy przeglądarka sama go wyłączy po ciszy,
+ * od razu włącza się ponownie. onFinal(tekst) dla każdej skończonej wypowiedzi. Zwraca { stop, active }.
+ */
+export function listenContinuous({ onFinal, onInterim, onError } = {}) {
+  const SR = recognitionCtor();
+  if (!SR) return null;
+  let on = true;
+  let rec = null;
+  let fails = 0;
+  const begin = () => {
+    if (!on) return;
+    rec = new SR();
+    rec.lang = 'pl-PL';
+    rec.interimResults = true;
+    rec.continuous = true;
+    rec.maxAlternatives = 1;
+    rec.onresult = (e) => {
+      fails = 0;
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) { const t = r[0].transcript.trim(); if (t) onFinal?.(t); } else interim += r[0].transcript;
+      }
+      onInterim?.(interim.trim());
+    };
+    rec.onerror = (e) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') { on = false; onError?.(e.error); }
+      else if (e.error !== 'no-speech' && e.error !== 'aborted') fails++;
+    };
+    rec.onend = () => { if (on && fails < 6) setTimeout(begin, fails ? 400 : 120); else if (on) { on = false; onError?.('stopped'); } };
+    try { rec.start(); } catch { setTimeout(begin, 500); }
+  };
+  begin();
+  return { stop: () => { on = false; try { rec?.abort(); } catch { /* */ } }, get active() { return on; } };
+}

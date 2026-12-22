@@ -26,14 +26,18 @@ function stopSpeaking() { aiVoice.stop(); stopDeviceSpeech(); music.duck(false);
 /** Muzyka w tle według ustawień z panelu (gra dopiero po „Rozpocznij” – wymóg przeglądarek). */
 function syncMusic(v) {
   const m = v?.music || {};
-  if (!started || muted || m.on === false) { music.stop(); return; }
+  if (!started || muted || mute.music || m.on === false) { music.stop(); return; }
   // Utwory Jana: czołówka w poczekalni, przy losowaniu i powitaniu, podkład pod pytania w rundach, osobny w finale, fanfara przy wygranej.
   const st = v?.game?.status;
   music.setTrack(st === 'setup' || st === 'intro' ? 'czolowka' : st === 'playing' || st === 'roundEnd' ? 'tlo' : st === 'finale' ? 'final' : st === 'finished' ? 'wygrana' : null);
   music.setVolume(m.volume ?? 0.35);
   music.start();
 }
-let muted = false;
+let muted = false; // awaryjnie i przy wyjściu: cisza we wszystkim
+// Jan: osobno „Wycisz głos” (Karol) i „Wycisz muzykę”; pamiętane na tym ekranie. Wyciszony głos = zero zapytań do lektora.
+const MUTE_KEY = 'familiada.swieta.tvmute.v1';
+const mute = (() => { try { return { voice: false, music: false, ...JSON.parse(localStorage.getItem(MUTE_KEY) || '{}') }; } catch { return { voice: false, music: false }; } })();
+const saveMute = () => { try { localStorage.setItem(MUTE_KEY, JSON.stringify(mute)); } catch { /* pełna pamięć */ } };
 let lastLine = null;
 
 const hub = new Hub('tv');
@@ -155,7 +159,8 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'p' || e.key === 'P' || e.key === 'ContextMenu') openSettings();
   if (e.key === ' ' && started && $('settings-overlay').hidden && $('pair-overlay').hidden) { e.preventDefault(); hub.send({ t: 'cmd', c: 'pause' }); }
   if (e.key === 'Enter' && started && view?.game?.status === 'setup' && $('settings-overlay').hidden && $('pair-overlay').hidden && document.activeElement === document.body) hub.send({ t: 'cmd', c: 'start' });
-  if (e.key === 'm' || e.key === 'M') { muted = !muted; if (muted) stopSpeaking(); syncMusic(view); toast(muted ? 'Głos wyciszony na tym ekranie' : 'Głos włączony'); }
+  if (e.key === 'm' || e.key === 'M') { toggleVoice(); toast(mute.voice ? 'Głos Karola wyciszony (napisy zostają)' : 'Głos Karola włączony'); }
+  if (e.key === 'n' || e.key === 'N') { toggleMusic(); toast(mute.music ? 'Muzyka wyciszona' : 'Muzyka włączona'); }
   if (e.key === 'Escape') {
     const open = !$('settings-overlay').hidden || !$('pair-overlay').hidden;
     closePairing(); closeSettings();
@@ -376,7 +381,7 @@ function stopScan() { scanner?.stop(); scanner = null; }
 // ——— Ustawienia ekranu (telefon prowadzącego tylko awaryjnie, gdy Karol „śpi”) ———
 function openSettings() {
   $('settings-overlay').hidden = false;
-  $('set-mute').innerHTML = `${icon(muted ? 'speaker-high' : 'speaker-slash')}<span class="lbl">${muted ? 'Włącz głos i muzykę' : 'Wycisz głos i muzykę'}</span>`;
+  syncMuteButtons();
   $('set-sleep-info').hidden = karolAwake();
   setTimeout(() => $('btn-close-settings').focus(), 50);
 }
@@ -385,12 +390,21 @@ $('btn-pair').addEventListener('click', openSettings);
 $('btn-close-settings').addEventListener('click', closeSettings);
 $('set-fs').addEventListener('click', () => $('btn-fs').click());
 $('set-pause').addEventListener('click', () => { hub.send({ t: 'cmd', c: 'pause' }); closeSettings(); });
-$('set-mute').addEventListener('click', () => {
-  muted = !muted;
-  if (muted) stopSpeaking();
-  syncMusic(view);
-  openSettings();
-});
+function syncMuteButtons() {
+  $('set-mute').innerHTML = `${icon(mute.voice ? 'speaker-high' : 'speaker-slash')}<span class="lbl">${mute.voice ? 'Włącz głos Karola' : 'Wycisz głos Karola'}</span>`;
+  $('set-music').innerHTML = `${icon(mute.music ? 'speaker-high' : 'speaker-slash')}<span class="lbl">${mute.music ? 'Włącz muzykę' : 'Wycisz muzykę'}</span>`;
+  $('btn-voice').classList.toggle('off', mute.voice);
+  $('btn-music').classList.toggle('off', mute.music);
+  $('btn-voice').title = mute.voice ? 'Włącz głos Karola (M)' : 'Wycisz głos Karola (M)';
+  $('btn-music').title = mute.music ? 'Włącz muzykę (N)' : 'Wycisz muzykę (N)';
+}
+function toggleVoice() { mute.voice = !mute.voice; saveMute(); if (mute.voice) stopSpeaking(); syncMuteButtons(); }
+function toggleMusic() { mute.music = !mute.music; saveMute(); syncMusic(view); syncMuteButtons(); }
+$('set-mute').addEventListener('click', toggleVoice);
+$('set-music').addEventListener('click', toggleMusic);
+$('btn-voice').addEventListener('click', toggleVoice);
+$('btn-music').addEventListener('click', toggleMusic);
+syncMuteButtons();
 let newGameArmed = 0;
 // Szybkie przyciski na TV: „Od nowa” (ci sami gracze) i „Zakończ grę” (czysta poczekalnia). Drugie naciśnięcie potwierdza.
 const armed = {};
@@ -777,7 +791,7 @@ function renderSplash(v) {
   const card = (p) => `<figure class="pcard${p.id === now ? ' now' : ''}">${faceHtml(p)}<figcaption>${esc(p.name)}</figcaption></figure>`;
   const seats = lobbyOn ? '<figure class="pcard free"><span class="ini"></span><figcaption>wolne</figcaption></figure>'.repeat(miss) : '';
   const count = Math.max(1, v.players.length + (lobbyOn ? miss : 0));
-  const cols = count <= 6 ? 3 : count <= 8 ? 4 : count <= 15 ? 5 : 6;
+  const cols = count <= 4 ? 2 : count <= 6 ? 3 : count <= 8 ? 4 : count <= 10 ? 5 : 6; // jak najwięksi zawodnicy w poczekalni
   const teams = lobby ? `<div class="st lobby-list" style="--tc: var(--gold-300); --cols: ${lobbyOn ? cols : Math.min(count, 7)}; --rows: ${Math.ceil(count / (lobbyOn ? cols : 7))}"><h3>${lobbyOn ? 'Zeskanuj kod telefonem i dołącz' : 'Nasi zawodnicy'}</h3><div class="seats">${v.players.map(card).join('')}${seats}</div></div>` : v.teams.map((t) => {
     const names = v.players.filter((p) => p.team === t.id);
     return `<div class="st" style="--tc: var(--team-${t.id.toLowerCase()})"><h3>${teamSign(t.name)}${esc(t.name)}</h3><section class="draw-list${crowd(names.length)}">${names.map((p) => `<div class="drop${p.id === now ? ' now' : ''}">${faceHtml(p, 'ph')}<span>${esc(p.name)}</span></div>`).join('') || '<div class="muted">Skład poznamy za chwilę</div>'}</section></div>`;
@@ -975,7 +989,7 @@ function say(line, voice = {}, force = false) {
   if (reveal) { stage.classList.add('q-hidden'); syncLights(); }
   hushed = false;
   const done = () => { if (reveal) { stage.classList.remove('q-hidden'); syncLights(); if (cut >= 0) showLine(line); } };
-  if (muted || voice?.muted || !started) { done(); if (reveal) hub.send({ t: 'speech', state: 'end', reveal }); return; }
+  if (muted || mute.voice || voice?.muted || !started) { done(); if (reveal) hub.send({ t: 'speech', state: 'end', reveal }); return; }
   // Finał: pytania czytane szybciej (to samo nagranie, odtwarzane o połowę szybciej, wysokość głosu bez zmian – bez nowych nagrań).
   const finQ = view?.game?.status === 'finale' && /^fq-/.test(line.id || '');
   const opts = {

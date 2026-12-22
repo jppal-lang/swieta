@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { reduce, createInitialState, tvView, humorLevel, sanitizePlayer, newId } from '../../assets/js/core/engine.js';
 
 const Q = { id: 'q1', category: 'swieta', question: 'Co wieszamy na choince?', answers: [
-  { text: 'bombki', points: 36 }, { text: 'lampki', points: 24 }, { text: 'łańcuch', points: 14 }, { text: 'gwiazda', points: 10 }, { text: 'pierniczki', points: 7 },
+  { text: 'bombki', points: 36 }, { text: 'lampki', points: 24 }, { text: 'łańcuch', points: 16 }, { text: 'gwiazda', points: 14 }, { text: 'pierniczki', points: 10 }, // razem 100 (ankieta 100 osób)
 ] };
 
 function run(state, ...actions) {
@@ -21,18 +21,18 @@ function fresh(settings = {}) {
 
 test('trafienie odsłania pole i dodaje punkty do puli, wygrana trafia do drużyny', () => {
   const { s } = run(fresh({ faceoff: false }), { type: 'START_ROUND', question: Q, team: 'A' }, { type: 'REVEAL', index: 0 }, { type: 'REVEAL', index: 2 });
-  assert.equal(s.round.bank, 50);
+  assert.equal(s.round.bank, 52);
   assert.equal(s.round.answers[0].revealed, true);
   assert.equal(s.round.answers[0].by, 'A');
   assert.equal(s.teams[0].score, 0, 'punkty dopisywane po zakończeniu rundy');
   const end = run(s, { type: 'AWARD', team: 'A' }).s;
-  assert.equal(end.teams[0].score, 50);
+  assert.equal(end.teams[0].score, 52);
   assert.equal(end.round.phase, 'done');
 });
 
 test('odsłonięcie całej tablicy kończy rundę automatycznie', () => {
   const { s, events } = run(fresh({ faceoff: false }), { type: 'START_ROUND', question: Q, team: 'B' }, ...[0, 1, 2, 3, 4].map((i) => ({ type: 'REVEAL', index: i })));
-  assert.equal(s.teams[1].score, 91);
+  assert.equal(s.teams[1].score, 100);
   assert.equal(s.round.phase, 'done');
   assert.ok(events.some((e) => e.type === 'roundEnd' && e.reason === 'cleared'));
 });
@@ -89,7 +89,7 @@ test('mnożniki rund i finał', () => {
   assert.equal(s3.round.multiplier, 3);
   assert.equal(humorLevel(s3), 4);
   const fin = run(s3, { type: 'REVEAL', index: 4 }, { type: 'END_GAME' }).s;
-  assert.equal(fin.teams[0].score, 36 + 21);
+  assert.equal(fin.teams[0].score, 36 + 30);
   assert.equal(fin.game.status, 'finished');
   assert.equal(fin.game.winner, 'B');
 });

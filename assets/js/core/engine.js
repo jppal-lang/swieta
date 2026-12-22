@@ -66,9 +66,35 @@ export function isFinalRound(state, roundIndex = state.game.roundIndex) {
 }
 export const isTiebreak = (state, roundIndex = state.game.roundIndex) => roundIndex >= state.settings.rounds;
 
-/** Top-N odpowiedzi pytania (najwyżej punktowane), w kolejności od najwyższej. */
+/**
+ * Punkty odpowiedzi na tablicy zawsze sumują się do 100 (Jan: „pytają 100 osób”), także przy 5 i 3 odpowiedziach.
+ * Proporcje zostają, kolejność malejąca, każda odpowiedź co najmniej 1 punkt, a pierwsza jest jednoznacznie najwyższa.
+ * points: liczby w kolejności malejącej. Zwraca nową tablicę.
+ */
+export function pointsTo100(points) {
+  const n = points.length;
+  if (!n) return [];
+  if (n === 1) return [100];
+  const src = points.map((p) => Math.max(1, Number(p) || 1));
+  const sum = src.reduce((x, y) => x + y, 0);
+  const raw = src.map((p) => (p * 100) / sum);
+  const out = raw.map((v) => Math.max(1, Math.floor(v)));
+  let rest = 100 - out.reduce((x, y) => x + y, 0);
+  const byFrac = raw.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(([, i]) => i);
+  for (let k = 0; rest > 0; k++, rest--) out[byFrac[k % n]]++;
+  for (let i = 0; rest < 0; i = (i + 1) % n) if (out[i] > 1) { out[i]--; rest++; }
+  out.sort((a, b) => b - a);
+  if (out[0] === out[1]) { // remis na górze: zwycięzca pojedynku musi być jednoznaczny
+    const j = out.findLastIndex((v, i) => i > 0 && v > 1);
+    if (j > 0) { out[0]++; out[j]--; out.sort((a, b) => b - a); }
+  }
+  return out;
+}
+const with100 = (list) => { const pts = pointsTo100(list.map((a) => a.points)); return list.map((a, i) => ({ ...a, points: pts[i] })); };
+
+/** Top-N odpowiedzi pytania (najwyżej punktowane), w kolejności od najwyższej; punkty przeliczone na 100. */
 export function boardAnswers(q, n) {
-  return [...q.answers].sort((a, b) => b.points - a.points).slice(0, n);
+  return with100([...q.answers].sort((a, b) => b.points - a.points).slice(0, n));
 }
 
 /** Co dalej po zakończonej rundzie: 'round' | 'tiebreak' | 'finale' | 'end'. */
@@ -336,7 +362,7 @@ export function reduce(prev, action) {
       state.finale = {
         team,
         players: (action.players || []).slice(0, 2),
-        questions: qs.map((q) => ({ id: q.id, question: q.question, answers: [...q.answers].sort((a, b) => b.points - a.points).map((a) => ({ text: a.text, points: a.points, synonyms: a.synonyms || [] })) })),
+        questions: qs.map((q) => ({ id: q.id, question: q.question, answers: with100([...q.answers].sort((a, b) => b.points - a.points)).map((a) => ({ text: a.text, points: a.points, synonyms: a.synonyms || [] })) })),
         phase: 'p1',
         entries: [qs.map(() => null), qs.map(() => null)],
         target: fs.target ?? 200,

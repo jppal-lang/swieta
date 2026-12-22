@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { reduce, createInitialState, tvView, nextStep, answersFor, DEFAULT_SETTINGS } from '../../assets/js/core/engine.js';
 import { migrateState } from '../../assets/js/core/storage.js';
 
-const mkQ = (id, n = 6) => ({ id, category: 'swieta', question: 'Pytanie ' + id, answers: Array.from({ length: n }, (_, i) => ({ text: `odp${i}`, points: 30 - i * 4 })).reverse() });
+const mkQ = (id, n = 6) => ({ id, category: 'swieta', question: 'Pytanie ' + id, answers: [30, 22, 18, 13, 10, 7].slice(0, n).map((points, i) => ({ text: `odp${i}`, points })).reverse() });
 
 function run(state, ...actions) {
   let s = state; const ev = [];
@@ -27,6 +27,7 @@ test('plansza bierze najwyżej punktowane odpowiedzi, posortowane', () => {
   const s = run(createInitialState(), { type: 'START_ROUND', question: mkQ('q'), team: 'A' }).s;
   const pts = s.round.answers.map((a) => a.points);
   assert.deepEqual(pts, [...pts].sort((a, b) => b - a));
+  assert.equal(pts.reduce((x, y) => x + y, 0), 100, 'tablica: razem 100 punktów');
   assert.equal(pts[0], 30);
 });
 
@@ -61,9 +62,9 @@ test('finał: dwie osoby, powtórzona odpowiedź, zasłanianie, wynik ≥ 200', 
   const dup = run(s, { type: 'FINALE_ENTRY', player: 1, q: 0, ai: 0 });
   assert.ok(dup.ev.some((e) => e.type === 'finaleDuplicate'));
   assert.equal(dup.s.finale.entries[1][0], null);
-  s = run(s, { type: 'FINALE_ENTRY', player: 1, q: 0, ai: 1 }, { type: 'FINALE_ENTRY', player: 1, q: 1, ai: 1 }, { type: 'FINALE_ENTRY', player: 1, q: 2, text: 'coś', ai: -1 }).s;
+  s = run(s, { type: 'FINALE_ENTRY', player: 1, q: 0, ai: 1 }, { type: 'FINALE_ENTRY', player: 1, q: 1, ai: 1 }, { type: 'FINALE_ENTRY', player: 1, q: 2, text: 'coś', ai: -1 }, { type: 'FINALE_ENTRY', player: 1, q: 3, ai: 1 }).s;
   const end = run(s, { type: 'FINALE_END' });
-  assert.equal(end.s.finale.total, 150 + 26 + 26);
+  assert.equal(end.s.finale.total, 150 + 22 + 22 + 22);
   assert.equal(end.s.finale.won, true);
   assert.equal(end.s.game.status, 'finished');
   assert.ok(tvView(end.s).finale.rows.every((r) => !r.p1 || r.p1.text));

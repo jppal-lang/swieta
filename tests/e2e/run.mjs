@@ -780,6 +780,17 @@ await step('Lektor AI i ustawienia dźwięku: głos z pośrednika, pytanie osobn
   const q = await a.textContent('#q-text');
   await t.waitForFunction((x) => document.getElementById('question-text').textContent === x && !document.querySelector('.q-hidden'), q, { timeout: 10000 });
   ok(aiProxy.ttsLog.includes('Pytanie: ' + q), 'pytanie czytane osobnym nagraniem (do zapamiętania w pamięci podręcznej)');
+  // „Wycisz głos” osobno od muzyki: przy wyciszonym głosie żadnych zapytań do lektora, napis zostaje
+  await t.click('#btn-voice');
+  ok(await t.evaluate(() => document.getElementById('btn-voice').classList.contains('off') && !document.getElementById('btn-music').classList.contains('off')), 'głos wyciszony, muzyka nie');
+  const quiet = aiProxy.ttsLog.length;
+  await a.evaluate(() => document.getElementById('btn-test-tts').click()); // przycisk w ustawieniach, teraz ukrytych
+  await t.waitForTimeout(1500);
+  ok(aiProxy.ttsLog.length === quiet, 'wyciszony głos nie wysyła nic do lektora');
+  await t.click('#btn-voice');
+  await t.click('#btn-music');
+  ok(await t.evaluate(() => document.getElementById('btn-music').classList.contains('off')), 'muzyka wyciszona osobno');
+  await t.click('#btn-music');
   await ctx.close();
 });
 
@@ -908,7 +919,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.tvview.v1') || 'null')?.join, null, { timeout: 15000 });
   let url = await joinUrl(t);
   ok(/\/join\/#j=/.test(url || ''), 'QR dla graczy: ' + url);
-  const names = [['Ala', 9], ['Bartek', 35], ['Celina', 62], ['Darek', 41]];
+  const names = [['Ala', 9], ['Bartek', 35], ['Celina', 62], ['Darek', 41], ['Edek', 50]]; // 3 na 2: w większej drużynie kapitan wybiera finalistów
   const phones = [];
   for (const [name, age] of names) {
     const ctx = await prepCtx(await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true }), { unlock: false });
@@ -954,12 +965,16 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
           ready: !document.getElementById('j-ready').hidden,
           buzz: !document.getElementById('j-buzz').hidden,
           choice: !document.getElementById('j-choice').hidden,
+          props: !document.getElementById('j-props').hidden,
+          finpick: !document.getElementById('j-finpick').hidden,
           ans: !document.getElementById('j-answer').hidden,
           q: document.getElementById('j-q').hidden ? '' : document.getElementById('j-q').textContent,
         }))).catch(() => ({}));
         if (st.ready) { await ph.pg.click('#j-ready', QUICK).catch(() => {}); continue; }
         if (st.buzz && !(rereads === 0 || topCuts === 0)) { await ph.pg.click('#j-buzz', QUICK).catch(() => {}); continue; }
         if (st.choice) { choices++; const pass = choices % 2 === 0; if (pass) passes++; await ph.pg.click(pass ? '#j-pass' : '#j-play', QUICK).catch(() => {}); continue; }
+        if (st.finpick) { play.fin = (play.fin || 0) + 1; for (const n of [1, 0]) await ph.pg.click(`#j-finpick-list .j-prop >> nth=${n}`, QUICK).catch(() => {}); await ph.pg.click('#j-finpick-ok', QUICK).catch(() => {}); continue; } // kapitan wybiera finalistów
+        if (st.props) { play.picks = (play.picks || 0) + 1; await ph.pg.click('.j-prop', QUICK).catch(() => {}); continue; } // kapitan wybiera propozycję
         if (!st.ans || !s) continue;
         const now = (await game(t).catch(() => null)) || s; // świeży stan: poprzedni mógł być jeszcze sprzed pytania
         let text = 'lubię pierniki';
@@ -974,7 +989,9 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
           // potem, aż do skutku (w dowolnej rundzie), obie osoby z pojedynku pudłują – pytanie ma przejść do kolejnych osób
           const forceMiss = !topCut && now.round.phase === 'faceoff' && now.game.roundIndex >= 1 && chains === 0;
           if (topCut) topCuts++;
-          text = topCut ? now.round.answers[0].text : (forceMiss || k++ % 4 === 3 || !open.length) ? 'zupełnie nie wiem' : open[k % open.length].text;
+          // jedna runda kończy się trzema błędami: przejęcie z naradą i wyborem kapitana
+          const forceStrike = now.round.phase === 'play' && now.game.roundIndex === 2 && !play.picks;
+          text = topCut ? now.round.answers[0].text : (forceMiss || forceStrike || k++ % 4 === 3 || !open.length) ? 'zupełnie nie wiem' : open[k % open.length].text;
         }
         await ph.pg.fill('#j-text', text, QUICK).catch(() => {});
         await ph.pg.click('#j-send', QUICK).catch(() => {});
@@ -1010,6 +1027,13 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   ok(after.game.roundIndex >= before.game.roundIndex && after.teams[0].score + after.teams[1].score >= before.teams[0].score + before.teams[1].score - 1, `stan po zmianie ekranu: runda ${after.game.roundIndex} (było ${before.game.roundIndex}), wyniki ${after.teams.map((x) => x.score)} (było ${before.teams.map((x) => x.score)})`);
   const fin = await waitGame(t, (s) => s.game.status === 'finished', 360000, 'gra nie dobiegła końca');
   stop = true;
+  ok(play.picks > 0, 'przejęcie: kapitan wybrał propozycję drużyny na telefonie');
+  {
+    const g = await game(t);
+    const size = g?.finale ? g.players.filter((p) => p.team === g.finale.team).length : 0;
+    if (size > 2) ok(play.fin > 0, 'kapitan wybrał finalistów na telefonie');
+    if (g?.finale) ok(g.finale.players.length === 2, 'dwie osoby w finale');
+  }
   await loop;
   await t.waitForTimeout(800);
   await t.screenshot({ path: path.join(OUT, 'karol-end.png') });
@@ -1024,7 +1048,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   ok(choices > 0 && passes > 0, 'zwycięzca pojedynku wybiera „Gramy” albo „Oddajemy” na telefonie');
   ok(topCuts > 0, 'przerwane pytanie z najlepszą odpowiedzią nie zatrzymuje gry');
   ok(chains > 0, 'po pudłach obu osób z pojedynku pytanie przechodzi do kolejnych osób');
-  console.log(`   rundy: ${fin.game.roundIndex + 1}, wynik ${fin.teams.map((x) => `${x.name} ${x.score}`).join(' : ')}, finał: ${fin.finale ? fin.finale.total + ' pkt' : 'brak'}`);
+  console.log(`   rundy: ${fin.game.roundIndex + 1}, wynik ${fin.teams.map((x) => `${x.name} ${x.score}`).join(' : ')}, finał: ${fin.finale ? fin.finale.total + ' pkt' : 'brak'}, przejęcia z wyborem kapitana: ${play.picks || 0}, finaliści wybrani przez kapitana: ${play.fin ? 'tak' : 'nie'}`);
   // Plansza końcowa: zwycięska drużyna, fajerwerki, „Graj dalej” = nowa gra z tymi samymi graczami
   await t.waitForSelector('#endcard:not([hidden])', { timeout: 15000 });
   await t.waitForTimeout(1500);

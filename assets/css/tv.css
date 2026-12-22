@@ -105,15 +105,17 @@ body.host-quiet .host-bubble { visibility: hidden; }
 .splash .join-box[hidden] { display: none; }
 .join-box .qr-holder { width: 17.4cqw; height: 17.4cqw; padding: 1.1cqw; border-radius: 1.6cqw; box-shadow: 0 0 0 .45cqw #f6c565, 0 0 0 .75cqw #8b5114, 0 1.6cqh 4cqh rgba(1,4,24,.6); }
 .splash-teams { position: absolute; left: 20.5cqw; right: 20.5cqw; top: 30.4cqh; height: 33cqh; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2cqw; }
-.splash.lobby .splash-teams { left: 40cqw; right: 15cqw; top: 29.5cqh; height: 40cqh; }
+.splash.lobby .splash-teams { left: 32cqw; right: 7cqw; top: 26cqh; height: 66cqh; }
+.splash.lobby .join-box { left: 12cqw; top: 23cqh; }
 .splash-teams h3 { margin: 0; font: 900 2.3cqw/1.1 var(--font-display); color: #fff; }
 .lobby-list { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1.4cqh; text-align: center; }
 .splash.lobby .lobby-list { grid-template-rows: minmax(0, 1fr); }
 .splash.lobby .lobby-list h3 { display: none; }
 .splash:not(.lobby) .lobby-list h3 { font-size: 3cqw; }
-.seats { --s: min(calc(45cqw / var(--cols) - 3.6cqw), calc(40cqh / var(--rows) - 6.4cqh)); display: grid; grid-template-columns: repeat(var(--cols), auto); justify-content: center; align-content: center; gap: 2.6cqh 1.8cqw; }
-.splash:not(.lobby) .seats { --s: min(calc(60cqw / var(--cols) - 3.4cqw), calc(27cqh / var(--rows) - 5cqh)); }
-.pcard { margin: 0; width: calc(var(--s) + 3cqw); display: grid; justify-items: center; gap: .5cqh; }
+/* Miejsce gracza: duże zdjęcie w gładkiej złotej obręczy (Jan), imię na plakietce pod spodem. */
+.seats { --w: min(calc(67cqw / var(--cols) - 1.2cqw), calc(66cqh / var(--rows))); --s: calc(var(--w) * .76); display: grid; grid-template-columns: repeat(var(--cols), auto); justify-content: center; align-content: center; gap: 0 .8cqw; }
+.splash:not(.lobby) .seats { --w: min(calc(60cqw / var(--cols) - 1cqw), calc(34cqh / var(--rows))); }
+.pcard { margin: 0; width: var(--w); height: var(--w); display: grid; justify-items: center; align-content: center; gap: calc(var(--w) * .03); box-sizing: border-box; }
 .pcard img, .pcard .ini { width: var(--s); height: var(--s); border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 .28cqw #f6c565, 0 1cqh 2cqh rgba(1,4,24,.55); }
 .pcard:not(.free) { animation: arrive .7s cubic-bezier(.16,1,.3,1); }
 @keyframes arrive { from { transform: translateY(5cqh) scale(.4) rotate(-14deg); } }
@@ -121,19 +123,20 @@ body.host-quiet .host-bubble { visibility: hidden; }
 .pcard.free .ini { background: rgba(3,9,50,.5); box-shadow: none; border: .22cqw dashed rgba(170,195,255,.55); }
 /* Świąteczne ramki zdjęć w poczekalni: laska cukrowa, złoto ze śnieżkami, girlanda – na zmianę, z ostrokrzewem */
 .pcard:not(.free) { position: relative; isolation: isolate; }
-.pcard:not(.free) img, .pcard:not(.free) .ini { box-shadow: 0 0 0 calc(var(--s) * .03) #fff7d6, 0 1cqh 2cqh rgba(1,4,24,.55); }
-.pcard:not(.free)::before { content: ''; position: absolute; z-index: -1; top: calc(var(--s) * -.09); left: 50%; width: calc(var(--s) * 1.18); aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%;
-  background: repeating-conic-gradient(#d6202a 0 15deg, #fff 15deg 30deg); box-shadow: 0 0 0 calc(var(--s) * .025) #f6c565, 0 .8cqh 2.4cqh rgba(1,4,24,.6); }
-.pcard:not(.free):nth-child(3n+2)::before { background: radial-gradient(circle at 50% 50%, transparent 58%, transparent 0), repeating-conic-gradient(#f6c565 0 10deg, #c8862a 10deg 20deg); }
-.pcard:not(.free):nth-child(3n)::before { background: repeating-conic-gradient(#1f8f4e 0 12deg, #0f6b37 12deg 24deg, #ffd35c 24deg 27deg); }
-.pcard:not(.free)::after { content: ''; position: absolute; top: calc(var(--s) * -.16); left: calc(50% + var(--s) * .14); width: calc(var(--s) * .5); aspect-ratio: 4 / 3; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'><path d='M30 26C22 10 8 8 2 14c6 2 6 8 2 12 8 0 12 6 12 10 4-6 10-8 14-10z' fill='%231f8f4e' stroke='%230c5a2e' stroke-width='2'/><path d='M34 26C42 10 56 8 62 14c-6 2-6 8-2 12-8 0-12 6-12 10-4-6-10-8-14-10z' fill='%2327a85c' stroke='%230c5a2e' stroke-width='2'/><circle cx='26' cy='30' r='6' fill='%23e0262b'/><circle cx='38' cy='30' r='6' fill='%23e0262b'/><circle cx='32' cy='21' r='6' fill='%23ff3b3f'/><circle cx='30' cy='19' r='2' fill='%23fff' opacity='.7'/></svg>") center / contain no-repeat; transform: rotate(18deg); filter: drop-shadow(0 .3cqh .6cqh rgba(0,0,0,.45)); }
-.pcard figcaption { position: relative; margin-top: calc(var(--s) * .05); }
+.pcard:not(.free) img, .pcard:not(.free) .ini { border: calc(var(--s) * .045) solid transparent; box-sizing: border-box;
+  background: linear-gradient(#0b1650, #0b1650) padding-box, conic-gradient(from 210deg, #fff3c4, #f6c565, #b9781f, #ffe39a, #c8862a, #fff3c4) border-box;
+  box-shadow: 0 0 0 calc(var(--s) * .012) #7a4a10, 0 0 calc(var(--s) * .12) rgba(246,197,101,.45), 0 1cqh 2cqh rgba(1,4,24,.6); }
+.pcard figcaption { position: relative; z-index: 2; padding: .15em .7em; border-radius: 99px; background: rgba(3,9,50,.82); box-shadow: 0 0 0 .14cqw rgba(246,197,101,.7); font-size: max(1.2cqw, calc(var(--w) * .085)); }
+.pcard.free figcaption { background: none; box-shadow: none; }
 .pcard.free figcaption { color: #c3d1ff; font-size: 1.15cqw; font-weight: 700; }
 .pcard.now img, .pcard.now .ini { box-shadow: 0 0 0 .45cqw #fff, 0 1cqh 2cqh rgba(1,4,24,.55); }
 .ini { display: grid; place-items: center; background: linear-gradient(160deg, #3d6bff, #17309c); color: #fff; font: 900 calc(var(--s, 6cqw) * .5)/1 var(--font-display); }
 .splash-sub { position: absolute; left: 18cqw; right: 6cqw; top: 73.4cqh; text-align: center; font: 900 2.1cqw/1.2 var(--font-display); color: #fff; text-shadow: 0 .4cqh 1.4cqh rgba(2,6,40,.95); }
 body.host-quiet .splash-sub { top: 79cqh; font-size: 2.2cqw; }
 .splash-sub b { display: block; font-size: 3.9cqw; line-height: 1.1; color: var(--gold-300); }
+/* Poczekalnia: napis pod kodem QR po lewej, cała reszta ekranu dla zdjęć zawodników. */
+.splash.lobby .splash-sub { left: 13.5cqw; right: auto; width: 18cqw; top: 59cqh; font-size: 1.35cqw; }
+.splash.lobby .splash-sub b { font-size: 2.1cqw; margin-bottom: .6cqh; }
 
 /* — składy i losowanie drużyn — */
 .splash-teams .st:not(.lobby-list) { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1.4cqh; padding: 1.4cqh 1cqw 1cqh; border-radius: 1.8cqw; background: rgba(3,9,50,.62); box-shadow: inset 0 0 0 .22cqw var(--tc); text-align: center; }
@@ -329,3 +332,6 @@ body.fin-low .led-clock { animation: tick .5s ease-in-out infinite alternate; }
 @keyframes end-in { from { opacity: 0; } }
 @keyframes av-pop { from { transform: scale(.3) rotate(-12deg); opacity: 0; } }
 body.lite .endcard, body.lite .endcard-av { animation: none; }
+
+/* Osobne wyciszanie głosu Karola i muzyki (górny pasek TV): wyłączone = przekreślone i przygaszone. */
+.mute-btn.off { opacity: .6; text-decoration: line-through; box-shadow: inset 0 0 0 .14cqw rgba(255,120,120,.8); }

@@ -1,7 +1,7 @@
 // Telefon gracza: profil z selfie, przycisk „Znam!” w pojedynku i odpowiedź do własnego mikrofonu.
 import { fixTeamPhrase, teamSign } from './core/teamnames.js';
 import { PlayerLink, extractJoinCode } from './net/players.js';
-import { listenOnce, recognitionCtor, playSfx, audioContext } from './ui/audio.js';
+import { listenOnce, listenContinuous, recognitionCtor, playSfx, audioContext } from './ui/audio.js';
 import { AiClient } from './net/ai.js';
 import { load, save, remove } from './core/storage.js';
 import { icon, setLabel } from './ui/icons.js';
@@ -170,10 +170,13 @@ function render() {
   $('j-buzz').hidden = !(t.mode === 'buzz' && mine);
   $('j-ready').hidden = !(t.mode === 'ready' && mine);
   $('j-choice').hidden = !(t.mode === 'choice' && mine);
+  renderProps(t);
+  renderFinPick(t, mine);
   $('j-start').hidden = !(s?.canStart && me);
   const canAnswer = mine && ['answer', 'talk', 'finale'].includes(t.mode) && sentFor !== key;
   $('j-answer').hidden = !canAnswer;
   if (!canAnswer) listening?.stop(); // kolej minęła albo odpowiedź poszła z klawiatury
+  syncFinaleMic(t, mine);
   let status = 'Czekaj na swoją kolej…';
   if (s?.status === 'setup') status = s.canStart ? 'Wszyscy już są? Naciśnij „Zaczynamy”.' : s.missing ? `Czekamy na jeszcze ${s.missing} ${s.missing === 1 ? 'osobę' : s.missing < 5 ? 'osoby' : 'osób'} (minimum ${s.minPlayers}).` : 'Czekamy na pozostałych graczy…';
   if (t.mode === 'ready') status = mine ? 'Idziesz do pojedynku! Naciśnij „Gotowy”.' : 'Za chwilę pojedynek – trzymaj kciuki!';
@@ -185,7 +188,11 @@ function render() {
   else if (t.mode === 'answer') status = mine ? (sentFor === key ? 'Wysłano – Karol sprawdza' : t.first === pid ? 'Pierwsza ręka jest Twoja – mów!' : 'Twoja kolej – mów!') : 'Odpowiada ktoś inny';
   if (mine && sentFor === key && t.mode !== 'buzz') status = 'Wysłano – Karol sprawdza';
   const myTeam = s?.players?.find((x) => x.id === pid)?.team;
-  if (s?.confer && myTeam === s.confer) status = t.mode === 'answer' && mine && sentFor !== key ? 'Narada! Jedna odpowiedź za całą drużynę – kto pierwszy wyśle, ta się liczy.' : sentFor === key ? status : 'Rywale mają dwa błędy – naradzajcie się po cichu!';
+  if (t.mode === 'finpick') status = mine ? 'Jesteś kapitanem! Wybierz dwie osoby do finału.' : 'Kapitan wybiera, kto zagra w finale…';
+  else if (t.propose && mine) status = t.pick?.pid === pid
+    ? (t.pick.props.length ? 'Jesteś kapitanem! Wybierz jedną propozycję albo podyktuj swoją.' : 'Jesteś kapitanem! Drużyna dyktuje propozycje – Ty wybierasz jedną.')
+    : sentFor === key ? 'Propozycja wysłana – kapitan decyduje' : 'Narada! Podyktuj swoją propozycję – kapitan wybierze jedną.';
+  else if (s?.confer && myTeam === s.confer) status = t.mode === 'answer' && mine && sentFor !== key ? 'Narada! Jedna odpowiedź za całą drużynę – kto pierwszy wyśle, ta się liczy.' : sentFor === key ? status : 'Rywale mają dwa błędy – naradzajcie się po cichu!';
   $('j-status').textContent = status;
   dressPanel();
 }
@@ -199,7 +206,7 @@ $('j-call').addEventListener('click', () => {
 
 // Gdy nic nie trzeba robić, w ramce stoi Karol.
 function dressPanel() {
-  const busy = ['j-buzz', 'j-ready', 'j-choice', 'j-answer'].some((id) => !$(id).hidden);
+  const busy = ['j-buzz', 'j-ready', 'j-choice', 'j-props', 'j-finpick', 'j-answer'].some((id) => !$(id).hidden);
   $('j-karol').hidden = busy;
   $('j-panel').classList.toggle('mine', busy);
 }
@@ -235,6 +242,68 @@ $('j-ready').addEventListener('click', () => {
   link?.send({ t: 'ready', pid });
   $('j-ready').hidden = true;
   $('j-status').textContent = 'Gotowe – czekamy na pozostałych…';
+  dressPanel();
+});
+
+// Przejęcie: propozycje drużyny widzi tylko kapitan (na TV ich nie ma) i jednym dotknięciem wybiera odpowiedź.
+let propsKey = '';
+function renderProps(t) {
+  const show = !!t.propose && t.pick?.pid === pid && t.pids?.includes(pid) && t.pick.props.length > 0;
+  $('j-props').hidden = !show;
+  if (!show) { propsKey = ''; return; }
+  const k = JSON.stringify(t.pick.props);
+  if (k === propsKey) return;
+  propsKey = k;
+  $('j-props-list').replaceChildren(...t.pick.props.map((x) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn j-prop'; b.dataset.of = x.pid;
+    const a = document.createElement('b'); a.textContent = x.text;
+    const n = document.createElement('small'); n.textContent = x.pid === pid ? 'Twoja' : x.name;
+    b.append(a, n);
+    return b;
+  }));
+}
+$('j-props-list').addEventListener('click', (e) => {
+  const b = e.target.closest('.j-prop');
+  if (!b) return;
+  link?.send({ t: 'pick', pid, of: b.dataset.of });
+  $('j-props').hidden = true;
+  $('j-status').textContent = 'Wybrane – Karol sprawdza!';
+  dressPanel();
+});
+
+// Finał: kapitan wybiera dwie osoby ze swojej drużyny (może też siebie), w kolejności gry.
+let finSel = [];
+let finKey = '';
+function renderFinPick(t, mine) {
+  const show = t.mode === 'finpick' && mine && Array.isArray(t.options);
+  $('j-finpick').hidden = !show;
+  if (!show) { finKey = ''; finSel = []; return; }
+  const k = JSON.stringify(t.options);
+  if (k !== finKey) { finKey = k; finSel = []; }
+  $('j-finpick-list').replaceChildren(...t.options.map((x) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn j-prop'; b.dataset.pid = x.pid;
+    const at = finSel.indexOf(x.pid);
+    b.setAttribute('aria-pressed', String(at >= 0));
+    const a = document.createElement('b'); a.textContent = x.pid === pid ? `${x.name} (Ty)` : x.name;
+    const n = document.createElement('small'); n.textContent = at === 0 ? 'gra pierwszy' : at === 1 ? 'gra drugi' : '';
+    b.append(a, n);
+    return b;
+  }));
+  $('j-finpick-ok').disabled = finSel.length < Math.min(2, t.options.length);
+}
+$('j-finpick-list').addEventListener('click', (e) => {
+  const b = e.target.closest('.j-prop');
+  if (!b) return;
+  const id = b.dataset.pid;
+  finSel = finSel.includes(id) ? finSel.filter((x) => x !== id) : [...finSel, id].slice(-2);
+  renderFinPick(pstate?.turn || {}, true);
+});
+$('j-finpick-ok').addEventListener('click', () => {
+  link?.send({ t: 'finpick', pid, pick: finSel });
+  $('j-finpick').hidden = true;
+  $('j-status').textContent = 'Wybrane – Karol ogłasza finalistów!';
   dressPanel();
 });
 
@@ -275,9 +344,44 @@ function sendAnswer(text) {
 $('j-send').addEventListener('click', () => sendAnswer($('j-text').value));
 $('j-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendAnswer($('j-text').value); });
 
+// Finał (Jan): mikrofon finalisty włączony przez cały finał, bez klikania przy każdym pytaniu.
+// Odpowiedź liczy się tylko, gdy biegnie zegar (Karol skończył czytać), więc głos Karola z TV nie jest odpowiedzią;
+// wypowiedź podobna do treści pytania też jest pomijana. Po finale mikrofon się wyłącza.
+let finMic = null;
+let finMicBlocked = false;
+const normQ = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ł ]/g, ' ').replace(/\s+/g, ' ').trim();
+function finaleHeard(text) {
+  const s = pstate;
+  const t = s?.turn;
+  if (!t || t.mode !== 'finale' || !t.pids?.includes(pid) || sentFor === lastTurnKey) return;
+  if (!(clockEnd > Date.now())) return; // Karol jeszcze czyta albo czas minął
+  const a = normQ(text);
+  const q = normQ(s.question);
+  if (!a || (q && a.length > 8 && (q.includes(a) || a.includes(q)))) return; // to było pytanie z TV
+  sendAnswer(text);
+}
+function startFinaleMic() {
+  if (finMic || !recognitionCtor()) return false;
+  finMic = listenContinuous({
+    onFinal: finaleHeard,
+    onInterim: (x) => { if (x && sentFor !== lastTurnKey) $('j-live').textContent = x; },
+    onError: () => { finMic = null; finMicBlocked = true; $('j-mic').classList.remove('on'); render(); }, // dalej mikrofon włącza przycisk
+  });
+  if (finMic) { $('j-mic').classList.add('on'); $('j-live').textContent = 'Mikrofon włączony na cały finał – mów odpowiedzi!'; }
+  return !!finMic;
+}
+function stopFinaleMic() { finMic?.stop(); finMic = null; $('j-mic').classList.remove('on'); }
+function syncFinaleMic(t, mine) {
+  const inFinale = pstate?.status === 'finale' && t.mode === 'finale' && mine;
+  // Między pytaniami (Karol czyta) mikrofon zostaje; wyłącza się po finale albo gdy gra druga osoba.
+  if (!inFinale) { if (finMic && (pstate?.status !== 'finale' || (t.mode === 'finale' && !mine))) stopFinaleMic(); return; }
+  if (!finMic && !finMicBlocked) startFinaleMic(); // gdy przeglądarka nie pozwoli bez dotknięcia, przycisk mikrofonu włączy go na cały finał
+}
+
 // Mikrofon: rozpoznawanie mowy przeglądarki, a gdy go nie ma – nagranie i zamiana na tekst przez Gemini.
 $('j-mic').addEventListener('click', async () => {
   const btn = $('j-mic');
+  if (pstate?.turn?.mode === 'finale' && recognitionCtor()) { if (finMic) stopFinaleMic(); else { finMicBlocked = false; startFinaleMic(); } return; }
   if (listening) { listening.stop(); return; }
   const turn = lastTurnKey;
   // Wynik liczy się tylko w tej samej kolejce i gdy nic jeszcze nie wysłano.

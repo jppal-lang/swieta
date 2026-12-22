@@ -100,12 +100,14 @@
     <div class="pause-overlay" id="pause" hidden><div>Pauza</div><small>Gra wstrzymana przez prowadzącego</small></div>
   </main>
 
-  <div class="conn" id="conn" title="Ustawienia: P · pełny ekran: F · wycisz: M · pauza: spacja">
+  <div class="conn" id="conn" title="Ustawienia: P · pełny ekran: F · głos: M · muzyka: N · pauza: spacja">
     <span class="status-dot off" id="conn-dot"></span><span id="conn-text">Karol</span>
     <button class="btn small stop-btn" id="btn-stop" title="Natychmiast: cisza, koniec gry, blokada AI i lektora (Esc)"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#stop"></use></svg><span class="lbl">STOP</span></button>
     <button class="btn small ghost" id="btn-restart" title="Nowa gra z tymi samymi graczami"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#arrow-counter-clockwise"></use></svg><span class="lbl">Od nowa</span></button>
     <button class="btn small ghost" id="btn-end" title="Koniec gry u wszystkich i powrót do ekranu głównego"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#x"></use></svg><span class="lbl">Zakończ grę</span></button>
     <button class="btn small ghost" id="btn-pair"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#gear-six"></use></svg><span class="lbl">Ustawienia</span></button>
+    <button class="btn small ghost mute-btn" id="btn-voice" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#microphone"></use></svg><span class="lbl">Głos</span></button>
+    <button class="btn small ghost mute-btn" id="btn-music" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#speaker-high"></use></svg><span class="lbl">Muzyka</span></button>
     <button class="btn small ghost" id="btn-fs"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#corners-out"></use></svg><span class="lbl">Pełny ekran</span></button>
   </div>
 
@@ -139,7 +141,8 @@
       <h2>Ustawienia</h2>
       <div class="stack">
         <button class="btn" id="set-fs" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#corners-out"></use></svg><span class="lbl">Pełny ekran</span></button>
-        <button class="btn" id="set-mute" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#speaker-slash"></use></svg><span class="lbl">Wycisz głos i muzykę</span></button>
+        <button class="btn" id="set-mute" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#speaker-slash"></use></svg><span class="lbl">Wycisz głos Karola</span></button>
+        <button class="btn" id="set-music" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#speaker-slash"></use></svg><span class="lbl">Wycisz muzykę</span></button>
         <button class="btn" id="set-pause" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#pause"></use></svg><span class="lbl">Pauza / wznów grę</span></button>
         <button class="btn" id="set-newgame" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#arrow-counter-clockwise"></use></svg><span class="lbl">Nowa gra</span></button>
         <button class="btn" id="set-log" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#chat-circle-dots"></use></svg><span class="lbl">Pobierz log Karola</span></button>

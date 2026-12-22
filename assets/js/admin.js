@@ -1,7 +1,8 @@
 // Panel prowadzącego: źródło prawdy o stanie gry. Każda zmiana jest zapisywana lokalnie
 // i wysyłana do ekranu TV jako pełny widok (spójność wyników na obu urządzeniach).
 import { fixTeamPhrase } from './core/teamnames.js';
-import { reduce, createInitialState, tvView, currentPlayer, other, isFinalRound, isTiebreak, sanitizePlayer, newId, nextStep, answersFor, leadingTeam, teamPlayers } from './core/engine.js';
+import { dramaQuestion, moreQuestion } from './core/qtalk.js';
+import { reduce, createInitialState, tvView, currentPlayer, other, isFinalRound, isTiebreak, sanitizePlayer, newId, nextStep, answersFor, leadingTeam, teamPlayers, multiplierFor } from './core/engine.js';
 import { Host, HOST_NAME } from './core/host.js';
 import { matchAnswer, normalizeText } from './core/normalize.js';
 import { repairQuestion } from './core/qcheck.js';
@@ -152,6 +153,8 @@ function turnInfo() {
   if (state.finale && g.status === 'finale') {
     const f = state.finale;
     const pid = f.players?.[f.phase === 'p2' ? 1 : 0];
+    // Kapitan wybiera finalistów (Jan): dwie osoby z drużyny, w kolejności, może też siebie.
+    if (BRAIN && apFinPick && !apFinPick.done && f.phase === 'p1') return apFinPick.asked ? { mode: 'finpick', pids: [apFinPick.pid], options: apFinPick.options } : { mode: 'listen', pids: [] };
     if (BRAIN && !apFin?.asked) return { mode: f.phase === 'done' ? 'idle' : 'listen', pids: [] };
     return pid ? { mode: 'finale', pids: [pid] } : { mode: 'idle', pids: [] };
   }
@@ -173,6 +176,12 @@ function turnInfo() {
       return { mode: 'answer', pids: BRAIN && buzz?.pid ? [buzz.pid] : both, first: buzz?.pid || null };
     }
     if (r.phase === 'play') return { mode: 'answer', pids: [id(currentPlayer(state, r.controlling))].filter(Boolean) };
+    if (r.phase === 'steal' && BRAIN) {
+      // Przejęcie (Jan): każdy z drużyny podaje propozycję, widzi je tylko kapitan i on wybiera jedną.
+      if (!apSteal || apSteal.round !== g.roundIndex || !apSteal.asked || apSteal.picked) return { mode: 'listen', pids: [] };
+      return { mode: 'answer', pids: teamPlayers(state, other(r.controlling)).map((p) => p.id), propose: true,
+        pick: { pid: apSteal.pid, props: apSteal.props.map(({ pid, name, text }) => ({ pid, name, text })) } };
+    }
     if (r.phase === 'steal') return { mode: 'answer', pids: teamPlayers(state, other(r.controlling)).map((p) => p.id) };
   }
   return { mode: 'idle', pids: [] };
@@ -260,6 +269,8 @@ function onPlayerMsg(msg) {
       sendPlayersState();
       break;
     }
+    case 'finpick': if (BRAIN && apFinPick && !apFinPick.done && apFinPick.pid === pid && Array.isArray(msg.pick)) apFinPickDone(msg.pick.map(String)); break;
+    case 'pick': if (BRAIN && apSteal && !apSteal.picked && apSteal.pid === pid) { const pr = apSteal.props.find((x) => x.pid === msg.of); if (pr) apStealPick(pr); } break;
     case 'answer': {
       const text = String(msg.text || '').trim().slice(0, 120);
       const t = turnInfo();
@@ -345,7 +356,9 @@ function dispatch(action, { undoable = true, speak = true } = {}) {
       aiSit = null;
     }
     if (line && res.events.some((e) => e.type === 'roundStart') && state.round?.question) {
-      line = { ...line, text: `${line.text} Pytanie: ${state.round.question}`, reveal: 'question' };
+      // W pojedynku część pytań z zawieszeniem głosu przed końcówką („Co robimy… w szkole!”) – tylko gdzie brzmi naturalnie.
+      const drama = BRAIN && state.round.phase === 'faceoff' && Math.random() < 0.6 ? dramaQuestion(state.round.question) : null;
+      line = { ...line, text: `${line.text} Pytanie: ${drama || state.round.question}`, reveal: 'question' };
       questionShown = -1;
       readingSince = Date.now();
       apReading = state.game.roundIndex;
@@ -584,8 +597,11 @@ function startFinale() {
     used.push(q.id);
     qs.push(q);
   }
-  const ps = teamPlayers(state, team).map((p) => p.id);
+  // Domyślnie prawdziwi gracze przed wirtualnymi gośćmi (kapitan może potem wybrać innych).
+  const members = teamPlayers(state, team);
+  const ps = [...members.filter((p) => !p.bot), ...members.filter((p) => p.bot)].map((p) => p.id);
   finQ = 0;
+  apFinPick = null;
   dispatch({ type: 'FINALE_START', team, players: ps.slice(0, 2), questions: qs });
 }
 
@@ -949,6 +965,8 @@ const CHAT_MEM_KEY = 'familiada.swieta.chatmem.v1'; // co gracze mówili Karolow
 let apAbsurd = false;      // następne pudło było „z czapy” – Karol ironizuje
 const memKey = (p) => String(p?.name || '').trim().toLowerCase();
 let apFo = null;         // pojedynek: { round, tries, expect, cycles, control }
+let apSteal = null; // przejęcie: { round, team, pid (kapitan), props: [{ pid, name, text }], asked, picked }
+let apFinPick = null; // wybór finalistów: { team, pid (kapitan), options, asked, done }
 let apFin = null;        // finał: { key, left, asked, startedAt, revealing }
 let snapTimer = null;
 let snapAsked = 0;
@@ -1002,6 +1020,8 @@ function brainNewGame({ keepPlayers = false } = {}) {
   remove(KEYS.interview);
   apFo = null;
   apFin = null;
+  apFinPick = null;
+  apSteal = null;
   apChat = null;
   clearTimeout(apChatTimer);
   apChatted.clear();
@@ -1136,6 +1156,14 @@ function botTick() {
     // „Znam!” dopiero, gdy pytanie jest już na ekranie – ludzie mają szansę być pierwsi.
     if (questionShown !== ri) return;
     for (const pid of bots) botLater(`buzz:${ri}:${pid}`, [1500, 5500], () => send({ t: 'buzz', pid }));
+  } else if (t.mode === 'answer' && t.propose) {
+    // Narada przy przejęciu: goście też podają propozycje, a gość-kapitan sam wybiera.
+    for (const pid of bots) if (!apSteal?.props.some((x) => x.pid === pid)) botLater(`prop:${ri}:${pid}`, [2500, 7000], () => send({ t: 'answer', pid, text: botAnswerText(pid) }));
+    const pk = t.pick;
+    if (pk && isBot(pk.pid) && pk.props.length) {
+      const wait = t.pids.some((id) => !isBot(id) && !pk.props.some((x) => x.pid === id)) ? [9000, 12000] : [2500, 4000];
+      botLater(`pick:${ri}:${pk.props.length}`, wait, () => { const ps = apSteal?.props || []; const pr = ps[Math.floor(Math.random() * ps.length)]; if (pr) send({ t: 'pick', pid: pk.pid, of: pr.pid }); });
+    }
   } else if (t.mode === 'answer' || t.mode === 'finale') {
     // W rundzie gość odpowiada dopiero, gdy Karol go wywoła (zaplanowana kwestia Karola jeszcze czeka).
     if (t.mode === 'answer' && state.round?.phase === 'play' && (apTimer || apJudging)) return;
@@ -1228,13 +1256,15 @@ function apAfterChange() {
   if (questionShown === -1) { if (apReading !== ri && r.phase === 'play') apReadQuestion('Całe pytanie brzmiało:'); return; } // przerwane w pojedynku
   if (r.phase === 'play' && questionShown === ri && apChatMaybe(ri)) return;
   if (r.phase === 'play' && questionShown === ri && apCallNext(ri)) return;
-  apQuiet(() => apArm(r.phase === 'steal' ? 30000 : 25000, apTimeout), 300);
+  if (r.phase === 'steal') { apStealStart(ri); return; }
+  apQuiet(() => apArm(25000, apTimeout), 300);
 }
 
 // ——— Karol wywołuje kolejną osobę do odpowiedzi (jak w teleturnieju) ———
 let apCalled = '';
 const turnKey = (ri) => { const r = state.round; return `${ri}:${currentPlayer(state, r.controlling)?.id}:${r.controlling}:${r.strikes}:${r.answers.filter((a) => a.revealed).length}`; };
 const CALL_LINES = ['{n}, Twoja kolej!', '{n}, słuchamy!', 'Teraz {n}. Proszę!', '{n}, co mówią ankietowani?'];
+// Gdy coś już jest na tablicy, Karol czasem dopytuje krótko: „Zenon, co jeszcze robimy w szkole?”.
 function apCallNext(ri) {
   const p = currentPlayer(state, state.round.controlling);
   const key = turnKey(ri);
@@ -1244,7 +1274,8 @@ function apCallNext(ri) {
     // Gracz już odpowiedział i Karol ją sprawdza – nie wołamy go w pół „Sprawdźmy…”.
     if (apJudging || state.round?.phase !== 'play' || state.game.roundIndex !== ri || turnKey(ri) !== key) return;
     aiToken++;
-    const text = CALL_LINES[Math.floor(Math.random() * CALL_LINES.length)].replace('{n}', p.name);
+    const more = state.round.answers.some((a) => a.revealed) && Math.random() < 0.45 ? moreQuestion(state.round.question) : null;
+    const text = more ? `${p.name}, ${more.charAt(0).toLowerCase()}${more.slice(1)}` : CALL_LINES[Math.floor(Math.random() * CALL_LINES.length)].replace('{n}', p.name);
     setHostLine({ id: 'call-' + Date.now(), text, at: Date.now() }, { player: p.id });
     bumpStat('calls');
     sendPlayersState();
@@ -1360,8 +1391,25 @@ function apAnswer(p, text, t) {
     apCheck(p, text, () => { if (!apFo || apFo.control || apFo.final || apFo.choice) return; apFaceoffAnswer(p, text); });
     return true;
   }
+  if (r.phase === 'steal' && t.propose) {
+    // Propozycja do narady: nie idzie na TV ani na tablicę, tylko na telefon kapitana.
+    if (!apSteal || apSteal.picked || !apSteal.asked) return false;
+    const said = text.slice(0, 60);
+    const old = apSteal.props.find((x) => x.pid === p.id);
+    if (old) old.text = said; else apSteal.props.push({ pid: p.id, name: p.name, text: said });
+    sendPlayersState();
+    return true;
+  }
   if (r.phase === 'play' || r.phase === 'steal') {
-    apCheck(p, text, () => {
+    apCheck(p, text, () => apJudgeRound(p, text));
+    return true;
+  }
+  return false;
+}
+
+function apJudgeRound(p, text) {
+  {
+    {
       const rr = state.round;
       const { index } = judge(text, rr.answers);
       if (index < 0) {
@@ -1388,10 +1436,50 @@ function apAnswer(p, text, t) {
       if (top || Math.random() < 0.4) say += ` ${pick(['Za', 'To jest'])} ${pts} ${ptsWord(pts)}.`;
       aiToken++;
       setHostLine({ id: 'pts-' + Date.now(), text: say }, { player: p.id });
-    });
-    return true;
+    }
   }
-  return false;
+}
+
+// ——— Przejęcie: narada drużyny, propozycje na telefon kapitana, kapitan wybiera jedną ———
+const STEAL_MS = 40000;
+function stealCaptain(team) {
+  const list = teamPlayers(state, team);
+  return list.find((x) => !x.bot) || list[0] || null; // kapitan: prawdziwy gracz, gość tylko w samych gościach
+}
+function apStealStart(ri) {
+  const team = other(state.round.controlling);
+  if (apSteal?.round === ri && apSteal.team === team) { if (apSteal.asked && !apSteal.picked && !apDeadline) apArm(STEAL_MS / 2, apStealTimeout); return; }
+  const cap = stealCaptain(team);
+  if (!cap) { apQuiet(() => apArm(30000, apTimeout), 300); return; }
+  apSteal = { round: ri, team, pid: cap.id, props: [], asked: false, picked: false };
+  apQuiet(() => {
+    if (apSteal?.round !== ri || state.round?.phase !== 'steal') return;
+    aiToken++;
+    setHostLine({ id: 'steal-' + Date.now(), text: `[excited] Drużyna ${teamName(team)}, narada! Każdy podaje na telefonie swoją propozycję, a kapitan, ${cap.name}, wybiera jedną odpowiedź za całą drużynę!`, at: Date.now() }, { player: cap.id });
+    apSteal.asked = true;
+    sendPlayersState();
+    apArm(STEAL_MS, apStealTimeout);
+  }, 300);
+}
+function apStealTimeout() {
+  if (!apSteal || apSteal.picked || state.round?.phase !== 'steal') return;
+  // Kapitan nie zdążył: bierzemy jego propozycję albo ostatnią zgłoszoną; bez propozycji przejęcie przepada.
+  const pr = apSteal.props.find((x) => x.pid === apSteal.pid) || apSteal.props[apSteal.props.length - 1];
+  if (pr) { apStealPick(pr, true); return; }
+  apSteal.picked = true;
+  apTimeout();
+}
+function apStealPick(pr, late = false) {
+  if (!apSteal || apSteal.picked || state.round?.phase !== 'steal') return;
+  apSteal.picked = true;
+  apClearDeadline();
+  sendPlayersState();
+  const cap = state.players.find((x) => x.id === apSteal.pid) || state.players.find((x) => x.id === pr.pid);
+  const said = `„${String(pr.text).trim().replace(/[.!?…]+$/, '').slice(0, 50)}”`;
+  const line = late ? `Czas minął! Bierzemy propozycję: ${said}. Sprawdźmy!`
+    : pr.pid === cap?.id ? `${cap.name} decyduje: ${said}. Sprawdźmy!`
+    : `Kapitan wybiera propozycję ${pr.name}: ${said}. Sprawdźmy!`;
+  apCheck(cap, pr.text, () => apJudgeRound(cap, pr.text), line);
 }
 
 // ——— Karol powtarza odpowiedź gracza, zanim pokaże wynik („Sprawdźmy…”, „Zobaczmy, co na to ankietowani”) ———
@@ -1399,14 +1487,14 @@ let apJudging = false;
 const CHECK_LINES = ['Sprawdźmy! {a}?', '{a}? Zobaczmy, co na to ankietowani!', '{a}. Sprawdzamy!', '{n} mówi: {a}. Sprawdźmy!'];
 const CHECK_LATE = ['{a}… Ciekawe, o czym pomyśleli ankietowani!', '{a}? No to zobaczmy!', 'Sprawdźmy! {a}?'];
 const ptsWord = (n) => (n === 1 ? 'punkt' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'punkty' : 'punktów');
-function apCheck(p, text, then) {
+function apCheck(p, text, then, custom = '') {
   apClearDeadline();
   showSaid(p, text);
   apJudging = true;
   const said = String(text).trim().replace(/[.!?…]+$/, '').slice(0, 50);
   const late = (state.round?.answers || []).filter((a) => !a.revealed).length <= 2;
   const pool = late ? CHECK_LATE : CHECK_LINES;
-  const line = pool[Math.floor(Math.random() * pool.length)].replace('{n}', p.name).replace('{a}', `„${said}”`);
+  const line = custom || pool[Math.floor(Math.random() * pool.length)].replace('{n}', p.name).replace('{a}', `„${said}”`);
   aiToken++;
   setHostLine({ id: 'check-' + Date.now(), text: line }, { player: p.id });
   const ri = state.game.roundIndex;
@@ -1570,7 +1658,14 @@ function apReadyThen(fn) {
   if (!need.length) return fn();
   apReady = { need, got: new Set(), fn };
   aiToken++;
-  setHostLine({ text: `[excited] ${pair.map((p) => p.name).join(', ')}, przygotujcie telefony! Kliknijcie „Gotowy” i posłuchajcie pytania!` }, { players: pair.map((p) => p.id) });
+  // Jan: Karol zapowiada rundy z mnożnikiem (×2, ×3) i dogrywkę.
+  const ni = state.round ? state.game.roundIndex + 1 : 0;
+  const mult = multiplierFor(state.settings, ni);
+  const prevMult = ni > 0 ? multiplierFor(state.settings, ni - 1) : 1;
+  const word = mult === 2 ? 'podwójnie' : mult === 3 ? 'potrójnie' : `razy ${mult}`;
+  const multLine = ni >= state.settings.rounds ? `Dogrywka! Punkty liczymy ${word}! `
+    : mult > 1 && mult !== prevMult ? `Uwaga! W tej rundzie punkty liczymy ${word}, razy ${mult}! ` : '';
+  setHostLine({ text: `[excited] ${multLine}${pair.map((p) => p.name).join(', ')}, przygotujcie telefony! Kliknijcie „Gotowy” i posłuchajcie pytania!` }, { players: pair.map((p) => p.id) });
   sendPlayersState();
   clearTimeout(apReadyTimer);
   apReadyAt = Date.now() + 45000 * (FAST ? 0.3 : 1);
@@ -1595,9 +1690,43 @@ function apReadyGo() {
 }
 
 // ——— Finał ———
+const FINPICK_MS = 35000;
+function apFinPickStart() {
+  const f = state.finale;
+  const members = teamPlayers(state, f.team);
+  const cap = stealCaptain(f.team);
+  apFinPick = { team: f.team, pid: cap?.id, options: members.map((p) => ({ pid: p.id, name: p.name })), asked: false, done: false };
+  // Dwie osoby albo mniej, albo kapitanem jest wirtualny gość: gra wybiera sama (najpierw prawdziwi gracze).
+  if (members.length <= 2 || !cap || cap.bot) { apFinPickDone(f.players, true); return; }
+  apQuiet(() => {
+    if (!apFinPick || apFinPick.done) return;
+    aiToken++;
+    setHostLine({ id: 'finpick-' + Date.now(), text: `[excited] ${cap.name}, jesteś kapitanem! Wybierz na telefonie dwie osoby do finału, możesz też siebie. Pierwsza wybrana gra jako pierwsza!`, at: Date.now() }, { player: cap.id });
+    apFinPick.asked = true;
+    sendPlayersState();
+    apArm(FINPICK_MS, () => apFinPickDone(state.finale?.players || [], true));
+  }, 600);
+}
+function apFinPickDone(ids, auto = false) {
+  if (!apFinPick || apFinPick.done || !state.finale) return;
+  const team = new Set(teamPlayers(state, apFinPick.team).map((p) => p.id));
+  const pick = [...new Set(ids)].filter((id) => team.has(id)).slice(0, 2);
+  if (pick.length < Math.min(2, team.size)) return; // niepełny wybór z telefonu
+  apFinPick.done = true;
+  apClearDeadline();
+  const names = pick.map((id) => state.players.find((p) => p.id === id)?.name).filter(Boolean);
+  dispatch({ type: 'FINALE_PLAYERS', players: pick }, { speak: false, undoable: false });
+  aiToken++;
+  const who = names.length === 2 ? `W finale zagrają: ${names[0]} i ${names[1]}! Zaczyna ${names[0]}. ${names[1]}, nie podsłuchuj!` : `W finale gra ${names[0]}!`;
+  setHostLine({ id: 'finals-' + Date.now(), text: `[excited] ${auto && apFinPick.asked ? 'Czas minął, wybieram sam. ' : ''}${who}`, at: Date.now() }, { players: pick });
+  sendPlayersState();
+  apFinale();
+}
+
 function apFinale() {
   const f = state.finale;
   if (!f || f.phase === 'done') { apFin = null; apClearDeadline(); return; }
+  if (f.phase === 'p1' && (!apFinPick || !apFinPick.done)) { if (!apFinPick) apFinPickStart(); return; }
   const p = finP();
   if (!apFin || apFin.key !== f.phase) apFin = { key: f.phase, left: f.times[p] || 15, asked: false, startedAt: 0, revealing: false };
   if (apFin.revealing || apFin.asked) return;
@@ -1699,6 +1828,8 @@ function brainAdoptSnap(snap) {
   finQ = Number(snap.finQ) || 0;
   apFo = null;
   apFin = null;
+  apFinPick = state.finale ? { done: true } : null; // po zmianie ekranu finaliści już wybrani
+  apSteal = null;
   buzz = null;
   if (state.game.status === 'playing' && state.round) questionShown = state.game.roundIndex;
   if (state.game.paused) state = reduce(state, { type: 'RESUME' }).state;
