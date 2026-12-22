@@ -34,7 +34,7 @@ Do testu z prawdziwym telefonem potrzebny jest HTTPS (kamera i mikrofon w przegl
 
 ## Jak grać
 
-1. W przeglądarce telewizora (albo na laptopie podłączonym przez HDMI) otwórz **Ekran TV** (`/swieta/tv/`) i naciśnij „Włącz ekran TV” (OK na pilocie; to włącza dźwięk i pełny ekran).
+1. W przeglądarce telewizora (albo na laptopie podłączonym przez HDMI) otwórz stronę gry, naciśnij **Graj** (`/swieta/tv/`) i naciśnij „Włącz ekran TV” (OK na pilocie; to włącza dźwięk i pełny ekran).
 2. Zeskanuj aparatem telefonu kod QR z telewizora i wpisz kod dostępu. Otworzy się **panel prowadzącego** i połączy się z TV sam. Telewizor nie potrzebuje kamery.
 3. Po odświeżeniu TV albo telefonu połączenie wraca samo (ten sam kod pokoju).
 4. W panelu: zakładka **Osoby** (dodaj uczestników, przydziel do drużyn), potem **Rozmowa** (prowadzący poznaje każdą osobę), potem **Gra**.

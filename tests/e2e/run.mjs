@@ -109,7 +109,7 @@ await step('Strona startowa: nawigacja i zasady', async () => {
   const p = await newPage(adminCtx, 'home', PHONE);
   await p.goto(BASE);
   await p.waitForSelector('#lock', { state: 'visible' });
-  ok(!(await p.isVisible('.medal-tv')), 'przed kodem strona główna jest ukryta');
+  ok(!(await p.isVisible('.play')), 'przed kodem strona główna jest ukryta');
   await p.fill('#lock-pin', '1234');
   await p.press('#lock-pin', 'Enter');
   await p.waitForFunction(() => /Nieprawidłowy/.test(document.getElementById('lock-err').textContent));
@@ -118,11 +118,10 @@ await step('Strona startowa: nawigacja i zasady', async () => {
   await p.press('#lock-pin', 'Enter');
   await p.waitForSelector('#lock', { state: 'hidden' });
   ok(await p.isVisible('text=od 7 do 107 lat'), 'stopka: gra dla graczy od 7 do 107 lat');
-  ok(await p.evaluate(() => document.activeElement?.classList.contains('medal-tv')), 'po kodzie fokus na „Ekran TV” (pilot)');
-  ok(await p.getAttribute('.medal-tv', 'href') === 'tv/' && !(await p.$('.medal-host')), 'role: Ekran TV i Gracz (prowadzącego nie ma na starcie)');
+  ok(await p.evaluate(() => document.activeElement?.classList.contains('play')), 'po kodzie fokus na „Graj” (pilot)');
+  ok(await p.locator('.hero a').count() === 1 && await p.getAttribute('.play', 'href') === 'tv/', 'na starcie jest tylko „Graj”');
   ok(await p.isVisible('a[href="admin/#demo"]'), 'link do demo');
-  await p.click('.medal-player');
-  ok(/#gracze$/.test(p.url()) && await p.isVisible('#gracze >> text=Dołącz do gry'), 'gracz dostaje instrukcję ze skanowaniem kodu');
+  ok(await p.isVisible('#jak >> text=Dołącz do gry'), 'niżej jest instrukcja ze skanowaniem kodu');
   ok(await p.isVisible('#zasady >> text=Po trzech błędach') && await p.isVisible('#zasady >> text=do 300 punktów'), 'zasady w skrócie, z aktualnym formatem');
   await p.screenshot({ path: path.join(OUT, 'home-phone.png'), fullPage: true });
   await p.close();
