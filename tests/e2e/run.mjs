@@ -878,13 +878,20 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
       if (/Pytanie przechodzi dalej/.test(lt) && play.ch !== s.host.line.at) { chains++; play.ch = s.host.line.at; }
       for (const ph of phones) {
         if (stop) break;
-        const st = await ph.pg.evaluate(() => ({
+        // Dopóki nie widzieliśmy przerwania, gracz klika „Znam!” od razu po pojawieniu się przycisku (niezależnie od szybkości maszyny).
+        const st = await ph.pg.evaluate((eager) => {
+          window.__eager = eager;
+          if (window.__buzzObs) return;
+          const b = document.getElementById('j-buzz');
+          window.__buzzObs = new MutationObserver(() => { if (window.__eager && !b.hidden) setTimeout(() => { if (!b.hidden) b.click(); }, 30); });
+          window.__buzzObs.observe(b, { attributes: true, attributeFilter: ['hidden'] });
+        }, rereads === 0).then(() => ph.pg.evaluate(() => ({
           ready: !document.getElementById('j-ready').hidden,
           buzz: !document.getElementById('j-buzz').hidden,
           choice: !document.getElementById('j-choice').hidden,
           ans: !document.getElementById('j-answer').hidden,
           q: document.getElementById('j-q').hidden ? '' : document.getElementById('j-q').textContent,
-        })).catch(() => ({}));
+        }))).catch(() => ({}));
         if (st.ready) { await ph.pg.click('#j-ready').catch(() => {}); continue; }
         if (st.buzz) { await ph.pg.click('#j-buzz').catch(() => {}); continue; }
         if (st.choice) { choices++; const pass = choices % 2 === 0; if (pass) passes++; await ph.pg.click(pass ? '#j-pass' : '#j-play').catch(() => {}); continue; }
