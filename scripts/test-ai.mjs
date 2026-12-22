@@ -23,7 +23,7 @@ function fakeProvider(log, ttsLog) {
     if (body.generationConfig?.responseMimeType === 'application/json') {
       const names = [...user.matchAll(/^- ([^,\n]+)/gm)].map((m) => m[1]);
       const questions = names.map((n, i) => ({
-        question: `Co najczęściej słyszy ${n} w pracy? (${i + 1})`,
+        question: `Co najczęściej słyszy ${n} w pracy, wersja ${i + 1}?`,
         category: 'rodzina', for: n,
         answers: ['dzień dobry', 'dziękuję', 'proszę', 'ile to kosztuje', 'do widzenia', 'na kiedy'].map((t, k) => ({ text: t, points: [30, 20, 15, 10, 8, 5][k], synonyms: [] })),
       }));
