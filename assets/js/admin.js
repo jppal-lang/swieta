@@ -1245,6 +1245,7 @@ function apOnBuzz(pid) {
   if (questionShown === -1) {
     // Kliknięcie przed końcem pytania: Karol przerywa czytanie i czeka na odpowiedź.
     apFo.interrupted = true;
+    apReading = -2; // już nie czyta: po pojedynku trzeba przeczytać całe pytanie, inaczej gra by stanęła
     bumpStat('interrupts');
     clearTimeout(revealTimer);
     hub.send({ t: 'hush' });

@@ -920,7 +920,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   let k = 0;
   let stop = false;
   const seen = new Set();
-  let interrupts = 0, rereads = 0, choices = 0, passes = 0, chains = 0;
+  let interrupts = 0, rereads = 0, choices = 0, passes = 0, chains = 0, topCuts = 0;
   const play = async () => {
     while (!stop) {
       const s = await game(t).catch(() => null);
@@ -937,7 +937,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
           const b = document.getElementById('j-buzz');
           window.__buzzObs = new MutationObserver(() => { if (window.__eager && !b.hidden) setTimeout(() => { if (!b.hidden) b.click(); }, 30); });
           window.__buzzObs.observe(b, { attributes: true, attributeFilter: ['hidden'] });
-        }, rereads === 0).then(() => ph.pg.evaluate(() => ({
+        }, rereads === 0 || topCuts === 0).then(() => ph.pg.evaluate(() => ({
           ready: !document.getElementById('j-ready').hidden,
           buzz: !document.getElementById('j-buzz').hidden,
           choice: !document.getElementById('j-choice').hidden,
@@ -948,16 +948,20 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
         if (st.buzz) { await ph.pg.click('#j-buzz').catch(() => {}); continue; }
         if (st.choice) { choices++; const pass = choices % 2 === 0; if (pass) passes++; await ph.pg.click(pass ? '#j-pass' : '#j-play').catch(() => {}); continue; }
         if (!st.ans || !s) continue;
+        const now = (await game(t).catch(() => null)) || s; // świeży stan: poprzedni mógł być jeszcze sprzed pytania
         let text = 'lubię pierniki';
-        if (s.game.status === 'finale' && s.finale) {
-          const fq = s.finale.questions.find((q) => q.question === st.q);
+        if (now.game.status === 'finale' && now.finale) {
+          const fq = now.finale.questions.find((q) => q.question === st.q);
           text = fq ? fq.answers[(k++) % 3].text : 'nie wiem';
-        } else if (s.round && s.game.status === 'playing') {
-          seen.add(s.game.roundIndex);
-          const open = s.round.answers.filter((a) => !a.revealed);
+        } else if (now.round && now.game.status === 'playing') {
+          seen.add(now.game.roundIndex);
+          const open = now.round.answers.filter((a) => !a.revealed);
           // w 2. rundzie obie osoby z pojedynku pudłują – pytanie ma przejść do kolejnych osób
-          const forceMiss = s.round.phase === 'faceoff' && s.game.roundIndex === 1 && chains === 0;
-          text = (forceMiss || k++ % 4 === 3 || !open.length) ? 'zupełnie nie wiem' : open[k % open.length].text;
+          const forceMiss = now.round.phase === 'faceoff' && now.game.roundIndex === 1 && chains === 0;
+          // przerwane czytanie i od razu najlepsza odpowiedź: Karol ma doczytać pytanie i grać dalej (kiedyś gra tu stawała)
+          const topCut = now.round.phase === 'faceoff' && now.game.roundIndex !== 1 && !st.q && topCuts === 0;
+          if (topCut) topCuts++;
+          text = topCut ? now.round.answers[0].text : (forceMiss || k++ % 4 === 3 || !open.length) ? 'zupełnie nie wiem' : open[k % open.length].text;
         }
         await ph.pg.fill('#j-text', text).catch(() => {});
         await ph.pg.click('#j-send').catch(() => {});
@@ -1004,6 +1008,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   console.log(`   wybór po pojedynku: ${choices} (oddane: ${passes}), pytanie przechodzi dalej po pudłach: ${chains}`);
   ok(interrupts > 0 && rereads > 0, 'Karol przerywa czytanie po „Znam!” i czyta pytanie jeszcze raz drugiej osobie');
   ok(choices > 0 && passes > 0, 'zwycięzca pojedynku wybiera „Gramy” albo „Oddajemy” na telefonie');
+  ok(topCuts > 0, 'przerwane pytanie z najlepszą odpowiedzią nie zatrzymuje gry');
   ok(chains > 0, 'po pudłach obu osób z pojedynku pytanie przechodzi do kolejnych osób');
   console.log(`   rundy: ${fin.game.roundIndex + 1}, wynik ${fin.teams.map((x) => `${x.name} ${x.score}`).join(' : ')}, finał: ${fin.finale ? fin.finale.total + ' pkt' : 'brak'}`);
   for (const ph of phones) await ph.ctx.close();
@@ -1121,6 +1126,7 @@ await step('„Uzupełnij składy”: wirtualni goście grają sami i znikają z
   await ph.fill('[name="age"]', '44');
   await ph.waitForFunction(() => document.getElementById('j-conn').classList.contains('on'), null, { timeout: 10000 });
   await ph.click('#j-form button[type="submit"]');
+  await ph.click('#p-cancel');
   const game = () => t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || 'null'));
   await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || 'null')?.players?.length === 1, null, { timeout: 10000 });
   await t.waitForSelector('#btn-fill', { state: 'visible', timeout: 5000 });
