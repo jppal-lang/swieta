@@ -497,6 +497,7 @@ export function sanitizePlayer(p = {}) {
     team: p.team === 'A' || p.team === 'B' ? p.team : null,
     ...(p.anon ? { anon: true } : {}),
     ...(p.phone ? { phone: true } : {}),
+    ...(p.bot ? { bot: true } : {}),
   };
 }
 

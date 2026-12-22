@@ -1105,6 +1105,58 @@ await step('Awaryjnie: telefon prowadzącego przejmuje grę od Karola i oddaje j
   await tvc.close(); await pc.close();
 });
 
+await step('„Uzupełnij składy”: wirtualni goście grają sami i znikają z końcem gry', async () => {
+  const tvc = await prepCtx(await browser.newContext({ viewport: { width: 1280, height: 720 } }));
+  await tvc.addInitScript(() => { if (location.protocol !== 'about:') localStorage.setItem('familiada.test.fast', '1'); });
+  const t = await newPage(tvc, 'bots-tv', { width: 1280, height: 720 });
+  await t.goto(BASE + 'tv/');
+  await t.click('#btn-start');
+  await t.waitForSelector('#join-box', { state: 'visible', timeout: 20000 });
+  await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.tvview.v1') || 'null')?.join, null, { timeout: 15000 });
+  const url = await t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.tvview.v1')).join);
+  const ctx = await prepCtx(await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true }), { unlock: false });
+  const ph = await newPage(ctx, 'bots-phone', PHONE);
+  await ph.goto(url);
+  await ph.fill('[name="name"]', 'Halina');
+  await ph.fill('[name="age"]', '44');
+  await ph.waitForFunction(() => document.getElementById('j-conn').classList.contains('on'), null, { timeout: 10000 });
+  await ph.click('#j-form button[type="submit"]');
+  const game = () => t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || 'null'));
+  await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || 'null')?.players?.length === 1, null, { timeout: 10000 });
+  await t.waitForSelector('#btn-fill', { state: 'visible', timeout: 5000 });
+  await t.screenshot({ path: path.join(OUT, 'bots-lobby.png') });
+  await t.click('#btn-fill');
+  await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || 'null')?.players?.length >= 4, null, { timeout: 5000 });
+  let s = await game();
+  const bots = s.players.filter((p) => p.bot);
+  ok(bots.length === 3 && bots.every((b) => b.name && b.age), 'dolosowani goście: ' + bots.map((b) => b.name).join(', '));
+  await t.waitForSelector('#btn-fill', { state: 'hidden', timeout: 5000 });
+  await ph.waitForSelector('#j-start', { state: 'visible', timeout: 15000 });
+  await ph.click('#j-start');
+  // Człowiek tylko klika „Gotowy” i, gdy musi, mówi „nie wiem”; resztę grają goście.
+  const end = Date.now() + 150000;
+  let botHits = 0;
+  while (Date.now() < end) {
+    const st = await ph.evaluate(() => ({ ready: !document.getElementById('j-ready').hidden, choice: !document.getElementById('j-choice').hidden, ans: !document.getElementById('j-answer').hidden })).catch(() => ({}));
+    if (st.ready) await ph.click('#j-ready').catch(() => {});
+    else if (st.choice) await ph.click('#j-play').catch(() => {});
+    else if (st.ans) { await ph.fill('#j-text', 'nie wiem').catch(() => {}); await ph.click('#j-send').catch(() => {}); }
+    s = await game().catch(() => s);
+    botHits += (s?.round?.answers || []).filter((a) => a.revealed && a.by && !a.free).length > 0 && !botHits ? 1 : 0; // człowiek mówi tylko „nie wiem”, więc trafienia są gości
+    if (s && s.game.roundIndex >= 1 && botHits) break;
+    await t.waitForTimeout(500);
+  }
+  ok(s.game.roundIndex >= 1, 'gra doszła do 2. pytania z gośćmi (runda ' + (s.game.roundIndex + 1) + ')');
+  ok(botHits > 0, 'goście sami trafiają odpowiedzi');
+  await t.hover('#conn');
+  await t.click('#btn-end'); await t.click('#btn-end');
+  await t.waitForFunction(() => (JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || 'null')?.players || []).every((p) => !p.bot), null, { timeout: 8000 });
+  s = await game();
+  ok(s.game.status === 'setup' && !s.players.some((p) => p.bot), 'po „Zakończ grę” gości nie ma');
+  await ctx.close();
+  await tvc.close();
+});
+
 await step('Konsola i sieć bez błędów', async () => {
   const filtered = consoleErrors.filter((e) => !/favicon|about:blank/.test(e));
   ok(filtered.length === 0, filtered.join('\n'));
