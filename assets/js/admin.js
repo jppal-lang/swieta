@@ -1552,7 +1552,7 @@ function renderGame() {
     $('#setup-summary').textContent = n
       ? `Uczestnicy: ${n} (${teamName('A')}: ${a}, ${teamName('B')}: ${b}). Rund: ${state.settings.rounds}.`
       : 'Dodaj uczestników w zakładce „Osoby” – prowadzący pozna ich w rozmowie. Możesz też grać bez profili.';
-    $('#btn-go-interview').textContent = g.status === 'intro' && interview ? '🎙️ Wróć do rozmowy' : '🎙️ Zacznij od rozmowy z uczestnikami';
+    $('#btn-go-interview').textContent = g.status === 'intro' && interview ? 'Wróć do rozmowy' : 'Zacznij od rozmowy z uczestnikami';
   } else {
     $('#q-cat').textContent = CATEGORIES[r.category] || '';
     $('#q-id').textContent = r.qid;

@@ -6,108 +6,115 @@
   <title>Ekran TV · Familiada Świąteczna</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/images/scena-plansza.jpg" as="image">
   <link rel="stylesheet" href="../assets/css/common.css">
   <link rel="stylesheet" href="../assets/css/tv.css">
 </head>
 <body class="tv">
-  <canvas class="snow" id="snow" aria-hidden="true"></canvas>
-
   <main class="stage" id="stage" aria-live="polite">
-    <div class="tv-clock" id="tv-clock" hidden><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/><circle class="arc" id="tv-clock-arc" cx="18" cy="18" r="16"/></svg><b id="tv-clock-n"></b></div>
+    <div class="scene scene-lobby" aria-hidden="true"></div>
+    <div class="scene scene-board" aria-hidden="true"></div>
+    <div class="beams" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <canvas class="lights" id="lights" aria-hidden="true"></canvas>
+    <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+
     <header class="scorebar">
       <section class="team" data-team="A">
         <div class="team-name" id="teamA-name">Drużyna A</div>
-        <div class="team-score" id="teamA-score">0</div>
-        <div class="team-player" id="teamA-player"></div>
-        <div class="strikes" id="teamA-strikes"><i></i><i></i><i></i></div>
+        <div class="team-sub"><div class="strikes" id="teamA-strikes"><i></i><i></i><i></i></div><div class="team-player" id="teamA-player"></div></div>
+        <div class="team-score sr" id="teamA-score">0</div><canvas class="led-score" id="teamA-led" aria-hidden="true"></canvas>
       </section>
       <section class="round-info">
         <div class="round-label" id="round-label">Familiada Świąteczna</div>
-        <div class="bank"><span>PULA</span><b id="bank">0</b></div>
-        <div class="phase" id="phase"></div>
+        <div class="bank"><b class="sr" id="bank">0</b><canvas class="led-bank" id="bank-led" aria-hidden="true"></canvas></div>
       </section>
       <section class="team" data-team="B">
         <div class="team-name" id="teamB-name">Drużyna B</div>
-        <div class="team-score" id="teamB-score">0</div>
-        <div class="team-player" id="teamB-player"></div>
-        <div class="strikes" id="teamB-strikes"><i></i><i></i><i></i></div>
+        <div class="team-sub"><div class="strikes" id="teamB-strikes"><i></i><i></i><i></i></div><div class="team-player" id="teamB-player"></div></div>
+        <div class="team-score sr" id="teamB-score">0</div><canvas class="led-score" id="teamB-led" aria-hidden="true"></canvas>
       </section>
     </header>
 
     <section class="board-wrap" id="board-wrap">
-      <div class="question" id="question"><span class="cat" id="category"></span><span id="question-text"></span></div>
+      <div class="question" id="question"><span id="question-text"></span><span class="reading" id="reading">Karol czyta pytanie<i></i><i></i><i></i><i></i><i></i></span></div>
       <ol class="board" id="board"></ol>
     </section>
+    <div class="board-tab" id="board-tab"><span class="cat" id="category"></span><span class="phase" id="phase"></span></div>
 
     <section class="splash" id="splash">
-      <div class="splash-title brand-title">Familiada<br><small>Świąteczna</small></div>
-      <div class="splash-sub" id="splash-sub">Czekamy na prowadzącego…</div>
-      <div class="splash-teams" id="splash-teams"></div>
       <div class="join-box" id="join-box" hidden>
         <div class="qr-holder" id="join-qr"></div>
-        <div><b>📱 Dołącz do gry</b><br>Zeskanuj telefonem, przedstaw się<br>i odpowiadaj do swojego mikrofonu.</div>
       </div>
+      <div class="splash-teams" id="splash-teams"></div>
+      <div class="splash-sub" id="splash-sub">Czekamy na prowadzącego…</div>
     </section>
-    <div class="buzz-banner" id="buzz-banner" hidden></div>
 
     <section class="finale" id="finale">
+      <div class="fin-clock sr" id="fin-clock"></div><canvas class="led-clock" id="fin-clock-led" aria-hidden="true"></canvas>
       <div class="fin-head">
         <div class="fin-names" id="fin-name1"></div>
-        <div class="fin-clock" id="fin-clock"></div>
         <div class="fin-names" id="fin-name2"></div>
       </div>
       <ol class="fin-board" id="fin-board"></ol>
-      <div class="fin-sum"><span>SUMA</span><b id="fin-sum">0</b><span class="fin-target">cel <span id="fin-target">200</span></span></div>
+      <div class="fin-sum"><span>Suma</span><b class="sr" id="fin-sum">0</b><canvas class="led-sum" id="fin-sum-led" aria-hidden="true"></canvas><span class="fin-target">cel <span id="fin-target">200</span></span></div>
       <div class="fin-result" id="fin-result"></div>
     </section>
 
     <section class="summary" id="summary">
-      <div class="summary-title brand-title" id="summary-title">Wielki finał!</div>
-      <div class="summary-scores" id="summary-scores"></div>
-      <ul class="summary-stats" id="summary-stats"></ul>
+      <img class="cup" src="../assets/images/show/puchar.webp" alt="">
+      <div class="summary-main">
+        <h2 class="summary-title" id="summary-title">Wielki finał!</h2>
+        <div class="summary-scores" id="summary-scores"></div>
+        <ul class="summary-stats" id="summary-stats"></ul>
+      </div>
     </section>
 
-    <div class="spotlight" id="spotlight" hidden></div>
     <footer class="host" id="host">
-      <img class="host-avatar" src="../assets/images/host.svg" alt="" id="host-avatar">
+      <div class="karol" id="host-avatar" aria-hidden="true"></div>
       <div class="host-bubble" id="host-bubble">
-        <div class="host-name">Karol</div>
         <div class="host-text" id="host-text">Dobry wieczór! Za chwilę zaczynamy.</div>
       </div>
     </footer>
+    <div class="spotlight" id="spotlight" hidden></div>
+    <div class="buzz-banner" id="buzz-banner" hidden></div>
+    <div class="tv-clock" id="tv-clock" hidden><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/><circle class="arc" id="tv-clock-arc" cx="18" cy="18" r="16"/></svg><b id="tv-clock-n"></b></div>
 
     <div class="big-x" id="big-x" aria-hidden="true"></div>
     <div class="flash" id="flash" aria-hidden="true"></div>
     <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
-    <div class="pause-overlay" id="pause" hidden><div>PAUZA</div><small>Gra wstrzymana przez prowadzącego</small></div>
+    <div class="pause-overlay" id="pause" hidden><div>Pauza</div><small>Gra wstrzymana przez prowadzącego</small></div>
   </main>
 
   <div class="conn" id="conn" title="Ustawienia: P · pełny ekran: F · wycisz: M · pauza: spacja">
     <span class="status-dot off" id="conn-dot"></span><span id="conn-text">Karol</span>
-    <button class="btn small stop-btn" id="btn-stop" title="Natychmiast: cisza, koniec gry, blokada AI i lektora (Esc)">⛔ STOP</button>
-    <button class="btn small ghost" id="btn-restart" title="Nowa gra z tymi samymi graczami">↺ Od nowa</button>
-    <button class="btn small ghost" id="btn-end" title="Koniec gry, wszyscy wracają do ekranu z kodem QR">■ Zakończ grę</button>
-    <button class="btn small ghost" id="btn-pair">⚙ Ustawienia</button>
-    <button class="btn small ghost" id="btn-fs">Pełny ekran</button>
+    <button class="btn small stop-btn" id="btn-stop" title="Natychmiast: cisza, koniec gry, blokada AI i lektora (Esc)"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#stop"></use></svg><span class="lbl">STOP</span></button>
+    <button class="btn small ghost" id="btn-restart" title="Nowa gra z tymi samymi graczami"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#arrow-counter-clockwise"></use></svg><span class="lbl">Od nowa</span></button>
+    <button class="btn small ghost" id="btn-end" title="Koniec gry, wszyscy wracają do ekranu z kodem QR"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#x"></use></svg><span class="lbl">Zakończ grę</span></button>
+    <button class="btn small ghost" id="btn-pair"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#gear-six"></use></svg><span class="lbl">Ustawienia</span></button>
+    <button class="btn small ghost" id="btn-fs"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#corners-out"></use></svg><span class="lbl">Pełny ekran</span></button>
   </div>
 
   <!-- Start: wymagany gest użytkownika dla dźwięku i pełnego ekranu -->
-  <div class="overlay" id="start-overlay">
-    <div class="card start-card">
-      <h1 class="brand-title">Familiada Świąteczna</h1>
-      <p>Ekran teleturnieju. Naciśnij przycisk (OK na pilocie), aby włączyć dźwięk i głos Karola.</p>
-      <button class="btn gold" id="btn-start" autofocus>Włącz ekran TV</button>
-      <p class="small muted" id="tts-info"></p>
+  <div class="overlay start-overlay" id="start-overlay">
+    <div class="start-stage">
+      <img class="start-karol" src="../assets/images/show/karol-wave.webp" alt="">
+      <div class="start-card">
+        <h1 class="sr">Familiada Świąteczna</h1>
+        <p>Karol już czeka za kulisami.</p>
+        <button class="btn gold hero" id="btn-start" autofocus><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#play"></use></svg><span class="lbl">Włącz ekran TV</span></button>
+        <p class="start-hint">Naciśnij OK na pilocie. Przycisk włącza dźwięk i głos Karola.</p>
+      </div>
+      <p class="small" id="tts-info"></p>
     </div>
   </div>
 
   <!-- Wyłącznik awaryjny -->
   <div class="overlay" id="stop-overlay" hidden>
     <div class="card settings-card">
-      <h2>⛔ Gra zatrzymana</h2>
+      <h2>Gra zatrzymana</h2>
       <p>Karol milczy, gra jest zakończona u wszystkich, nic nie zużywa kredytów.</p>
       <p class="small" id="stop-worker"></p>
-      <div class="stack"><button class="btn gold" id="btn-unstop" type="button">▶ Wznów – nowa gra</button></div>
+      <div class="stack"><button class="btn gold" id="btn-unstop" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#play"></use></svg><span class="lbl">Wznów: nowa gra</span></button></div>
     </div>
   </div>
 
@@ -116,17 +123,17 @@
     <div class="card settings-card">
       <h2>Ustawienia</h2>
       <div class="stack">
-        <button class="btn" id="set-fs" type="button">⛶ Pełny ekran</button>
-        <button class="btn" id="set-mute" type="button">🔇 Wycisz głos i muzykę</button>
-        <button class="btn" id="set-pause" type="button">⏸ Pauza / wznów grę</button>
-        <button class="btn" id="set-newgame" type="button">🔄 Nowa gra</button>
-        <button class="btn" id="set-exit" type="button">🏠 Zamknij grę i wróć do menu</button>
+        <button class="btn" id="set-fs" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#corners-out"></use></svg><span class="lbl">Pełny ekran</span></button>
+        <button class="btn" id="set-mute" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#speaker-slash"></use></svg><span class="lbl">Wycisz głos i muzykę</span></button>
+        <button class="btn" id="set-pause" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#pause"></use></svg><span class="lbl">Pauza / wznów grę</span></button>
+        <button class="btn" id="set-newgame" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#arrow-counter-clockwise"></use></svg><span class="lbl">Nowa gra</span></button>
+        <button class="btn" id="set-exit" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#house"></use></svg><span class="lbl">Zamknij grę i wróć do menu</span></button>
       </div>
       <h3>Gdy Karol nie może prowadzić</h3>
       <p class="small muted">Na co dzień grę prowadzi Karol sam. Jeśli skończą się mu kredyty albo coś pójdzie nie tak, podłącz telefon prowadzącego: przejmie grę w tym samym miejscu, a potem może ją oddać Karolowi.</p>
       <p class="small" id="set-sleep-info" hidden>Teraz grę prowadzi telefon prowadzącego. Karola obudzisz przyciskiem „Oddaj prowadzenie Karolowi” w Ustawieniach na tym telefonie.</p>
       <div class="stack">
-        <button class="btn ghost" id="set-host" type="button">📱 Podłącz telefon prowadzącego</button>
+        <button class="btn ghost" id="set-host" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#device-mobile"></use></svg><span class="lbl">Podłącz telefon prowadzącego</span></button>
         <button class="btn gold" id="btn-close-settings" type="button">Zamknij</button>
       </div>
     </div>

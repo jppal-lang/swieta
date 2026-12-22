@@ -19,7 +19,10 @@ function ok(cond, msg) {
   if (!cond) throw new Error(msg);
 }
 async function step(name, fn) {
-  if (process.env.ONLY && !name.includes(process.env.ONLY)) return; // uruchom tylko wybrane scenariusze
+  // ONLY / SKIP: fragmenty nazw rozdzielone „|” (można dzielić testy na równoległe części)
+  const has = (list) => list.split('|').some((x) => name.includes(x));
+  if (process.env.ONLY && !has(process.env.ONLY)) return;
+  if (process.env.SKIP && has(process.env.SKIP)) return;
   current = name;
   const t = Date.now();
   try {
@@ -368,7 +371,8 @@ await step('Utrata połączenia i ponowne parowanie (nowy kod)', async () => {
   await tv.waitForSelector('#pair-status.err');
   ok(/starszego QR/.test(await tv.textContent('#pair-status')), 'odrzucony kod do starego QR');
   await admin.goto(url2);
-  await admin.waitForSelector('#answer-code:not(:empty)', { state: 'attached', timeout: 10000 });
+  // zmienia się tylko #kod, więc strona się nie przeładowuje: czekamy na nową odpowiedź, a nie na poprzednią
+  await admin.waitForFunction((prev) => { const t = document.getElementById('answer-code').textContent; return t && t !== prev; }, stale, { timeout: 10000 });
   await tv.fill('#answer-input', await admin.textContent('#answer-code'));
   await tv.click('#btn-answer');
   await tv.waitForSelector('#pair-overlay', { state: 'hidden', timeout: 30000 });
@@ -625,7 +629,8 @@ await step('Ekran TV w proporcji 16:9 i w innym oknie (1366×768)', async () => 
   const ratio = await tv.evaluate(() => { const r = document.getElementById('stage').getBoundingClientRect(); return r.width / r.height; });
   ok(Math.abs(ratio - 16 / 9) < 0.01, 'proporcja ' + ratio);
   await tv.setViewportSize({ width: 1366, height: 768 });
-  const fits = await tv.evaluate(() => [...document.querySelectorAll('.stage *')].every((el) => { const r = el.getBoundingClientRect(); return r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }));
+  // Ozdoby (tło, snopy światła, Karol) celowo wychodzą poza kadr; treść nie może.
+  const fits = await tv.evaluate(() => [...document.querySelectorAll('.stage *')].filter((el) => !el.closest('[aria-hidden="true"]')).every((el) => { const r = el.getBoundingClientRect(); return r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }));
   ok(fits, 'elementy mieszczą się w oknie');
 });
 

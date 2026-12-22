@@ -1,10 +1,22 @@
 # Design
 
-## Start page (index.html): Łowicz paper-cut
-- World: Polish wycinanki łowickie. Ink-black paper ground (#0f0e13), layered saturated paper: poppy #e2261c, sun #ffc21a, emerald #138a50 / #2fb36a, magenta #d81b7f, cobalt #2453d6, orange #ff7a1a; cream #f7f0e1 for paper labels and text.
-- Depth: every paper layer casts a small offset drop shadow (0 3px 2px, black 55%); medallions lift on hover (larger offset). No glows, no gradients.
-- Type: Bricolage Grotesque (self-hosted variable, latin + latin-ext), 800 weight at 78–82% width for display; 420 for body.
-- Composition: symmetrical tree of life in a scalloped rosette; three role medallions on it (TV star at the crown, host and player discs on the branches). On phones the medallions become cream paper strips with a colored offset edge under a smaller tree.
-- Icons: authored SVG, 3.2 stroke, round caps, currentColor. No emoji.
-- Motion: one moment after the code is entered: the rosette settles from a slight turn, medallions drop into place; none with reduced motion.
-- TV screen and host panel keep their own navy/gold world (assets/css/tv.css, admin.css).
+Jeden świat na wszystkich ekranach: wieczorne studio teleturnieju w święta. Źródłem prawdy są sceny Jana: `scena-poczekalnia.jpg`, `scena-plansza.jpg`, `scena-telefon.jpg` (granat, złote ramki z żarówkami, czerwona kurtyna, choinki).
+
+## Elementy
+- **Scena TV**: układ liczony w `cqw`/`cqh` względem kadru 16:9, bo pola tablicy muszą trafiać w namalowane ramki. Nie używać pikseli.
+- **Tablica świetlna** (`assets/js/ui/matrix.js`): odpowiedzi, punkty, wyniki i zegar finału to kropki LED (bursztyn), font 5×7 z polskimi znakami. Pytanie i nazwy zostają zwykłym krojem, żeby były czytelne z kanapy.
+- **Światła** (`assets/js/ui/lights.js`): żarówki leżą dokładnie na żarówkach ze zdjęcia. Nastroje: idle, dim (Karol czyta), hit, miss, steal, win.
+- **Karol** (`assets/js/ui/karol.js`, źródło renderu `scripts/grafika/karol3d.py`): postać 3D z mikrofonem zamiast głowy. Pozy: smile, talk1, talk2, blink, happy, sad, wave.
+- **Ramka `.marquee`** z `svg.bulbs`: jedyna ozdobna ramka na telefonach, w środku siedzi to, co gracz ma teraz zrobić. Nie zagnieżdżać.
+- **Ikony**: `assets/images/ikony.svg` (Phosphor, MIT) przez `ui/icons.js`. Bez emoji w interfejsie.
+
+## Kolor i krój
+- Tokeny w `assets/css/common.css`. Granat to tło, złoto to działanie i światło, czerwień to błąd i drużyna B, błękit to drużyna A.
+- Nunito (zmienny, z pliku), 900 na tytuły i przyciski, 700–800 na tekst. Złote przyciski mają ciemny napis.
+
+## Telefon gracza
+- Jedna rzecz na raz: gdy gracz ma coś zrobić, w ramce jest duży przycisk; gdy czeka, stoi tam Karol.
+- Układ mieści się bez przewijania od 360×640 (poza ankietą i najdłuższymi pytaniami).
+
+## Ruch
+- Ruch znaczy zdarzenie w grze: odsłonięcie, lot punktów, trzy krzyże, losowanie. Przy `prefers-reduced-motion` zostaje sama zmiana stanu.

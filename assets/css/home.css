@@ -1,38 +1,48 @@
-/* Strona startowa na scenie (tła od Jana): owal z wyborem urządzenia, pod spodem krótko o grze. */
-body.home { margin: 0; background: #08102a; color: #fff; font-family: var(--font-ui, system-ui, sans-serif); }
-.home main { min-height: 100dvh; }
-.hero { position: relative; width: 100%; height: 100dvh; min-height: 420px; overflow: hidden;
-  background: #08102a url("../images/scena-poczekalnia.jpg") center / cover no-repeat; }
-.hero .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.hero-board { position: absolute; left: 50%; top: 49%; transform: translate(-50%, -50%); width: min(62vw, 110vh); display: flex; justify-content: center; gap: clamp(16px, 4vw, 64px); }
-.pick { flex: 0 1 280px; display: grid; justify-items: center; gap: .35em; padding: clamp(14px, 2.4vw, 30px) clamp(12px, 2vw, 24px); border-radius: 22px; text-decoration: none; color: #fff; text-align: center;
-  background: linear-gradient(180deg, rgba(20,40,120,.82), rgba(8,18,60,.88)); border: 3px solid #f2c14e;
-  box-shadow: 0 0 0 4px rgba(42,27,4,.6), 0 0 32px rgba(255,200,90,.45), inset 0 0 24px rgba(0,0,0,.45); transition: transform .15s, box-shadow .15s; }
-.pick:hover, .pick:focus-visible { transform: translateY(-3px) scale(1.03); box-shadow: 0 0 0 4px rgba(42,27,4,.6), 0 0 48px rgba(255,216,107,.8); outline: none; }
-.pick-ico { font-size: clamp(32px, 4.2vw, 64px); line-height: 1; filter: drop-shadow(0 4px 8px rgba(0,0,0,.5)); }
-.pick b { font: 800 clamp(22px, 2.6vw, 40px)/1.05 var(--font-display, sans-serif); color: #ffd86b; text-transform: uppercase; letter-spacing: .03em; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
-.pick small { font-size: clamp(13px, 1.15vw, 18px); color: #dfe8ff; }
-.hero-lead { position: absolute; left: 0; right: 0; bottom: 9%; margin: 0; text-align: center; font-weight: 700; font-size: clamp(15px, 1.6vw, 24px); text-shadow: 0 2px 12px rgba(0,0,0,.9); padding: 0 16px; }
+/* Strona startowa: scena, wybór urządzenia, pod spodem zasady. */
+body.home { background: linear-gradient(180deg, #071033, #0b1f6c 60%, #071033); }
+.home .hero { position: relative; height: 100dvh; min-height: 460px; overflow: hidden; background: #071033; }
+/* kadr 16:9 wypełnia ekran, więc przyciski zawsze trafiają w owal */
+.stage-fit { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100vw, calc(100dvh * 16 / 9)); height: max(100dvh, calc(100vw * 9 / 16)); container-type: size; background: url("../images/scena-poczekalnia.jpg") center / 100% 100%; }
+.hero-board { position: absolute; left: 20cqw; right: 20cqw; top: 29.5cqh; height: 34cqh; display: flex; justify-content: center; align-items: center; gap: 2.4cqw; }
+.pick { display: grid; justify-items: center; align-content: center; gap: .5cqh; width: 20cqw; height: 33cqh; border-radius: 2.2cqw; text-decoration: none; color: #fff; text-align: center; transition: transform .35s cubic-bezier(.16,1,.3,1), background .25s; }
+.pick img { height: 21cqh; width: auto; transition: transform .5s cubic-bezier(.16,1,.3,1); filter: drop-shadow(0 1.4cqh 1.6cqh rgba(1,4,24,.55)); }
+.pick b { font: 900 2.7cqw/1.05 var(--font-display); }
+.pick small { font: 700 1.25cqw/1.2 var(--font-ui); color: #d5dfff; }
+.pick:hover, .pick:focus-visible { background: rgba(120,160,255,.2); }
+.pick:hover img, .pick:focus-visible img { transform: translateY(-1cqh) scale(1.08) rotate(-2deg); }
+.pick:focus-visible { outline: .4cqw solid #ffd35c; outline-offset: -.2cqw; }
+.hero-karol { position: absolute; left: 3cqw; bottom: -1cqh; height: 50cqh; filter: drop-shadow(0 1cqh 2cqh rgba(1,4,24,.6)); }
+.hero-lead { position: absolute; left: 24cqw; right: 20cqw; top: 79cqh; margin: 0; text-align: center; font: 900 2.3cqw/1.25 var(--font-display); text-wrap: balance; text-shadow: 0 2px 12px rgba(2,6,40,.9); }
 
-.sheet { max-width: 860px; margin: 0 auto; padding: 32px 20px 40px; display: grid; gap: 28px; line-height: 1.5; }
-.sheet h2 { margin: 0 0 .5em; font: 800 1.35em var(--font-display, sans-serif); color: #ffd86b; }
-.steps ol { margin: 0; padding-left: 1.3em; display: grid; gap: .6em; }
-.rules dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-.rules dl > div { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 12px 14px; }
-.rules dt { font-weight: 800; color: #ffd86b; }
-.rules dd { margin: .2em 0 0; color: #dfe8ff; }
-.privacy p { color: #c9d4f2; margin: 0 0 .6em; }
-.extra { margin: 0; text-align: center; color: #9fb0d9; }
-.extra a { color: #ffd86b; }
-.foot { text-align: center; color: #8c9ac0; font-size: .9em; }
+.sheet { max-width: 1040px; margin: 0 auto; padding: 72px 24px 48px; display: grid; gap: 72px; line-height: 1.55; font-size: 1.08rem; }
+.sheet h2 { margin: 0 0 .7em; font: 900 2.1rem/1.1 var(--font-display); color: var(--gold-300); }
+.steps ol { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; grid-template-columns: 1fr 1fr; gap: 32px 48px; }
+.steps li { counter-increment: s; padding-left: 68px; position: relative; scroll-margin-top: 24px; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(180deg, #ffe48c, #ef9a12); color: #3a1f00; font: 900 1.5rem/1 var(--font-display); }
+.steps li b { display: block; font-size: 1.25rem; font-weight: 900; }
+.rules dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
+.rules dl > div { padding: 16px 0; border-top: 2px solid rgba(150,180,255,.24); }
+.rules dt { font-weight: 900; font-size: 1.2rem; }
+.rules dd { margin: .15em 0 0; color: #d5dfff; }
+.privacy p { color: #d5dfff; margin: 0 0 .8em; max-width: 70ch; }
+.extra, .foot { margin: 0; text-align: center; color: #c3d1ff; }
+.extra a { color: var(--gold-300); font-weight: 800; }
+.foot { font-size: .92rem; margin-top: -48px; }
 
-/* Telefon: pionowa scena, napis w górnej części, wybór w ramce. */
-@media (max-aspect-ratio: 4/5) {
-  .hero { background-image: url("../images/scena-telefon.jpg"); background-position: center top; }
-  .hero .title { position: absolute; width: auto; height: auto; clip: auto; overflow: visible; left: 0; right: 0; top: 5.5%; margin: 0; text-align: center;
-    font: 900 clamp(34px, 11vw, 56px)/.95 var(--font-display, sans-serif); color: #ffd86b; text-shadow: 0 0 18px rgba(255,200,90,.6), 0 3px 0 #7a4a06; }
-  .hero .title span { display: block; font-size: .5em; letter-spacing: .18em; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.7); margin-top: .25em; }
-  .hero-board { top: 46%; width: 76vw; flex-direction: column; align-items: stretch; gap: 18px; }
-  .pick { flex: none; }
-  .hero-lead { bottom: 6%; }
+/* Telefon w pionie */
+@media (max-aspect-ratio: 1/1) {
+  .home .hero { min-height: 620px; background: url("../images/show/telefon-gora.webp") center top / 100% auto no-repeat, url("../images/show/telefon-dol.webp") center bottom / 100% auto no-repeat, linear-gradient(180deg, #02082b, #0a1f78 48%, #050e44 76%, #040a32); }
+  .stage-fit { inset: 0; transform: none; width: 100%; height: 100%; background: none; display: grid; justify-items: center; align-content: start; padding: 9cqh 9cqw 0; }
+  .home .title { position: static !important; width: auto; height: auto; clip-path: none; overflow: visible; margin: 0 0 6cqh; text-align: center; font: 900 min(16cqw, 9cqh)/.9 var(--font-display); }
+  .home .title span { display: block; color: #fff; font-size: .5em; line-height: 1.2; text-shadow: 0 2px 10px #02082b; }
+  .hero-board { position: relative; inset: auto; height: auto; width: min(78cqw, 420px); padding: 4px; flex-direction: column; gap: 0; }
+  .pick { width: 100%; height: 19cqh; grid-template-columns: 40% minmax(0, 1fr); column-gap: 12px; justify-items: start; text-align: left; border-radius: 26px; }
+  .pick + .pick { box-shadow: 0 -2px 0 rgba(150,180,255,.3); border-radius: 0 0 26px 26px; }
+  .pick img { grid-row: 1 / 3; height: auto; max-height: 15cqh; max-width: 86%; place-self: center; }
+  .pick b { font-size: min(7vw, 30px); white-space: nowrap; align-self: end; } .pick small { font-size: min(3.9vw, 17px); align-self: start; }
+  .hero-karol { left: 50%; margin-left: -11.5cqh; height: 34cqh; bottom: -5cqh; }
+  .hero-lead { position: static; margin-top: 5.5cqh; font-size: 18px; }
+  .steps ol, .rules dl { grid-template-columns: 1fr; }
+  .sheet { padding-top: 48px; gap: 52px; }
 }
+@media (min-aspect-ratio: 1/1) { .hero-board .bulbs { display: none; } .hero-board.marquee { background: none; box-shadow: none; } .hero-board.marquee::before { display: none; } .home .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }

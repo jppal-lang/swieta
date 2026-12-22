@@ -17,23 +17,24 @@
     <p class="j-err card pad" id="j-bad" hidden>Ten link do gry jest niepełny. Zeskanuj jeszcze raz kod QR z telewizora.</p>
 
     <!-- Profil -->
-    <form class="card pad j-form" id="j-form" autocomplete="off" hidden>
-      <h1>Przedstaw się Karolowi 🎄</h1>
+    <form class="marquee j-form" id="j-form" autocomplete="off" hidden>
+      <svg class="bulbs" aria-hidden="true"><rect class="off"/><rect class="on"/></svg>
+      <h1>Przedstaw się Karolowi</h1>
       <label class="j-photo">
         <input type="file" id="j-photo" accept="image/*" capture="user" hidden>
-        <span class="j-avatar" id="j-avatar">📸<small>Zrób selfie</small></span>
+        <span class="j-avatar" id="j-avatar"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#camera"></use></svg><small>Zrób selfie</small></span>
       </label>
       <section class="j-acc" id="j-acc" hidden>
-        <h2>Dodaj świąteczny dodatek 🎅</h2>
+        <h2>Dodaj świąteczny dodatek</h2>
         <div class="j-acc-prev" id="j-acc-prev"><canvas id="j-acc-canvas" width="480" height="480"></canvas><span class="j-acc-busy" id="j-acc-busy" hidden>Szukam twarzy…</span></div>
         <div class="j-acc-list" id="j-acc-list" role="listbox" aria-label="Dodatek"></div>
         <label class="j-acc-size" id="j-acc-size-row" hidden><span>Rozmiar</span><input type="range" id="j-acc-size" min="50" max="170" value="100"></label>
         <p class="small muted" id="j-acc-hint" hidden>Przesuń dodatek palcem, jeśli nie leży idealnie.</p>
       </section>
       <label><span>Imię (prawdziwe albo wymyślone)</span><input name="name" maxlength="40" required placeholder="np. Grażyna albo Śnieżynka"></label>
-      <label><span>Wiek</span><input name="age" type="number" min="5" max="119" inputmode="numeric"></label>
+      <div class="j-two"><label><span>Wiek</span><input name="age" type="number" min="5" max="119" inputmode="numeric"></label>
+      <label><span>Skąd jesteś?</span><input name="city" maxlength="60" placeholder="np. Kraków"></label></div>
       <label><span>Czym się zajmujesz?</span><input name="job" maxlength="80" placeholder="np. księgowa, uczeń, emeryt"></label>
-      <label><span>Skąd jesteś? (miasto)</span><input name="city" maxlength="60" placeholder="np. Kraków"></label>
       <label><span>Pasje</span><input name="hobbies" maxlength="160" placeholder="np. bieganie, kryminały"></label>
       <label><span>O czym Karol ma NIE żartować? (opcjonalnie)</span><input name="taboo" maxlength="200"></label>
       <button class="btn gold block big" type="submit" id="j-submit">Dołącz do gry</button>
@@ -42,30 +43,34 @@
 
     <!-- Gra -->
     <section class="j-game" id="j-game" hidden>
-      <div class="j-me card pad"><span class="j-avatar small" id="j-me-avatar"></span><div><b id="j-me-name"></b><br><span class="small" id="j-me-team"></span></div><button class="btn small ghost j-menu-btn" id="j-edit" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Menu">☰</button></div>
+      <div class="j-me card pad"><span class="j-avatar small" id="j-me-avatar"></span><div><b id="j-me-name"></b><span id="j-me-team"></span></div><button class="btn small ghost j-menu-btn" id="j-edit" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Menu"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#list"></use></svg></button></div>
       <nav class="j-menu card pad" id="j-menu" hidden>
-        <button class="btn block" id="m-photo" type="button">📸 Zrób nowe zdjęcie</button>
-        <button class="btn block" id="m-acc" type="button">🎅 Zmień dodatek</button>
-        <button class="btn block" id="m-form" type="button">✎ Zmień ankietę</button>
-        <button class="btn block ghost j-leave" id="m-leave" type="button">🚪 Wyjdź z gry</button>
+        <button class="btn block" id="m-photo" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#camera"></use></svg>Zrób nowe zdjęcie</button>
+        <button class="btn block" id="m-acc" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#mask-happy"></use></svg>Zmień dodatek</button>
+        <button class="btn block" id="m-form" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#pencil-simple"></use></svg>Zmień ankietę</button>
+        <button class="btn block ghost j-leave" id="m-leave" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#sign-out"></use></svg><span class="lbl">Wyjdź z gry</span></button>
       </nav>
-      <div class="j-score small" id="j-score"></div>
-      <div class="card pad j-q" id="j-q" hidden></div>
-      <div class="j-status" id="j-status">Czekaj na Karola…</div>
-      <div class="j-clock" id="j-clock" hidden><span class="j-clock-bar"><i id="j-clock-fill"></i></span><b id="j-clock-n"></b></div>
-      <button class="btn gold block big j-start" id="j-start" type="button" hidden>▶ Wszyscy są – zaczynamy!</button>
-      <button class="btn gold block big j-ready" id="j-ready" type="button" hidden>✋ Gotowy!</button>
-      <button class="j-buzz" id="j-buzz" type="button" hidden>🔔<br>ZNAM!</button>
-      <div class="j-choice" id="j-choice" hidden>
-        <button class="btn gold big" id="j-play" type="button">💪 Gramy!</button>
-        <button class="btn big ghost" id="j-pass" type="button">🤝 Oddajemy</button>
+      <div class="j-score" id="j-score"></div>
+      <div class="j-panel marquee" id="j-panel">
+        <svg class="bulbs" aria-hidden="true"><rect class="off"/><rect class="on"/></svg>
+        <div class="j-q" id="j-q" hidden></div>
+        <div class="j-status" id="j-status">Czekaj na Karola…</div>
+        <div class="j-clock" id="j-clock" hidden><span class="j-clock-bar"><i id="j-clock-fill"></i></span><b id="j-clock-n"></b></div>
+        <img class="j-karol" id="j-karol" src="../assets/images/show/karol-smile.webp" alt="">
+        <button class="btn gold block j-big" id="j-start" type="button" hidden><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#play"></use></svg>Zaczynamy!</button>
+        <button class="btn gold block j-big j-ready" id="j-ready" type="button" hidden><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#hand-palm"></use></svg>Gotowy!</button>
+        <button class="j-buzz" id="j-buzz" type="button" hidden><img src="../assets/images/show/buzzer.webp" alt=""><img class="down" src="../assets/images/show/buzzer-down.webp" alt=""><span>ZNAM!</span></button>
+        <div class="j-choice" id="j-choice" hidden>
+          <button class="btn gold j-big" id="j-play" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#hand-fist"></use></svg>Gramy!</button>
+          <button class="btn j-big" id="j-pass" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#handshake"></use></svg>Oddajemy</button>
+        </div>
+        <div class="j-answer" id="j-answer" hidden>
+          <button class="j-mic" id="j-mic" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#microphone"></use></svg><span>Mów odpowiedź</span></button>
+          <div class="j-live" id="j-live"></div>
+          <div class="j-type"><input id="j-text" maxlength="120" placeholder="albo wpisz tutaj" aria-label="Odpowiedź"><button class="btn gold" id="j-send" type="button">Wyślij</button></div>
+        </div>
       </div>
-      <div class="j-answer" id="j-answer" hidden>
-        <button class="j-mic" id="j-mic" type="button">🎤<br><span>Mów odpowiedź</span></button>
-        <div class="j-live" id="j-live"></div>
-        <div class="j-type"><input id="j-text" maxlength="120" placeholder="…albo wpisz"><button class="btn gold" id="j-send" type="button">Wyślij</button></div>
-      </div>
-      <p class="small muted j-line" id="j-line"></p>
+      <p class="j-line" id="j-line"></p>
     </section>
   </main>
   <script type="module" src="../assets/js/join.js"></script>
