@@ -108,9 +108,13 @@ let buzz = null; // { pid, round } – kto pierwszy nacisnął w pojedynku
 let questionShown = -2; // runda, której pytanie Karol już przeczytał (-1 = czyta)
 let apReading = -2;     // runda, której pytanie Karol właśnie czyta (autopilot)
 let revealTimer = null;
+let readingSince = 0; // kiedy Karol zaczął czytać pytanie
 function markQuestionShown() {
   clearTimeout(revealTimer);
   if (questionShown !== -1) return;
+  // W przyspieszonych testach „czytanie” trwałoby ułamek sekundy i nikt nie zdążyłby kliknąć „Znam!”: trzymamy minimum.
+  const rest = FAST ? readingSince + 2500 - Date.now() : 0;
+  if (rest > 0) { revealTimer = setTimeout(markQuestionShown, rest); return; }
   questionShown = state.game.roundIndex;
   sendPlayersState();
   if (BRAIN) apAfterChange();
@@ -325,6 +329,7 @@ function dispatch(action, { undoable = true, speak = true } = {}) {
     if (line && res.events.some((e) => e.type === 'roundStart') && state.round?.question) {
       line = { ...line, text: `${line.text} Pytanie: ${state.round.question}`, reveal: 'question' };
       questionShown = -1;
+      readingSince = Date.now();
       apReading = state.game.roundIndex;
       clearTimeout(revealTimer);
       revealTimer = setTimeout(() => markQuestionShown(), (4500 + line.text.length * 85) * SPEECH_K); // zapas na lektora AI
@@ -1263,6 +1268,7 @@ function apReadQuestion(prefix) {
   const r = state.round;
   if (!r) return;
   questionShown = -1;
+  readingSince = Date.now();
   apReading = state.game.roundIndex;
   bumpStat('rereads');
   aiToken++;
