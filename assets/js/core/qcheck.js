@@ -1,9 +1,12 @@
 // Sprawdzanie sensowności pytań: wspólne dla bazy (scripts/build-questions.mjs)
 // i pytań układanych przez AI (panel prowadzącego). Bez AI, czysty kod.
-import { normalizeText, contentStems, tokenSimilarity, matchAnswer } from './normalize.js';
+import { normalizeText, contentStems, tokenSimilarity, matchAnswer, phraseScore } from './normalize.js';
 
 const covers = (bigStems, smallStems) => smallStems.length > 0
   && smallStems.every((s) => bigStems.some((b) => tokenSimilarity(b, s) >= 0.9));
+
+// „ty”, „twój”, „cię”, „swojej”, „mówisz”… – druga osoba albo coś, co wie tylko jeden gracz.
+const PERSONAL = /\b(ty|tobie|cie|ciebie|twoj\w*|swoj\w*|wasz\w*)\b|\b\w{3,}(esz|isz|ysz|asz)\b/;
 
 /** Czy odpowiedź (albo jej sens) jest już w treści pytania – np. „Co zabieramy na narty?” → „narty”. */
 export function answerInQuestion(question, text) {
@@ -56,13 +59,16 @@ export function repairQuestion(raw, { minAnswers = 5 } = {}) {
   let question = String(raw?.question || '').replace(/\s+/g, ' ').trim().slice(0, 160);
   if (question && !question.endsWith('?')) { question = question.replace(/[.!…]+$/, '') + '?'; fixes.push('dodany znak zapytania'); }
   if (question.length < 8 || /\?.*\?/.test(question)) return { question: null, fixes, reason: 'niejasne pytanie' };
+  // W ankiecie pytamy, co mówią ludzie – nie o prywatne sprawy jednej osoby, które zna tylko ona.
+  if (PERSONAL.test(normalizeText(question))) return { question: null, fixes, reason: 'pytanie do jednej osoby, nie ankieta' };
 
   let answers = [];
   for (const a of Array.isArray(raw.answers) ? raw.answers : []) {
     const text = String(a?.text || '').replace(/\s+/g, ' ').trim().slice(0, 40);
     if (!text) continue;
+    if (/[?!]/.test(text)) { fixes.push(`usunięta „${text}” (to pytanie, nie odpowiedź)`); continue; }
     if (answerInQuestion(question, text)) { fixes.push(`usunięta „${text}” (jest w pytaniu)`); continue; }
-    if (answers.some((b) => matchAnswer(text, [{ text: b.text }])[0]?.score >= 0.85)) { fixes.push(`usunięta powtórzona „${text}”`); continue; }
+    if (answers.some((b) => phraseScore(text, b.text) >= 0.85 && phraseScore(b.text, text) >= 0.85)) { fixes.push(`usunięta powtórzona „${text}”`); continue; }
     const points = Math.max(1, Math.round(Number(a.points) || 1));
     const synonyms = (Array.isArray(a.synonyms) ? a.synonyms : [])
       .map((s) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 40)).filter(Boolean).slice(0, 6);

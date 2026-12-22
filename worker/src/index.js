@@ -69,6 +69,9 @@ Logika (sprawdź każde pytanie przed oddaniem):
 - Odpowiedzi się nie pokrywają: żadne dwie nie znaczą tego samego, a synonim pasuje tylko do swojej odpowiedzi.
 - Kolejność i punkty realistyczne: na pierwszym miejscu to, co ludzie powiedzą najczęściej, bez remisu na pierwszym miejscu, bez dziwactw i odpowiedzi „z czapy”.
 - Bez pytań o zawód lub sprawy, których dziecko albo senior nie zna; bez pytań przykrych dla gracza.
+- Pytaj o ludzi ogólnie („Co ludzie…”, „Co robimy…”, „Co ma…”), nigdy w drugiej osobie („ty”, „twój”, „mówisz”) – odpowiedzi ma znać każdy przy stole, nie tylko jeden gracz.
+- Pytanie „pod gracza” bierze temat z jego świata, ale pyta o rzeczy powszechnie znane, np. pielęgniarka → „Co jest w domowej apteczce?”, kolejarz → „Co zabieramy w podróż pociągiem?”, księgowa → „Za co płacimy co miesiąc?”.
+- Najbardziej oczywista odpowiedź musi być na liście (np. przy kolędach „Wśród nocnej ciszy”), bez literówek i bez odpowiedzi w obcym języku.
 Kategoria jedna z: swieta, rodzina, jedzenie, szkola, zwierzeta, podroze, kultura, sport, praca, pasje.
 Zwróć WYŁĄCZNIE JSON: {"questions":[{"question":"…?","category":"…","for":"imię gracza lub pusty","answers":[{"text":"…","points":30,"synonyms":["…"]}]}]}`;
 

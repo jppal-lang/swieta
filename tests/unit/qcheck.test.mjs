@@ -43,3 +43,13 @@ test('za mało sensownych odpowiedzi = odrzucone', () => {
   const r = repairQuestion({ question: 'Ile nóg ma pająk?', answers: [{ text: 'osiem', points: 90 }, { text: '8', points: 5 }] });
   assert.equal(r.question, null);
 });
+
+test('próbka z AI (21.12): odrzuca pytania do jednej osoby i podwójne', () => {
+  const ans = (xs) => xs.map(([text, points, synonyms = []]) => ({ text, points, synonyms }));
+  const halina = repairQuestion({ question: 'Co najczęściej słyszysz od pacjentów przed świętami?', answers: ans([['Wypiszę się', 28], ['Czy będzie opłatek?', 22], ['Boli mnie', 16], ['Kiedy wizyta?', 12], ['Dziękuję', 8], ['Co podają?', 6]]) });
+  assert.equal(halina.question, null);
+  const dwa = repairQuestion({ question: 'Jakie święta bez przysmaku? Co jesz najchętniej?', answers: ans([['Pierogi', 25], ['Barszcz', 20], ['Ryba', 15], ['Ciasto', 12], ['Sałatka', 8]]) });
+  assert.equal(dwa.question, null);
+  const ok = repairQuestion({ question: 'Czego życzymy bliskim na święta?', answers: ans([['Zdrowia', 35, ['dobrego zdrowia']], ['Szczęścia', 20, ['pomyślności']], ['Spokoju', 15, ['odpoczynku']], ['Pieniędzy', 10, ['gotówki']], ['Miłości', 7], ['Cierpliwości', 5]]) });
+  assert.ok(ok.question, ok.reason);
+});
