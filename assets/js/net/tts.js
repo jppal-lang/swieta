@@ -64,7 +64,7 @@ export class AiVoice {
   }
 
   fetchAudio(text) {
-    const q = (this.getConf() || {}).quality || 'best';
+    const q = (this.getConf() || {}).quality || 'flash';
     const key = q + '|' + text;
     if (this.cache.has(key)) return this.cache.get(key);
     const p = (async () => {
@@ -74,7 +74,7 @@ export class AiVoice {
         const res = await fetch(this.url + '/tts', {
           method: 'POST',
           headers: { 'content-type': 'application/json', 'x-familiada-code': PIN_HASH },
-          body: JSON.stringify({ text, quality: (this.getConf() || {}).quality || 'best' }),
+          body: JSON.stringify({ text, quality: (this.getConf() || {}).quality || 'flash' }),
           signal: ctl.signal,
         });
         if (!res.ok) {

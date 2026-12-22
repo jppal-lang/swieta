@@ -1969,7 +1969,7 @@ function renderSettings() {
   $('#s-faceoff').checked = !!s.faceoff;
   $('#s-sfx').checked = s.sfx !== false;
   $('#s-voice-ai').checked = s.voice.ai !== false;
-  $('#s-voice-quality').value = s.voice.quality === 'flash' ? 'flash' : 'best';
+  $('#s-voice-quality').value = s.voice.qualityV2 === 'best' ? 'best' : 'flash';
   $('#s-voice-on').checked = !s.voice.muted;
   $('#s-music').checked = s.music?.on !== false;
   $('#s-music-vol').value = s.music?.volume ?? 0.35;
@@ -2376,7 +2376,7 @@ function bindUi() {
   $('#s-faceoff').addEventListener('change', (e) => setS({ faceoff: e.target.checked }));
   $('#s-sfx').addEventListener('change', (e) => setS({ sfx: e.target.checked }));
   $('#s-voice-ai').addEventListener('change', (e) => setS({ voice: { ai: e.target.checked } }));
-  $('#s-voice-quality').addEventListener('change', (e) => setS({ voice: { quality: e.target.value } }));
+  $('#s-voice-quality').addEventListener('change', (e) => setS({ voice: { qualityV2: e.target.value, quality: e.target.value } }));
   $('#s-voice-on').addEventListener('change', (e) => { setS({ voice: { muted: !e.target.checked } }); if (!e.target.checked) { hub.send({ t: 'stopSpeech' }); stopSpeaking(); } });
   $('#s-music').addEventListener('change', (e) => setS({ music: { on: e.target.checked } }));
   $('#s-music-vol').addEventListener('change', (e) => setS({ music: { volume: Number(e.target.value) } }));

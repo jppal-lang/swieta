@@ -21,7 +21,7 @@ const stage = $('stage');
 let view = load(KEYS.tvCache);
 let started = false;
 // Lektor AI (głos Karola z pośrednika); gdy zawiedzie – syntezator urządzenia.
-const aiVoice = new AiVoice(() => ({ on: view?.voice?.ai !== false, url: view?.voice?.aiUrl || '', quality: view?.voice?.quality || 'best' }));
+const aiVoice = new AiVoice(() => ({ on: view?.voice?.ai !== false, url: view?.voice?.aiUrl || '', quality: view?.voice?.quality || 'flash' }));
 function stopSpeaking() { aiVoice.stop(); stopDeviceSpeech(); music.duck(false); }
 /** Muzyka w tle według ustawień z panelu (gra dopiero po „Rozpocznij” – wymóg przeglądarek). */
 function syncMusic(v) {

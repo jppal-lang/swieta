@@ -20,7 +20,7 @@ export const DEFAULT_SETTINGS = {
   categories: [], // puste = wszystkie
   questionSource: 'random', // 'random' | 'set:<id>'
   faceoff: true,
-  voice: { muted: false, rate: 1, volume: 1, ai: true, quality: 'best' }, // quality: best | flash (ElevenLabs) // ai = lektor AI (głos z pośrednika), inaczej syntezator urządzenia
+  voice: { muted: false, rate: 1, volume: 1, ai: true, quality: 'flash' }, // quality: flash (domyślnie, taniej) | best; stare zapisane „best” nie obowiązuje – liczy się qualityV2 (ElevenLabs) // ai = lektor AI (głos z pośrednika), inaczej syntezator urządzenia
   sfx: true,
   music: { on: true, volume: 0.35 },
   ai: { enabled: true, url: '' },
@@ -567,7 +567,7 @@ export function tvView(state) {
     finale: finaleView(state),
     stats: state.game.status === 'finished' ? state.stats : null,
     host: state.host.line,
-    voice: { ...state.settings.voice, ai: state.settings.voice.ai !== false && state.settings.ai?.enabled !== false, aiUrl: state.settings.ai?.url || '' },
+    voice: { ...state.settings.voice, quality: state.settings.voice.qualityV2 === 'best' ? 'best' : 'flash', ai: state.settings.voice.ai !== false && state.settings.ai?.enabled !== false, aiUrl: state.settings.ai?.url || '' },
     sfx: state.settings.sfx,
     music: state.settings.music,
   };

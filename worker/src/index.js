@@ -22,7 +22,7 @@ const DEFAULTS = {
   GEMINI_TTS_VOICE: 'Puck',
   TTS_DAILY_LIMIT: '3000',
   // Twardy limit kosztów lektora: tyle znaków dziennie może pójść do ElevenLabs/Gemini (nagrania z pamięci się nie liczą).
-  TTS_DAILY_CHARS: '8000',
+  TTS_DAILY_CHARS: '20000', // Jan 22.12: podniesione z 8000
 };
 const MAX_BODY = 12000;
 const MAX_AUDIO_BODY = 700000; // ok. 15 s nagrania z telefonu gracza
@@ -137,7 +137,7 @@ async function overLimit(env, kind = 'd') {
 
 /** Dzienny budżet znaków lektora: sprawdzany przed każdym płatnym nagraniem. */
 async function overCharBudget(env, chars) {
-  return bump(env, 'c', chars, Number(cfg(env, 'TTS_DAILY_CHARS')) || 8000);
+  return bump(env, 'c', chars, Number(cfg(env, 'TTS_DAILY_CHARS')) || 20000);
 }
 
 /** Wyłącznik awaryjny: po STOP pośrednik nie wysyła nic do płatnych usług przez 6 godzin albo do wznowienia. */
