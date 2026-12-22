@@ -141,7 +141,8 @@ function turnInfo() {
   const r = state.round;
   const id = (p) => p?.id || null;
   if (apReady) return { mode: 'ready', pids: apReady.need.filter((id) => !apReady.got.has(id)) };
-  if (apChat?.phase === 'ask') return { mode: 'talk', pids: [apChat.pid] };
+  // Rozmowa: telefon dostaje pole odpowiedzi dopiero, gdy Karol zadał pytanie (inaczej gracz odpowiada na tablicę „do rozmowy”).
+  if (apChat?.phase === 'ask') return apChat.asked ? { mode: 'talk', pids: [apChat.pid] } : { mode: 'listen', pids: [] };
   if (interview) {
     const s = currentStep();
     if (s?.kind === 'ask' && s.pid) return { mode: 'talk', pids: [s.pid] };
@@ -163,6 +164,7 @@ function turnInfo() {
       if (apFo?.interrupted) return { mode: 'answer', pids: [buzz.pid], first: buzz.pid };
     }
     if (questionShown === -1) return { mode: 'listen', pids: [] };
+    if (BRAIN && r.phase === 'faceoff' && (apFo?.control || apFo?.final)) return { mode: 'listen', pids: [] }; // pojedynek rozstrzygnięty
     if (r.phase === 'faceoff') {
       const both = [id(currentPlayer(state, 'A')), id(currentPlayer(state, 'B'))].filter(Boolean);
       if (state.settings.faceoff !== false && (!buzz || buzz.round !== g.roundIndex)) return { mode: 'buzz', pids: both };
@@ -1262,7 +1264,7 @@ function apChatMaybe(ri) {
     if (ai.available) sayWithAi(chatSituation(p, state, { theme, memory }), fallback, { timeout: 5000, player: p.id, onDone: () => { if (apChat?.pid === p.id) apChat.q = stripTags(state.host.line?.text || ''); } });
     else if (fallback) { aiToken++; setHostLine(fallback, { player: p.id }); }
     sendPlayersState();
-    apChatQuiet(() => { if (apChat?.pid === p.id && apChat.phase === 'ask') apArm(15000, () => apChatEnd(p, null)); }, 300);
+    apChatQuiet(() => { if (apChat?.pid === p.id && apChat.phase === 'ask') { apChat.asked = true; sendPlayersState(); apArm(15000, () => apChatEnd(p, null)); } }, 300);
   }, 600);
   return true;
 }
@@ -1342,8 +1344,8 @@ function apAnswer(p, text, t) {
   if (!r || t.mode !== 'answer') return false;
   if (apJudging) return true; // Karol właśnie powtarza poprzednią odpowiedź
   if (r.phase === 'faceoff') {
-    if (apFo?.expect !== p.id) return false;
-    apCheck(p, text, () => apFaceoffAnswer(p, text));
+    if (apFo?.expect !== p.id || apFo.control || apFo.final || apFo.choice) return false;
+    apCheck(p, text, () => { if (!apFo || apFo.control || apFo.final || apFo.choice) return; apFaceoffAnswer(p, text); });
     return true;
   }
   if (r.phase === 'play' || r.phase === 'steal') {
@@ -1431,7 +1433,13 @@ function apFaceoffAnswer(p, text) {
     if (opp) buzz = { pid: opp.id, round: state.game.roundIndex };
     else apFo.control = p.team;
   }
-  if (index >= 0) dispatch({ type: 'REVEAL', index, team: p.team }); else dispatch({ type: 'STRIKE', team: p.team });
+  if (index >= 0 && apFo.control && !chainNext) {
+    // Ta odpowiedź rozstrzyga pojedynek: bez „Czy ktoś da wyżej?”, tylko krótko, co jest na tablicy.
+    dispatch({ type: 'REVEAL', index, team: p.team }, { speak: false });
+    const a = state.round.answers[index];
+    aiToken++;
+    setHostLine({ id: 'fo-' + Date.now(), text: index === 0 ? `[excited] Jest ${a.text}! Najwyżej punktowana odpowiedź!` : `[excited] Jest ${a.text}! Pojedynek rozstrzygnięty!` }, { player: p.id });
+  } else if (index >= 0) dispatch({ type: 'REVEAL', index, team: p.team }); else dispatch({ type: 'STRIKE', team: p.team });
   if (apFo.interrupted && apFo.expect && !apFo.control) {
     // Druga osoba ma prawo usłyszeć całe pytanie (nawet gdy pierwsza trafiła, ale nie najwyżej punktowaną).
     apFo.interrupted = false;
