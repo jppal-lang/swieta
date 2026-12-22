@@ -58,7 +58,7 @@ assets/js/core/       logika bez DOM (testowana w Node):
 assets/js/net/        sdpcodec.js (kompresja SDP), link.js (WebRTC + BroadcastChannel)
 assets/js/ui/         QR, kamera, dźwięki (Web Audio), synteza i rozpoznawanie mowy, efekty
 assets/vendor/        qrcode-generator (MIT), jsQR (Apache-2.0)
-data/questions.json   208 pytań, 1040 odpowiedzi (generowane z data/source/questions.txt)
+data/questions.json   216 pytań, 1080 odpowiedzi (generowane z data/source/questions.txt)
 data/host-lines.json  biblioteka kwestii prowadzącego (~300)
 scripts/              build, generator bazy pytań, lokalny serwer
 tests/unit, tests/e2e testy jednostkowe i przeglądarkowe

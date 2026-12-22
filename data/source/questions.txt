@@ -57,6 +57,7 @@ Czym zajmujemy dzieci w podróży? | bajki=32 (tablet, film, telefon) ; gry=22 (
 Co robimy, gdy jesteśmy przeziębieni? | pijemy herbatę=35 (herbata, herbatę z miodem, cytryna) ; leżymy w łóżku=28 (leżymy, łóżko, odpoczywamy) ; bierzemy leki=17 (leki, tabletki, syrop) ; idziemy do lekarza=11 (lekarz) ; jemy rosół=6 (rosół) ; śpimy=3 (sen)
 Jakie słowo słyszą dzieci najczęściej? | nie=40 ; zaraz=22 ; uważaj=15 ; jedz=12 (zjedz) ; śpij=7 (idź spać) ; szybko=4 (pośpiesz się)
 Kto w rodzinie najczęściej opowiada żarty? | tata=42 (ojciec) ; dziadek=24 ; wujek=18 ; brat=9 ; mama=5 ; babcia=2 (babunia)
+Co w domu działa na prąd? | lodówka=30 (chłodziarka) ; telewizor=22 (tv, telewizja) ; pralka=15 ; czajnik=12 (czajnik elektryczny) ; komputer=10 (laptop) ; odkurzacz=6
 
 # jedzenie
 Co jemy na śniadanie? | jajecznicę=30 (jajka, jajko, jajecznica) ; kanapki=28 (kanapka, chleb) ; płatki z mlekiem=19 (płatki, musli) ; owsiankę=13 (owsianka) ; parówki=8 (parówka) ; jogurt=2 (jogurt z owocami)
@@ -85,6 +86,9 @@ Co pachnie najładniej w kuchni? | ciasto=40 (pieczone ciasto, wypieki) ; kawa=2
 Co jemy z keczupem? | frytki=48 ; parówki=20 (parówka) ; jajecznicę=14 (jajecznica) ; makaron=10 (spaghetti) ; pizzę=6 (pizza) ; kiełbaski=2 (kiełbasę z grilla)
 Czego używamy do jedzenia zupy? | łyżka=76 (łyżki) ; talerz=12 (miska, talerz głęboki) ; chleb=6 (pieczywo) ; serwetka=3 ; kubek=2 (z kubka) ; chochla=1 (chochlę)
 Co robimy z zepsutym jedzeniem? | wyrzucamy=72 (do kosza, wyrzucić) ; dajemy zwierzętom=11 (psu, kotu) ; kompost=8 (na kompost) ; nic=5 ; wąchamy=2 (sprawdzamy, czy dobre) ; reklamujemy=1 (reklamacja, oddajemy do sklepu)
+Jaką potrawę kojarzymy z Krakowem? | obwarzanek=34 (obwarzanki, bajgiel) ; zapiekanka=22 (zapiekanka z Kazimierza) ; kiełbasa lisiecka=12 (lisiecka) ; pierogi=10 (pierogi krakowskie) ; maczanka=8 (maczanka krakowska) ; sernik krakowski=6 (sernik)
+Co jemy w górach na Podhalu? | oscypek=40 (oscypki) ; kwaśnica=20 (zupa z kiszonej kapusty) ; bryndza=10 ; moskole=9 (moskol, placki z ziemniaków) ; placek po zbójnicku=8 (placek zbójnicki) ; bundz=5
+Co jemy na śląski obiad w niedzielę? | rolada=34 (rolady, rolada wołowa) ; kluski śląskie=28 (kluski, śląskie kluski) ; modra kapusta=16 (czerwona kapusta, modro kapusta) ; kompot=10 ; rosół=7 (rosół z makaronem) ; krupniok=5 (kaszanka)
 
 # szkola
 Co nosimy w plecaku do szkoły? | książki=31 (podręczniki, książka) ; zeszyty=25 (zeszyt) ; piórnik=20 (długopis, ołówek) ; drugie śniadanie=15 (kanapki, jedzenie) ; picie=6 (woda, sok) ; strój na WF=3 (strój, dres)
@@ -141,6 +145,7 @@ Jakie zwierzę mieszka na biegunie? | niedźwiedź polarny=41 (miś polarny, bia
 Jakie zwierzęta latają, ale nie są ptakami? | nietoperz=52 ; motyl=16 (motyle) ; pszczoła=12 (owady, mucha) ; latająca wiewiórka=10 (wiewiórka) ; latająca ryba=8 (ryba) ; ważka=2 (ważki)
 Jakie zwierzę przynosi dzieci według bajek? | bocian=85 ; sowa=5 ; pelikan=4 ; jaskółka=3 ; żuraw=2 ; gołąb=1 (gołąbek)
 Jakie zwierzę pomaga człowiekowi w pracy? | pies=46 (psy) ; koń=34 (konie) ; osioł=8 ; wielbłąd=6 ; słoń=4 ; wół=2 (bawół)
+Więcej niż jedno zwierzę to… | stado=40 (stada) ; wataha=12 (watahy) ; ławica=10 (ławica ryb) ; rój=9 (rój pszczół) ; lama=6 ; owca=5 (owce)
 
 # podroze
 Co zabieramy na wakacje nad morze? | strój kąpielowy=30 (kostium, kąpielówki, strój) ; ręcznik=24 (ręczniki) ; krem do opalania=20 (krem, filtr) ; okulary przeciwsłoneczne=14 (okulary) ; parawan=10 ; kapelusz=2 (czapka z daszkiem)
@@ -169,6 +174,8 @@ Co robimy na wycieczce rowerowej? | jeździmy=30 (jedziemy, pedałujemy) ; odpoc
 Co zobaczymy na safari? | lwy=30 (lew) ; słonie=24 (słoń) ; żyrafy=20 (żyrafa) ; zebry=14 (zebra) ; nosorożce=10 (nosorożec) ; hipopotamy=2 (hipopotam)
 Co możemy zobaczyć w parku? | drzewa=28 (drzewo) ; ławki=22 (ławka) ; kaczki=20 (staw, łabędzie) ; plac zabaw=16 (huśtawki) ; wiewiórki=12 (wiewiórka) ; fontanna=2 (fontannę)
 Co robimy, gdy zgubimy się w obcym mieście? | pytamy o drogę=40 (pytamy, ludzi) ; patrzymy w telefon=32 (gps, nawigacja, mapa w telefonie) ; patrzymy na mapę=14 (mapa) ; dzwonimy=8 (telefon do kogoś) ; panikujemy=5 (panika) ; idziemy na policję=1 (policja)
+Wymień markę samochodu. | Fiat=22 (maluch, fiacik) ; Toyota=18 ; Volkswagen=16 (vw, wolkswagen) ; Opel=13 ; Mercedes=11 (merc, mercedesa) ; BMW=9 (beemka, bmka)
+Wymień stolicę w Europie. | Warszawa=30 ; Paryż=22 ; Berlin=14 ; Londyn=12 ; Rzym=10 ; Praga=6
 
 # kultura
 Jaką bajkę zna każde dziecko? | Czerwony Kapturek=36 (kapturek) ; Kopciuszek=24 ; Królewna Śnieżka=19 (śnieżka) ; Jaś i Małgosia=11 ; Calineczka=6 ; Śpiąca Królewna=4 (śpiąca królewna)
@@ -197,6 +204,7 @@ Co kojarzy się z koncertem? | muzyka=34 ; scena=22 ; tłum=18 (ludzie) ; głoś
 Jaki przedmiot może być dziełem sztuki? | obraz=50 ; rzeźba=26 ; wazon=10 ; fotografia=8 (zdjęcie) ; witraż=4 ; mozaika=2 (mozaikę)
 Jaką polską legendę znasz? | Smok Wawelski=50 (smok, wawelski) ; Syrenka warszawska=22 (syrenka) ; Lech, Czech i Rus=14 (lech czech i rus) ; Złota kaczka=8 ; Bazyliszek=5 ; Wars i Sawa=1 (warsiawa)
 Co robimy w czasie spektaklu? | siedzimy cicho=34 (cisza) ; oglądamy=30 ; klaszczemy=20 (brawa) ; śmiejemy się=10 ; płaczemy=4 ; zasypiamy=2 (śpimy)
+Wymień słowo zawierające „gra”. | granat=26 ; granica=18 (graniczny) ; granatowy=14 ; granit=12 ; grabie=10 ; gramofon=8
 
 # sport
 Jaki sport jest najpopularniejszy w Polsce? | piłka nożna=60 (futbol, piłka) ; siatkówka=20 ; skoki narciarskie=10 (skoki) ; koszykówka=5 ; żużel=3 ; tenis=2 (tenisa)

@@ -23,7 +23,7 @@ export function auditQuestion(q) {
   const question = String(q.question || '').trim();
   const answers = q.answers || [];
   if (question.length < 8) errors.push('pytanie za krótkie');
-  if (!question.endsWith('?')) errors.push('pytanie bez znaku zapytania');
+  if (!/[?…]$/.test(question) && !/^Wymień .+\.$/.test(question)) errors.push('pytanie bez znaku zapytania'); // „…” dla pytań-dokończeń („Więcej niż jedno zwierzę to…”)
   if (/\?.*\?/.test(question)) errors.push('dwa pytania w jednym');
   const sum = answers.reduce((s, a) => s + (Number(a.points) || 0), 0);
   if (sum > 100) errors.push(`suma punktów ${sum} > 100`);

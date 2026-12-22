@@ -2682,6 +2682,52 @@
    ]
   },
   {
+   "id": "ro-027",
+   "category": "rodzina",
+   "question": "Co w domu działa na prąd?",
+   "answers": [
+    {
+     "text": "lodówka",
+     "points": 30,
+     "synonyms": [
+      "chłodziarka"
+     ]
+    },
+    {
+     "text": "telewizor",
+     "points": 22,
+     "synonyms": [
+      "tv",
+      "telewizja"
+     ]
+    },
+    {
+     "text": "pralka",
+     "points": 15,
+     "synonyms": []
+    },
+    {
+     "text": "czajnik",
+     "points": 12,
+     "synonyms": [
+      "czajnik elektryczny"
+     ]
+    },
+    {
+     "text": "komputer",
+     "points": 10,
+     "synonyms": [
+      "laptop"
+     ]
+    },
+    {
+     "text": "odkurzacz",
+     "points": 6,
+     "synonyms": []
+    }
+   ]
+  },
+  {
    "id": "je-001",
    "category": "jedzenie",
    "question": "Co jemy na śniadanie?",
@@ -3917,6 +3963,152 @@
      "synonyms": [
       "reklamacja",
       "oddajemy do sklepu"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "je-027",
+   "category": "jedzenie",
+   "question": "Jaką potrawę kojarzymy z Krakowem?",
+   "answers": [
+    {
+     "text": "obwarzanek",
+     "points": 34,
+     "synonyms": [
+      "obwarzanki",
+      "bajgiel"
+     ]
+    },
+    {
+     "text": "zapiekanka",
+     "points": 22,
+     "synonyms": [
+      "zapiekanka z Kazimierza"
+     ]
+    },
+    {
+     "text": "kiełbasa lisiecka",
+     "points": 12,
+     "synonyms": [
+      "lisiecka"
+     ]
+    },
+    {
+     "text": "pierogi",
+     "points": 10,
+     "synonyms": [
+      "pierogi krakowskie"
+     ]
+    },
+    {
+     "text": "maczanka",
+     "points": 8,
+     "synonyms": [
+      "maczanka krakowska"
+     ]
+    },
+    {
+     "text": "sernik krakowski",
+     "points": 6,
+     "synonyms": [
+      "sernik"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "je-028",
+   "category": "jedzenie",
+   "question": "Co jemy w górach na Podhalu?",
+   "answers": [
+    {
+     "text": "oscypek",
+     "points": 40,
+     "synonyms": [
+      "oscypki"
+     ]
+    },
+    {
+     "text": "kwaśnica",
+     "points": 20,
+     "synonyms": [
+      "zupa z kiszonej kapusty"
+     ]
+    },
+    {
+     "text": "bryndza",
+     "points": 10,
+     "synonyms": []
+    },
+    {
+     "text": "moskole",
+     "points": 9,
+     "synonyms": [
+      "moskol",
+      "placki z ziemniaków"
+     ]
+    },
+    {
+     "text": "placek po zbójnicku",
+     "points": 8,
+     "synonyms": [
+      "placek zbójnicki"
+     ]
+    },
+    {
+     "text": "bundz",
+     "points": 5,
+     "synonyms": []
+    }
+   ]
+  },
+  {
+   "id": "je-029",
+   "category": "jedzenie",
+   "question": "Co jemy na śląski obiad w niedzielę?",
+   "answers": [
+    {
+     "text": "rolada",
+     "points": 34,
+     "synonyms": [
+      "rolady",
+      "rolada wołowa"
+     ]
+    },
+    {
+     "text": "kluski śląskie",
+     "points": 28,
+     "synonyms": [
+      "kluski",
+      "śląskie kluski"
+     ]
+    },
+    {
+     "text": "modra kapusta",
+     "points": 16,
+     "synonyms": [
+      "czerwona kapusta",
+      "modro kapusta"
+     ]
+    },
+    {
+     "text": "kompot",
+     "points": 10,
+     "synonyms": []
+    },
+    {
+     "text": "rosół",
+     "points": 7,
+     "synonyms": [
+      "rosół z makaronem"
+     ]
+    },
+    {
+     "text": "krupniok",
+     "points": 5,
+     "synonyms": [
+      "kaszanka"
      ]
     }
    ]
@@ -6332,6 +6524,53 @@
    ]
   },
   {
+   "id": "zw-027",
+   "category": "zwierzeta",
+   "question": "Więcej niż jedno zwierzę to…",
+   "answers": [
+    {
+     "text": "stado",
+     "points": 40,
+     "synonyms": [
+      "stada"
+     ]
+    },
+    {
+     "text": "wataha",
+     "points": 12,
+     "synonyms": [
+      "watahy"
+     ]
+    },
+    {
+     "text": "ławica",
+     "points": 10,
+     "synonyms": [
+      "ławica ryb"
+     ]
+    },
+    {
+     "text": "rój",
+     "points": 9,
+     "synonyms": [
+      "rój pszczół"
+     ]
+    },
+    {
+     "text": "lama",
+     "points": 6,
+     "synonyms": []
+    },
+    {
+     "text": "owca",
+     "points": 5,
+     "synonyms": [
+      "owce"
+     ]
+    }
+   ]
+  },
+  {
    "id": "po-001",
    "category": "podroze",
    "question": "Co zabieramy na wakacje nad morze?",
@@ -7562,6 +7801,92 @@
    ]
   },
   {
+   "id": "po-027",
+   "category": "podroze",
+   "question": "Wymień markę samochodu.",
+   "answers": [
+    {
+     "text": "Fiat",
+     "points": 22,
+     "synonyms": [
+      "maluch",
+      "fiacik"
+     ]
+    },
+    {
+     "text": "Toyota",
+     "points": 18,
+     "synonyms": []
+    },
+    {
+     "text": "Volkswagen",
+     "points": 16,
+     "synonyms": [
+      "vw",
+      "wolkswagen"
+     ]
+    },
+    {
+     "text": "Opel",
+     "points": 13,
+     "synonyms": []
+    },
+    {
+     "text": "Mercedes",
+     "points": 11,
+     "synonyms": [
+      "merc",
+      "mercedesa"
+     ]
+    },
+    {
+     "text": "BMW",
+     "points": 9,
+     "synonyms": [
+      "beemka",
+      "bmka"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "po-028",
+   "category": "podroze",
+   "question": "Wymień stolicę w Europie.",
+   "answers": [
+    {
+     "text": "Warszawa",
+     "points": 30,
+     "synonyms": []
+    },
+    {
+     "text": "Paryż",
+     "points": 22,
+     "synonyms": []
+    },
+    {
+     "text": "Berlin",
+     "points": 14,
+     "synonyms": []
+    },
+    {
+     "text": "Londyn",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "Rzym",
+     "points": 10,
+     "synonyms": []
+    },
+    {
+     "text": "Praga",
+     "points": 6,
+     "synonyms": []
+    }
+   ]
+  },
+  {
    "id": "ku-001",
    "category": "kultura",
    "question": "Jaką bajkę zna każde dziecko?",
@@ -8744,6 +9069,45 @@
      "synonyms": [
       "śpimy"
      ]
+    }
+   ]
+  },
+  {
+   "id": "ku-027",
+   "category": "kultura",
+   "question": "Wymień słowo zawierające „gra”.",
+   "answers": [
+    {
+     "text": "granat",
+     "points": 26,
+     "synonyms": []
+    },
+    {
+     "text": "granica",
+     "points": 18,
+     "synonyms": [
+      "graniczny"
+     ]
+    },
+    {
+     "text": "granatowy",
+     "points": 14,
+     "synonyms": []
+    },
+    {
+     "text": "granit",
+     "points": 12,
+     "synonyms": []
+    },
+    {
+     "text": "grabie",
+     "points": 10,
+     "synonyms": []
+    },
+    {
+     "text": "gramofon",
+     "points": 8,
+     "synonyms": []
     }
    ]
   },
