@@ -1157,6 +1157,8 @@ function brainHubMsg(msg, link) {
     if (msg.c === 'start') brainStartGame(null);
     if (msg.c === 'newgame') { brainNewGame(); toast('Nowa gra', 'ok'); }
     if (msg.c === 'restart') { brainNewGame({ keepPlayers: true }); toast('Od nowa – ci sami gracze', 'ok'); }
+    // „Graj dalej” z planszy końcowej: ci sami gracze, od razu nowa gra (bez „Zaczynamy” na telefonie).
+    if (msg.c === 'again') { brainNewGame({ keepPlayers: true }); setTimeout(() => brainStartGame({ name: 'Graj dalej' }), 600); }
   }
   if (msg.t === 'handover') {
     // Telefon prowadzącego przejmuje grę: Karol oddaje stan i zasypia.
@@ -1257,7 +1259,8 @@ function apChatMaybe(ri) {
   const p = currentPlayer(state, r.controlling);
   // Rozmowy rozłożone na grę (jak w telewizji): na początku więcej, potem gra przyspiesza, ale ktoś zawsze może zostać zagadnięty.
   const limit = CHAT_PER_ROUND[Math.min(ri, CHAT_PER_ROUND.length - 1)];
-  if (!p || apChatted.has(p.id) || (apChatCount[ri] || 0) >= limit) return false;
+  // Z wirtualnymi gośćmi Karol nie rozmawia (Jan): woła ich i od razu słucha odpowiedzi.
+  if (!p || p.bot || apChatted.has(p.id) || (apChatCount[ri] || 0) >= limit) return false;
   apChatCount[ri] = (apChatCount[ri] || 0) + 1;
   apChatted.add(p.id);
   bumpStat('chats');

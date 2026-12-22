@@ -8,7 +8,7 @@ import { AiVoice } from './net/tts.js';
 import { stripTags } from './core/stock.js';
 import { music } from './ui/music.js';
 import { load, save, remove, KEYS, saveGame } from './core/storage.js';
-import { startSnow, confetti } from './ui/effects.js';
+import { startSnow, confetti, fireworks } from './ui/effects.js';
 import { toast } from './ui/dom.js';
 import { requirePin, PIN_HASH } from './ui/gate.js';
 import { LedRow, LedNumber } from './ui/matrix.js';
@@ -612,6 +612,7 @@ function render(prev, v) {
   else stopClock();
   if (mode === 'splash') renderSplash(v);
   if (mode === 'summary') renderSummary(v);
+  renderEndcard(v);
   $('pause').hidden = !g.paused;
 
   if (v.host && (!prev || prev.host?.id !== v.host.id || prev.host?.at !== v.host.at)) showLine(v.host);
@@ -851,6 +852,43 @@ function renderFinale(prevF, f) {
   document.body.classList.toggle('fin-done', f.phase === 'done');
   $('fin-result').className = 'fin-result ' + (f.phase === 'done' ? (f.won ? 'win' : 'lose') : '');
 }
+
+// ——— Plansza końcowa: zwycięska drużyna (awatar, uczestnicy), fajerwerki, „Graj dalej” ———
+let endTimer = null, endKey = '', stopFireworks = null;
+function renderEndcard(v) {
+  const el = $('endcard');
+  const fin = v.game.status === 'finished';
+  const key = fin ? `${v.rev ? '' : ''}${v.teams.map((t) => t.score).join(':')}:${v.finale?.total ?? ''}` : '';
+  if (!fin) { clearTimeout(endTimer); endTimer = null; endKey = ''; el.hidden = true; stopFireworks?.(); stopFireworks = null; return; }
+  if (key === endKey) return;
+  endKey = key;
+  clearTimeout(endTimer);
+  // Najpierw chwila na wynik finału na tablicy, potem plansza końcowa.
+  endTimer = setTimeout(() => {
+    const w = v.game.winner;
+    const team = v.teams.find((t) => t.id === w);
+    const av = $('endcard-av');
+    av.hidden = !w;
+    if (w) av.src = `../assets/images/druzyny/${w === 'A' ? 'melo' : 'pluto'}.webp`;
+    $('endcard-title').textContent = team ? fixTeamPhrase(`Wygrywa drużyna ${team.name}!`) : 'Remis! Wszyscy wygrywają!';
+    const [A, B] = v.teams;
+    const f = v.finale;
+    $('endcard-sub').textContent = `${A.name} ${A.score} : ${B.score} ${B.name}` + (f && f.phase === 'done' ? (f.won ? ` · finał wygrany: ${f.total} pkt!` : ` · finał: ${f.total} pkt`) : '');
+    const ppl = (v.players || []).filter((p) => !w || p.team === w);
+    $('endcard-team').innerHTML = ppl.map((p) => `<li style="--tc: var(--team-${String(p.team || 'a').toLowerCase()})">${faceHtml(p)}<span>${esc(p.name)}</span></li>`).join('');
+    $('endcard-team').classList.toggle('many', ppl.length > 5);
+    el.style.setProperty('--tc', `var(--team-${String(w || 'a').toLowerCase()})`);
+    el.hidden = false;
+    stopFireworks?.();
+    stopFireworks = fireworks($('fireworks'));
+    $('btn-again').focus({ preventScroll: true });
+  }, v.finale ? 7000 : 2500);
+}
+$('btn-again').addEventListener('click', () => {
+  $('endcard').hidden = true; stopFireworks?.(); stopFireworks = null;
+  hub.send({ t: 'cmd', c: 'again' });
+  toast('Gramy dalej – ci sami gracze', 'ok');
+});
 
 function renderSummary(v) {
   const [A, B] = v.teams;

@@ -25,12 +25,14 @@ async function squareJpeg(file) {
   } finally { URL.revokeObjectURL(url); }
 }
 
+const MAX_ITEMS = 2; // Jan: najwyżej dwa dodatki naraz
+
 export class PhotoEditor {
   /** onOpen(): pokaż ekran; onClose(wynik|null, next): wynik = { photo, raw, acc }, null po anulowaniu; next: teraz pora na „Dodatki”. */
   constructor({ onOpen, onClose }) {
     this.onOpen = onOpen; this.onClose = onClose; this.isOpen = false; this.token = 0;
     this.mode = 'photo'; this.first = false; this.next = false;
-    this.raw = null; this.base = null; this.acc = null; this.accImg = null; this.faceP = null;
+    this.raw = null; this.base = null; this.items = []; this.sel = -1; this.faceP = null; // do 2 dodatków naraz
     this.canvas = $('p-canvas');
     this.list = $('p-list');
     this.list.innerHTML = `<button type="button" class="p-item" data-id="">${icon('x')}<small>Bez</small></button>`
@@ -66,15 +68,18 @@ export class PhotoEditor {
     this.show();
     this.message('');
     this.raw = raw || photo || null; // starszy profil: samo gotowe zdjęcie, bez oryginału
-    this.acc = raw && acc ? { ...acc, w0: acc.w0 || acc.w } : null;
-    this.base = null; this.accImg = null; this.faceP = null;
+    const saved = raw && acc ? (Array.isArray(acc) ? acc : [acc]).filter((a) => a?.id).slice(0, MAX_ITEMS) : [];
+    this.items = []; this.sel = -1;
+    this.base = null; this.faceP = null;
     this.sync();
     if (!this.raw) return;
     try {
       const base = await readImage(this.raw);
-      const img = this.acc ? await loadImage(accessoryUrl(this.acc.id)) : null;
+      const imgs = await Promise.all(saved.map((a) => loadImage(accessoryUrl(a.id))));
       if (my !== this.token) return;
-      this.base = base; this.accImg = img;
+      this.base = base;
+      this.items = saved.map((a, i) => ({ acc: { ...a, w0: a.w0 || a.w }, img: imgs[i] }));
+      this.sel = this.items.length - 1;
       if (this.mode === 'acc' || this.next) this.findFace(); // zawczasu, żeby dodatek pojawił się od razu
     } catch { if (my === this.token) this.message('Nie udało się wczytać zdjęcia. Zrób nowe.'); }
     this.sync();
@@ -91,11 +96,11 @@ export class PhotoEditor {
       this.raw = raw; this.base = base; this.faceP = null;
       this.message('');
       if (this.mode === 'acc' || this.next) this.findFace(); // zawczasu, żeby dodatek pojawił się od razu
-      const keep = this.acc?.id; // ten sam dodatek, dopasowany do nowego zdjęcia
-      this.acc = null; this.accImg = null;
+      const keep = this.items.map((x) => x.acc.id); // te same dodatki, dopasowane do nowego zdjęcia
+      this.items = []; this.sel = -1;
       this.busy('');
       this.sync();
-      if (keep) await this.choose(keep);
+      for (const id of keep) await this.choose(id);
     } catch {
       if (my !== this.token) return;
       this.busy('');
@@ -117,15 +122,18 @@ export class PhotoEditor {
     const my = ++this.token;
     const a = accessoryById(id);
     this.busy('');
-    if (!a) { this.acc = null; this.accImg = null; this.sync(); return; }
-    this.mark(id);
+    if (!a) { this.items = []; this.sel = -1; this.sync(); return; } // „Bez”: zdejmij wszystkie
+    // Ten sam dodatek drugi raz: zdejmij go. Nowy: dołóż (najwyżej 2), a przy dwóch zamień zaznaczony.
+    const worn = this.items.findIndex((x) => x.acc.id === id);
+    if (worn >= 0) { this.items.splice(worn, 1); this.sel = this.items.length - 1; this.sync(); return; }
     this.busy('Dopasowuję…');
     try {
       const [img, face] = await Promise.all([loadImage(accessoryUrl(a.id)), this.findFace()]);
       if (my !== this.token) return;
       const pos = placeAccessory(a, img, face);
-      this.accImg = img;
-      this.acc = { id: a.id, ...pos, w0: pos.w };
+      const item = { acc: { id: a.id, ...pos, w0: pos.w }, img };
+      if (this.items.length < MAX_ITEMS) { this.items.push(item); this.sel = this.items.length - 1; }
+      else { const i = this.sel >= 0 ? this.sel : MAX_ITEMS - 1; this.items[i] = item; this.sel = i; }
       this.message('');
     } catch {
       if (my !== this.token) return;
@@ -135,6 +143,17 @@ export class PhotoEditor {
     this.sync();
   }
 
+  get acc() { return this.items[this.sel]?.acc || null; }
+  get accImg() { return this.items[this.sel]?.img || null; }
+  /** Który dodatek jest pod palcem (ten na wierzchu); -1, gdy żaden. */
+  hit(x, y) {
+    for (let i = this.items.length - 1; i >= 0; i--) {
+      const { acc: a, img } = this.items[i];
+      const h = a.w * (img.naturalHeight / img.naturalWidth);
+      if (x >= a.x && x <= a.x + a.w && y >= a.y && y <= a.y + h) return i;
+    }
+    return -1;
+  }
   scale() { return this.acc ? this.acc.w / this.acc.w0 : 1; }
   /** Rozmiar zmienia się od środka dodatku, bez obracania. */
   scaleTo(k) {
@@ -162,8 +181,14 @@ export class PhotoEditor {
     let pinch = null;
     const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
     c.addEventListener('pointerdown', (e) => {
-      if (this.mode !== 'acc' || !this.acc || pts.size > 1) return;
+      if (this.mode !== 'acc' || !this.items.length || pts.size > 1) return;
       e.preventDefault();
+      if (!pts.size) {
+        // Dotknięcie wybiera dodatek, który chcemy przesuwać lub skalować.
+        const r = c.getBoundingClientRect(); const k = RAW / r.width;
+        const i = this.hit((e.clientX - r.left) * k, (e.clientY - r.top) * k);
+        if (i >= 0 && i !== this.sel) { this.sel = i; this.sync(); }
+      }
       try { c.setPointerCapture(e.pointerId); } catch { /* wskaźnik już puszczony */ }
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pts.size === 2) pinch = { d: dist(), k: this.scale() };
@@ -188,9 +213,15 @@ export class PhotoEditor {
     const g = this.canvas.getContext('2d');
     g.clearRect(0, 0, RAW, RAW);
     if (this.base) g.drawImage(this.base, 0, 0, RAW, RAW);
-    if (this.acc && this.accImg) g.drawImage(this.accImg, this.acc.x, this.acc.y, this.acc.w, this.acc.w * (this.accImg.naturalHeight / this.accImg.naturalWidth));
+    for (const { acc: a, img } of this.items) g.drawImage(img, a.x, a.y, a.w, a.w * (img.naturalHeight / img.naturalWidth));
+    // Zaznaczony dodatek (gdy są dwa): delikatna ramka, żeby było wiadomo, który się przesuwa. Nie trafia do zdjęcia.
+    if (this.items.length > 1 && this.acc && this.mode === 'acc') {
+      const h = this.acc.w * (this.accImg.naturalHeight / this.accImg.naturalWidth);
+      g.save(); g.setLineDash([10, 8]); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.85)';
+      g.strokeRect(this.acc.x, this.acc.y, this.acc.w, h); g.restore();
+    }
   }
-  mark(id) { for (const b of this.list.children) b.setAttribute('aria-pressed', String(b.dataset.id === id)); }
+  mark() { const ids = this.items.map((x) => x.acc.id); for (const b of this.list.children) b.setAttribute('aria-pressed', String(b.dataset.id ? ids.includes(b.dataset.id) : !ids.length)); }
   sync() {
     const has = !!this.base;
     const photo = this.mode === 'photo';
@@ -207,8 +238,9 @@ export class PhotoEditor {
     $('p-size-row').classList.toggle('off', !this.acc);
     for (const id of ['p-size', 'p-minus', 'p-plus']) $(id).disabled = !this.acc;
     $('p-size').value = Math.round(this.scale() * 100);
-    $('p-hint').textContent = this.acc ? 'Przesuń dodatek palcem. Dwoma palcami zmienisz rozmiar.' : 'Wybierz dodatek do swojego zdjęcia.';
-    this.mark(this.acc?.id || '');
+    $('p-hint').textContent = this.items.length > 1 ? 'Dotknij dodatku, który chcesz przesunąć. Dwoma palcami zmienisz rozmiar.'
+      : this.acc ? 'Przesuń dodatek palcem. Możesz dołożyć drugi (najwyżej 2).' : 'Wybierz do dwóch dodatków do swojego zdjęcia.';
+    this.mark();
     this.draw();
   }
   busy(text) { $('p-busy').hidden = !text; $('p-busy').textContent = text; $('p-ok').disabled = !!text || !this.base; }
@@ -217,7 +249,7 @@ export class PhotoEditor {
   show() { if (!this.isOpen) { this.isOpen = true; this.onOpen(); } }
   commit() {
     if (!this.base) { this.close(null); return; }
-    this.close({ photo: composePhoto(this.base, this.accImg, this.acc, RAW), raw: this.raw, acc: this.acc && { ...this.acc } });
+    this.close({ photo: composePhoto(this.base, this.items.map((x) => x.img), this.items.map((x) => x.acc), RAW), raw: this.raw, acc: this.items.length ? this.items.map((x) => ({ ...x.acc })) : null });
   }
   close(result) {
     this.token++;

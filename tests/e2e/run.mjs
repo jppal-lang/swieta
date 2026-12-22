@@ -834,6 +834,18 @@ await step('Telefony graczy: QR, profil z selfie, „Znam!” w pojedynku, odpow
     await pg.waitForSelector('.p-item[data-id="czapka"][aria-pressed="true"]');
     await pg.waitForSelector('#p-ok:not([disabled])', { timeout: 15000 });
     ok(await pg.isEnabled('#p-plus'), 'rozmiar dodatku można zmienić');
+    // drugi dodatek naraz (Jan: najwyżej 2); trzeci zastępuje zaznaczony, więc zawsze są najwyżej dwa
+    await pg.click('.p-item[data-id="broda"]');
+    await pg.waitForSelector('.p-item[data-id="broda"][aria-pressed="true"]');
+    ok(await pg.evaluate(() => document.querySelectorAll('.p-item[aria-pressed="true"]').length) === 2, 'dwa dodatki naraz');
+    await pg.click('.p-item[data-id="nos"]');
+    await pg.waitForSelector('.p-item[data-id="nos"][aria-pressed="true"]');
+    ok(await pg.evaluate(() => document.querySelectorAll('.p-item[aria-pressed="true"]').length) === 2, 'najwyżej dwa dodatki');
+    await pg.click('.p-item[data-id="nos"]'); // drugie dotknięcie zdejmuje
+    await pg.waitForSelector('.p-item[data-id="nos"][aria-pressed="false"]');
+    await pg.click('.p-item[data-id="broda"]');
+    await pg.waitForSelector('.p-item[data-id="broda"][aria-pressed="true"]');
+    // czapka znów zaznaczona do skalowania: dotknij jej na zdjęciu
     await pg.click('#p-plus');
     const box = await pg.locator('#p-canvas').boundingBox();
     await pg.mouse.move(box.x + 100, box.y + 100); await pg.mouse.down(); await pg.mouse.move(box.x + 130, box.y + 120, { steps: 4 }); await pg.mouse.up();
@@ -841,7 +853,7 @@ await step('Telefony graczy: QR, profil z selfie, „Znam!” w pojedynku, odpow
     ok(await pg.isVisible('#j-game'), 'po „Gotowe” gracz wraca prosto do gry');
     ok(camera === 0, 'zmiana dodatku nie włącza aparatu');
     const saved = await pg.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.myprofile.v1')));
-    ok(saved.acc?.id === 'czapka' && saved.acc.w > saved.acc.w0 && saved.photoRaw, 'dodatek i rozmiar zapisane');
+    ok(Array.isArray(saved.acc) && saved.acc.map((x) => x.id).join() === 'czapka,broda' && saved.acc.some((x) => x.w > x.w0) && saved.photoRaw, 'dwa dodatki i rozmiar zapisane');
     for (let i = 0; i < 40 && (await onPanel()) === before; i++) await pg.waitForTimeout(200);
     ok((await onPanel()) !== before, 'nowe zdjęcie dociera do Karola bez wysyłania ankiety');
     // anulowanie niczego nie zmienia
@@ -858,7 +870,7 @@ await step('Telefony graczy: QR, profil z selfie, „Znam!” w pojedynku, odpow
     await pg.click('#j-submit');
     ok(await pg.isVisible('#j-game'), 'po „Zapisz” gracz wraca do gry');
     const after = await pg.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.myprofile.v1')));
-    ok(after.hobbies === 'szachy' && after.photo === saved.photo && after.acc?.id === 'czapka', 'dane zapisane, zdjęcie i dodatek bez zmian');
+    ok(after.hobbies === 'szachy' && after.photo === saved.photo && after.acc?.[0]?.id === 'czapka', 'dane zapisane, zdjęcie i dodatek bez zmian');
   }
   const ids = await ad.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).players.map((p) => p.id));
   await ad.click(`[data-assign="A"][data-id="${ids[0]}"]`);
@@ -1013,6 +1025,15 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   ok(topCuts > 0, 'przerwane pytanie z najlepszą odpowiedzią nie zatrzymuje gry');
   ok(chains > 0, 'po pudłach obu osób z pojedynku pytanie przechodzi do kolejnych osób');
   console.log(`   rundy: ${fin.game.roundIndex + 1}, wynik ${fin.teams.map((x) => `${x.name} ${x.score}`).join(' : ')}, finał: ${fin.finale ? fin.finale.total + ' pkt' : 'brak'}`);
+  // Plansza końcowa: zwycięska drużyna, fajerwerki, „Graj dalej” = nowa gra z tymi samymi graczami
+  await t.waitForSelector('#endcard:not([hidden])', { timeout: 15000 });
+  await t.waitForTimeout(1500);
+  await t.screenshot({ path: path.join(OUT, 'karol-endcard.png') });
+  const nPl = fin.players.length;
+  ok(await t.isVisible('#btn-again'), 'plansza końcowa z przyciskiem „Graj dalej”');
+  await t.click('#btn-again');
+  await waitGame(t, (s) => s.game.status !== 'finished' && s.players.length === nPl, 20000, '„Graj dalej” nie zaczęło nowej gry');
+  ok(true, '„Graj dalej”: nowa gra, ci sami gracze');
   for (const ph of phones) await ph.ctx.close();
   await tvc.close(); await lap.close();
 });
@@ -1166,7 +1187,7 @@ await step('„Uzupełnij składy”: wirtualni goście grają sami i znikają z
   const stats = await t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.apstats.v1') || '{}'));
   console.log('   statystyki Karola:', JSON.stringify(stats));
   ok(stats.calls > 0, 'Karol wywołuje kolejne osoby do odpowiedzi');
-  ok(stats.chats > 0, 'Karol rozmawia z graczem przed odpowiedzią (small talk)');
+  // small talk tylko z prawdziwymi graczami (z gośćmi Karol nie rozmawia), więc tu go nie sprawdzamy
   // Log Karola: pobierany z TV, zawiera czytanie pytania i wywołania graczy
   await t.evaluate(() => { document.getElementById('settings-overlay').hidden = false; });
   const [dl] = await Promise.all([t.waitForEvent('download', { timeout: 8000 }), t.click('#set-log')]);

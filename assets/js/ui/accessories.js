@@ -111,10 +111,11 @@ export function composePhoto(base, accImg, pos, baseSize, outSize = 320, maxLen 
   c.width = outSize; c.height = outSize;
   const g = c.getContext('2d');
   g.drawImage(base, 0, 0, outSize, outSize);
-  if (accImg && pos) {
-    const k = outSize / baseSize;
-    g.drawImage(accImg, pos.x * k, pos.y * k, pos.w * k, pos.w * k * (accImg.naturalHeight / accImg.naturalWidth));
-  }
+  // Jeden dodatek albo kilka (tablice obrazków i położeń, w kolejności rysowania).
+  const imgs = Array.isArray(accImg) ? accImg : accImg ? [accImg] : [];
+  const poss = Array.isArray(pos) ? pos : pos ? [pos] : [];
+  const k = outSize / baseSize;
+  imgs.forEach((im, i) => { const p = poss[i]; if (im && p) g.drawImage(im, p.x * k, p.y * k, p.w * k, p.w * k * (im.naturalHeight / im.naturalWidth)); });
   let q = 0.8;
   let data = c.toDataURL('image/jpeg', q);
   while (data.length > maxLen && q > 0.3) { q -= 0.1; data = c.toDataURL('image/jpeg', q); }
