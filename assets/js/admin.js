@@ -104,6 +104,7 @@ const PLAYERS_CODE_KEY = 'familiada.swieta.players.code.v1';
 const PHOTOS_KEY = 'familiada.swieta.photos.v1';
 let playersCh = null;
 let photos = load(PHOTOS_KEY) || {};
+const botAct = new Map(); // wirtualni goście: klucz ruchu -> czas reakcji (ten sam ruch nie idzie dwa razy)
 let buzz = null; // { pid, round } – kto pierwszy nacisnął w pojedynku
 let questionShown = -2; // runda, której pytanie Karol już przeczytał (-1 = czyta)
 let apReading = -2;     // runda, której pytanie Karol właśnie czyta (autopilot)
@@ -951,6 +952,7 @@ function apArm(ms, fn) {
 /** Nowa gra na tym ekranie: wyniki od zera, lista graczy pusta (telefony dołączą od nowa same). */
 function brainNewGame({ keepPlayers = false } = {}) {
   clearTimeout(apTimer);
+  botAct.clear();
   apReady = null;
   clearTimeout(apReadyTimer);
   apClearDeadline();
@@ -1003,8 +1005,104 @@ function brainStartGame(p) {
   sendPlayersState();
 }
 
+// ——— Wirtualni goście („Uzupełnij składy” na TV) ———
+// Zwykli gracze w stanie gry z flagą bot. Nie mają telefonów ani kart w przeglądarce: odpowiada za nich
+// ten sam mózg, który prowadzi grę, więc STOP, „Zakończ grę” i zamknięcie TV kończą ich razem z grą.
+// Nigdy nie startują gry sami – „Zaczynamy” zawsze naciska człowiek.
+const BOT_POOL = [
+  { name: 'Grażyna', age: 58, job: 'księgowa', hobbies: 'ogród, krzyżówki' },
+  { name: 'Tomek', age: 14, job: 'uczeń', hobbies: 'gry komputerowe, piłka' },
+  { name: 'Zenon', age: 71, job: 'emerytowany kolejarz', hobbies: 'wędkowanie' },
+  { name: 'Halina', age: 44, job: 'pielęgniarka', hobbies: 'pieczenie ciast' },
+  { name: 'Kuba', age: 9, job: 'trzecia klasa', hobbies: 'klocki, rower' },
+  { name: 'Wiesia', age: 66, job: 'emerytowana nauczycielka', hobbies: 'seriale, robótki' },
+  { name: 'Staszek', age: 47, job: 'kierowca autobusu', hobbies: 'grzybobranie' },
+  { name: 'Ola', age: 12, job: 'szósta klasa', hobbies: 'taniec, rysowanie' },
+  { name: 'Bartek', age: 35, job: 'informatyk', hobbies: 'rower górski' },
+  { name: 'Basia', age: 29, job: 'fryzjerka', hobbies: 'podróże' },
+];
+const BOT_MISS = ['skarpetki', 'kapusta', 'telewizor', 'rower', 'śnieg', 'babcia', 'pierniki', 'kot', 'samochód', 'parasol', 'gitara', 'herbata'];
+const BOT_CHAT = ['Oj, to długa historia!', 'Najbardziej lubię, jak cała rodzina jest razem.', 'Szczerze? Lubię {h}.', 'U nas w Krakowie to zawsze jest wesoło!', 'Nie powiem, żeby mnie zaskoczyć!'];
+const isBot = (pid) => !!state.players.find((p) => p.id === pid)?.bot;
+
+function fillBots() {
+  if (!BRAIN || state.game.status !== 'setup' || interview) return;
+  const n = state.players.length;
+  const target = n < MIN_PLAYERS ? MIN_PLAYERS + (MIN_PLAYERS % 2) : n + (n % 2); // minimum gry, zawsze równe drużyny
+  const taken = new Set(state.players.map((p) => normalizeText(p.name)));
+  const pool = BOT_POOL.filter((b) => !taken.has(normalizeText(b.name))).sort(() => Math.random() - 0.5);
+  const added = [];
+  for (let i = n; i < target && pool.length; i++) {
+    const b = pool.shift();
+    const id = 'pbot' + Math.random().toString(36).slice(2, 10);
+    dispatch({ type: 'UPSERT_PLAYER', player: sanitizePlayer({ ...b, id, city: 'Kraków', bot: true, team: state.settings.teamsAfterTalk === false ? autoTeam() : null }) }, { speak: false, undoable: false });
+    added.push(b.name);
+  }
+  if (!added.length) return;
+  toast(`🎲 Dolosowani goście: ${added.join(', ')}`, 'ok');
+  sendPhotosToTv();
+  sendPlayersState();
+  persist();
+}
+
+/** Bot „myśli” przez chwilę, potem robi ruch – raz na dany moment gry. */
+function botLater(key, [min, max], fn) {
+  const now = Date.now();
+  if (!botAct.has(key)) { botAct.set(key, now + min + Math.random() * (max - min)); return; }
+  const at = botAct.get(key);
+  if (at && now >= at) { botAct.set(key, 0); fn(); }
+}
+
+function botAnswerText(pid) {
+  const r = state.round;
+  if (state.game.status === 'finale' && state.finale) {
+    const q = state.finale.questions[finQ];
+    const used = new Set((state.finale.entries || []).flat().filter(Boolean).map((e) => normalizeText(e.text)));
+    const opts = (q?.answers || []).filter((a) => !used.has(normalizeText(a.text)));
+    return Math.random() < 0.6 && opts.length ? opts[Math.floor(Math.random() * Math.min(4, opts.length))].text : BOT_MISS[Math.floor(Math.random() * BOT_MISS.length)];
+  }
+  const open = (r?.answers || []).filter((a) => !a.revealed);
+  const p = state.players.find((x) => x.id === pid);
+  const kid = p?.age && p.age < 12;
+  const hitChance = r?.phase === 'faceoff' ? 0.75 : r?.phase === 'steal' ? 0.45 : kid ? 0.5 : 0.62;
+  if (open.length && Math.random() < hitChance) {
+    // częściej popularne odpowiedzi, czasem dalsze
+    const i = Math.min(open.length - 1, Math.floor(Math.random() * Math.random() * open.length));
+    return open[i].text;
+  }
+  return BOT_MISS[Math.floor(Math.random() * BOT_MISS.length)];
+}
+
+function botTick() {
+  if (!state.players.some((p) => p.bot)) { botAct.clear(); return; }
+  if (state.game.paused) return;
+  const t = turnInfo();
+  const bots = t.pids.filter(isBot);
+  if (!bots.length) return;
+  const ri = state.game.roundIndex;
+  const send = (m) => onPlayerMsg(m);
+  if (t.mode === 'ready') {
+    for (const pid of bots) botLater(`ready:${ri}:${apReadyAt}:${pid}`, [600, 1800], () => send({ t: 'ready', pid }));
+  } else if (t.mode === 'choice') {
+    botLater(`choice:${ri}`, [1500, 3000], () => send({ t: 'choice', pid: bots[0], play: Math.random() < 0.85 }));
+  } else if (t.mode === 'buzz') {
+    // „Znam!” dopiero, gdy pytanie jest już na ekranie – ludzie mają szansę być pierwsi.
+    if (questionShown !== ri) return;
+    for (const pid of bots) botLater(`buzz:${ri}:${pid}`, [1500, 5500], () => send({ t: 'buzz', pid }));
+  } else if (t.mode === 'answer' || t.mode === 'finale') {
+    const pid = bots[0];
+    const step = t.mode === 'finale' ? `fin:${state.finale?.phase}:${finQ}` : `ans:${ri}:${state.round?.phase}:${state.round?.strikes}:${state.round?.answers.filter((a) => a.revealed).length}:${buzz?.pid || ''}:${apFo?.tries?.length || 0}`;
+    botLater(step, t.mode === 'finale' ? [1500, 4000] : t.pids.some((id) => !isBot(id)) ? [6000, 9000] : [2000, 4500], () => send({ t: 'answer', pid, text: botAnswerText(pid) }));
+  } else if (t.mode === 'talk') {
+    const p = state.players.find((x) => x.id === bots[0]);
+    const line = BOT_CHAT[Math.floor(Math.random() * BOT_CHAT.length)].replace('{h}', (p?.hobbies || 'święta').split(',')[0].trim());
+    botLater(`talk:${ri}:${apChat?.round ?? ''}:${interview?.idx ?? ''}:${bots[0]}`, [2000, 4000], () => send({ t: 'answer', pid: bots[0], text: line }));
+  }
+}
+
 function brainHubMsg(msg, link) {
   if (msg.t === 'cmd') {
+    if (msg.c === 'fillBots') fillBots();
     if (msg.c === 'pause' && state.game.status !== 'setup') dispatch({ type: state.game.paused ? 'RESUME' : 'PAUSE' }, { undoable: false });
     if (msg.c === 'start') brainStartGame(null);
     if (msg.c === 'newgame') { brainNewGame(); toast('Nowa gra', 'ok'); }
@@ -2246,4 +2344,5 @@ function bindUi() {
   initMic();
 }
 
+if (BRAIN) setInterval(botTick, 400); // wirtualni goście – nic nie robi, gdy ich nie ma
 boot();
