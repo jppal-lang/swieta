@@ -1166,6 +1166,12 @@ await step('„Uzupełnij składy”: wirtualni goście grają sami i znikają z
   console.log('   statystyki Karola:', JSON.stringify(stats));
   ok(stats.calls > 0, 'Karol wywołuje kolejne osoby do odpowiedzi');
   ok(stats.chats > 0, 'Karol rozmawia z graczem przed odpowiedzią (small talk)');
+  // Log Karola: pobierany z TV, zawiera czytanie pytania i wywołania graczy
+  await t.evaluate(() => { document.getElementById('settings-overlay').hidden = false; });
+  const [dl] = await Promise.all([t.waitForEvent('download', { timeout: 8000 }), t.click('#set-log')]);
+  const logTxt = fs.readFileSync(await dl.path(), 'utf8');
+  ok(/Pytanie: /.test(logTxt) && logTxt.split('\n').length > 10, 'log Karola ma wypowiedzi i czytanie pytania (' + logTxt.split('\n').length + ' linii)');
+  await t.evaluate(() => { document.getElementById('settings-overlay').hidden = true; });
   await t.hover('#conn');
   await t.click('#btn-end'); await t.click('#btn-end');
   await t.waitForURL((u) => !/\/tv\//.test(u.pathname), { timeout: 8000 });

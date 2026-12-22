@@ -399,14 +399,17 @@ function setHostLine(line, extra = {}) {
 
 // ——— Log wypowiedzi Karola (tylko na tym urządzeniu; TV: Ustawienia → „Pobierz log Karola”) ———
 const KAROL_LOG_KEY = 'familiada.swieta.karollog.v1';
+// Log trzymamy w pamięci (TV pobiera go od Karola) i kopię w przeglądarce. Pamięć przeglądarki bywa pełna
+// (zdjęcia graczy) – wtedy zostawiamy krótszą kopię, ale log w pamięci zostaje cały.
+const karolLog = load(KAROL_LOG_KEY) || [];
 function logKarol(l) {
   try {
     const r = state.round;
     const who = l.player ? state.players.find((p) => p.id === l.player)?.name : '';
-    const src = l.src || (/^(call|check|pts|choice|nobuzz)-/.test(l.id || '') ? 'kod' : l.id ? 'szablon' : 'kod');
-    const log = load(KAROL_LOG_KEY) || [];
-    log.push({ at: new Date(l.at || Date.now()).toISOString(), status: state.game.status, round: state.game.roundIndex + 1, phase: r?.phase || '', question: r?.question || '', to: who || '', src, text: l.text });
-    save(KAROL_LOG_KEY, log.slice(-3000));
+    const src = l.src || (/^(call|check|pts|choice|nobuzz|fo)-/.test(l.id || '') ? 'kod' : l.id ? 'szablon' : 'kod');
+    karolLog.push({ at: new Date(l.at || Date.now()).toISOString(), status: state.game.status, round: state.game.roundIndex + 1, phase: r?.phase || '', question: r?.question || '', to: who || '', src, text: l.text });
+    if (karolLog.length > 3000) karolLog.splice(0, karolLog.length - 3000);
+    if (!save(KAROL_LOG_KEY, karolLog)) save(KAROL_LOG_KEY, karolLog.slice(-400));
   } catch { /* log nie może zatrzymać gry */ }
 }
 
@@ -1142,6 +1145,7 @@ function botTick() {
 }
 
 function brainHubMsg(msg, link) {
+  if (msg.t === 'cmd' && msg.c === 'log') { link.send({ t: 'karolLog', log: karolLog }); return; }
   if (msg.t === 'cmd') {
     if (msg.c === 'fillBots') fillBots();
     if (msg.c === 'pause' && state.game.status !== 'setup') dispatch({ type: state.game.paused ? 'RESUME' : 'PAUSE' }, { undoable: false });

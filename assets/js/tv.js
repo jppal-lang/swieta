@@ -165,9 +165,14 @@ document.addEventListener('keydown', (e) => {
 
 // Ustawienia → zamknięcie gry: koniec u wszystkich i powrót do menu głównego (po powrocie – czysta poczekalnia).
 let exitArmed = 0;
-$('set-log').addEventListener('click', () => {
+let logWaiter = null;
+$('set-log').addEventListener('click', async () => {
   // Wypowiedzi Karola z tego urządzenia: czas, runda, pytanie, do kogo, źródło (ai / szablon / kod), tekst.
-  const log = load('familiada.swieta.karollog.v1') || [];
+  // Najpierw pełny log od Karola (z pamięci), a gdy nie odpowie – kopia z przeglądarki.
+  const local = load('familiada.swieta.karollog.v1') || [];
+  const fromBrain = await new Promise((res) => { logWaiter = res; hub.send({ t: 'cmd', c: 'log' }); setTimeout(() => res(null), 1500); });
+  logWaiter = null;
+  const log = fromBrain?.length >= local.length ? fromBrain : local;
   if (!log.length) { toast('Log jest pusty – Karol jeszcze nic nie powiedział na tym urządzeniu.'); return; }
   const txt = log.map((e) => `${e.at.replace('T', ' ').slice(0, 19)} | ${e.status} r${e.round} ${e.phase} | ${e.src}${e.to ? ' → ' + e.to : ''} | ${e.text}${e.question ? `  [pytanie: ${e.question}]` : ''}`).join('\n');
   const a = document.createElement('a');
@@ -499,6 +504,7 @@ function setTvClock(c) {
 // ——— Wiadomości z panelu ———
 let hushed = false;
 hub.on('message', (msg) => {
+  if (msg?.t === 'karolLog') { logWaiter?.(msg.log || []); return; }
   switch (msg.t) {
     case 'hush': hushed = true; stopSpeaking(); setSpeaking(false); break; // ktoś nacisnął „Znam!” w trakcie czytania
     case 'hello': hub.send({ t: 'hello', role: 'tv', rev: view?.rev ?? -1, tts: aiVoice.available ? 'ok' : ttsStatus() }); break;
