@@ -1,6 +1,6 @@
 // Nazwy drużyn wybrane przez Jana. Przy nich Karol i ekrany mówią „ekipa” zamiast „drużyna”
 // („w ekipie Nos Pluta”); nazwy wpisane ręcznie zostają przy „drużynie”.
-export const TEAM_NAMES = ['Nos Pluta', 'Ogon Mela'];
+export const TEAM_NAMES = ['Ogon Mela', 'Nos Pluta'];
 const OLD_NAMES = ['Bombki', 'Pierniki'];
 const BEFORE_NAME = new RegExp(`(d|D)rużyn(a|y|ie|ę|ą|o) (?=${TEAM_NAMES.join('|')})`, 'g');
 

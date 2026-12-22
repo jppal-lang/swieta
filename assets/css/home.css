@@ -1,21 +1,21 @@
-/* Strona startowa: scena, jeden przycisk „Graj”, pod spodem zasady. */
-body.home { background: linear-gradient(180deg, #071033, #0b1f6c 60%, #071033); }
-.home .hero { position: relative; height: 100dvh; min-height: 460px; overflow: hidden; background: #071033; }
-/* kadr 16:9 wypełnia ekran, więc przyciski zawsze trafiają w owal */
-.stage-fit { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100vw, calc(100dvh * 16 / 9)); height: max(100dvh, calc(100vw * 9 / 16)); container-type: size; background: url("../images/scena-poczekalnia.jpg") center / 100% 100%; }
-.hero-board { position: absolute; left: 20cqw; right: 20cqw; top: 29.5cqh; height: 34cqh; display: flex; justify-content: center; align-items: center; gap: 2.4cqw; }
-.play { display: grid; justify-items: center; gap: 1.2cqh; padding: 1cqh 3cqw; color: #fff; text-decoration: none; border-radius: 3cqw; }
-.play b { font: 900 7.5cqh/1 var(--font-display); text-shadow: 0 2px 12px rgba(2,6,40,.9); }
-.play-disc { position: relative; display: grid; place-items: center; width: 22cqh; height: 22cqh; border-radius: 50%; color: #3a1f00; background: linear-gradient(180deg, #ffe48c, #ef9a12); box-shadow: inset 0 .5cqh 0 #fff3c4, inset 0 -1cqh 0 #c06c00, 0 0 0 .8cqh #7c3f04, 0 0 0 1.2cqh #ffd35c, 0 2.4cqh 4cqh rgba(1,4,24,.6); transition: filter .2s; }
-.play-disc::after { content: ""; position: absolute; inset: -1.2cqh; border-radius: 50%; box-shadow: 0 0 6cqh 1.6cqh rgba(255,200,70,.75); animation: play-glow 2.4s ease-in-out infinite; pointer-events: none; }
-.play .ic { width: 52%; height: 52%; }
-.play:hover .play-disc { filter: brightness(1.08); }
-.play:active .play-disc { filter: brightness(.94); }
-.play:focus-visible { outline: .5cqh solid #ffd35c; outline-offset: .4cqh; }
+/* Strona startowa: obraz Jana „Kot vs Pies”, jeden przycisk „Graj”, pod spodem zasady. */
+body.home { background: linear-gradient(180deg, #0a1026, #0b1f6c 60%, #071033); }
+.home .hero { position: relative; height: 100dvh; min-height: 460px; overflow: hidden; background: #0a1026 url("../images/scena-start-tlo.webp") center / auto 100% no-repeat; }
+.home .title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.home .lock { background-image: url("../images/scena-start.webp"); }
+/* Kadr 16:9 na pełną wysokość: węższy ekran przycina boki, szerszy dostaje rozmyte tło po bokach, więc logo i zwierzaki są zawsze całe. */
+.stage-fit { position: absolute; left: 50%; top: 0; transform: translateX(-50%); height: 100%; aspect-ratio: 1672 / 941; container-type: size; background: url("../images/scena-start.webp") center / 100% 100%; }
+@media (min-aspect-ratio: 181/100) { .stage-fit { -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); } }
+/* Przycisk stoi na ringu między łapami, pod pucharem. */
+.play { position: absolute; left: 50%; bottom: 3cqh; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 1.2cqw; width: 23cqw; height: 13.5cqh; color: #3a1f00; text-decoration: none; border-radius: 7cqh; background: linear-gradient(180deg, #ffe48c, #ef9a12); box-shadow: inset 0 .5cqh 0 #fff3c4, inset 0 -1cqh 0 #c06c00, 0 0 0 .7cqh #7c3f04, 0 0 0 1.1cqh #ffd35c, 0 2cqh 4cqh rgba(1,4,24,.7); transition: filter .2s; }
+.play b { font: 900 8cqh/1 var(--font-display); }
+.play .ic { width: 7cqh; height: 7cqh; }
+.play::after { content: ""; position: absolute; inset: -1.1cqh; border-radius: 9cqh; box-shadow: 0 0 6cqh 1.4cqh rgba(255,200,70,.75); animation: play-glow 2.4s ease-in-out infinite; pointer-events: none; }
+.play:hover { filter: brightness(1.08); }
+.play:active { filter: brightness(.94); }
+.play:focus-visible { outline: .6cqh solid #fff; outline-offset: 1.4cqh; }
 @keyframes play-glow { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .play-disc::after { animation: none; } }
-.hero-karol { position: absolute; left: 3cqw; bottom: -1cqh; height: 50cqh; filter: drop-shadow(0 1cqh 2cqh rgba(1,4,24,.6)); }
-.hero-lead { position: absolute; left: 24cqw; right: 20cqw; top: 79cqh; margin: 0; text-align: center; font: 900 2.3cqw/1.25 var(--font-display); text-wrap: balance; text-shadow: 0 2px 12px rgba(2,6,40,.9); }
+@media (prefers-reduced-motion: reduce) { .play::after { animation: none; } }
 
 .sheet { max-width: 1040px; margin: 0 auto; padding: 72px 24px 48px; display: grid; gap: 72px; line-height: 1.55; font-size: 1.08rem; }
 .sheet h2 { margin: 0 0 .7em; font: 900 2.1rem/1.1 var(--font-display); color: var(--gold-300); }
@@ -32,16 +32,17 @@ body.home { background: linear-gradient(180deg, #071033, #0b1f6c 60%, #071033); 
 .extra a { color: var(--gold-300); font-weight: 800; }
 .foot { font-size: .92rem; margin-top: -48px; }
 
-/* Telefon w pionie */
+/* Telefon w pionie: pionowa wersja obrazu (logo nad zwierzakami), przycisk pod nimi */
 @media (max-aspect-ratio: 1/1) {
-  .home .hero { min-height: 620px; background: url("../images/show/telefon-gora.webp") center top / 100% auto no-repeat, url("../images/show/telefon-dol.webp") center bottom / 100% auto no-repeat, linear-gradient(180deg, #02082b, #0a1f78 48%, #050e44 76%, #040a32); }
-  .stage-fit { inset: 0; transform: none; width: 100%; height: 100%; background: none; display: grid; justify-items: center; align-content: start; padding: 9cqh 9cqw 0; }
-  .home .title { position: static !important; width: auto; height: auto; clip-path: none; overflow: visible; margin: 0 0 6cqh; text-align: center; font: 900 min(16cqw, 9cqh)/.9 var(--font-display); }
-  .home .title span { display: block; color: #fff; font-size: .5em; line-height: 1.2; text-shadow: 0 2px 10px #02082b; }
-  .hero-board { position: relative; inset: auto; height: auto; width: min(78cqw, 420px); padding: 5cqh 4px 4cqh; }
-  .hero-karol { left: 50%; margin-left: -11.5cqh; height: 34cqh; bottom: -5cqh; }
-  .hero-lead { position: static; margin-top: 5.5cqh; font-size: 18px; }
+  .home .hero { min-height: 560px; background: linear-gradient(180deg, #0a1026 30%, #1b2440 72%, #0a1026); }
+  .home .lock { background-image: url("../images/scena-start-telefon.webp"); }
+  .stage-fit { height: auto; width: min(100vw, calc((100dvh - 130px) * 1120 / 1370)); aspect-ratio: 1120 / 1370; top: max(0px, calc((100dvh - 130px - 100vw * 1370 / 1120) * .25)); background-image: url("../images/scena-start-telefon.webp"); -webkit-mask-image: none; mask-image: none; container-type: normal; }
+  .stage-fit::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #1b2440, transparent 9%), linear-gradient(180deg, #0a1026, transparent 3%); }
+  .play { bottom: auto; top: calc(100% + 14px); width: 250px; height: 82px; gap: 12px; border-radius: 41px; box-shadow: inset 0 3px 0 #fff3c4, inset 0 -6px 0 #c06c00, 0 0 0 4px #7c3f04, 0 0 0 7px #ffd35c, 0 12px 26px rgba(1,4,24,.7); }
+  .play b { font-size: 44px; }
+  .play .ic { width: 40px; height: 40px; }
+  .play::after { inset: -7px; border-radius: 48px; box-shadow: 0 0 34px 8px rgba(255,200,70,.75); }
+  .play:focus-visible { outline-width: 4px; outline-offset: 9px; }
   .steps ol, .rules dl { grid-template-columns: 1fr; }
   .sheet { padding-top: 48px; gap: 52px; }
 }
-@media (min-aspect-ratio: 1/1) { .hero-board .bulbs { display: none; } .hero-board.marquee { background: none; box-shadow: none; } .hero-board.marquee::before { display: none; } .home .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }

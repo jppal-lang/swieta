@@ -608,7 +608,7 @@ function phaseText(v) {
   return '';
 }
 
-const TEAM_COLOR = { A: '#7cc0ff', B: '#ff7f7a' };
+const TEAM_COLOR = { A: '#7be89a', B: '#ff7f7a' };
 /** Rząd tablicy: numer, odpowiedź i punkty z punktów świetlnych (jak w teleturnieju). */
 function slotSpec(a) {
   const num = { text: String(a.n), from: 0.012, to: 0.05, color: a.revealed && !a.free ? TEAM_COLOR[a.by] : '#ffffff', sweep: false };

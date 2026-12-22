@@ -4,10 +4,10 @@ import { TEAM_NAMES, fixTeamPhrase, renameOldDefaults } from '../../assets/js/co
 import { createInitialState } from '../../assets/js/core/engine.js';
 import { migrateState } from '../../assets/js/core/storage.js';
 
-const [P, M] = TEAM_NAMES;
+const [M, P] = TEAM_NAMES;
 
 test('nazwy od Jana są domyślne; stare domyślne się zmieniają, własne zostają', () => {
-  assert.deepEqual(createInitialState().teams.map((t) => t.name), ['Nos Pluta', 'Ogon Mela']);
+  assert.deepEqual(createInitialState().teams.map((t) => t.name), ['Ogon Mela', 'Nos Pluta']);
   const old = createInitialState();
   old.teams[0].name = 'Bombki'; old.teams[1].name = 'Pierniki'; old.teams[0].score = 40;
   const s = migrateState(JSON.parse(JSON.stringify(old)));
