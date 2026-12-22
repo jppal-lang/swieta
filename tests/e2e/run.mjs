@@ -1227,7 +1227,7 @@ await step('Gracz wychodzi z gry i wraca: w poczekalni, po odświeżeniu i w tra
   // 4) odświeżenie telefonu w trakcie gry
   await ph.reload();
   await ph.waitForSelector('#j-game', { state: 'visible', timeout: 10000 });
-  await ph.waitForFunction(() => /^(Ekipa (Ogon Mela|Nos Pluta)|Drużyna \S.*)$/.test(document.getElementById('j-me-team').textContent), null, { timeout: 10000 });
+  await ph.waitForFunction(() => /^Ekipa (Ogon Mela|Nos Pluta)$/.test(document.getElementById('j-me-team').textContent), null, { timeout: 10000 });
   me = (await players()).find((p) => p.id === pid);
   ok(me && me.team === team, 'po odświeżeniu w grze ta sama drużyna');
   const s = await game();
