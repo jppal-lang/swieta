@@ -80,11 +80,28 @@ export function drawTeams(players, { mode = 'balanced', pinned = [] } = {}, rng 
     size[from] -= 1; size[to] += 1;
   }
 
+  // Kapitanami są prawdziwi gracze, nie wirtualni goście: przy co najmniej dwóch prawdziwych
+  // osobach każda drużyna dostaje choć jedną (zamiana z gościem z drugiej drużyny).
+  const human = (p) => !p.bot;
+  const humansIn = (t) => queue.filter((p) => team.get(p.id) === t && human(p)).length + fixed.filter((p) => p.team === t && human(p)).length;
+  for (const t of ['A', 'B']) {
+    const o = t === 'A' ? 'B' : 'A';
+    if (humansIn(t) === 0 && humansIn(o) >= 2) {
+      const h = queue.find((p) => team.get(p.id) === o && human(p));
+      const b = queue.find((p) => team.get(p.id) === t && !human(p));
+      if (h && b) { team.set(h.id, t); team.set(b.id, o); }
+    }
+  }
+
   // Kolejność: naprzemiennie A, B, A, B… (tak też odsłania TV i tak grają w drużynie).
+  // Pierwsza osoba w drużynie to kapitan – prawdziwy gracz, jeśli jest.
   const lists = { A: [], B: [] };
-  [...fixed, ...queue].forEach((p) => lists[team.get(p.id)].push(p.id));
-  lists.A = shuffle(lists.A, rng);
-  lists.B = shuffle(lists.B, rng);
+  const all = [...fixed, ...queue];
+  all.forEach((p) => lists[team.get(p.id)].push(p.id));
+  const isHuman = new Set(all.filter(human).map((p) => p.id));
+  const captainFirst = (ids) => { const l = shuffle(ids, rng); const i = l.findIndex((id) => isHuman.has(id)); if (i > 0) l.unshift(l.splice(i, 1)[0]); return l; };
+  lists.A = captainFirst(lists.A);
+  lists.B = captainFirst(lists.B);
   const first = rng() < 0.5 ? 'A' : 'B';
   const second = first === 'A' ? 'B' : 'A';
   const order = [];

@@ -77,3 +77,20 @@ test('DRAW_TEAMS: ustawia drużyny i kolejność, Karol ogłasza wynik; tylko pr
   const playing = { ...res.state, game: { ...res.state.game, status: 'playing' } };
   assert.throws(() => reduce(playing, { type: 'DRAW_TEAMS', order }));
 });
+
+test('kapitanami są prawdziwi gracze (nie wirtualni goście), także przy 16 osobach', () => {
+  for (const [humans, bots] of [[2, 4], [3, 3], [1, 5], [2, 9], [16, 0], [4, 12]]) {
+    const ps = [
+      ...Array.from({ length: humans }, (_, i) => ({ id: 'h' + i, age: 20 + i * 3 })),
+      ...Array.from({ length: bots }, (_, i) => ({ id: 'b' + i, age: 10 + i * 6, bot: true })),
+    ];
+    for (let s = 1; s < 150; s++) {
+      const { order } = drawTeams(ps, { mode: 'balanced' }, rngFrom(s));
+      assert.equal(order.length, ps.length);
+      assert.ok(Math.abs(count(order, 'A') - count(order, 'B')) <= 1);
+      const cap = (t) => order.find((o) => o.team === t).id;
+      if (humans >= 2) { assert.ok(cap('A').startsWith('h'), `A ${humans}/${bots} s${s}`); assert.ok(cap('B').startsWith('h'), `B ${humans}/${bots} s${s}`); }
+      else assert.ok(cap('A').startsWith('h') || cap('B').startsWith('h'));
+    }
+  }
+});

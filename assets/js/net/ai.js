@@ -3,6 +3,8 @@
 // Karol mówi kwestią z szablonów.
 import { PIN_HASH } from '../ui/gate.js';
 
+const JOKE_PAUSE = 'Jeśli mówisz żart albo zagadkę, tuż przed puentą wstaw krótką pauzę: wielokropek i znacznik [short pause], np. „…a wiecie dlaczego? [short pause] Puenta!”.';
+
 // Adres pośrednika po wdrożeniu Workera (publiczny, to nie jest sekret).
 export const DEFAULT_AI_URL = 'https://familiada-ai.jp-palczewski.workers.dev';
 
@@ -66,7 +68,8 @@ export class AiClient {
     if (!this.available) return null;
     try {
       const tone = data.player?.tone;
-      const instruction = tone ? `${data.instruction || ''} ${tone}`.trim() : data.instruction;
+      // Zasada Jana dla każdego żartu Karola: krótka pauza tuż przed puentą (lektor ją wtedy wytrzymuje).
+      const instruction = [data.instruction || '', tone || '', JOKE_PAUSE].filter(Boolean).join(' ');
       const d = await this.call('line', { ...data, instruction, recent: this.recent.slice(-6) }, timeout);
       const text = String(d.text || '').trim();
       if (!text) return null;

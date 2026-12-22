@@ -962,6 +962,8 @@ function brainNewGame({ keepPlayers = false } = {}) {
   clearTimeout(apTimer);
   botAct.clear();
   leftTeams.clear();
+  apJudging = false;
+  clearTimeout(apCheckTimer);
   apReady = null;
   clearTimeout(apReadyTimer);
   apClearDeadline();
@@ -1037,7 +1039,7 @@ const isBot = (pid) => !!state.players.find((p) => p.id === pid)?.bot;
 function fillBots() {
   if (!BRAIN || state.game.status !== 'setup' || interview) return;
   const n = state.players.length;
-  const target = n < MIN_PLAYERS ? MIN_PLAYERS + (MIN_PLAYERS % 2) : n + (n % 2); // minimum gry, zawsze równe drużyny
+  const target = MIN_PLAYERS; // tylko do minimum gry (6); od 6 osób drużyny mogą być nierówne, np. 6 na 5
   const taken = new Set(state.players.map((p) => normalizeText(p.name)));
   const pool = BOT_POOL.filter((b) => !taken.has(normalizeText(b.name))).sort(() => Math.random() - 0.5);
   const added = [];
@@ -1057,6 +1059,11 @@ function fillBots() {
 /** Bot „myśli” przez chwilę, potem robi ruch – raz na dany moment gry. */
 function botLater(key, [min, max], fn) {
   const now = Date.now();
+  // Goście „myślą” dopiero, gdy Karol skończy mówić – inaczej odpowiadają w pół zdania (wywołanie gracza, rozmowa).
+  if (aiBusy > 0 || now < speechBusyUntil + 600) {
+    if (botAct.get(key)) botAct.set(key, Math.max(botAct.get(key), now + min));
+    return;
+  }
   if (!botAct.has(key)) { botAct.set(key, now + min + Math.random() * (max - min)); return; }
   const at = botAct.get(key);
   if (at && now >= at) { botAct.set(key, 0); fn(); }
@@ -1184,7 +1191,29 @@ function apAfterChange() {
   if (apChat) return; // Karol rozmawia z graczem
   if (questionShown === -1) { if (apReading !== ri && r.phase === 'play') apReadQuestion('Całe pytanie brzmiało:'); return; } // przerwane w pojedynku
   if (r.phase === 'play' && questionShown === ri && apChatMaybe(ri)) return;
+  if (r.phase === 'play' && questionShown === ri && apCallNext(ri)) return;
   apQuiet(() => apArm(r.phase === 'steal' ? 30000 : 25000, apTimeout), 300);
+}
+
+// ——— Karol wywołuje kolejną osobę do odpowiedzi (jak w teleturnieju) ———
+let apCalled = '';
+const turnKey = (ri) => { const r = state.round; return `${ri}:${currentPlayer(state, r.controlling)?.id}:${r.controlling}:${r.strikes}:${r.answers.filter((a) => a.revealed).length}`; };
+const CALL_LINES = ['{n}, Twoja kolej!', '{n}, słuchamy!', 'Teraz {n}. Proszę!', '{n}, co mówią ankietowani?'];
+function apCallNext(ri) {
+  const p = currentPlayer(state, state.round.controlling);
+  const key = turnKey(ri);
+  if (!p || apCalled === key) return false;
+  apCalled = key;
+  apQuiet(() => {
+    if (state.round?.phase !== 'play' || state.game.roundIndex !== ri || turnKey(ri) !== key) return;
+    aiToken++;
+    const text = CALL_LINES[Math.floor(Math.random() * CALL_LINES.length)].replace('{n}', p.name);
+    setHostLine({ id: 'call-' + Date.now(), text, at: Date.now() }, { player: p.id });
+    bumpStat('calls');
+    sendPlayersState();
+    apQuiet(() => apArm(25000, apTimeout), 300);
+  }, 300);
+  return true;
 }
 
 // ——— Krótka rozmowa z graczem w rundzie (raz na grę na osobę, najwyżej 2 na rundę) ———
@@ -1196,7 +1225,9 @@ function apChatMaybe(ri) {
   if (!p || apChatted.has(p.id) || (apChatCount[ri] || 0) >= limit) return false;
   apChatCount[ri] = (apChatCount[ri] || 0) + 1;
   apChatted.add(p.id);
+  bumpStat('chats');
   apChat = { pid: p.id, round: ri, phase: 'ask' };
+  apCalled = turnKey(ri); // po rozmowie Karol sam prosi o odpowiedź
   apClearDeadline();
   apChatQuiet(() => {
     if (apChat?.pid !== p.id) return;
@@ -1282,26 +1313,78 @@ function apAnswer(p, text, t) {
   if (t.mode === 'finale') return apFinaleAnswer(p, text);
   const r = state.round;
   if (!r || t.mode !== 'answer') return false;
+  if (apJudging) return true; // Karol właśnie powtarza poprzednią odpowiedź
   if (r.phase === 'faceoff') {
     if (apFo?.expect !== p.id) return false;
-    apFaceoffAnswer(p, text);
+    apCheck(p, text, () => apFaceoffAnswer(p, text));
     return true;
   }
   if (r.phase === 'play' || r.phase === 'steal') {
-    apClearDeadline();
-    showSaid(p, text);
-    const { index } = judge(text, r.answers);
-    if (index < 0) apAbsurd = (matchAnswer(text, r.answers)[0]?.score || 0) < 0.25 && Math.random() < 0.6;
-    if (index >= 0) dispatch({ type: 'REVEAL', index }); else dispatch({ type: 'STRIKE' });
+    apCheck(p, text, () => {
+      const rr = state.round;
+      const { index } = judge(text, rr.answers);
+      if (index < 0) {
+        apAbsurd = (matchAnswer(text, rr.answers)[0]?.score || 0) < 0.25 && Math.random() < 0.6;
+        dispatch({ type: 'STRIKE' });
+        return;
+      }
+      // Zwykłe trafienie w trakcie gry: Karol mówi, co jest na tablicy i za ile punktów.
+      // Koniec rundy, przejęcie albo czyszczenie tablicy mają swoje kwestie – wtedy zwykły komentarz.
+      const preview = reduce(state, { type: 'REVEAL', index });
+      const plain = rr.phase === 'play' && preview.events.length === 1 && preview.events[0].type === 'hit' && preview.state.round?.phase === 'play';
+      if (!plain) { dispatch({ type: 'REVEAL', index }); return; }
+      const a = rr.answers[index];
+      const top = index === 0;
+      // Czasem zwykły komentarz Karola, żeby nie brzmiało jak z szablonu.
+      if (!top && Math.random() < 0.3) { dispatch({ type: 'REVEAL', index }); return; }
+      dispatch({ type: 'REVEAL', index }, { speak: false });
+      const pts = a.points * (state.round.multiplier || 1);
+      const name = a.text.charAt(0).toUpperCase() + a.text.slice(1);
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      let say = top
+        ? pick([`[excited] Jest ${a.text}! Najwyżej punktowana odpowiedź!`, `[shouting] ${name}! Numer jeden na tablicy!`, `[excited] No pewnie, ${a.text}! To była najczęstsza odpowiedź.`])
+        : pick([`[excited] Jest ${a.text}! Brawo!`, `[happily] ${name}! Zgadza się!`, `[excited] Jest! ${name}!`, `[happily] Tak jest, ${a.text}!`]);
+      if (top || Math.random() < 0.4) say += ` ${pick(['Za', 'To jest'])} ${pts} ${ptsWord(pts)}.`;
+      aiToken++;
+      setHostLine({ id: 'pts-' + Date.now(), text: say }, { player: p.id });
+    });
     return true;
   }
   return false;
 }
 
+// ——— Karol powtarza odpowiedź gracza, zanim pokaże wynik („Sprawdźmy…”, „Zobaczmy, co na to ankietowani”) ———
+let apJudging = false;
+const CHECK_LINES = ['Sprawdźmy! {a}?', '{a}? Zobaczmy, co na to ankietowani!', '{a}. Sprawdzamy!', '{n} mówi: {a}. Sprawdźmy!'];
+const CHECK_LATE = ['{a}… Ciekawe, o czym pomyśleli ankietowani!', '{a}? No to zobaczmy!', 'Sprawdźmy! {a}?'];
+const ptsWord = (n) => (n === 1 ? 'punkt' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'punkty' : 'punktów');
+function apCheck(p, text, then) {
+  apClearDeadline();
+  showSaid(p, text);
+  apJudging = true;
+  const said = String(text).trim().replace(/[.!?…]+$/, '').slice(0, 50);
+  const late = (state.round?.answers || []).filter((a) => !a.revealed).length <= 2;
+  const pool = late ? CHECK_LATE : CHECK_LINES;
+  const line = pool[Math.floor(Math.random() * pool.length)].replace('{n}', p.name).replace('{a}', `„${said}”`);
+  aiToken++;
+  setHostLine({ id: 'check-' + Date.now(), text: line }, { player: p.id });
+  const ri = state.game.roundIndex;
+  const phase = state.round?.phase;
+  // Osobny zegar: inne kroki Karola (apQuiet) nie mogą skasować oceny odpowiedzi.
+  clearTimeout(apCheckTimer);
+  const tick = () => {
+    if (!apStarted || state.game.paused || aiBusy > 0 || Date.now() < speechBusyUntil + 250 * WAIT_K) { apCheckTimer = setTimeout(tick, 250); return; }
+    apJudging = false;
+    if (state.game.roundIndex !== ri || state.round?.phase !== phase) return;
+    try { then(); } catch (e) { console.error('Karol: ocena odpowiedzi', e); }
+  };
+  apCheckTimer = setTimeout(tick, 250);
+}
+let apCheckTimer = null;
+
 function apFaceoffAnswer(p, text) {
   const r = state.round;
   apClearDeadline();
-  showSaid(p, text);
   const { index } = judge(text, r.answers);
   const top = Math.max(...r.answers.map((a) => a.points));
   apFo.tries.push({ pid: p.id, team: p.team, points: index >= 0 ? r.answers[index].points : 0 });
@@ -1347,7 +1430,9 @@ function apFaceoffAnswer(p, text) {
 function apAskChoice() {
   const team = apFo.control;
   const winTry = [...apFo.tries].reverse().find((t) => t.team === team && t.points > 0);
-  const p = state.players.find((x) => x.id === winTry?.pid) || currentPlayer(state, team);
+  let p = state.players.find((x) => x.id === winTry?.pid) || currentPlayer(state, team);
+  // Gdy pojedynek wygrał wirtualny gość, decyzja trafia na telefon kapitana – prawdziwego gracza.
+  if (p?.bot) p = teamPlayers(state, team).find((x) => !x.bot) || p;
   if (!p) { apFo.final = team; apAfterChange(); return; }
   apFo.choice = { team, pid: p.id };
   const ri = state.game.roundIndex;

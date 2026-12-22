@@ -742,7 +742,7 @@ function renderJoin(v) {
 function renderSplash(v) {
   renderJoin(v);
   // Wolne miejsca w poczekalni: można je zapełnić wirtualnymi gośćmi (prowadzi ich Karol, znikają z końcem gry).
-  $('btn-fill').hidden = !(v.game.status === 'setup' && karolAwake() && !$('join-box').hidden && (v.players.length < MIN_PLAYERS || v.players.length % 2 === 1));
+  $('btn-fill').hidden = !(v.game.status === 'setup' && karolAwake() && !$('join-box').hidden && v.players.length < MIN_PLAYERS);
   if (drawAnim) return;
   const sub = $('splash-sub');
   sub.textContent = v.game.status === 'intro' ? 'Poznajmy naszych zawodników!' : v.game.status === 'setup' ? (karolAwake() ? 'Gdy wszyscy dołączą, ktoś naciska „Zaczynamy” na telefonie.' : 'Czekamy na prowadzącego…') : 'Za chwilę kolejne pytanie…';

@@ -4,11 +4,12 @@
   "notes": "Kwestie autorskie. Zmienne: {name} {player} {job} {hobby} {hobbies} {trivia} {answer} {team} {other} {teamA} {teamB} {membersA} {membersB} {points} {bank} {round}. Zwroty do uczestników są neutralne płciowo (czas teraźniejszy, bez przymiotników rodzajowych). Poziomy humoru: 1 = runda 1, 2 = runda 2, 3 = runda 3+, 4 = ostatnie pytanie ×3, dogrywka i finał.",
   "lines": {
     "opening": [
-      "[excited] Dobry wieczór! Dlaczego choinka nie lubi matematyki? Bo zawsze gubi pierwiastek! A teraz powiedzcie: kto przy tym stole uważa, że zna odpowiedzi na wszystkie pytania? Proszę się nie wstydzić – za chwilę to zweryfikujemy!",
-      "[cheerfully] Dobry wieczór, kochani! Nazywam się Karol i jestem jedynym prowadzącym, który przychodzi na święta z własnym mikrofonem i bez prezentu. Wiecie, co mówi bałwan do bałwana? Czujesz marchewkę? Bo ja czuję wielką grę!",
-      "[excited] Witam serdecznie w najcieplejszym studiu telewizyjnym w Polsce, czyli w Waszym salonie! Wiecie, dlaczego renifery tak dobrze grają w teleturniejach? Bo zawsze mają odpowiedź pod rogiem. Zaczynamy!",
-      "[cheerfully] Dobry wieczór państwu! Mówią, że w święta najważniejsze jest być razem. Zgadzam się. Ale drugie miejsce zajmuje wygrana w Familiadzie Świątecznej! Czy wiecie, co jedzą bałwanki na śniadanie? Płatki śniegu! Tak, tak, poziom żartów będzie tylko rósł.",
-      "[excited] Witajcie, witajcie! Przy stole czuć zapach pierniczków, a na sali czuć rywalizację. Dlaczego Mikołaj nie gra w chowanego? Bo zawsze go widać – czerwony strój! Dzisiaj nikt się nie schowa przed moimi pytaniami!"
+      "[excited] Dobry wieczór! Dlaczego choinka nie lubi matematyki? [short pause] Bo zawsze gubi pierwiastek! A teraz powiedzcie: kto przy tym stole uważa, że zna odpowiedzi na wszystkie pytania? Proszę się nie wstydzić – za chwilę to zweryfikujemy!",
+      "[cheerfully] Dobry wieczór, kochani! Nazywam się Karol i jestem jedynym prowadzącym, który przychodzi na święta z własnym mikrofonem i bez prezentu. Wiecie, co mówi bałwan do bałwana? [short pause] Czujesz marchewkę? Bo ja czuję wielką grę!",
+      "[excited] Witam serdecznie w najcieplejszym studiu telewizyjnym w Polsce, czyli w Waszym salonie! Wiecie, dlaczego renifery tak dobrze grają w teleturniejach? [short pause] Bo zawsze mają odpowiedź pod rogiem. Zaczynamy!",
+      "[cheerfully] Dobry wieczór państwu! Mówią, że w święta najważniejsze jest być razem. Zgadzam się. Ale drugie miejsce zajmuje wygrana w Familiadzie Świątecznej! Czy wiecie, co jedzą bałwanki na śniadanie? [short pause] Płatki śniegu! Tak, tak, poziom żartów będzie tylko rósł.",
+      "[excited] Witajcie, witajcie! Przy stole czuć zapach pierniczków, a na sali czuć rywalizację. Dlaczego Mikołaj nie gra w chowanego? [short pause] Bo zawsze go widać – czerwony strój! Dzisiaj nikt się nie schowa przed moimi pytaniami!",
+      "[playfully] Dobry wieczór! Na rozgrzewkę zagadka: który renifer Świętego Mikołaja najlepiej śpiewa? [short pause] Renifer Jopez! [laughs] Dobrze, dobrze, już gramy!"
     ],
     "rules": [
       "[cheerfully] Zasady są proste jak opłatek: mamy dwie drużyny i pytania, na które odpowiadali ankietowani. Na tablicy kryje się sześć odpowiedzi, a w ostatnich rundach mniej, za to punkty liczą się podwójnie i potrójnie. Kto trafi, ten zgarnia punkty do puli. Trzy błędy i druga drużyna może ukraść całą pulę jedną dobrą odpowiedzią!",

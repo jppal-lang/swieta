@@ -1140,10 +1140,10 @@ await step('„Uzupełnij składy”: wirtualni goście grają sami i znikają z
   await t.waitForSelector('#btn-fill', { state: 'visible', timeout: 5000 });
   await t.screenshot({ path: path.join(OUT, 'bots-lobby.png') });
   await t.click('#btn-fill');
-  await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || 'null')?.players?.length >= 4, null, { timeout: 5000 });
+  await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || 'null')?.players?.length >= 3, null, { timeout: 5000 });
   let s = await game();
   const bots = s.players.filter((p) => p.bot);
-  ok(bots.length === 3 && bots.every((b) => b.name && b.age), 'dolosowani goście: ' + bots.map((b) => b.name).join(', '));
+  ok(bots.length === 2 && bots.every((b) => b.name && b.age), 'dolosowani goście: ' + bots.map((b) => b.name).join(', '));
   await t.waitForSelector('#btn-fill', { state: 'hidden', timeout: 5000 });
   await ph.waitForSelector('#j-start', { state: 'visible', timeout: 15000 });
   await ph.click('#j-start');
@@ -1162,6 +1162,10 @@ await step('„Uzupełnij składy”: wirtualni goście grają sami i znikają z
   }
   ok(s.game.roundIndex >= 1, 'gra doszła do 2. pytania z gośćmi (runda ' + (s.game.roundIndex + 1) + ')');
   ok(botHits > 0, 'goście sami trafiają odpowiedzi');
+  const stats = await t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.apstats.v1') || '{}'));
+  console.log('   statystyki Karola:', JSON.stringify(stats));
+  ok(stats.calls > 0, 'Karol wywołuje kolejne osoby do odpowiedzi');
+  ok(stats.chats > 0, 'Karol rozmawia z graczem przed odpowiedzią (small talk)');
   await t.hover('#conn');
   await t.click('#btn-end'); await t.click('#btn-end');
   await t.waitForURL((u) => !/\/tv\//.test(u.pathname), { timeout: 8000 });
@@ -1216,7 +1220,7 @@ await step('Gracz wychodzi z gry i wraca: w poczekalni, po odświeżeniu i w tra
   ok((await players()).filter((p) => p.name === 'Halina').length === 1, 'po odświeżeniu jedna Halina');
   // 3) w trakcie gry
   await t.click('#btn-fill');
-  await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).players.length >= 4, null, { timeout: 5000 });
+  await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).players.length >= 3, null, { timeout: 5000 });
   await ph.waitForSelector('#j-start', { state: 'visible', timeout: 15000 });
   await ph.click('#j-start');
   await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')).game.status === 'playing', null, { timeout: 90000 });
