@@ -13,7 +13,7 @@ Strona startowa ma osobny obraz Jana „Kot vs Pies” (`scena-start.webp`, pion
 - **Ikony**: `assets/images/ikony.svg` (Phosphor, MIT) przez `ui/icons.js`. Bez emoji w interfejsie.
 
 ## Kolor i krój
-- Tokeny w `assets/css/common.css`. Granat to tło, złoto to działanie i światło, czerwień to błąd i drużyna B (pies, „Nos Pluta”, po prawej), zieleń to drużyna A (kot, „Ogon Mela”, po lewej).
+- Tokeny w `assets/css/common.css`. Granat to tło, złoto to działanie i światło, czerwień to błąd i drużyna B (pies, „Nos Pluta”, po prawej), zieleń to drużyna A (kot, „Ogon Mela”, po lewej). Znaki drużyn: `assets/images/druzyny/`, przez `teamSign()`.
 - Nunito (zmienny, z pliku), 900 na tytuły i przyciski, 700–800 na tekst. Złote przyciski mają ciemny napis.
 
 ## Telefon gracza

@@ -34,12 +34,17 @@ body.boardview .scorebar { display: block; }
 .team, .round-info { position: absolute; top: 7.3cqh; height: 10cqh; }
 .team { display: grid; grid-template-columns: minmax(0, 1fr) 7cqw; grid-template-rows: 6cqh 4cqh; column-gap: .8cqw; align-items: center; width: 19.4cqw; transition: filter .4s, opacity .4s; }
 .team[data-team="A"] { left: 15.3cqw; --tc: var(--team-a); }
-.team[data-team="B"] { left: 65.3cqw; --tc: var(--team-b); }
+.team[data-team="B"] { left: 64.7cqw; --tc: var(--team-b); }
 .team::before { content: ''; position: absolute; inset: -1.2cqh -3cqw; opacity: 0; transition: opacity .4s; background: radial-gradient(closest-side, color-mix(in srgb, var(--tc) 60%, transparent), transparent); }
 .team.active::before { opacity: .75; }
 .team.stealing::before { opacity: 1; animation: beat .5s ease-in-out infinite alternate; }
 @keyframes beat { to { opacity: .35; } }
 .team > * { position: relative; }
+.team > .team-badge { position: absolute; top: 50%; width: 4.2cqw; height: 4.2cqw; margin-top: -2.1cqw; }
+.team[data-team="A"] .team-badge { right: calc(100% + .9cqw); } .team[data-team="B"] .team-badge { left: calc(100% + .7cqw); }
+.team-sign { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 .2cqw var(--tc), 0 0 0 .36cqw #ffe9a8, 0 .6cqh 1.6cqh rgba(1,4,24,.7); }
+.st h3 .team-sign { width: 3cqw; height: 3cqw; margin: 0 .9cqw 0 0; vertical-align: middle; }
+.summary-scores .team-sign { width: 3cqw; height: 3cqw; margin: .3cqw .9cqw .3cqw .3cqw; vertical-align: middle; }
 .team-name { font: 900 2.1cqw/1.22 var(--font-display); color: #fff; overflow: hidden; max-height: 6cqh; text-wrap: balance; align-self: end; }
 .team-sub { display: flex; align-items: center; gap: .6cqw; min-width: 0; align-self: start; padding-top: .5cqh; }
 .team-player { font: 800 1.3cqw/1.2 var(--font-ui); color: color-mix(in srgb, var(--tc) 55%, #fff); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

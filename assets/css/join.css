@@ -42,9 +42,11 @@ body[data-team="B"] { --tc: var(--team-b); }
 .j-menu .j-leave { color: #ffc4c1; }
 .j-score { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .j-score[hidden] { display: none; }
-.j-score div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 14px; border-radius: 16px; background: rgba(4,10,50,.86); font-weight: 800; min-width: 0; }
+.j-score div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px; border-radius: 16px; background: rgba(4,10,50,.86); font-weight: 800; min-width: 0; }
 .j-score .team-A { color: var(--team-a); } .j-score .team-B { color: var(--team-b); }
-.j-score span { min-width: 0; line-height: 1.15; overflow-wrap: anywhere; }
+.j-score .team-sign { flex: none; width: 32px; height: 32px; margin-left: -6px; border-radius: 50%; box-shadow: 0 0 0 2px currentColor; }
+.j-score .team-sign + span { font-size: .92em; }
+.j-score span { flex: 1; min-width: 0; line-height: 1.15; overflow-wrap: anywhere; }
 .j-score b { font: 900 1.7em/1 var(--font-display); color: #fff; font-variant-numeric: tabular-nums; }
 .j-score .mine { box-shadow: inset 0 0 0 3px currentColor; }
 .j-panel { flex: 1 0 auto; margin: 14px 8px; padding: 24px 18px; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 18px; min-height: 360px; }

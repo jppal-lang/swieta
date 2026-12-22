@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TEAM_NAMES, fixTeamPhrase, renameOldDefaults } from '../../assets/js/core/teamnames.js';
+import fs from 'node:fs';
+import { TEAM_NAMES, fixTeamPhrase, teamSign, renameOldDefaults } from '../../assets/js/core/teamnames.js';
 import { createInitialState } from '../../assets/js/core/engine.js';
 import { migrateState } from '../../assets/js/core/storage.js';
 
@@ -22,4 +23,12 @@ test('przed nazwami od Jana „drużyna” zamienia się na odmienioną „ekip�
   assert.equal(fixTeamPhrase(`Punkty wędrują do drużyny ${M}!`), 'Punkty wędrują do ekipy Ogon Mela!');
   assert.equal(fixTeamPhrase(`Drużyny ${P} i ${M} są gotowe.`), 'Ekipy Nos Pluta i Ogon Mela są gotowe.');
   assert.equal(fixTeamPhrase('Drużyna Renifery gra!'), 'Drużyna Renifery gra!');
+});
+
+test('każda domyślna drużyna ma swój znak, a własna nazwa nie', () => {
+  for (const [n, f] of [[M, 'melo'], [P, 'pluto']]) {
+    assert.ok(teamSign(n).includes(`images/druzyny/${f}.webp`));
+    assert.ok(fs.existsSync(new URL(`../../assets/images/druzyny/${f}.webp`, import.meta.url)));
+  }
+  assert.equal(teamSign('Renifery'), ''); assert.equal(teamSign('constructor'), '');
 });

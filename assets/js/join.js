@@ -1,5 +1,5 @@
 // Telefon gracza: profil z selfie, przycisk „Znam!” w pojedynku i odpowiedź do własnego mikrofonu.
-import { fixTeamPhrase } from './core/teamnames.js';
+import { fixTeamPhrase, teamSign } from './core/teamnames.js';
 import { PlayerLink, extractJoinCode } from './net/players.js';
 import { listenOnce, recognitionCtor, playSfx, audioContext } from './ui/audio.js';
 import { AiClient } from './net/ai.js';
@@ -151,6 +151,7 @@ function render() {
       const d = document.createElement('div');
       d.className = `team-${t.id}${me?.team === t.id ? ' mine' : ''}`;
       const n = document.createElement('span'); n.textContent = t.name;
+      d.innerHTML = teamSign(t.name);
       const b = document.createElement('b'); b.textContent = t.score;
       d.append(n, b);
       return d;
