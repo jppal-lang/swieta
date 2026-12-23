@@ -1338,9 +1338,9 @@ function apChatEnd(p, text) {
   sendPlayersState();
   // Powrót do gry zawsze z dokładnym pytaniem z tablicy (AI nie może go przekręcić ani wymyślić innego).
   const q = String(state.round?.question || '').trim();
-  // Jak w programie: po rozmowie pytanie wraca z tym, co już jest na tablicy („…oprócz pizzy”).
+  // Jak w programie: po rozmowie pytanie wraca z tym, co już jest na tablicy („Mamy już: pizza. Szukamy dalej!”).
   const found = (state.round?.answers || []).filter((a) => a.revealed).map((a) => a.text.toLowerCase());
-  const besides = found.length ? ` Oprócz: ${found.join(', ')}.` : '';
+  const besides = found.length ? ` Mamy już: ${found.slice(-2).join(', ')}. Szukamy dalej!` : ''; // mianownik, najwyżej dwie
   const backTo = q ? `${p.name}, wracamy do pytania: ${q}${besides}` : `${p.name}, a teraz Twoja odpowiedź?`;
   const back = { text: `[excited] ${p.name}, a teraz do rzeczy. ${q ? `Pytanie brzmi: ${q}${besides}` : 'Twoja odpowiedź?'}` };
   if (text) {
