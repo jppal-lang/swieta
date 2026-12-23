@@ -412,7 +412,7 @@
     "finale_start": {
       "4": [
         "[excited] Proszę państwa, drużyna {team} gra w FINALE! Dwie osoby, pięć pytań, dwieście punktów do zdobycia. Jedna osoba zostaje ze mną, druga wychodzi i zatyka uszy!",
-        "[dramatically] FINAŁ! Drużyna {team} wybiera dwie osoby. Pierwsza ma piętnaście sekund, druga dwadzieścia. Razem potrzebujecie dwustu punktów!",
+        "[dramatically] FINAŁ! Drużyna {team} wybiera dwie osoby. Pierwsza ma dwadzieścia sekund, druga dwadzieścia pięć. Razem potrzebujecie dwustu punktów!",
         "[excited] Wielki finał dla drużyny {team}! Druga osoba proszona jest o opuszczenie pokoju. Nie podsłuchujemy, Mikołaj wszystko widzi!"
       ]
     },
@@ -466,6 +466,8 @@
     ],
     "miss_absurd": {
       "1": [
+        "[laughs] Będziesz sławny na YouTube!",
+        "[laughs] Ta odpowiedź pójdzie na YouTube'a, gwarantuję!",
         "[deadpan] Odważnie. Tylko że ankietowani byli w zupełnie innym miejscu.",
         "[dryly] Ciekawe. Ta odpowiedź przyszła chyba z innego teleturnieju.",
         "[sarcastically] Brawurowo. Tablica nawet nie drgnęła.",

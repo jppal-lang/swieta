@@ -1235,7 +1235,19 @@ function apAfterChange() {
     apClearDeadline();
     apFo = null;
     if (r.answers.some((a) => !a.revealed)) {
-      apQuiet(() => { if (state.game.roundIndex === ri && state.round?.phase === 'done') dispatch({ type: 'REVEAL_REST' }); }, 1800);
+      // Jan: brakujące odpowiedzi po jednej, od góry; przy nieoczywistych Karol jest zaskoczony.
+      apQuiet(() => {
+        if (state.game.roundIndex !== ri || state.round?.phase !== 'done') return;
+        const ans = state.round.answers;
+        const i = ans.findIndex((a) => !a.revealed);
+        if (i < 0) return;
+        const first = first2(state.round);
+        dispatch({ type: 'REVEAL', index: i }, { speak: false, undoable: false });
+        const a = ans[i];
+        const odd = i >= 3 || a.points <= 8; // nisko na tablicy = nieoczywista
+        const text = odd ? pickOne(SURPRISE).replace('{a}', a.text) : first ? pickOne(MISSING) : '';
+        if (text) setHostLine({ id: 'rv-' + Date.now(), text, at: Date.now() });
+      }, first2(r) ? 1800 : 1300);
     } else apQuiet(() => { if (state.game.roundIndex === ri) apNextRound(); }, 2500);
     return;
   }
@@ -1269,6 +1281,11 @@ function apAfterChange() {
 let apCalled = '';
 const turnKey = (ri) => { const r = state.round; return `${ri}:${currentPlayer(state, r.controlling)?.id}:${r.controlling}:${r.strikes}:${r.answers.filter((a) => a.revealed).length}`; };
 const CALL_LINES = ['{n}, Twoja kolej!', '{n}, słuchamy!', 'Teraz {n}. Proszę!', '{n}, co mówią ankietowani?'];
+const CHAT_SILENT = ['[amused] No cóż, {n}, widzę wszystko na Twojej twarzy… Przejdźmy do pytania!', '[laughs] Milczenie jest złotem, {n}! Wracamy do gry.', '[amused] {n}, rozumiem, tajemnica rodzinna! Przejdźmy do pytania.', '[playfully] Cisza w eterze… Nic nie szkodzi, {n}, wracamy do gry.', '[amused] {n} zbiera myśli. Dobrze, dobrze, wracamy do pytania!'];
+const SURPRISE = ['[surprised] {a}? No proszę, tego bym nie zgadł!', '[surprised] {a}! Ankietowani potrafią zaskoczyć!', '[laughs] {a}? Serio? Ludzie mają fantazję!', '[surprised] A tu {a}! Kto by pomyślał?'];
+const MISSING = ['Zobaczmy, czego zabrakło.', 'Sprawdźmy, czego nie odkryliście.'];
+const pickOne = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const first2 = (r) => r.answers.every((a) => !a.free); // pierwsze odsłonięcie po rundzie: dłuższa pauza
 const FACEOFF_LEAD = ['Pytanie:', 'Posłuchajcie uważnie. Pytanie:', 'Uwaga! Pytanie:', 'Z życia wzięte. Pytanie:']; // zawsze z „Pytanie:” (TV i lektor dzielą po nim)
 const CALL_MORE = ['Szukamy dalej! {n}, słuchamy!', 'Szukamy dalej. {n}?', '{n}, szukamy dalej!'];
 const POS = ['na pierwszym miejscu', 'na drugim miejscu', 'na trzecim miejscu', 'na czwartym miejscu', 'na piątym miejscu', 'na szóstym miejscu'];
@@ -1348,7 +1365,11 @@ function apChatEnd(p, text) {
     const fallback = r ? { ...r, text: `${r.text} ${backTo}` } : back;
     if (ai.available) sayWithAi(chatReactSituation(text, p, state), fallback, { timeout: 5000, player: p.id, maxWords: 14, suffix: ` ${backTo}` });
     else { aiToken++; setHostLine(fallback, { player: p.id }); }
-  } else { aiToken++; setHostLine(back, { player: p.id }); }
+  } else {
+    // Jan: gracz milczy – Karol z humorem odpuszcza i wraca do pytania.
+    const silent = pickOne(CHAT_SILENT).replace('{n}', p.name);
+    aiToken++; setHostLine({ text: `${silent} ${q ? `Pytanie brzmi: ${q}${besides}` : 'Twoja odpowiedź?'}` }, { player: p.id });
+  }
   apChatQuiet(() => { apChat = null; sendPlayersState(); apAfterChange(); }, 400);
 }
 
@@ -1408,6 +1429,8 @@ function apAnswer(p, text, t) {
     // Propozycja do narady: nie idzie na TV ani na tablicę, tylko na telefon kapitana.
     if (!apSteal || apSteal.picked || !apSteal.asked) return false;
     const said = text.slice(0, 60);
+    // Jan: kapitan może też odpowiedzieć sam – jego własna odpowiedź jest od razu ostateczna.
+    if (p.id === apSteal.pid) { apStealPick({ pid: p.id, name: p.name, text: said }); return true; }
     const old = apSteal.props.find((x) => x.pid === p.id);
     if (old) old.text = said; else apSteal.props.push({ pid: p.id, name: p.name, text: said });
     sendPlayersState();

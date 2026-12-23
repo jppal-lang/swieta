@@ -338,3 +338,5 @@ body.lite .endcard, body.lite .endcard-av { animation: none; }
 
 /* Osobne wyciszanie głosu Karola i muzyki (górny pasek TV): wyłączone = przekreślone i przygaszone. */
 .mute-btn.off { opacity: .6; text-decoration: line-through; box-shadow: inset 0 0 0 .14cqw rgba(255,120,120,.8); }
+
+.endcard .endcard-end { margin-top: 1.4cqh; font-size: 2.2cqh; padding: 1cqh 2.4cqw; background: rgba(0,0,0,.35); color: #fff; border: 1px solid rgba(255,255,255,.45); }

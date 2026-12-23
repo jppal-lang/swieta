@@ -16,7 +16,7 @@ export const DEFAULT_SETTINGS = {
   multipliers: [1, 1, 1, 2, 3],
   answerCounts: [6, 6, 6, 5, 3],
   target: 300, // 0 = bez progu (gra kończy się po ostatnim pytaniu)
-  finale: { enabled: true, target: 200, times: [15, 20], questions: 5 },
+  finale: { enabled: true, target: 200, times: [20, 25], questions: 5 },
   categories: [], // puste = wszystkie
   questionSource: 'random', // 'random' | 'set:<id>'
   faceoff: true,
@@ -366,7 +366,7 @@ export function reduce(prev, action) {
         phase: 'p1',
         entries: [qs.map(() => null), qs.map(() => null)],
         target: fs.target ?? 200,
-        times: fs.times || [15, 20],
+        times: fs.times && String(fs.times) !== '15,20' ? fs.times : [20, 25], // Jan 23.12: +5 s (stare ustawienie 15/20 podnosimy)
         timer: null,
         total: 0,
         won: null,

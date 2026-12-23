@@ -914,6 +914,7 @@ function renderEndcard(v) {
     $('btn-again').focus({ preventScroll: true });
   }, v.finale ? 7000 : 2500);
 }
+$('btn-end-card').addEventListener('click', () => exitToMenu()); // Jan: po grze także „Zakończ grę”
 $('btn-again').addEventListener('click', () => {
   $('endcard').hidden = true; stopFireworks?.(); stopFireworks = null;
   hub.send({ t: 'cmd', c: 'again' });

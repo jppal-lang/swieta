@@ -1,4 +1,5 @@
 // Telefon gracza: profil z selfie, przycisk „Znam!” w pojedynku i odpowiedź do własnego mikrofonu.
+import { spokenPunctuation } from './core/normalize.js';
 import { fixTeamPhrase, teamSign } from './core/teamnames.js';
 import { PlayerLink, extractJoinCode } from './net/players.js';
 import { listenOnce, listenContinuous, recognitionCtor, playSfx, audioContext } from './ui/audio.js';
@@ -191,8 +192,8 @@ function render() {
   const myTeam = s?.players?.find((x) => x.id === pid)?.team;
   if (t.mode === 'finpick') status = mine ? 'Jesteś kapitanem! Wybierz dwie osoby do finału.' : 'Kapitan wybiera, kto zagra w finale…';
   else if (t.propose && mine) status = t.pick?.pid === pid
-    ? (t.pick.props.length ? 'Jesteś kapitanem! Wybierz jedną propozycję albo podyktuj swoją.' : 'Jesteś kapitanem! Drużyna dyktuje propozycje – Ty wybierasz jedną.')
-    : sentFor === key ? 'Propozycja wysłana – kapitan decyduje' : 'Narada! Podyktuj swoją propozycję – kapitan wybierze jedną.';
+    ? (t.pick.props.length ? 'Jesteś kapitanem! Wybierz propozycję drużyny albo wpisz swoją – Twoja jest od razu ostateczna.' : 'Jesteś kapitanem! Drużyna wpisuje propozycje – Ty decydujesz. Możesz też od razu wpisać swoją.')
+    : sentFor === key ? 'Propozycja wysłana – kapitan decyduje' : 'Narada! Wpisz albo podyktuj swoją propozycję – kapitan wybierze jedną.';
   else if (s?.confer && myTeam === s.confer) status = t.mode === 'answer' && mine && sentFor !== key ? 'Narada! Jedna odpowiedź za całą drużynę – kto pierwszy wyśle, ta się liczy.' : sentFor === key ? status : 'Rywale mają dwa błędy – naradzajcie się po cichu!';
   $('j-status').textContent = status;
   dressPanel();
@@ -334,7 +335,7 @@ $('j-buzz').addEventListener('click', () => {
 });
 
 function sendAnswer(text) {
-  const t = String(text || '').trim();
+  const t = spokenPunctuation(text);
   if (!t) return;
   link?.send({ t: 'answer', pid, text: t });
   sentFor = lastTurnKey;
@@ -351,10 +352,13 @@ $('j-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendAnsw
 let finMic = null;
 let finMicBlocked = false;
 const normQ = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ł ]/g, ' ').replace(/\s+/g, ' ').trim();
+let finPending = null;
 function finaleHeard(text) {
   const s = pstate;
   const t = s?.turn;
-  if (!t || t.mode !== 'finale' || !t.pids?.includes(pid) || sentFor === lastTurnKey) return;
+  if (!t || t.mode !== 'finale' || !t.pids?.includes(pid)) return;
+  // Odpowiedź padła, zanim telefon dostał następne pytanie: zachowaj ją i wyślij, gdy pytanie przyjdzie (Jan: nie złapało drugiej).
+  if (sentFor === lastTurnKey) { finPending = { text, at: Date.now() }; return; }
   if (!(clockEnd > Date.now())) return; // Karol jeszcze czyta albo czas minął
   const a = normQ(text);
   const q = normQ(s.question);
@@ -376,6 +380,7 @@ function syncFinaleMic(t, mine) {
   const inFinale = pstate?.status === 'finale' && t.mode === 'finale' && mine;
   // Między pytaniami (Karol czyta) mikrofon zostaje; wyłącza się po finale albo gdy gra druga osoba.
   if (!inFinale) { if (finMic && (pstate?.status !== 'finale' || (t.mode === 'finale' && !mine))) stopFinaleMic(); return; }
+  if (finPending && sentFor !== lastTurnKey && clockEnd > Date.now()) { const fp = finPending; finPending = null; if (Date.now() - fp.at < 5000) setTimeout(() => finaleHeard(fp.text), 0); }
   if (!finMic && !finMicBlocked) startFinaleMic(); // gdy przeglądarka nie pozwoli bez dotknięcia, przycisk mikrofonu włączy go na cały finał
 }
 

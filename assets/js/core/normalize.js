@@ -20,8 +20,17 @@ const SUFFIXES = [
   'iem', 'iej', 'owi', 'ow', 'om', 'em', 'ej', 'ia', 'ie', 'iu', 'ii', 'a', 'e', 'i', 'y', 'u', 'o',
 ];
 
+// Rozpoznawanie mowy zamienia wypowiedziane nazwy znaków na same znaki („kropka” → „.”).
+// Znak stojący osobno (albo cała odpowiedź z samych znaków) wraca do słowa; „Pizza.” zostaje pizzą.
+const PUNCT_WORDS = { '.': 'kropka', ',': 'przecinek', '?': 'pytajnik', '!': 'wykrzyknik', ':': 'dwukropek', ';': 'średnik', '-': 'myślnik', '–': 'myślnik', '—': 'myślnik', '"': 'cudzysłów', '„': 'cudzysłów', '”': 'cudzysłów', '(': 'nawias', ')': 'nawias', '…': 'wielokropek', '...': 'wielokropek', '/': 'ukośnik', '@': 'małpa', '#': 'hasztag', '&': 'ampersand', '*': 'gwiazdka', '%': 'procent' };
+export function spokenPunctuation(input) {
+  const t = String(input ?? '').trim();
+  if (!t) return t;
+  return t.split(/\s+/).map((w) => PUNCT_WORDS[w] || (/^[^\p{L}\p{N}]+$/u.test(w) && PUNCT_WORDS[w[0]]) || w).join(' ');
+}
+
 export function normalizeText(input) {
-  return String(input ?? '')
+  return spokenPunctuation(input)
     .replace(/[łŁ]/g, (c) => PL_MAP[c])
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')

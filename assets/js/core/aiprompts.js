@@ -71,7 +71,7 @@ export function chatSituation(p, state, { theme = null, memory = null } = {}) {
 
 /** Riposta na odpowiedź w rozmowie w rundzie i powrót do pytania z tablicy. */
 export function chatReactSituation(answer, p, state) {
-  return { situation: 'Trwa runda. Gracz odpowiedział na Twoje osobiste pytanie; teraz ma odpowiedzieć na pytanie z tablicy.', instruction: 'Zareaguj jednym krótkim, życzliwym zdaniem, najwyżej 12 słów. Nie zadawaj żadnego pytania i nie wymyślaj pytań z ankiety – pytanie z tablicy Karol powtórzy sam zaraz po Twoim zdaniu.', player: profileOf(p, state), answer };
+  return { situation: 'Trwa runda. Gracz odpowiedział na Twoje osobiste pytanie; teraz ma odpowiedzieć na pytanie z tablicy.', instruction: 'Zareaguj jednym krótkim, życzliwym zdaniem, najwyżej 12 słów. Gdy odpowiedź jest bez sensu albo kompletnie z czapy, zażartuj ciepło w stylu „Widzę, że nastąpiło wietrzenie strychu!” (własnymi słowami, bez obrażania). Nie zadawaj żadnego pytania i nie wymyślaj pytań z ankiety – pytanie z tablicy Karol powtórzy sam zaraz po Twoim zdaniu.', player: profileOf(p, state), answer };
 }
 
 /** Riposta na odpowiedź gracza w rozmowie. */

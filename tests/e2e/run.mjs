@@ -966,6 +966,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
           buzz: !document.getElementById('j-buzz').hidden,
           choice: !document.getElementById('j-choice').hidden,
           props: !document.getElementById('j-props').hidden,
+          capWait: /Drużyna wpisuje propozycje/.test(document.getElementById('j-status').textContent),
           finpick: !document.getElementById('j-finpick').hidden,
           ans: !document.getElementById('j-answer').hidden,
           q: document.getElementById('j-q').hidden ? '' : document.getElementById('j-q').textContent,
@@ -974,6 +975,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
         if (st.buzz && !(rereads === 0 || topCuts === 0)) { await ph.pg.click('#j-buzz', QUICK).catch(() => {}); continue; }
         if (st.choice) { choices++; const pass = choices % 2 === 0; if (pass) passes++; await ph.pg.click(pass ? '#j-pass' : '#j-play', QUICK).catch(() => {}); continue; }
         if (st.finpick) { play.fin = (play.fin || 0) + 1; for (const n of [1, 0]) await ph.pg.click(`#j-finpick-list .j-prop >> nth=${n}`, QUICK).catch(() => {}); await ph.pg.click('#j-finpick-ok', QUICK).catch(() => {}); continue; } // kapitan wybiera finalistów
+        if (st.capWait) continue; // kapitan czeka na propozycje drużyny (sam też mógłby odpowiedzieć)
         if (st.props) { play.picks = (play.picks || 0) + 1; await ph.pg.click('.j-prop', QUICK).catch(() => {}); continue; } // kapitan wybiera propozycję
         if (!st.ans || !s) continue;
         const now = (await game(t).catch(() => null)) || s; // świeży stan: poprzedni mógł być jeszcze sprzed pytania
