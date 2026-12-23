@@ -360,7 +360,8 @@ function dispatch(action, { undoable = true, speak = true } = {}) {
     if (line && res.events.some((e) => e.type === 'roundStart') && state.round?.question) {
       // W pojedynku część pytań z zawieszeniem głosu przed końcówką („Co robimy… w szkole!”) – tylko gdzie brzmi naturalnie.
       const drama = BRAIN && state.round.phase === 'faceoff' && Math.random() < 0.6 ? dramaQuestion(state.round.question) : null;
-      line = { ...line, text: `${line.text} Pytanie: ${drama || state.round.question}`, reveal: 'question' };
+      const lead = state.round.phase === 'faceoff' ? FACEOFF_LEAD[Math.floor(Math.random() * FACEOFF_LEAD.length)] : 'Pytanie:';
+      line = { ...line, text: `${line.text} ${lead} ${drama || state.round.question}`, reveal: 'question' };
       questionShown = -1;
       readingSince = Date.now();
       apReading = state.game.roundIndex;
@@ -1268,6 +1269,7 @@ function apAfterChange() {
 let apCalled = '';
 const turnKey = (ri) => { const r = state.round; return `${ri}:${currentPlayer(state, r.controlling)?.id}:${r.controlling}:${r.strikes}:${r.answers.filter((a) => a.revealed).length}`; };
 const CALL_LINES = ['{n}, Twoja kolej!', '{n}, słuchamy!', 'Teraz {n}. Proszę!', '{n}, co mówią ankietowani?'];
+const FACEOFF_LEAD = ['Pytanie:', 'Posłuchajcie uważnie. Pytanie:', 'Uwaga! Pytanie:', 'Z życia wzięte. Pytanie:']; // zawsze z „Pytanie:” (TV i lektor dzielą po nim)
 const CALL_MORE = ['Szukamy dalej! {n}, słuchamy!', 'Szukamy dalej. {n}?', '{n}, szukamy dalej!'];
 const POS = ['na pierwszym miejscu', 'na drugim miejscu', 'na trzecim miejscu', 'na czwartym miejscu', 'na piątym miejscu', 'na szóstym miejscu'];
 // Gdy coś już jest na tablicy, Karol czasem dopytuje krótko: „Zenon, co jeszcze robimy w szkole?”.
@@ -1336,8 +1338,11 @@ function apChatEnd(p, text) {
   sendPlayersState();
   // Powrót do gry zawsze z dokładnym pytaniem z tablicy (AI nie może go przekręcić ani wymyślić innego).
   const q = String(state.round?.question || '').trim();
-  const backTo = q ? `${p.name}, wracamy do pytania: ${q}` : `${p.name}, a teraz Twoja odpowiedź?`;
-  const back = { text: `[excited] ${p.name}, a teraz do rzeczy. ${q ? `Pytanie brzmi: ${q}` : 'Twoja odpowiedź?'}` };
+  // Jak w programie: po rozmowie pytanie wraca z tym, co już jest na tablicy („…oprócz pizzy”).
+  const found = (state.round?.answers || []).filter((a) => a.revealed).map((a) => a.text.toLowerCase());
+  const besides = found.length ? ` Oprócz: ${found.join(', ')}.` : '';
+  const backTo = q ? `${p.name}, wracamy do pytania: ${q}${besides}` : `${p.name}, a teraz Twoja odpowiedź?`;
+  const back = { text: `[excited] ${p.name}, a teraz do rzeczy. ${q ? `Pytanie brzmi: ${q}${besides}` : 'Twoja odpowiedź?'}` };
   if (text) {
     const r = host.reactToAnswer('followup', text, p, state);
     const fallback = r ? { ...r, text: `${r.text} ${backTo}` } : back;
