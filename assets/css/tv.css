@@ -27,6 +27,9 @@ body.lobbyview .scene-lobby, body.boardview .scene-board, body:not(.boardview) .
 body.lite .beams i { animation: none; transform: none; will-change: auto; }
 body.lite .karol { filter: none; }
 body.lite .snow { display: none; }
+/* Tryb lekki po awarii przeglądarki TV: zero animacji, filtrów i warstw. */
+body.lite-hard *, body.lite-hard *::before, body.lite-hard *::after { animation: none !important; transition: none !important; filter: none !important; backdrop-filter: none !important; will-change: auto !important; box-shadow: none !important; }
+.crash-note { position: fixed; left: 2vw; right: 2vw; bottom: 2vh; z-index: 99; padding: 1.2vh 1.5vw; border-radius: 1vh; background: #3a1010; color: #fff; font-size: 2.2vh; }
 
 /* — tabliczki drużyn i pula — */
 .scorebar { display: none; }

@@ -57,8 +57,21 @@ const karolAwake = () => !load(SLEEP_KEY);
 /** Minimum graczy (jak w mózgu Karola: 6, w szybkich testach lokalnych 3). */
 const MIN_PLAYERS = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && load('familiada.test.fast') ? 3 : 6;
 const STOP_KEY = 'familiada.swieta.stopped.v1'; // wyłącznik awaryjny: Karol nie wstaje, dopóki ktoś świadomie nie wznowi
+// ——— Ślad etapów: gdy przeglądarka TV padnie („render crashed”), po ponownym otwarciu widać, na czym, i włącza się tryb lekki ———
+const CRUMB_KEY = 'familiada.swieta.tvcrumb.v1';
+const LITE_KEY = 'familiada.swieta.tvlite.v1';
+const lastCrumb = (() => { try { return JSON.parse(localStorage.getItem(CRUMB_KEY) || 'null'); } catch { return null; } })();
+function crumb(stage) { try { localStorage.setItem(CRUMB_KEY, JSON.stringify({ stage, at: Date.now() })); } catch { /* pełna pamięć */ } }
+const crashedBefore = lastCrumb && lastCrumb.stage !== 'zamknięty' && Date.now() - lastCrumb.at < 10 * 60000;
+const liteForced = crashedBefore || localStorage.getItem(LITE_KEY) === '1' || /[?&]lekki\b/.test(location.search);
+if (crashedBefore) localStorage.setItem(LITE_KEY, '1');
+if (liteForced) document.body.classList.add('lite', 'lite-hard');
+addEventListener('pagehide', () => crumb('zamknięty'));
+crumb('wczytywanie');
 function ensureBrain() {
   if (brain || !karolAwake() || load(STOP_KEY)) return;
+  crumb('start Karola');
+  setTimeout(() => crumb('Karol działa'), 8000);
   brain = document.createElement('iframe');
   brain.src = new URL('../admin/#brain', location.href).href;
   brain.title = 'Karol';
@@ -135,7 +148,8 @@ $('btn-start').addEventListener('click', () => {
   playSfx('bells', 0.5);
   syncMusic(view);
   $('start-overlay').hidden = true;
-  requestFullscreen();
+  crumb('start ekranu');
+  if (!liteForced) requestFullscreen();
   if (karolAwake()) ensureBrain();
   else ensureRelay(); // grę prowadzi telefon – wznawiamy jego połączenie
 });
@@ -1037,7 +1051,14 @@ let myVersion = null;
 async function fetchVersion() {
   try { const r = await fetch(new URL('../version.json', location.href).href + '?t=' + Date.now(), { cache: 'no-store' }); return r.ok ? (await r.json()).v : null; } catch { return null; }
 }
-fetchVersion().then((v) => { myVersion = v; $('set-version').textContent = v ? `Wersja: ${v}` : 'Wersja: lokalna'; });
+fetchVersion().then((v) => { myVersion = v; $('set-version').textContent = (v ? `Wersja: ${v}` : 'Wersja: lokalna') + ` · ${(navigator.userAgent.match(/(Tizen [\d.]+|Chrome\/\d+|SamsungBrowser\/[\d.]+)/g) || []).join(' ')}${liteForced ? ' · tryb lekki' : ''}`; });
+if (crashedBefore) {
+  const n = document.createElement('div');
+  n.className = 'crash-note';
+  n.textContent = `Poprzednio przeglądarka telewizora przerwała stronę (etap: ${lastCrumb.stage}). Włączyłem tryb lekki: bez animacji i pełnego ekranu.`;
+  document.body.appendChild(n);
+  setTimeout(() => n.remove(), 15000);
+}
 setInterval(async () => {
   if (!myVersion || document.hidden) return;
   const v = await fetchVersion();
