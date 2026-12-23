@@ -975,7 +975,8 @@ let snapTimer = null;
 let snapAsked = 0;
 
 /** Wykonuje fn, gdy Karol skończy mówić (i nie czeka na AI), z dodatkową pauzą. Jeden krok naraz. */
-function apQuiet(fn, extra = 350) {
+function apQuiet(fn, extra) {
+  if (extra == null) extra = 350 + Math.random() * 200; // 0,35–0,55 s jak w programie, nie mechanicznie równo
   clearTimeout(apTimer);
   const tick = () => {
     if (!apStarted || state.game.paused || aiBusy > 0 || Date.now() < speechBusyUntil + extra * WAIT_K) { apTimer = setTimeout(tick, 100); return; }
