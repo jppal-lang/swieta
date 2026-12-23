@@ -58,6 +58,12 @@
     }],
     ['Ekran gry w trybie lekkim (bez Karola)', function (next) { frame('tv/?lekki&test', next, 12000); }],
     ['Sam „mózg” Karola', function (next) { frame('admin/#brain', next, 12000); }],
+    ['Strona startowa (z przyciskiem Graj)', function (next) { frame('index.html', next, 10000); }],
+    ['Ekran gry z Karolem', function (next) { frame('tv/?cicho', next, 15000); }],
+    ['Kliknięcie Start na ekranie gry (dźwięk, muzyka, Karol)', function (next) {
+      try { var d = cur.contentDocument, b = d && d.getElementById('btn-start'); if (b && !b.closest('[hidden]')) b.click(); else line('Start: przycisk niewidoczny (może kod dostępu)'); } catch (e) { line('Start: ' + e.message); }
+      setTimeout(next, 20000);
+    }],
   ];
   var cur = null;
   function frame(src, next, ms) {

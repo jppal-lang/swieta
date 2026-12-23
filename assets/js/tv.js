@@ -37,7 +37,8 @@ let muted = false; // awaryjnie i przy wyjściu: cisza we wszystkim
 // Jan: osobno „Wycisz głos” (Karol) i „Wycisz muzykę”; pamiętane na tym ekranie. Wyciszony głos = zero zapytań do lektora.
 const MUTE_KEY = 'familiada.swieta.tvmute.v1';
 const mute = (() => { try { return { voice: false, music: false, ...JSON.parse(localStorage.getItem(MUTE_KEY) || '{}') }; } catch { return { voice: false, music: false }; } })();
-const saveMute = () => { try { localStorage.setItem(MUTE_KEY, JSON.stringify(mute)); } catch { /* pełna pamięć */ } };
+if (/[?&]cicho\b/.test(location.search)) mute.voice = true; // strona testu TV: Karol bez lektora (zero kredytów), nie zapisywane
+const saveMute = () => { if (/[?&]cicho\b/.test(location.search)) return; try { localStorage.setItem(MUTE_KEY, JSON.stringify(mute)); } catch { /* pełna pamięć */ } };
 let lastLine = null;
 
 const hub = new Hub('tv');
