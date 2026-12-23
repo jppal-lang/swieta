@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test telewizora – Familiada</title>
+<style>
+  body { margin: 0; background: #101830; color: #fff; font: 3.2vh/1.4 sans-serif; padding: 4vh 5vw; }
+  h1 { font-size: 5vh; margin: 0 0 2vh; }
+  #big { font-size: 9vh; font-weight: bold; color: #ffd75e; margin: 2vh 0; }
+  #log { font-size: 2.6vh; opacity: .85; }
+  iframe { position: fixed; right: 1vw; bottom: 1vh; width: 32vw; height: 18vw; border: 2px solid #ffd75e; background: #000; }
+  button { font-size: 3vh; padding: 1vh 2vw; }
+</style>
+</head>
+<body>
+<h1>Test telewizora</h1>
+<p id="prev"></p>
+<div id="big">Krok 0</div>
+<div id="log"></div>
+<p><button id="again" type="button">Zacznij test od nowa</button></p>
+<script>
+// Zwykły skrypt (bez modułów), żeby zadziałał w każdej przeglądarce TV. Każdy krok zapisuje numer;
+// gdy przeglądarka padnie, po ponownym otwarciu tej strony widać, na którym kroku.
+(function () {
+  var KEY = 'familiada.swieta.tvtest.v1';
+  var big = document.getElementById('big');
+  var log = document.getElementById('log');
+  var prev = null;
+  try { prev = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { prev = null; }
+  var storage = true;
+  try { localStorage.setItem(KEY + '.probe', '1'); } catch (e) { storage = false; }
+  function line(t) { var d = document.createElement('div'); d.textContent = t; log.appendChild(d); }
+  function save(n, done) { try { localStorage.setItem(KEY, JSON.stringify({ n: n, done: !!done, at: Date.now() })); } catch (e) { /* brak pamięci */ } }
+  var ua = navigator.userAgent;
+  line('Przeglądarka: ' + ((ua.match(/(Tizen [\d.]+|Chrome\/[\d.]+|SamsungBrowser\/[\d.]+)/g) || [ua]).join(' ')));
+  line('Pamięć strony: ' + (storage ? 'działa' : 'NIE działa'));
+  if (prev && !prev.done) {
+    document.getElementById('prev').innerHTML = '<b style="color:#ff8080">Poprzednio test przerwał się na kroku ' + prev.n + '.</b> Przepisz ten numer.';
+    document.getElementById('again').addEventListener('click', function () { localStorage.removeItem(KEY); location.reload(); });
+    big.textContent = 'Padło na kroku ' + prev.n;
+    return;
+  }
+  document.getElementById('again').addEventListener('click', function () { localStorage.removeItem(KEY); location.reload(); });
+  var base = location.href.replace(/tv\/test\.html.*$/, '');
+  var steps = [
+    ['Zwykła strona', function (next) { next(); }],
+    ['Zdjęcia tła', function (next) {
+      var list = ['assets/images/scena-poczekalnia.jpg', 'assets/images/scena-plansza.jpg'], left = list.length;
+      list.forEach(function (s) { var i = new Image(); i.onload = i.onerror = function () { if (--left === 0) next(); }; i.src = base + s; document.body.appendChild(i); i.style.width = '10vw'; });
+    }],
+    ['Muzyka', function (next) { try { var a = new Audio(base + 'assets/audio/muzyka/czolowka.mp3'); a.preload = 'auto'; a.load(); } catch (e) { line('muzyka: ' + e.message); } setTimeout(next, 3000); }],
+    ['Moduły JavaScript', function (next) {
+      var s = document.createElement('script'); s.type = 'module';
+      s.textContent = 'import("' + base + 'assets/js/core/engine.js").then(function(){window.__modOk=1}).catch(function(e){window.__modErr=String(e)})';
+      document.body.appendChild(s);
+      setTimeout(function () { line('moduły: ' + (window.__modOk ? 'OK' : window.__modErr || 'brak odpowiedzi')); next(); }, 4000);
+    }],
+    ['Ekran gry w trybie lekkim (bez Karola)', function (next) { frame('tv/?lekki&test', next, 12000); }],
+    ['Sam „mózg” Karola', function (next) { frame('admin/#brain', next, 12000); }],
+  ];
+  var cur = null;
+  function frame(src, next, ms) {
+    if (cur) cur.remove();
+    cur = document.createElement('iframe'); cur.src = base + src; document.body.appendChild(cur);
+    setTimeout(next, ms);
+  }
+  var i = 0;
+  function run() {
+    if (i >= steps.length) { if (cur) cur.remove(); save(steps.length, true); big.textContent = 'Wszystko OK'; line('Test przeszedł wszystkie kroki.'); return; }
+    var n = i + 1;
+    save(n);
+    big.textContent = 'Krok ' + n + ' z ' + steps.length + ': ' + steps[i][0];
+    steps[i][1](function () { line('✓ ' + n + '. ' + steps[i][0]); i++; setTimeout(run, 500); });
+  }
+  setTimeout(run, 800);
+})();
+</script>
+</body>
+</html>

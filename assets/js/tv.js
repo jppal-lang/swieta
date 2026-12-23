@@ -63,13 +63,14 @@ const LITE_KEY = 'familiada.swieta.tvlite.v1';
 const lastCrumb = (() => { try { return JSON.parse(localStorage.getItem(CRUMB_KEY) || 'null'); } catch { return null; } })();
 function crumb(stage) { try { localStorage.setItem(CRUMB_KEY, JSON.stringify({ stage, at: Date.now() })); } catch { /* pełna pamięć */ } }
 const crashedBefore = lastCrumb && lastCrumb.stage !== 'zamknięty' && Date.now() - lastCrumb.at < 10 * 60000;
-const liteForced = crashedBefore || localStorage.getItem(LITE_KEY) === '1' || /[?&]lekki\b/.test(location.search);
+const TV_BROWSER = /Tizen|SMART-TV|SmartTV|Web0S|NetCast|HbbTV/i.test(navigator.userAgent); // przeglądarka wbudowana w telewizor
+const liteForced = TV_BROWSER || crashedBefore || localStorage.getItem(LITE_KEY) === '1' || /[?&]lekki\b/.test(location.search);
 if (crashedBefore) localStorage.setItem(LITE_KEY, '1');
 if (liteForced) document.body.classList.add('lite', 'lite-hard');
 addEventListener('pagehide', () => crumb('zamknięty'));
 crumb('wczytywanie');
 function ensureBrain() {
-  if (brain || !karolAwake() || load(STOP_KEY)) return;
+  if (brain || !karolAwake() || load(STOP_KEY) || /[?&]test\b/.test(location.search)) return;
   crumb('start Karola');
   setTimeout(() => crumb('Karol działa'), 8000);
   brain = document.createElement('iframe');
