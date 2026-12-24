@@ -188,7 +188,7 @@ function render() {
   else if (t.mode === 'listen') status = 'Karol czyta pytanie…';
   else if (t.mode === 'buzz') status = mine ? 'Pojedynek! Naciśnij, gdy znasz odpowiedź!' : 'Pojedynek – trzymaj kciuki!';
   else if (t.mode === 'talk') status = mine ? 'Karol pyta Ciebie – odpowiedz!' : 'Karol rozmawia z innym graczem';
-  else if (t.mode === 'finale') status = mine ? 'FINAŁ – odpowiadaj szybko!' : 'Finał – kibicuj!';
+  else if (t.mode === 'finale') status = mine ? (IOS ? 'FINAŁ! Dotknij mikrofonu, powiedz odpowiedź i kliknij „Wyślij”.' : 'FINAŁ – mów odpowiedź i klikaj „Wyślij”!') : 'Finał – kibicuj!';
   else if (t.mode === 'answer') status = mine ? (sentFor === key ? 'Wysłano – Karol sprawdza' : t.first === pid ? 'Pierwsza ręka jest Twoja – mów!' : 'Twoja kolej – mów!') : 'Odpowiada ktoś inny';
   if (mine && sentFor === key && t.mode !== 'buzz') status = 'Wysłano – Karol sprawdza';
   const myTeam = s?.players?.find((x) => x.id === pid)?.team;
@@ -381,6 +381,8 @@ $('j-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendAnsw
 // Finał (Jan): mikrofon finalisty włączony przez cały finał, bez klikania przy każdym pytaniu.
 // Odpowiedź liczy się tylko, gdy biegnie zegar (Karol skończył czytać), więc głos Karola z TV nie jest odpowiedzią;
 // wypowiedź podobna do treści pytania też jest pomijana. Po finale mikrofon się wyłącza.
+// iPhone/iPad (Safari): ciągłe rozpoznawanie mowy zawodzi, więc w finale mikrofon działa jak w rundach – dotknij i mów.
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let finMic = null;
 let finMicBlocked = false;
 const normQ = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ł ]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -412,17 +414,22 @@ function syncFinaleMic(t, mine) {
   const inFinale = pstate?.status === 'finale' && t.mode === 'finale' && mine;
   // Między pytaniami (Karol czyta) mikrofon zostaje; wyłącza się po finale albo gdy gra druga osoba.
   if (!inFinale) { if (finMic && (pstate?.status !== 'finale' || (t.mode === 'finale' && !mine))) stopFinaleMic(); return; }
-  if (!finMic && !finMicBlocked) startFinaleMic(); // gdy przeglądarka nie pozwoli bez dotknięcia, przycisk mikrofonu włączy go na cały finał
+  if (!finMic && !finMicBlocked && !IOS) startFinaleMic(); // iPhone: ciągłe rozpoznawanie nie działa – mikrofon na dotknięcie, jak w rundach // gdy przeglądarka nie pozwoli bez dotknięcia, przycisk mikrofonu włączy go na cały finał
 }
 
 // Mikrofon: rozpoznawanie mowy przeglądarki, a gdy go nie ma – nagranie i zamiana na tekst przez Gemini.
 $('j-mic').addEventListener('click', async () => {
   const btn = $('j-mic');
-  if (pstate?.turn?.mode === 'finale' && recognitionCtor()) { if (finMic) stopFinaleMic(); else { finMicBlocked = false; startFinaleMic(); } return; }
+  if (pstate?.turn?.mode === 'finale' && recognitionCtor() && !IOS) { if (finMic) stopFinaleMic(); else { finMicBlocked = false; startFinaleMic(); } return; }
   if (listening) { listening.stop(); return; }
   const turn = lastTurnKey;
   // Wynik liczy się tylko w tej samej kolejce i gdy nic jeszcze nie wysłano.
-  const heard = (x) => { if (lastTurnKey === turn && sentFor !== turn) sendAnswer(x); };
+  const heard = (x) => {
+    if (pstate?.turn?.mode === 'finale') { // finał: tekst do pola, gracz zatwierdza „Wyślij”
+      $('j-text').value = spokenPunctuation(x); $('j-live').textContent = 'Usłyszałem – sprawdź i kliknij „Wyślij”'; $('j-send').classList.add('pulse'); return;
+    }
+    if (lastTurnKey === turn && sentFor !== turn) sendAnswer(x);
+  };
   btn.classList.add('on');
   $('j-live').textContent = 'Słucham…';
   try {
