@@ -13,7 +13,8 @@ import { toast } from './ui/dom.js';
 import { requirePin, PIN_HASH } from './ui/gate.js';
 import { LedRow, LedNumber } from './ui/matrix.js';
 import { StageLights } from './ui/lights.js';
-import { Karol } from './ui/karol.js';
+import { createKarol } from './ui/karol.js';
+import { faceFor } from './core/karolface.js';
 import { icon, setLabel } from './ui/icons.js';
 
 const $ = (id) => document.getElementById(id);
@@ -111,7 +112,7 @@ startSnow($('snow'));
 // ——— Scena: światła, Karol i liczniki na matrycy ———
 const SHOW = new URL('../images/show/', import.meta.url).href;
 const lights = new StageLights($('lights'));
-const karol = new Karol($('host-avatar'));
+const karol = createKarol($('host-avatar'));
 const led = {
   A: new LedNumber($('teamA-led')), B: new LedNumber($('teamB-led')), bank: new LedNumber($('bank-led')),
   sum: new LedNumber($('fin-sum-led')), clock: new LedNumber($('fin-clock-led'), { color: '#ffffff' }),
@@ -998,6 +999,7 @@ function say(line, voice = {}, force = false) {
   if (!line?.text) return;
   if (!force && lastLine && lastLine.id === line.id && lastLine.at === line.at) return;
   lastLine = line;
+  karol.face(faceFor(line));
   showSpotlight(line);
   // Wywołanie pary do pojedynku: krótka wstawka; milknie, zanim Karol zacznie czytać pytanie.
   if (line.players?.length === 2 && view?.game?.status === 'playing') music.sting('pojedynek');
