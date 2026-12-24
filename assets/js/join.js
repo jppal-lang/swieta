@@ -568,3 +568,17 @@ addEventListener('hashchange', () => {
 
 // Wibracja tylko po pierwszym dotknięciu ekranu – inaczej przeglądarka ją blokuje i zgłasza błąd.
 function buzzPhone(ms) { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(ms); }
+
+// ——— Nowa wersja strony: telefon sam się przeładowuje, ale tylko poza grą (poczekalnia albo koniec gry), jak TV ———
+let phoneVersion = null;
+async function fetchPhoneVersion() {
+  try { const r = await fetch(new URL('../version.json', location.href).href + '?t=' + Date.now(), { cache: 'no-store' }); return r.ok ? (await r.json()).v : null; } catch { return null; }
+}
+fetchPhoneVersion().then((v) => { phoneVersion = v; });
+setInterval(async () => {
+  if (!phoneVersion || document.hidden) return;
+  const v = await fetchPhoneVersion();
+  const st = pstate?.status;
+  const between = !pstate || st === 'setup' || st === 'finished';
+  if (v && v !== phoneVersion && between && joined && !$('j-game').hidden) location.reload(); // nie w trakcie edycji profilu ani zdjęcia
+}, 60000);
