@@ -155,6 +155,14 @@ function turnInfo() {
     const pid = f.players?.[f.phase === 'p2' ? 1 : 0];
     // Kapitan wybiera finalistów (Jan): dwie osoby z drużyny, w kolejności, może też siebie.
     if (BRAIN && apFinPick && !apFinPick.done && f.phase === 'p1') return apFinPick.asked ? { mode: 'finpick', pids: [apFinPick.pid], options: apFinPick.options } : { mode: 'listen', pids: [] };
+    // Finał Jana (24.12): obie osoby zostają, odpowiadają naraz, wpisując na telefonach.
+    if (BRAIN && apF2 && f.phase !== 'done') {
+      const qs = f.questions.map((q) => q.question);
+      if (apF2.stage === 'gate') return apF2.asked ? { mode: 'ready', pids: f.players.filter((x) => !apF2.ready.has(x)) } : { mode: 'listen', pids: [] };
+      if (apF2.stage === 'play') return { mode: 'fin2', pids: f.players.filter((x, i) => !apF2.done[i]), qs, stage: 'play' };
+      if (apF2.stage === 'fix' && apF2.fix && !apF2.fix.done) return { mode: 'fin2', pids: [apF2.fix.pid], qs, only: apF2.fix.qs, stage: 'fix' };
+      return { mode: 'listen', pids: [] };
+    }
     // Przed turą finalisty: „Gotowy” na telefonie (pierwszy po wyjściu drugiego z pokoju, drugi plecami do TV).
     if (BRAIN && apFin && !apFin.ready && apFin.key === f.phase) return apFin.gateAsked && pid ? { mode: 'ready', pids: [pid] } : { mode: 'listen', pids: [] };
     if (BRAIN && !apFin?.asked) return { mode: f.phase === 'done' ? 'idle' : 'listen', pids: [] };
@@ -248,7 +256,8 @@ function onPlayerMsg(msg) {
       if (BRAIN) brainSnapCheck(pid, msg.snap);
       break;
     }
-    case 'ready': if (BRAIN) { if (apFin && !apFin.ready && apFin.gateAsked && state.finale?.players[finP()] === pid) apFinGo(); else apReadyMark(pid); } break;
+    case 'ready': if (BRAIN && apF2?.stage === 'gate' && state.finale?.players.includes(pid)) { apF2.ready.add(pid); sendPlayersState(); apF2Drive(); break; }
+      if (BRAIN) { if (apFin && !apFin.ready && apFin.gateAsked && state.finale?.players[finP()] === pid) apFinGo(); else apReadyMark(pid); } break;
     case 'leave': {
       if (!p) return;
       if (p.team) leftTeams.set(pid, p.team);
@@ -287,6 +296,24 @@ function onPlayerMsg(msg) {
       } else if (r.phase === 'steal' && apSteal && !apSteal.picked && apSteal.team === team && p.id !== apSteal.pid) add(apSteal.props);
       else break;
       sendPlayersState();
+      break;
+    }
+    case 'fin2': { // odpowiedź wpisana w finale: { q, text }
+      const f = state.finale;
+      if (!BRAIN || !apF2 || !f) break;
+      const q = Number(msg.q);
+      const text = String(msg.text || '').trim().slice(0, 60);
+      if (!f.questions[q] || !text) break;
+      if (apF2.stage === 'play') { const i = f.players.indexOf(pid); if (i >= 0 && !apF2.done[i]) apF2.ans[i][q] = text; }
+      else if (apF2.stage === 'fix' && apF2.fix?.pid === pid && apF2.fix.qs.includes(q)) apF2.fix.ans[q] = text;
+      break;
+    }
+    case 'fin2done': {
+      if (!BRAIN || !apF2 || !state.finale) break;
+      if (apF2.stage === 'play') { const i = state.finale.players.indexOf(pid); if (i >= 0) apF2.done[i] = true; }
+      else if (apF2.stage === 'fix' && apF2.fix?.pid === pid) apF2.fix.done = true;
+      sendPlayersState();
+      apF2Drive();
       break;
     }
     case 'pick': if (BRAIN && apSteal && !apSteal.picked && apSteal.pid === pid) { const pr = apSteal.props.find((x) => x.pid === msg.of); if (pr) apStealPick(pr); } break;
@@ -622,7 +649,7 @@ function startFinale() {
   const members = teamPlayers(state, team);
   const ps = [...members.filter((p) => !p.bot), ...members.filter((p) => p.bot)].map((p) => p.id);
   finQ = 0;
-  apFinPick = null;
+  apFinPick = null; apF2 = null;
   dispatch({ type: 'FINALE_START', team, players: ps.slice(0, 2), questions: qs });
 }
 
@@ -1043,7 +1070,7 @@ function brainNewGame({ keepPlayers = false } = {}) {
   remove(KEYS.interview);
   apFo = null;
   apFin = null;
-  apFinPick = null;
+  apFinPick = null; apF2 = null;
   apSteal = null; apPre = null;
   apChat = null;
   clearTimeout(apChatTimer);
@@ -1173,6 +1200,12 @@ function botTick() {
   const send = (m) => onPlayerMsg(m);
   if (t.mode === 'ready') {
     for (const pid of bots) botLater(`ready:${ri}:${apReadyAt}:${state.game.status}:${state.finale?.phase || ''}:${pid}`, [600, 1800], () => send({ t: 'ready', pid }));
+  } else if (t.mode === 'fin2') {
+    for (const pid of bots) botLater(`f2:${t.stage}:${pid}`, [5000, 12000], () => {
+      const qs = t.only || state.finale?.questions.map((_, i) => i) || [];
+      for (const q of qs) send({ t: 'fin2', pid, q, text: botFinText(q) });
+      send({ t: 'fin2done', pid });
+    });
   } else if (t.mode === 'choice') {
     botLater(`choice:${ri}`, [1500, 3000], () => send({ t: 'choice', pid: bots[0], play: Math.random() < 0.85 }));
   } else if (t.mode === 'buzz') {
@@ -1783,6 +1816,8 @@ function apFinale() {
   const f = state.finale;
   if (!f || f.phase === 'done') { apFin = null; apClearDeadline(); return; }
   if (f.phase === 'p1' && (!apFinPick || !apFinPick.done)) { if (!apFinPick) apFinPickStart(); return; }
+  apF2Drive(); return; // nowy finał (Jan 24.12); poprzedni przebieg poniżej zostaje nieużywany
+  // eslint-disable-next-line no-unreachable
   const p = finP();
   if (!apFin || apFin.key !== f.phase) apFin = { key: f.phase, left: f.times[p] || 15, ready: false, gateAsked: false, asked: false, clock: false, first: true, tries: 0, revealing: false };
   if (apFin.revealing) return;
@@ -1803,6 +1838,122 @@ function apFinale() {
   apFin.first = false;
   finQ = pending;
   apQuiet(apFinAsk, firstAsk ? 900 : 200); // po „Zaczynamy!” chwila oddechu, żeby pierwsze pytanie było dobrze słychać
+}
+
+// ——— Finał Jana (24.12): nikt nie wychodzi, obie osoby wpisują odpowiedzi naraz na telefonach, „Dalej” pomija pytanie.
+// Gdy odpowiedź drugiej osoby powtarza pierwszą, kapitan dostaje 5 s na inną odpowiedź do tych pytań. ———
+const F2_MS = 45000; // czas na wpisanie pięciu odpowiedzi
+const F2_FIX_MS = 5000; // kapitan: poprawka powtórzeń
+let apF2 = null; // { id, stage: gate|play|fix|reveal, asked, ready:Set, ans:[{},{}], done:[b,b], fix:{pid, qs, ans, done} }
+function apF2Drive() {
+  const f = state.finale;
+  if (!f || f.phase === 'done') { apF2 = null; return; }
+  if (!apF2 || apF2.id !== f.questions[0]?.id + ':' + f.players.join(',')) {
+    if (f.phase !== 'p1') return; // stan z innej wersji finału
+    apF2 = { id: f.questions[0]?.id + ':' + f.players.join(','), stage: 'gate', asked: false, ready: new Set(), ans: [{}, {}], done: [false, false], fix: null };
+  }
+  const name = (id) => state.players.find((x) => x.id === id)?.name || '';
+  if (apF2.stage === 'gate') {
+    for (const id of f.players) if (isBot(id)) apF2.ready.add(id);
+    if (!apF2.asked) {
+      apF2.asked = true;
+      apQuiet(() => {
+        if (apF2?.stage !== 'gate') return;
+        const [n1, n2] = f.players.map(name);
+        aiToken++;
+        setHostLine({ id: 'f2gate-' + Date.now(), text: `[dramatically] Finał! ${n1}${n2 ? ` i ${n2}` : ''}, zostajecie oboje. Na telefonach dostaniecie pięć pytań. Wpisujcie odpowiedzi, a gdy nie wiecie, klikajcie „Dalej”, wrócicie do tego pytania. Macie ${Math.round(F2_MS / 1000)} sekund. Nie podglądajcie się nawzajem! Punkty obojga się sumują, a do wygranej potrzeba ${f.target} punktów. Jeśli odpowiedzi się powtórzą, kapitan dostanie pięć sekund na inną. Kliknijcie „Gotowy”!`, at: Date.now() });
+        sendPlayersState();
+        clearTimeout(apFinGateT);
+        const remind = (n) => { apFinGateT = setTimeout(() => {
+          if (apF2?.stage !== 'gate') return;
+          if (n >= 6) { f.players.forEach((x) => apF2.ready.add(x)); apF2Drive(); return; }
+          const wait = f.players.filter((x) => !apF2.ready.has(x)).map(name).join(' i ');
+          aiToken++; setHostLine({ id: 'f2r-' + Date.now(), text: `${wait}, czekamy na „Gotowy” na telefonie!`, at: Date.now() });
+          remind(n + 1);
+        }, 40000 * (FAST ? 0.1 : 1)); };
+        remind(0);
+      }, 600);
+      return;
+    }
+    if (f.players.every((x) => apF2.ready.has(x))) {
+      clearTimeout(apFinGateT);
+      apF2.stage = 'play';
+      aiToken++;
+      setHostLine({ id: 'f2go-' + Date.now(), text: '[excited] Zaczynamy! Czas start!', at: Date.now() });
+      dispatch({ type: 'FINALE_TIMER', seconds: Math.round(F2_MS / 1000) }, { undoable: false, speak: false });
+      apArm(F2_MS * (FAST ? 0.3 : 1), apF2TimeUp);
+      sendPlayersState();
+    }
+    return;
+  }
+  if (apF2.stage === 'play' && apF2.done.every(Boolean)) { apF2TimeUp(); return; }
+  if (apF2.stage === 'fix' && apF2.fix?.done) { apF2FixEnd(); }
+}
+function apF2TimeUp() {
+  const f = state.finale;
+  if (!apF2 || apF2.stage !== 'play' || !f) return;
+  apClearDeadline();
+  apF2.stage = 'judge';
+  dispatch({ type: 'FINALE_TIMER', stop: true }, { undoable: false, speak: false });
+  // Najpierw odpowiedzi pierwszej osoby, potem drugiej (powtórzenie silnik odrzuca).
+  const dups = [];
+  for (let p = 0; p < 2; p++) {
+    f.questions.forEach((q, i) => {
+      const text = apF2.ans[p][i];
+      if (!text || SKIP.test(text)) { dispatch({ type: 'FINALE_ENTRY', player: p, q: i, ai: -1, text: '—' }, { speak: false, undoable: false }); return; }
+      dispatch({ type: 'FINALE_ENTRY', player: p, q: i, ai: judgeFinale(text, q.answers), text }, { speak: false, undoable: false });
+      if (p === 1 && !state.finale.entries[1][i]) dups.push(i);
+    });
+  }
+  if (!dups.length) { apF2RevealAll(); return; }
+  const cap = stealCaptain(f.team);
+  apF2.stage = 'fix';
+  apF2.fix = { pid: cap?.id || f.players[1], qs: dups, ans: {}, done: false };
+  aiToken++;
+  setHostLine({ id: 'f2dup-' + Date.now(), text: `[shouting] Było! ${dups.length > 1 ? `${dups.length} odpowiedzi się powtarzają` : 'Odpowiedź się powtarza'}. ${name0(apF2.fix.pid)}, kapitanie, masz pięć sekund na inną!`, at: Date.now() });
+  sendPlayersState();
+  apQuiet(() => {
+    if (apF2?.stage !== 'fix') return;
+    dispatch({ type: 'FINALE_TIMER', seconds: Math.round(F2_FIX_MS / 1000) }, { undoable: false, speak: false });
+    apArm(F2_FIX_MS * (FAST ? 0.6 : 1) + 600, apF2FixEnd);
+  }, 200);
+  if (isBot(apF2.fix.pid)) setTimeout(() => { if (apF2?.stage === 'fix') { apF2.fix.qs.forEach((i) => { apF2.fix.ans[i] = botFinText(i); }); apF2.fix.done = true; apF2Drive(); } }, 1500);
+}
+const name0 = (id) => state.players.find((x) => x.id === id)?.name || '';
+function apF2FixEnd() {
+  const f = state.finale;
+  if (!apF2 || apF2.stage !== 'fix' || !f) return;
+  apClearDeadline();
+  apF2.stage = 'judge';
+  dispatch({ type: 'FINALE_TIMER', stop: true }, { undoable: false, speak: false });
+  for (const i of apF2.fix.qs) {
+    const text = apF2.fix.ans[i];
+    if (text && !SKIP.test(text)) dispatch({ type: 'FINALE_ENTRY', player: 1, q: i, ai: judgeFinale(text, f.questions[i].answers), text }, { speak: false, undoable: false });
+    if (!state.finale.entries[1][i]) dispatch({ type: 'FINALE_ENTRY', player: 1, q: i, ai: -1, text: text || '—' }, { speak: false, undoable: false });
+  }
+  apF2RevealAll();
+}
+function apF2RevealAll() {
+  if (!apF2) return;
+  apF2.stage = 'reveal';
+  sendPlayersState();
+  aiToken++;
+  setHostLine({ id: 'f2rev-' + Date.now(), text: 'Sprawdzamy odpowiedzi!', at: Date.now() });
+  const step = () => {
+    const f = state.finale;
+    if (!f || f.phase === 'done') return;
+    const p = finP();
+    const i = f.entries[p].findIndex((e) => e && !e.revealed);
+    if (i >= 0) { dispatch({ type: 'FINALE_REVEAL', player: p, q: i }); apRevealLater(step, 900); return; }
+    if (f.phase === 'p1') { dispatch({ type: 'FINALE_NEXT' }, { speak: false, undoable: false }); dispatch({ type: 'FINALE_SHOW_P1' }, { speak: false, undoable: false }); apRevealLater(step, 900); return; }
+    dispatch({ type: 'FINALE_END' });
+  };
+  apRevealLater(step, 1200);
+}
+function botFinText(i) {
+  const q = state.finale?.questions[i];
+  const opts = q?.answers || [];
+  return Math.random() < 0.6 && opts.length ? opts[Math.floor(Math.random() * Math.min(4, opts.length))].text : BOT_MISS[Math.floor(Math.random() * BOT_MISS.length)];
 }
 
 /** Zapowiedź tury finalisty i czekanie na „Gotowy” na jego telefonie. */

@@ -967,6 +967,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
           choice: !document.getElementById('j-choice').hidden,
           props: !document.getElementById('j-props').hidden,
           conf: !document.getElementById('j-confer').hidden,
+          fin2: !document.getElementById('j-fin2').hidden && !document.getElementById('j-fin2-q').hidden,
           capWait: /Drużyna wpisuje propozycje/.test(document.getElementById('j-status').textContent),
           finpick: !document.getElementById('j-finpick').hidden,
           ans: !document.getElementById('j-answer').hidden,
@@ -976,6 +977,13 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
         if (st.buzz && !(rereads === 0 || topCuts === 0)) { await ph.pg.click('#j-buzz', QUICK).catch(() => {}); continue; }
         if (st.choice) { choices++; const pass = choices % 2 === 0; if (pass) passes++; await ph.pg.click(pass ? '#j-pass' : '#j-play', QUICK).catch(() => {}); continue; }
         if (st.finpick) { play.fin = (play.fin || 0) + 1; for (const n of [1, 0]) await ph.pg.click(`#j-finpick-list .j-prop >> nth=${n}`, QUICK).catch(() => {}); await ph.pg.click('#j-finpick-ok', QUICK).catch(() => {}); continue; } // kapitan wybiera finalistów
+        if (st.fin2) {
+          play.fin2 = (play.fin2 || 0) + 1;
+          const fqText = await ph.pg.textContent('#j-fin2-q').catch(() => '');
+          const fq = s?.finale?.questions.find((q) => q.question === fqText);
+          const ans = fq ? fq.answers[play.fin2 % 2].text : 'nie wiem'; // czasem ta sama odpowiedź u obojga – powtórka i poprawka kapitana
+          await ph.pg.fill('#j-fin2-text', ans, QUICK).catch(() => {}); await ph.pg.click('#j-fin2-send', QUICK).catch(() => {}); continue;
+        }
         if (st.conf && ph.confRound !== s?.game?.roundIndex) { ph.confRound = s?.game?.roundIndex; play.confs = (play.confs || 0) + 1; await ph.pg.fill('#j-conf-text', 'opłatek', QUICK).catch(() => {}); await ph.pg.click('#j-conf-send', QUICK).catch(() => {}); }
         if (st.capWait) continue; // kapitan czeka na propozycje drużyny (sam też mógłby odpowiedzieć)
         if (st.props) { play.picks = (play.picks || 0) + 1; await ph.pg.click('.j-prop', QUICK).catch(() => {}); continue; } // kapitan wybiera propozycję
@@ -1043,6 +1051,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   await t.waitForTimeout(800);
   await t.screenshot({ path: path.join(OUT, 'karol-end.png') });
   ok(fin.finale ? fin.finale.entries.flat().every(Boolean) : true, 'finał: wszystkie odpowiedzi zapisane');
+  if (fin.finale) ok(play.fin2 > 0, 'finał: odpowiedzi wpisane na telefonach (' + (play.fin2 || 0) + ')');
   const ap = await t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.apstats.v1') || '{}')).catch(() => ({}));
   interrupts = Math.max(interrupts, ap.interrupts || 0);
   rereads = Math.max(rereads, ap.rereads || 0);

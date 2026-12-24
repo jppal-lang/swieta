@@ -173,6 +173,7 @@ function render() {
   $('j-choice').hidden = !(t.mode === 'choice' && mine);
   renderProps(t);
   renderConfer(s, t, mine);
+  renderFin2(t, mine);
   $('j-skip').hidden = !(mine && t.mode === 'finale');
   renderFinPick(t, mine);
   $('j-start').hidden = !(s?.canStart && me);
@@ -188,6 +189,7 @@ function render() {
   else if (t.mode === 'listen') status = 'Karol czyta pytanie…';
   else if (t.mode === 'buzz') status = mine ? 'Pojedynek! Naciśnij, gdy znasz odpowiedź!' : 'Pojedynek – trzymaj kciuki!';
   else if (t.mode === 'talk') status = mine ? 'Karol pyta Ciebie – odpowiedz!' : 'Karol rozmawia z innym graczem';
+  else if (t.mode === 'fin2') status = mine ? (t.stage === 'fix' ? 'Kapitanie, masz 5 sekund – wpisz inną odpowiedź!' : 'FINAŁ! Wpisuj odpowiedzi – nie podglądaj drugiej osoby!') : 'Finał – kibicuj!';
   else if (t.mode === 'finale') status = mine ? (IOS ? 'FINAŁ! Dotknij mikrofonu, powiedz odpowiedź i kliknij „Wyślij”.' : 'FINAŁ – mów odpowiedź i klikaj „Wyślij”!') : 'Finał – kibicuj!';
   else if (t.mode === 'answer') status = mine ? (sentFor === key ? 'Wysłano – Karol sprawdza' : t.first === pid ? 'Pierwsza ręka jest Twoja – mów!' : 'Twoja kolej – mów!') : 'Odpowiada ktoś inny';
   if (mine && sentFor === key && t.mode !== 'buzz') status = 'Wysłano – Karol sprawdza';
@@ -295,6 +297,59 @@ function sendConfer() {
 }
 $('j-conf-send').addEventListener('click', sendConfer);
 $('j-conf-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendConfer(); });
+// Finał (Jan 24.12): pytania na telefonie, odpowiedzi wpisywane, „Dalej” pomija i wraca później.
+let f2 = null; // { key, list: [indeksy], idx, sent: Set }
+function renderFin2(t, mine) {
+  const show = mine && t.mode === 'fin2' && Array.isArray(t.qs);
+  $('j-fin2').hidden = !show;
+  if (!show) { f2 = null; return; }
+  const list = (t.only || t.qs.map((_, i) => i)).slice();
+  const key = `${t.stage}:${list.join(',')}:${t.qs.join('|')}`;
+  if (!f2 || f2.key !== key) { f2 = { key, list, idx: 0, sent: new Set(), qs: t.qs, stage: t.stage, doneSent: false }; showFin2Q(); setTimeout(() => $('j-fin2-text').focus(), 50); }
+  $('j-answer').hidden = true;
+  $('j-fin2-h').classList.toggle('fix', t.stage === 'fix');
+}
+function fin2Left() { return f2 ? f2.list.filter((i) => !f2.sent.has(i)) : []; }
+function showFin2Q() {
+  const left = fin2Left();
+  const done = !left.length;
+  $('j-fin2-done').hidden = !done;
+  for (const id of ['j-fin2-q', 'j-fin2-skip']) $(id).hidden = done;
+  $('j-fin2-text').closest('.j-type').hidden = done;
+  if (done) {
+    $('j-fin2-h').textContent = 'Wszystko wpisane!';
+    if (!f2.doneSent) { f2.doneSent = true; link?.send({ t: 'fin2done', pid }); }
+    return;
+  }
+  if (!left.includes(f2.list[f2.idx])) f2.idx = f2.list.indexOf(left[0]);
+  const qi = f2.list[f2.idx];
+  $('j-fin2-h').textContent = f2.stage === 'fix' ? `Powtórka! Wpisz inną odpowiedź (${f2.list.indexOf(qi) + 1}/${f2.list.length})` : `Pytanie ${qi + 1} z ${f2.qs.length}`;
+  $('j-fin2-q').textContent = f2.qs[qi];
+  $('j-fin2-skip').hidden = left.length < 2;
+}
+function fin2Next() {
+  const left = fin2Left();
+  if (!left.length) return showFin2Q();
+  const cur = f2.list[f2.idx];
+  const after = left.filter((i) => f2.list.indexOf(i) > f2.list.indexOf(cur));
+  f2.idx = f2.list.indexOf(after[0] ?? left[0]);
+  showFin2Q();
+  $('j-fin2-text').focus();
+}
+function fin2Send() {
+  if (!f2) return;
+  const text = spokenPunctuation($('j-fin2-text').value);
+  if (!text) return;
+  const qi = f2.list[f2.idx];
+  link?.send({ t: 'fin2', pid, q: qi, text });
+  f2.sent.add(qi);
+  $('j-fin2-text').value = '';
+  buzzPhone(30);
+  fin2Next();
+}
+$('j-fin2-send').addEventListener('click', fin2Send);
+$('j-fin2-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') fin2Send(); });
+$('j-fin2-skip').addEventListener('click', () => { $('j-fin2-text').value = ''; fin2Next(); });
 $('j-props-list').addEventListener('click', (e) => {
   const b = e.target.closest('.j-prop');
   if (!b) return;
