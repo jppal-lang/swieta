@@ -173,6 +173,7 @@ function render() {
   $('j-choice').hidden = !(t.mode === 'choice' && mine);
   renderProps(t);
   renderConfer(s, t, mine);
+  $('j-skip').hidden = !(mine && t.mode === 'finale');
   renderFinPick(t, mine);
   $('j-start').hidden = !(s?.canStart && me);
   const canAnswer = mine && ['answer', 'talk', 'finale'].includes(t.mode) && sentFor !== key;
@@ -370,9 +371,11 @@ function sendAnswer(text) {
   sentFor = lastTurnKey;
   $('j-live').textContent = `„${t}”`;
   $('j-text').value = '';
+  $('j-send').classList.remove('pulse');
   render();
 }
 $('j-send').addEventListener('click', () => sendAnswer($('j-text').value));
+$('j-skip').addEventListener('click', () => sendAnswer('dalej'));
 $('j-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendAnswer($('j-text').value); });
 
 // Finał (Jan): mikrofon finalisty włączony przez cały finał, bez klikania przy każdym pytaniu.
@@ -381,24 +384,24 @@ $('j-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendAnsw
 let finMic = null;
 let finMicBlocked = false;
 const normQ = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ł ]/g, ' ').replace(/\s+/g, ' ').trim();
-let finPending = null;
+// Jan 24.12: rozpoznana odpowiedź trafia do pola, a gracz zatwierdza ją przyciskiem „Wyślij” (bez automatu i bez warunku zegara,
+// który gubił odpowiedzi). Wypowiedź podobna do treści pytania (głos Karola z TV) jest pomijana.
 function finaleHeard(text) {
   const s = pstate;
   const t = s?.turn;
   if (!t || t.mode !== 'finale' || !t.pids?.includes(pid)) return;
-  // Odpowiedź padła, zanim telefon dostał następne pytanie: zachowaj ją i wyślij, gdy pytanie przyjdzie (Jan: nie złapało drugiej).
-  if (sentFor === lastTurnKey) { finPending = { text, at: Date.now() }; return; }
-  if (!(clockEnd > Date.now())) return; // Karol jeszcze czyta albo czas minął
   const a = normQ(text);
   const q = normQ(s.question);
   if (!a || (q && a.length > 8 && (q.includes(a) || a.includes(q)))) return; // to było pytanie z TV
-  sendAnswer(text);
+  $('j-text').value = spokenPunctuation(text);
+  $('j-live').textContent = 'Usłyszałem – sprawdź i kliknij „Wyślij”';
+  $('j-send').classList.add('pulse');
 }
 function startFinaleMic() {
   if (finMic || !recognitionCtor()) return false;
   finMic = listenContinuous({
     onFinal: finaleHeard,
-    onInterim: (x) => { if (x && sentFor !== lastTurnKey) $('j-live').textContent = x; },
+    onInterim: (x) => { if (x) $('j-text').value = x; },
     onError: () => { finMic = null; finMicBlocked = true; $('j-mic').classList.remove('on'); render(); }, // dalej mikrofon włącza przycisk
   });
   if (finMic) { $('j-mic').classList.add('on'); $('j-live').textContent = 'Mikrofon włączony na cały finał – mów odpowiedzi!'; }
@@ -409,7 +412,6 @@ function syncFinaleMic(t, mine) {
   const inFinale = pstate?.status === 'finale' && t.mode === 'finale' && mine;
   // Między pytaniami (Karol czyta) mikrofon zostaje; wyłącza się po finale albo gdy gra druga osoba.
   if (!inFinale) { if (finMic && (pstate?.status !== 'finale' || (t.mode === 'finale' && !mine))) stopFinaleMic(); return; }
-  if (finPending && sentFor !== lastTurnKey && clockEnd > Date.now()) { const fp = finPending; finPending = null; if (Date.now() - fp.at < 5000) setTimeout(() => finaleHeard(fp.text), 0); }
   if (!finMic && !finMicBlocked) startFinaleMic(); // gdy przeglądarka nie pozwoli bez dotknięcia, przycisk mikrofonu włączy go na cały finał
 }
 

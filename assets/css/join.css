@@ -166,3 +166,8 @@ button.j-avatar { border: 0; padding: 0; color: #fff; cursor: pointer; }
   .j-buzz span { font-size: 2.1em; }
   .j-choice { gap: 10px; }
 }
+
+#j-skip { width: 100%; margin-top: 8px; }
+#j-skip[hidden] { display: none; }
+#j-send.pulse { animation: jpulse 1s ease-in-out infinite; }
+@keyframes jpulse { 50% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(255,215,94,.35); } }

@@ -1799,9 +1799,10 @@ function apFinale() {
     if (fin === apFin) dispatch({ type: 'FINALE_TIMER', stop: true }, { undoable: false, speak: false });
     return;
   }
+  const firstAsk = apFin.first;
   apFin.first = false;
   finQ = pending;
-  apQuiet(apFinAsk, 200);
+  apQuiet(apFinAsk, firstAsk ? 900 : 200); // po „Zaczynamy!” chwila oddechu, żeby pierwsze pytanie było dobrze słychać
 }
 
 /** Zapowiedź tury finalisty i czekanie na „Gotowy” na jego telefonie. */
@@ -1813,10 +1814,10 @@ function apFinGate() {
   const [n1, n2] = f.players.map(name);
   const me = f.players[p];
   const secs = f.times[p] || (p ? 20 : 15);
-  const words = { 15: 'piętnaście', 20: 'dwadzieścia' }[secs] || String(secs);
+  const words = { 15: 'piętnaście', 20: 'dwadzieścia', 25: 'dwadzieścia pięć', 30: 'trzydzieści', 35: 'trzydzieści pięć' }[secs] || String(secs);
   let text;
   if (p === 0) {
-    text = `[dramatically] ${n2 ? `${n2}, prosimy wyjść z pokoju, żeby nic nie słyszeć! ` : ''}${n1}, zasady są proste: pięć pytań i ${words} sekund. Czas rusza po pierwszym pytaniu. Nie znasz odpowiedzi? Powiedz „dalej”, wrócimy do tego pytania później. Gdy będziesz gotowy, kliknij „Gotowy” na telefonie!`;
+    text = `[dramatically] ${n2 ? `${n2}, prosimy wyjść z pokoju, żeby nic nie słyszeć! ` : ''}${n1}, zasady są proste: pięć pytań i ${words} sekund. Czas rusza po pierwszym pytaniu. Mów odpowiedź i klikaj „Wyślij”. Nie znasz? Kliknij „Dalej”, wrócimy do tego pytania później. Gdy będziesz gotowy, kliknij „Gotowy” na telefonie!`;
   } else {
     const p1 = f.entries[0].reduce((s2, x) => s2 + (x?.points || 0), 0);
     const need = Math.max(0, f.target - p1);
@@ -1829,7 +1830,15 @@ function apFinGate() {
     setHostLine({ id: 'fingate-' + Date.now(), text, at: Date.now() }, { player: me });
     sendPlayersState();
     clearTimeout(apFinGateT);
-    apFinGateT = setTimeout(() => apFinGo(), 60000 * (FAST ? 0.1 : 1)); // nikt nie kliknął: gramy dalej
+    // Jan 24.12: druga osoba nie słyszała pierwszego pytania – nie ruszamy sami po minucie. Przypomnienie co 40 s, start dopiero po „Gotowy”
+    // (awaryjnie po 4 minutach, żeby gra nie stała wiecznie).
+    const remind = (n) => { apFinGateT = setTimeout(() => {
+      if (!apFin || apFin.ready) return;
+      if (n >= 6) { apFinGo(); return; }
+      aiToken++; setHostLine({ id: 'fingate-r-' + Date.now(), text: `${name(me)}, czekamy! Kliknij „Gotowy” na telefonie, kiedy będziesz na miejscu.`, at: Date.now() }, { player: me });
+      remind(n + 1);
+    }, 40000 * (FAST ? 0.1 : 1)); };
+    remind(0);
   }, 600);
 }
 function apFinGo() {
