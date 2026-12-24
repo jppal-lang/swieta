@@ -137,7 +137,7 @@
       "[excited] Drużyny {teamA} i {teamB} są gotowe. Ja też jestem gotów. Zaczynajmy!"
     ],
     "teams_draw": [
-      "[dramatically] Maszyna losująca rusza! Werble proszę… Do drużyny {teamA} trafiają: {membersA}. Do drużyny {teamB}: {membersB}. Los przemówił, a z losem się nie dyskutuje. No, chyba że przy wigilijnym stole.",
+      "[dramatically] Maszyna losująca rusza! Werble proszę… Do drużyny {teamA} trafiają: {membersA}. Do drużyny {teamB}: {membersB}. Los przemówił, a z losem się nie dyskutuje. No, chyba że przy świątecznym stole.",
       "[excited] Kręcimy bębnem jak w prawdziwym studiu! I mamy wynik. Drużyna {teamA}: {membersA}. Drużyna {teamB}: {membersB}. Jeśli ktoś trafił do drużyny z teściową, to przypadek. Słowo honoru!",
       "[dramatically] Losowanie zakończone! {teamA} to: {membersA}. {teamB} to: {membersB}. Wszystko uczciwie, pod nadzorem renifera notariusza.",
       "[excited] Sprawiedliwie i bez łapówek w pierniczkach! W drużynie {teamA} grają: {membersA}. W drużynie {teamB}: {membersB}. Teraz możecie sobie posłać groźne spojrzenia przez stół."
@@ -246,7 +246,7 @@
       ],
       "2": [
         "[excited] Numer jeden na tablicy! Tak się gra, proszę państwa!",
-        "[shouting] Najczęstsza odpowiedź! Myślicie jak cała Polska przy wigilijnym stole!"
+        "[shouting] Najczęstsza odpowiedź! Myślicie jak cała Polska przy świątecznym stole!"
       ],
       "3": [
         "[excited] NUMER JEDEN! Proszę państwa, mamy telepatię z ankietowanymi! Czy ktoś z Was ich podsłuchiwał?",
