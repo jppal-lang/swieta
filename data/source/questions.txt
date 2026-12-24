@@ -29,6 +29,11 @@ Co znajduje się w kalendarzu adwentowym? | czekoladki=55 (czekolada, słodycze)
 Co pakujemy w papier na święta? | prezenty=66 (prezent, upominki) ; pudełka=12 (pudełko) ; książki=9 ; słodycze=6 ; zabawki=4 ; ubrania=3 (sweter, skarpetki)
 Co mówimy przy składaniu życzeń? | zdrowia=40 (zdrowie) ; szczęścia=25 (szczęście) ; wesołych świąt=15 (wesołych) ; spełnienia marzeń=11 (marzeń) ; pieniędzy=6 (pieniądze, dostatku) ; miłości=3 (dużo miłości)
 Jaki film oglądamy w święta? | Kevin sam w domu=58 (kevin, sam w domu) ; Grinch=13 ; To właśnie miłość=11 ; Ekspres polarny=8 ; Opowieść wigilijna=6 ; Listy do M.=4 (listy do m)
+Co robimy w pierwszy dzień świąt? | odwiedzamy rodzinę=34 (odwiedziny, goście, wizyty, rodzina); jemy=24 (objadamy się, jedzenie, obiad); idziemy do kościoła=16 (msza, kościół); odpoczywamy=12 (leniuchujemy, śpimy, odpoczynek); oglądamy telewizję=8 (telewizja, film, tv); spacerujemy=6 (spacer)
+Co najczęściej zostaje po Wigilii? | pierogi=38 (pierożki); karp=22 (ryba, ryby); barszcz=15 (barszcz czerwony); sałatka=11 (sałatka jarzynowa); ciasto=8 (sernik, makowiec, ciasta); kutia=6
+Co kupujemy w ostatniej chwili przed świętami? | prezenty=30 (prezent, upominki); jedzenie=25 (zakupy spożywcze, chleb, produkty); choinkę=17 (choinka, drzewko); papier do pakowania=13 (papier, taśma); baterie=9 (bateria); kartki=6 (kartki świąteczne, pocztówki)
+Co robimy z choinką po świętach? | wyrzucamy=42 (wyrzucić, na śmietnik, śmietnik); rozbieramy=20 (zdejmujemy ozdoby, rozbieranie); chowamy=14 (do piwnicy, na strych, pakujemy); sadzimy=11 (do ogrodu, posadzić); palimy=8 (spalić, w kominku); zostawiamy do lutego=5 (zostawiamy, stoi dalej)
+Co dzieci piszą w liście do Mikołaja? | prośbę o prezent=33 (prezenty, prezent, zabawki, życzenia prezentowe); że były grzeczne=26 (byłem grzeczny, byłam grzeczna, grzeczność); życzenia=15 (wesołych świąt); rysunek=12 (obrazek, rysują); pytanie o renifery=9 (renifery, pozdrowienia dla reniferów); adres=5 (imię, podpis)
 
 # rodzina
 Co robi tata w niedzielę? | ogląda telewizję=28 (telewizja, tv, mecz) ; śpi=22 (drzemka, odpoczywa, leży) ; myje samochód=16 (samochód, auto) ; czyta gazetę=12 (gazeta) ; gotuje obiad=10 (gotuje, obiad, grill) ; chodzi na mecz=7 (na mecz, idzie na mecz)
@@ -58,6 +63,11 @@ Co robimy, gdy jesteśmy przeziębieni? | pijemy herbatę=35 (herbata, herbatę 
 Jakie słowo słyszą dzieci najczęściej? | nie=40 ; zaraz=22 ; uważaj=15 ; jedz=12 (zjedz) ; śpij=7 (idź spać) ; szybko=4 (pośpiesz się)
 Kto w rodzinie najczęściej opowiada żarty? | tata=42 (ojciec) ; dziadek=24 ; wujek=18 ; brat=9 ; mama=5 ; babcia=2 (babunia)
 Co w domu działa na prąd? | lodówka=30 (chłodziarka) ; telewizor=22 (tv, telewizja) ; pralka=15 ; czajnik=12 (czajnik elektryczny) ; komputer=10 (laptop) ; odkurzacz=6
+Czego babcia zawsze nam dokłada na talerz? | ziemniaków=36 (ziemniaki, kartofle); mięsa=21 (mięso, kotlet, schabowy); ciasta=17 (ciasto, kawałek ciasta); zupy=12 (zupa, rosół); pierogów=9 (pierogi); surówki=5 (sałatka, surówka, warzywa)
+O co pytają nas ciocie przy świątecznym stole? | kiedy ślub=34 (ślub, czy masz kogoś, narzeczona, chłopak, dziewczyna); o szkołę=24 (szkoła, oceny, jak w szkole); o pracę=16 (praca, zarobki, ile zarabiasz); kiedy dzieci=12 (dzieci, wnuki); o zdrowie=8 (zdrowie, jak się czujesz); czy schudłeś=6 (waga, przytyłeś, schudłaś)
+Co tata robi z pilotem od telewizora? | przełącza kanały=38 (skacze po kanałach, zmienia kanały, przełącza); chowa=22 (ukrywa, nie oddaje); gubi=15 (szuka, zgubił); zasypia z nim=11 (śpi, zasypia); pogłaśnia=8 (głośniej, dźwięk); wymienia baterie=6 (baterie)
+Co robimy, gdy przychodzą niezapowiedziani goście? | sprzątamy=30 (szybkie sprzątanie, porządki); parzymy kawę=25 (kawa, herbata, robimy herbatę); udajemy, że nas nie ma=17 (nie otwieramy, chowamy się); szukamy ciastek=13 (ciastka, coś słodkiego, poczęstunek); przebieramy się=9 (ubieramy się, przebieranie); cieszymy się=6 (witamy, radość)
+Kto w domu najdłużej siedzi w łazience? | siostra=42 (córka); mama=20 (żona); nastolatek=14 (brat, syn, dzieci); tata=11 (mąż); babcia=8; kot=5 (pies)
 
 # jedzenie
 Co jemy na śniadanie? | jajecznicę=30 (jajka, jajko, jajecznica) ; kanapki=28 (kanapka, chleb) ; płatki z mlekiem=19 (płatki, musli) ; owsiankę=13 (owsianka) ; parówki=8 (parówka) ; jogurt=2 (jogurt z owocami)
@@ -89,6 +99,11 @@ Co robimy z zepsutym jedzeniem? | wyrzucamy=72 (do kosza, wyrzucić) ; dajemy zw
 Jaką potrawę kojarzymy z Krakowem? | obwarzanek=34 (obwarzanki, bajgiel) ; zapiekanka=22 (zapiekanka z Kazimierza) ; kiełbasa lisiecka=12 (lisiecka) ; pierogi=10 (pierogi krakowskie) ; maczanka=8 (maczanka krakowska) ; sernik krakowski=6 (sernik)
 Co jemy w górach na Podhalu? | oscypek=40 (oscypki) ; kwaśnica=20 (zupa z kiszonej kapusty) ; bryndza=10 ; moskole=9 (moskol, placki z ziemniaków) ; placek po zbójnicku=8 (placek zbójnicki) ; bundz=5
 Co jemy na śląski obiad w niedzielę? | rolada=34 (rolady, rolada wołowa) ; kluski śląskie=28 (kluski, śląskie kluski) ; modra kapusta=16 (czerwona kapusta, modro kapusta) ; kompot=10 ; rosół=7 (rosół z makaronem) ; krupniok=5 (kaszanka)
+Co jemy na kolację? | kanapki=33 (kanapka, chleb); jajecznicę=26 (jajka, jajecznica); parówki=15 (parówka, kiełbaski); sałatkę=12 (sałatka); jogurt=9 (serek, płatki); tosty=5 (tost, zapiekanki)
+Co dodajemy do kawy? | mleko=36 (mleczko); cukier=21 (słodzik); śmietankę=17 (śmietanka); cynamon=12; syrop=9 (syrop smakowy); bitą śmietanę=5 (bita śmietana)
+Jakie danie przygotowujemy z ziemniaków? | frytki=34 (frytka); placki ziemniaczane=24 (placki, plendze); purée=16 (tłuczone, ziemniaki puree); kopytka=12 (kluski); pyzy=8 (kluski śląskie); sałatkę=6 (sałatka ziemniaczana)
+Co bierzemy z domu na drogę? | kanapki=38 (kanapka); wodę=22 (woda, picie, napoje); owoce=15 (jabłka, banany); słodycze=11 (batony, czekolada, cukierki); chipsy=8 (paluszki, przekąski); termos z herbatą=6 (termos, herbata, kawa)
+Co jemy, gdy jesteśmy chorzy? | rosół=30 (zupa); miód=25; cytrynę=17 (cytryna, herbata z cytryną); czosnek=13; kleik=9 (sucharki, kaszka); kisiel=6 (sok, herbata z miodem)
 
 # szkola
 Co nosimy w plecaku do szkoły? | książki=31 (podręczniki, książka) ; zeszyty=25 (zeszyt) ; piórnik=20 (długopis, ołówek) ; drugie śniadanie=15 (kanapki, jedzenie) ; picie=6 (woda, sok) ; strój na WF=3 (strój, dres)
@@ -117,6 +132,11 @@ Co dzieje się w szkole w grudniu? | jasełka=36 ; wigilia klasowa=30 (wigilia, 
 Co słychać na korytarzu po dzwonku? | krzyki=32 (hałas, wrzawa) ; bieganie=25 (tupot) ; śmiech=18 ; rozmowy=15 (gadanie) ; trzaskanie drzwiami=8 (drzwi) ; nauczyciel=2 (uwagi nauczyciela)
 Co uczeń zapomina zabrać do szkoły? | zadanie domowe=30 (zeszyt, pracę domową) ; strój na WF=24 (strój, wf) ; drugie śniadanie=17 (kanapki) ; klucze=12 ; podpis rodzica=10 (zgoda, podpis) ; piórnik=7 (piórnika)
 Co najczęściej gubią uczniowie? | długopis=29 (długopisy) ; gumkę=22 (gumka) ; czapkę=18 (czapka, rękawiczki) ; klucze=14 ; legitymację=10 (legitymacja) ; szalik=7 (szal)
+Co uczniowie robią na nudnej lekcji? | rysują=42 (bazgrolą, rysowanie); patrzą przez okno=20 (okno, gapią się); rozmawiają=14 (gadają, szepczą); śpią=11 (drzemią, ziewają); piszą liściki=8 (liściki, karteczki); patrzą w telefon=5 (telefon, komórka)
+Co uczeń mówi, gdy się spóźni? | autobus się spóźnił=33 (autobus, korki); zaspałem=26 (zaspałam, budzik); przepraszam=15 (przepraszam za spóźnienie); byłem u lekarza=12 (lekarz, dentysta); zgubiłem klucze=9 (klucze); szukałem sali=5 (sala)
+Co dzieci jedzą w szkolnej stołówce? | ziemniaki=36 (kartofle); zupę=21 (zupa); kotleta=17 (kotlet, mięso); makaron=12 (spaghetti); naleśniki=9 (naleśnik); surówkę=5 (surówka, marchewka)
+Co zabieramy na wycieczkę klasową? | kanapki=34 (jedzenie, prowiant); picie=24 (woda, napój); pieniądze=16 (kieszonkowe, portfel); telefon=12 (komórka); kurtkę=8 (kurtka, sweter, bluza); słodycze=6 (chipsy, batony)
+Za co uczeń dostaje uwagę? | za gadanie=38 (rozmawianie, gadanie); za spóźnienie=22 (spóźnienie); za brak zadania=15 (brak zadania domowego, zadanie); za telefon=11 (telefon na lekcji); za bójkę=8 (bójka, bicie się); za ściąganie=6 (ściąga)
 
 # zwierzeta
 Jakie zwierzę jest najszybsze? | gepard=56 ; sokół=13 (ptak) ; koń=12 ; lew=9 ; antylopa=6 (gazela) ; pantera=4 (puma)
@@ -146,6 +166,11 @@ Jakie zwierzęta latają, ale nie są ptakami? | nietoperz=52 ; motyl=16 (motyle
 Jakie zwierzę przynosi dzieci według bajek? | bocian=85 ; sowa=5 ; pelikan=4 ; jaskółka=3 ; żuraw=2 ; gołąb=1 (gołąbek)
 Jakie zwierzę pomaga człowiekowi w pracy? | pies=46 (psy) ; koń=34 (konie) ; osioł=8 ; wielbłąd=6 ; słoń=4 ; wół=2 (bawół)
 Więcej niż jedno zwierzę to… | stado=40 (stada) ; wataha=12 (watahy) ; ławica=10 (ławica ryb) ; rój=9 (rój pszczół) ; lama=6 ; owca=5 (owce)
+Jakie zwierzę boi się wody? | kot=30 (kotek, koty); pies=25 (piesek); chomik=17; kura=13 (kurczak); królik=9; słoń=6
+Jakie zwierzę słychać w nocy? | sowa=42 (puszczyk, sowy); pies=20 (szczekanie); świerszcz=14 (świerszcze); kot=11 (koty); żaba=8 (żaby, rechot); komar=5 (komary)
+Jakie zwierzę jest najbardziej puszyste? | kot=33 (kotek, persa); królik=26 (królik miniaturka); owca=15 (baranek); chomik=12; lis=9 (lisek); panda=5 (miś, niedźwiedź)
+Jakie zwierzę jest najmądrzejsze? | delfin=36 (delfiny); małpa=21 (szympans); pies=17; słoń=12; kruk=9 (wrona, sroka); świnia=5 (prosiak)
+Jakie zwierzę przychodzi do karmnika zimą? | sikorka=34 (sikorki, bogatka); wróbel=24 (wróble); gil=16 (gile); wiewiórka=12; dzięcioł=8; sroka=6 (kawka, wrona)
 
 # podroze
 Co zabieramy na wakacje nad morze? | strój kąpielowy=30 (kostium, kąpielówki, strój) ; ręcznik=24 (ręczniki) ; krem do opalania=20 (krem, filtr) ; okulary przeciwsłoneczne=14 (okulary) ; parawan=10 ; kapelusz=2 (czapka z daszkiem)
@@ -176,6 +201,11 @@ Co możemy zobaczyć w parku? | drzewa=28 (drzewo) ; ławki=22 (ławka) ; kaczki
 Co robimy, gdy zgubimy się w obcym mieście? | pytamy o drogę=40 (pytamy, ludzi) ; patrzymy w telefon=32 (gps, nawigacja, mapa w telefonie) ; patrzymy na mapę=14 (mapa) ; dzwonimy=8 (telefon do kogoś) ; panikujemy=5 (panika) ; idziemy na policję=1 (policja)
 Wymień markę samochodu. | Fiat=22 (maluch, fiacik) ; Toyota=18 ; Volkswagen=16 (vw, wolkswagen) ; Opel=13 ; Mercedes=11 (merc, mercedesa) ; BMW=9 (beemka, bmka)
 Wymień stolicę w Europie. | Warszawa=30 ; Paryż=22 ; Berlin=14 ; Londyn=12 ; Rzym=10 ; Praga=6
+Co sprawdzamy przed wyjściem z domu na wyjazd? | czy zamknęliśmy drzwi=38 (drzwi, zamek); gaz=22 (kuchenka); czy mamy dokumenty=15 (dokumenty, dowód, paszport); żelazko=11; okna=8 (okno); światło=6 (prąd, światła)
+Co zabieramy do samochodu na długą trasę? | jedzenie=30 (kanapki, przekąski); picie=25 (woda, napoje); muzykę=17 (muzyka, radio, playlista); poduszkę=13 (poduszka, koc); ładowarkę=9 (ładowarka); mapę=6 (nawigacja, gps)
+Co pada z ust dzieci w podróży? | daleko jeszcze=42 (kiedy będziemy, jak długo jeszcze, już jesteśmy); chce mi się siku=20 (siku, toaleta); jestem głodny=14 (głodny, jeść); nudzi mi się=11 (nudy); on mnie zaczepia=8 (skarżenie, on mnie bije); gdzie jesteśmy=5
+Co robimy w pociągu? | czytamy=33 (książka, czytanie); śpimy=26 (drzemka); patrzymy przez okno=15 (okno, widoki); jemy=12 (kanapki); rozmawiamy=9 (rozmowa); gramy w telefonie=5 (telefon, gry)
+Co przywozimy znad morza? | muszelki=36 (muszle, muszla); bursztyn=21 (bursztyny); magnes na lodówkę=17 (magnes, magnesy); opaleniznę=12 (opalenizna); piasek=9 (piasek w butach); pamiątki=5 (pamiątka, pocztówki)
 
 # kultura
 Jaką bajkę zna każde dziecko? | Czerwony Kapturek=36 (kapturek) ; Kopciuszek=24 ; Królewna Śnieżka=19 (śnieżka) ; Jaś i Małgosia=11 ; Calineczka=6 ; Śpiąca Królewna=4 (śpiąca królewna)
@@ -205,6 +235,11 @@ Jaki przedmiot może być dziełem sztuki? | obraz=50 ; rzeźba=26 ; wazon=10 ; 
 Jaką polską legendę znasz? | Smok Wawelski=50 (smok, wawelski) ; Syrenka warszawska=22 (syrenka) ; Lech, Czech i Rus=14 (lech czech i rus) ; Złota kaczka=8 ; Bazyliszek=5 ; Wars i Sawa=1 (warsiawa)
 Co robimy w czasie spektaklu? | siedzimy cicho=34 (cisza) ; oglądamy=30 ; klaszczemy=20 (brawa) ; śmiejemy się=10 ; płaczemy=4 ; zasypiamy=2 (śpimy)
 Wymień słowo zawierające „gra”. | granat=26 ; granica=18 (graniczny) ; granatowy=14 ; granit=12 ; grabie=10 ; gramofon=8
+Jaką bajkę Disneya zna każdy? | Król Lew=34; Kraina Lodu=24 (Frozen, Elsa); Kopciuszek=16; Królewna Śnieżka=12 (Śnieżka); Piękna i Bestia=8; Mała Syrenka=6 (Arielka, Ariel)
+Co robimy na weselu? | tańczymy=38 (tańce, taniec); jemy=22 (jedzenie); wznosimy toasty=15 (toast, toasty); śpiewamy=11 (sto lat, gorzko); składamy życzenia=8 (życzenia, prezent); robimy zdjęcia=6 (zdjęcia)
+Jaką piosenkę śpiewamy na urodzinach? | Sto lat=30 (sto lat sto lat); Happy Birthday=25 (happy birthday to you); Wszystkiego najlepszego=17 (najlepszego); Niech żyje nam=13 (niech żyje); Życzymy, życzymy=9 (życzymy); Wlazł kotek na płotek=6 (wlazł kotek)
+Kogo spotykamy w bajkach? | królewnę=42 (księżniczka, królewna); smoka=20 (smok); czarownicę=14 (wiedźma, czarownica); krasnoludki=11 (krasnoludek); księcia=8 (królewicz, książę); wilka=5 (zły wilk)
+Co robimy w czasie meczu w telewizji? | kibicujemy=33 (krzyczymy, dopingujemy); jemy chipsy=26 (chipsy, przekąski); skaczemy z radości=15 (cieszymy się, radość); denerwujemy się=12 (nerwy, przeklinamy); komentujemy=9 (krytykujemy sędziego, sędzia); śpimy=5 (zasypiamy)
 
 # sport
 Jaki sport jest najpopularniejszy w Polsce? | piłka nożna=60 (futbol, piłka) ; siatkówka=20 ; skoki narciarskie=10 (skoki) ; koszykówka=5 ; żużel=3 ; tenis=2 (tenisa)
@@ -233,3 +268,8 @@ Co możemy robić w wesołym miasteczku? | jeździć na karuzeli=34 (karuzela) ;
 Co jest potrzebne do gry w tenisa? | rakieta=50 (rakietą, rakiety) ; piłka=28 (piłeczka, piłki) ; kort=10 (boisko) ; siatka=7 ; przeciwnik=3 (partner, druga osoba) ; buty=2 (buty sportowe)
 Co robimy, gdy nasza drużyna wygrywa? | cieszymy się=39 (radość) ; skaczemy=20 ; krzyczymy=18 (wiwatujemy) ; śpiewamy=12 ; świętujemy=10 ; dzwonimy do znajomych=1 (telefon)
 Jaki sport ogląda się w święta? | skoki narciarskie=48 (skoki) ; piłka nożna=18 (mecze) ; biathlon=12 ; darts=12 (rzutki) ; hokej=8 ; łyżwiarstwo figurowe=2 (łyżwy)
+Czego potrzebuje narciarz? | narty=36 (narta); kijki=21 (kije); buty narciarskie=17 (buty); kask=12; gogle=9 (okulary); karnet=5 (skipass, bilet)
+Co robimy na siłowni? | podnosimy ciężary=34 (ciężary, sztanga, hantle); biegamy na bieżni=24 (bieżnia, bieganie); ćwiczymy=16 (trening, ćwiczenia); rozciągamy się=12 (stretching); robimy zdjęcia=8 (selfie); pocimy się=6 (pot)
+Jaki sport można uprawiać w domu? | ćwiczenia=38 (gimnastyka, fitness); joga=22; pompki=15 (brzuszki); skakanka=11 (skakanie na skakance); rower stacjonarny=8 (rowerek); tenis stołowy=6 (ping-pong, ping pong)
+Co krzyczy trener do zawodników? | szybciej=30 (dalej, biegiem); podaj=25 (podawaj); strzelaj=17 (strzał); brawo=13 (dobrze); wracaj=9 (obrona); skup się=6 (uwaga)
+Co boli po pierwszym treningu? | nogi=42 (łydki, uda); mięśnie=20 (zakwasy); plecy=14 (kręgosłup); ręce=11 (ramiona); brzuch=8; wszystko=5 (całe ciało)
