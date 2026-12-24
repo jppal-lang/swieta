@@ -80,11 +80,37 @@ export function drawTeams(players, { mode = 'balanced', pinned = [] } = {}, rng 
     size[from] -= 1; size[to] += 1;
   }
 
+  const human = (p) => !p.bot;
+  const movableAll = queue; // nieprzypięci
+  const swap = (x, y) => { const tx = team.get(x.id); team.set(x.id, team.get(y.id)); team.set(y.id, tx); };
+  const bots = movableAll.filter((p) => !human(p));
+  const humansAll = [...fixed, ...queue].filter(human);
+  // Jan 24.12: wirtualni goście grają razem, w drużynie przeciwnej do prawdziwych graczy
+  // (liczebność dalej różni się najwyżej o 1, więc przy małej liczbie gości dochodzą do nich ludzie).
+  if (bots.length && humansAll.length) {
+    const botTeam = size.A <= size.B ? 'A' : 'B';
+    const other = botTeam === 'A' ? 'B' : 'A';
+    for (const b of bots) {
+      if (team.get(b.id) === botTeam) continue;
+      const h = movableAll.find((p) => human(p) && team.get(p.id) === botTeam);
+      if (h) swap(b, h);
+    }
+    void other;
+  }
+  // Jan 24.12: pełny skład (bez gości) i dokładnie dwoje dzieci – każde dziecko w innej drużynie i to one są kapitanami.
+  const kids = [...fixed, ...queue].filter((p) => human(p) && Number.isFinite(Number(p.age)) && p.age !== null && Number(p.age) <= 12);
+  const kidCaptains = !bots.length && kids.length === 2;
+  if (kidCaptains && team.get(kids[0].id) === team.get(kids[1].id)) {
+    const k = kids.find((x) => !pin.has(x.id)) || kids[1];
+    const t = team.get(k.id);
+    const partner = movableAll.find((p) => team.get(p.id) !== t && !kids.includes(p));
+    if (partner && !pin.has(k.id)) swap(k, partner);
+  }
+
   // Kapitanami są prawdziwi gracze, nie wirtualni goście: przy co najmniej dwóch prawdziwych
   // osobach każda drużyna dostaje choć jedną (zamiana z gościem z drugiej drużyny).
-  const human = (p) => !p.bot;
   const humansIn = (t) => queue.filter((p) => team.get(p.id) === t && human(p)).length + fixed.filter((p) => p.team === t && human(p)).length;
-  for (const t of ['A', 'B']) {
+  for (const t of bots.length ? [] : ['A', 'B']) { // z gośćmi: oni grają razem (reguła wyżej)
     const o = t === 'A' ? 'B' : 'A';
     if (humansIn(t) === 0 && humansIn(o) >= 2) {
       const h = queue.find((p) => team.get(p.id) === o && human(p));
@@ -99,7 +125,14 @@ export function drawTeams(players, { mode = 'balanced', pinned = [] } = {}, rng 
   const all = [...fixed, ...queue];
   all.forEach((p) => lists[team.get(p.id)].push(p.id));
   const isHuman = new Set(all.filter(human).map((p) => p.id));
-  const captainFirst = (ids) => { const l = shuffle(ids, rng); const i = l.findIndex((id) => isHuman.has(id)); if (i > 0) l.unshift(l.splice(i, 1)[0]); return l; };
+  const kidIds = new Set(kidCaptains ? kids.map((k) => k.id) : []);
+  const captainFirst = (ids) => {
+    const l = shuffle(ids, rng);
+    let i = l.findIndex((id) => kidIds.has(id)); // dziecko kapitanem (reguła Jana)
+    if (i < 0) i = l.findIndex((id) => isHuman.has(id));
+    if (i > 0) l.unshift(l.splice(i, 1)[0]);
+    return l;
+  };
   lists.A = captainFirst(lists.A);
   lists.B = captainFirst(lists.B);
   const first = rng() < 0.5 ? 'A' : 'B';

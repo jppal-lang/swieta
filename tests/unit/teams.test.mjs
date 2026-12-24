@@ -78,8 +78,8 @@ test('DRAW_TEAMS: ustawia drużyny i kolejność, Karol ogłasza wynik; tylko pr
   assert.throws(() => reduce(playing, { type: 'DRAW_TEAMS', order }));
 });
 
-test('kapitanami są prawdziwi gracze (nie wirtualni goście), także przy 16 osobach', () => {
-  for (const [humans, bots] of [[2, 4], [3, 3], [1, 5], [2, 9], [16, 0], [4, 12]]) {
+test('wirtualni goście grają razem w drużynie przeciwnej, kapitanem drużyny z ludźmi jest człowiek (Jan 24.12)', () => {
+  for (const [humans, bots] of [[2, 4], [3, 3], [1, 5], [4, 2], [5, 1], [2, 9], [16, 0], [4, 12]]) {
     const ps = [
       ...Array.from({ length: humans }, (_, i) => ({ id: 'h' + i, age: 20 + i * 3 })),
       ...Array.from({ length: bots }, (_, i) => ({ id: 'b' + i, age: 10 + i * 6, bot: true })),
@@ -88,9 +88,28 @@ test('kapitanami są prawdziwi gracze (nie wirtualni goście), także przy 16 os
       const { order } = drawTeams(ps, { mode: 'balanced' }, rngFrom(s));
       assert.equal(order.length, ps.length);
       assert.ok(Math.abs(count(order, 'A') - count(order, 'B')) <= 1);
+      const botTeams = new Set(order.filter((o) => o.id.startsWith('b')).map((o) => o.team));
+      if (bots && humans) {
+        const half = Math.ceil(ps.length / 2);
+        if (bots <= half) assert.equal(botTeams.size, 1, `goście razem ${humans}/${bots} s${s}`);
+        const botTeam = [...botTeams][0];
+        const humanTeam = botTeam === 'A' ? 'B' : 'A';
+        if (bots <= half) assert.ok(order.filter((o) => o.team === humanTeam).every((o) => o.id.startsWith('h')), `ludzie razem ${humans}/${bots}`);
+      }
       const cap = (t) => order.find((o) => o.team === t).id;
-      if (humans >= 2) { assert.ok(cap('A').startsWith('h'), `A ${humans}/${bots} s${s}`); assert.ok(cap('B').startsWith('h'), `B ${humans}/${bots} s${s}`); }
-      else assert.ok(cap('A').startsWith('h') || cap('B').startsWith('h'));
+      if (humans) assert.ok(cap('A').startsWith('h') || cap('B').startsWith('h'));
     }
+  }
+});
+
+test('pełny skład z dwojgiem dzieci: dzieci w różnych drużynach i są kapitanami (Jan 24.12)', () => {
+  const ps = [
+    { id: 'k1', age: 9 }, { id: 'k2', age: 11 },
+    ...Array.from({ length: 8 }, (_, i) => ({ id: 'a' + i, age: 25 + i * 6 })),
+  ];
+  for (let s = 1; s < 150; s++) {
+    const { order } = drawTeams(ps, { mode: 'balanced' }, rngFrom(s));
+    const cap = (t) => order.find((o) => o.team === t).id;
+    assert.ok(cap('A').startsWith('k') && cap('B').startsWith('k'), `s${s}: ${cap('A')} ${cap('B')}`);
   }
 });
