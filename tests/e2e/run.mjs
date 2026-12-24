@@ -654,8 +654,9 @@ await step('Karol z AI: gracze przedstawiają się sami, kwestie na żywo, pytan
   await ph.waitForFunction(() => document.querySelectorAll('#people-list .person').length === 2);
   await ph.click('[data-go="game"]');
   await ph.click('#btn-go-interview');
-  await ph.waitForFunction(() => /Kwestia od AI/.test(document.getElementById('talk-line').textContent), null, { timeout: 8000 });
-  ok(true, 'powitanie od AI');
+  // Jan 24.12: powitanie to stały, sprawdzony suchar z puli – nie z AI
+  await ph.waitForFunction(() => /\?/.test(document.getElementById('talk-line').textContent) && !/Kwestia od AI/.test(document.getElementById('talk-line').textContent), null, { timeout: 8000 });
+  ok(true, 'powitanie z puli sucharów, bez AI');
   // zasady (szablon), powitanie gracza bez imienia, pytanie o imię
   for (let i = 0; i < 12; i++) {
     if (await ph.isVisible('#talk-answer') && /imię/.test(await ph.textContent('#talk-who'))) break;

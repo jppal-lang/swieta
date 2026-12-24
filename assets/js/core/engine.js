@@ -454,7 +454,7 @@ export function reduce(prev, action) {
       state.round = null;
       state.finale = null;
       state.stats = {};
-      state.host = { line: null, used: [] };
+      state.host = { line: null, used: action.keepUsed ? (state.host?.used || []) : [] }; // ci sami gracze: kwestie i żarty się nie powtarzają
       events.push({ type: 'reset' });
       break;
     }
