@@ -172,6 +172,7 @@ function render() {
   $('j-ready').hidden = !(t.mode === 'ready' && mine);
   $('j-choice').hidden = !(t.mode === 'choice' && mine);
   renderProps(t);
+  renderConfer(s, t, mine);
   renderFinPick(t, mine);
   $('j-start').hidden = !(s?.canStart && me);
   const canAnswer = mine && ['answer', 'talk', 'finale'].includes(t.mode) && sentFor !== key;
@@ -265,6 +266,34 @@ function renderProps(t) {
     return b;
   }));
 }
+// Narada (Jan): po 2. błędzie rywali każdy z drużyny wpisuje propozycję; cała drużyna widzi listę, kapitan wybiera przy przejęciu.
+let confKey = '';
+function renderConfer(s, t, mine) {
+  const myTeam = s?.players?.find((x) => x.id === pid)?.team;
+  const show = !!s && s.status === 'playing' && !!s.confer && s.confer === myTeam && Array.isArray(s.confProps) && !(mine && t.mode === 'answer');
+  $('j-confer').hidden = !show;
+  if (!show) { confKey = ''; return; }
+  const k = JSON.stringify(s.confProps);
+  if (k === confKey) return;
+  confKey = k;
+  $('j-conf-list').replaceChildren(...s.confProps.map((x) => {
+    const d = document.createElement('div');
+    d.className = 'btn j-prop';
+    const a = document.createElement('b'); a.textContent = x.text;
+    const n = document.createElement('small'); n.textContent = x.pid === pid ? 'Twoja' : x.name;
+    d.append(a, n);
+    return d;
+  }));
+}
+function sendConfer() {
+  const text = spokenPunctuation($('j-conf-text').value);
+  if (!text) return;
+  link?.send({ t: 'prop', pid, text });
+  $('j-conf-text').value = '';
+  buzzPhone(40);
+}
+$('j-conf-send').addEventListener('click', sendConfer);
+$('j-conf-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendConfer(); });
 $('j-props-list').addEventListener('click', (e) => {
   const b = e.target.closest('.j-prop');
   if (!b) return;

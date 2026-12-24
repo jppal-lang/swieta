@@ -200,6 +200,8 @@ function sendPlayersState() {
     turn: turnInfo(),
     clock: clockInfo(),
     confer: r && state.game.status === 'playing' && ((r.phase === 'play' && r.strikes >= 2) || r.phase === 'steal') ? other(r.controlling) : null,
+    // propozycje drużyny z narady – widzi je cała drużyna na telefonach
+    confProps: BRAIN && r && state.game.status === 'playing' && r.phase === 'play' && r.strikes >= 2 ? (apPre?.round === state.game.roundIndex && apPre.team === other(r.controlling) ? apPre.props.map(({ pid, name, text }) => ({ pid, name, text })) : []) : null,
     question: state.game.status === 'finale' ? (BRAIN && state.finale?.phase !== 'done' && apFin?.asked ? state.finale.questions[finQ]?.question || null : null) : questionShown === -1 ? null : r?.question || null,
     line: stripTags(state.host.line?.text || ''),
     canStart: BRAIN && state.game.status === 'setup' && !interview && missingPlayers() === 0,
@@ -272,6 +274,21 @@ function onPlayerMsg(msg) {
       break;
     }
     case 'finpick': if (BRAIN && apFinPick && !apFinPick.done && apFinPick.pid === pid && Array.isArray(msg.pick)) apFinPickDone(msg.pick.map(String)); break;
+    case 'prop': { // propozycja wpisana podczas narady (po 2. błędzie rywali)
+      const text = String(msg.text || '').trim().slice(0, 60);
+      const r = state.round;
+      if (!BRAIN || !text || !p || !r || state.game.status !== 'playing') break;
+      const team = other(r.controlling);
+      if (p.team !== team) break;
+      const add = (list) => { const old = list.find((x) => x.pid === p.id); if (old) old.text = text; else list.push({ pid: p.id, name: p.name, text }); };
+      if (r.phase === 'play' && r.strikes >= 2) {
+        if (!apPre || apPre.round !== state.game.roundIndex || apPre.team !== team) apPre = { round: state.game.roundIndex, team, props: [] };
+        add(apPre.props);
+      } else if (r.phase === 'steal' && apSteal && !apSteal.picked && apSteal.team === team && p.id !== apSteal.pid) add(apSteal.props);
+      else break;
+      sendPlayersState();
+      break;
+    }
     case 'pick': if (BRAIN && apSteal && !apSteal.picked && apSteal.pid === pid) { const pr = apSteal.props.find((x) => x.pid === msg.of); if (pr) apStealPick(pr); } break;
     case 'answer': {
       const text = String(msg.text || '').trim().slice(0, 120);
@@ -969,6 +986,7 @@ const CHAT_MEM_KEY = 'familiada.swieta.chatmem.v1'; // co gracze mówili Karolow
 let apAbsurd = false;      // następne pudło było „z czapy” – Karol ironizuje
 const memKey = (p) => String(p?.name || '').trim().toLowerCase();
 let apFo = null;         // pojedynek: { round, tries, expect, cycles, control }
+let apPre = null; // narada przed przejęciem (po 2. błędzie): { round, team, props: [{ pid, name, text }] } – Jan: gracze wpisują propozycje na telefonach
 let apSteal = null; // przejęcie: { round, team, pid (kapitan), props: [{ pid, name, text }], asked, picked }
 let apFinPick = null; // wybór finalistów: { team, pid (kapitan), options, asked, done }
 let apFin = null;        // finał: { key, left, asked, startedAt, revealing }
@@ -1026,7 +1044,7 @@ function brainNewGame({ keepPlayers = false } = {}) {
   apFo = null;
   apFin = null;
   apFinPick = null;
-  apSteal = null;
+  apSteal = null; apPre = null;
   apChat = null;
   clearTimeout(apChatTimer);
   apChatted.clear();
@@ -1489,7 +1507,7 @@ function apStealStart(ri) {
   if (apSteal?.round === ri && apSteal.team === team) { if (apSteal.asked && !apSteal.picked && !apDeadline) apArm(STEAL_MS / 2, apStealTimeout); return; }
   const cap = stealCaptain(team);
   if (!cap) { apQuiet(() => apArm(30000, apTimeout), 300); return; }
-  apSteal = { round: ri, team, pid: cap.id, props: [], asked: false, picked: false };
+  apSteal = { round: ri, team, pid: cap.id, props: apPre?.round === ri && apPre.team === team ? [...apPre.props] : [], asked: false, picked: false }; // propozycje z narady przechodzą do kapitana
   apQuiet(() => {
     if (apSteal?.round !== ri || state.round?.phase !== 'steal') return;
     aiToken++;
@@ -1931,7 +1949,7 @@ function brainAdoptSnap(snap) {
   apFo = null;
   apFin = null;
   apFinPick = state.finale ? { done: true } : null; // po zmianie ekranu finaliści już wybrani
-  apSteal = null;
+  apSteal = null; apPre = null;
   buzz = null;
   if (state.game.status === 'playing' && state.round) questionShown = state.game.roundIndex;
   if (state.game.paused) state = reduce(state, { type: 'RESUME' }).state;

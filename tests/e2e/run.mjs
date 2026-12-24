@@ -966,6 +966,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
           buzz: !document.getElementById('j-buzz').hidden,
           choice: !document.getElementById('j-choice').hidden,
           props: !document.getElementById('j-props').hidden,
+          conf: !document.getElementById('j-confer').hidden,
           capWait: /Drużyna wpisuje propozycje/.test(document.getElementById('j-status').textContent),
           finpick: !document.getElementById('j-finpick').hidden,
           ans: !document.getElementById('j-answer').hidden,
@@ -975,6 +976,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
         if (st.buzz && !(rereads === 0 || topCuts === 0)) { await ph.pg.click('#j-buzz', QUICK).catch(() => {}); continue; }
         if (st.choice) { choices++; const pass = choices % 2 === 0; if (pass) passes++; await ph.pg.click(pass ? '#j-pass' : '#j-play', QUICK).catch(() => {}); continue; }
         if (st.finpick) { play.fin = (play.fin || 0) + 1; for (const n of [1, 0]) await ph.pg.click(`#j-finpick-list .j-prop >> nth=${n}`, QUICK).catch(() => {}); await ph.pg.click('#j-finpick-ok', QUICK).catch(() => {}); continue; } // kapitan wybiera finalistów
+        if (st.conf && ph.confRound !== s?.game?.roundIndex) { ph.confRound = s?.game?.roundIndex; play.confs = (play.confs || 0) + 1; await ph.pg.fill('#j-conf-text', 'opłatek', QUICK).catch(() => {}); await ph.pg.click('#j-conf-send', QUICK).catch(() => {}); }
         if (st.capWait) continue; // kapitan czeka na propozycje drużyny (sam też mógłby odpowiedzieć)
         if (st.props) { play.picks = (play.picks || 0) + 1; await ph.pg.click('.j-prop', QUICK).catch(() => {}); continue; } // kapitan wybiera propozycję
         if (!st.ans || !s) continue;
@@ -1030,6 +1032,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   const fin = await waitGame(t, (s) => s.game.status === 'finished', 360000, 'gra nie dobiegła końca');
   stop = true;
   ok(play.picks > 0, 'przejęcie: kapitan wybrał propozycję drużyny na telefonie');
+  ok(play.confs > 0, 'narada: gracze wpisali propozycje na telefonach (' + (play.confs || 0) + ')');
   {
     const g = await game(t);
     const size = g?.finale ? g.players.filter((p) => p.team === g.finale.team).length : 0;

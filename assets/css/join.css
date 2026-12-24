@@ -73,6 +73,7 @@ body[data-team="B"] { --tc: var(--team-b); }
 @keyframes glow { 50% { filter: drop-shadow(0 14px 18px rgba(1,4,24,.6)) brightness(1.22); } }
 .j-choice { display: grid; gap: 14px; }
 .j-choice[hidden], .j-answer[hidden], .j-props[hidden] { display: none; }
+.j-confer .j-prop { pointer-events: none; }
 .j-props { display: grid; gap: 10px; }
 .j-props-h { margin: 0; font-weight: 700; text-align: center; }
 .j-props-list { display: grid; gap: 8px; max-height: 46vh; overflow-y: auto; }
