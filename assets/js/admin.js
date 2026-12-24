@@ -605,6 +605,14 @@ function openLocalTv() {
 
 // ———————————————————— Rozgrywka ————————————————————
 function startRound() {
+  // Test „Sam finał” (przycisk w poczekalni): od razu finał dla drużyny z prawdziwymi graczami
+  if (BRAIN && testMode === 'final' && state.game.status !== 'finale') {
+    testMode = null;
+    const human = state.players.find((p) => !p.bot && p.team);
+    const team = human?.team || 'A';
+    dispatch({ type: 'ADJUST_SCORE', team, delta: 250 }, { speak: false, undoable: false });
+    return startFinale();
+  }
   const q = bank.pickNext(state.settings, state.game.usedQuestionIds, Math.random, answersFor(state.settings, state.game.roundIndex + 1));
   if (!q) { toast('Brak pytań do wylosowania', 'err'); return; }
   dispatch({ type: 'START_ROUND', question: q });
@@ -1055,7 +1063,9 @@ function apArm(ms, fn) {
 }
 
 /** Nowa gra na tym ekranie: wyniki od zera, lista graczy pusta (telefony dołączą od nowa same). */
+let testMode = null; // 'final' | 'steal' – tryby z przycisków testowych w poczekalni
 function brainNewGame({ keepPlayers = false } = {}) {
+  testMode = null;
   // „Zakończ grę”: najpierw mówimy telefonom, że gra skończona – inaczej, widząc pustą listę graczy, same by dołączyły.
   if (!keepPlayers) playersCh?.send({ t: 'ended' });
   clearTimeout(apTimer);
@@ -1181,6 +1191,11 @@ function botAnswerText(pid) {
   const open = (r?.answers || []).filter((a) => !a.revealed);
   const p = state.players.find((x) => x.id === pid);
   const kid = p?.age && p.age < 12;
+  if (testMode === 'steal' && r) {
+    // Test przejęcia: goście wygrywają pojedynek najlepszą odpowiedzią, a potem w grze pudłują – drużyna ludzi przejmuje
+    if (r.phase === 'faceoff' && open.length) return r.answers[0].revealed ? open[0].text : r.answers[0].text;
+    if (r.phase === 'play') return BOT_MISS[Math.floor(Math.random() * BOT_MISS.length)];
+  }
   const hitChance = r?.phase === 'faceoff' ? 0.75 : r?.phase === 'steal' ? 0.45 : kid ? 0.5 : 0.62;
   if (open.length && Math.random() < hitChance) {
     // częściej popularne odpowiedzi, czasem dalsze
@@ -1207,7 +1222,7 @@ function botTick() {
       send({ t: 'fin2done', pid });
     });
   } else if (t.mode === 'choice') {
-    botLater(`choice:${ri}`, [1500, 3000], () => send({ t: 'choice', pid: bots[0], play: Math.random() < 0.85 }));
+    botLater(`choice:${ri}`, [1500, 3000], () => send({ t: 'choice', pid: bots[0], play: testMode === 'steal' || Math.random() < 0.85 }));
   } else if (t.mode === 'buzz') {
     // „Znam!” dopiero, gdy pytanie jest już na ekranie – ludzie mają szansę być pierwsi.
     if (questionShown !== ri) return;
@@ -1237,6 +1252,13 @@ function brainHubMsg(msg, link) {
   if (msg.t === 'cmd' && msg.c === 'log') { link.send({ t: 'karolLog', log: karolLog }); return; }
   if (msg.t === 'cmd') {
     if (msg.c === 'fillBots') fillBots();
+    // Przyciski testowe w poczekalni (Jan 24.12): dolosowuje gości i od razu startuje grę w trybie testu
+    if ((msg.c === 'testFinal' || msg.c === 'testSteal') && state.game.status === 'setup' && !interview) {
+      if (!state.players.some((p) => !p.bot)) { toast('Najpierw dołącz z telefonu', 'err'); return; }
+      fillBots();
+      testMode = msg.c === 'testFinal' ? 'final' : 'steal';
+      setTimeout(() => brainStartGame({ name: msg.c === 'testFinal' ? 'Test: sam finał' : 'Test: przejęcie' }), 800);
+    }
     if (msg.c === 'pause' && state.game.status !== 'setup') dispatch({ type: state.game.paused ? 'RESUME' : 'PAUSE' }, { undoable: false });
     if (msg.c === 'start') brainStartGame(null);
     if (msg.c === 'newgame') { brainNewGame(); toast('Nowa gra', 'ok'); }
@@ -1806,7 +1828,7 @@ function apFinPickDone(ids, auto = false) {
   const names = pick.map((id) => state.players.find((p) => p.id === id)?.name).filter(Boolean);
   dispatch({ type: 'FINALE_PLAYERS', players: pick }, { speak: false, undoable: false });
   aiToken++;
-  const who = names.length === 2 ? `W finale zagrają: ${names[0]} i ${names[1]}! Zaczyna ${names[0]}. ${names[1]}, nie podsłuchuj!` : `W finale gra ${names[0]}!`;
+  const who = names.length === 2 ? `W finale zagrają: ${names[0]} i ${names[1]}!` : `W finale gra ${names[0]}!`;
   setHostLine({ id: 'finals-' + Date.now(), text: `[excited] ${auto && apFinPick.asked ? 'Czas minął, wybieram sam. ' : ''}${who}`, at: Date.now() }, { players: pick });
   sendPlayersState();
   apFinale();
@@ -1856,9 +1878,11 @@ function apF2Drive() {
   if (apF2.stage === 'gate') {
     for (const id of f.players) if (isBot(id)) apF2.ready.add(id);
     if (!apF2.asked) {
-      apF2.asked = true;
+      if (apF2.queued) return;
+      apF2.queued = true;
       apQuiet(() => {
         if (apF2?.stage !== 'gate') return;
+        apF2.asked = true; // „Gotowy” pokazuje się dopiero, gdy Karol zaczyna tłumaczyć zasady
         const [n1, n2] = f.players.map(name);
         aiToken++;
         setHostLine({ id: 'f2gate-' + Date.now(), text: `[dramatically] Finał! ${n1}${n2 ? ` i ${n2}` : ''}, zostajecie oboje. Na telefonach dostaniecie pięć pytań. Wpisujcie odpowiedzi, a gdy nie wiecie, klikajcie „Dalej”, wrócicie do tego pytania. Macie ${Math.round(F2_MS / 1000)} sekund. Nie podglądajcie się nawzajem! Punkty obojga się sumują, a do wygranej potrzeba ${f.target} punktów. Jeśli odpowiedzi się powtórzą, kapitan dostanie pięć sekund na inną. Kliknijcie „Gotowy”!`, at: Date.now() });
@@ -1877,6 +1901,7 @@ function apF2Drive() {
     }
     if (f.players.every((x) => apF2.ready.has(x))) {
       clearTimeout(apFinGateT);
+      if (Date.now() < speechBusyUntil) { apQuiet(() => apF2Drive(), 300); return; } // Karol kończy zasady, nie ucinamy go
       apF2.stage = 'play';
       aiToken++;
       setHostLine({ id: 'f2go-' + Date.now(), text: '[excited] Zaczynamy! Czas start!', at: Date.now() });

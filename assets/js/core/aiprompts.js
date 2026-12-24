@@ -106,7 +106,7 @@ export function eventSituation(events, state) {
       case 'gameEnd':
         return { ...base, situation: ev.winner ? fixTeamPhrase(`Koniec gry. Wygrywa drużyna ${tn(ev.winner)}.`) : 'Koniec gry, remis.', instruction: 'Ogłoś wynik, pogratuluj zwycięzcom i pociesz przegranych. 2–3 zdania.', length: 'long' };
       case 'finaleEnd':
-        return { ...base, situation: `Koniec finału: ${tn(ev.team)} zdobywa ${ev.total} pkt${ev.won ? ' i wygrywa finał!' : ', nie udało się osiągnąć celu.'}`, instruction: 'Ogłoś wynik finału z emocjami. 2–3 zdania.', length: 'long' };
+        return { ...base, situation: `Koniec finału: ${tn(ev.team)} zdobywa ${ev.total} pkt${ev.won ? ' i wygrywa finał!' : ', nie udało się osiągnąć celu.'}`, instruction: 'Ogłoś wynik finału z emocjami. 2–3 zdania. Nie wymieniaj żadnych odpowiedzi i nie zgaduj, jakie były dobre.', length: 'long' };
       case 'teamsDraw':
         return { ...base, situation: 'Właśnie wylosowano drużyny.', instruction: 'Ogłoś wylosowane składy obu drużyn z imienia, z humorem. 2–3 zdania.', length: 'long' };
       default: break;

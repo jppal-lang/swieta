@@ -411,9 +411,9 @@
     },
     "finale_start": {
       "4": [
-        "[excited] Proszę państwa, drużyna {team} gra w FINALE! Dwie osoby, pięć pytań, dwieście punktów do zdobycia. Jedna osoba zostaje ze mną, druga wychodzi i zatyka uszy!",
-        "[dramatically] FINAŁ! Drużyna {team} wybiera dwie osoby. Pierwsza ma trzydzieści sekund, druga trzydzieści pięć. Razem potrzebujecie dwustu punktów!",
-        "[excited] Wielki finał dla drużyny {team}! Druga osoba proszona jest o opuszczenie pokoju. Nie podsłuchujemy, Mikołaj wszystko widzi!"
+        "[excited] Proszę państwa, drużyna {team} gra w FINALE! Dwie osoby, pięć pytań, dwieście punktów do zdobycia!",
+        "[dramatically] FINAŁ! Drużyna {team} walczy o dwieście punktów. Kapitanie, wybierz dwie osoby!",
+        "[excited] Wielki finał dla drużyny {team}! Mikołaj patrzy, a my gramy o dwieście punktów!"
       ]
     },
     "finale_timer": {

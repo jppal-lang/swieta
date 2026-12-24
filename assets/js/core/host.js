@@ -305,7 +305,12 @@ export class Host {
         const e = state.finale?.entries?.[ev.player]?.[ev.q];
         const v = { ...base, answer: e?.text || '', points: ev.points };
         const none = !e?.text || e.text === '—';
-        return this.pick(ev.points ? 'finale_hit' : none ? 'finale_none' : 'finale_zero', state, { ...opt, level: 4, vars: v });
+        const line = this.pick(ev.points ? 'finale_hit' : none ? 'finale_none' : 'finale_zero', state, { ...opt, level: 4, vars: v });
+        // Jan: przy sprawdzaniu finału Karol mówi też, jaka była najwyżej punktowana odpowiedź (gdy to nie ta)
+        const top = state.finale?.questions?.[ev.q]?.answers?.[0];
+        if (!line || !top || e?.ai === 0 || ev.player === 1) return line; // u drugiej osoby już to padło (albo pierwsza trafiła)
+        const tops = [`Najwyżej punktowana była odpowiedź: ${top.text}.`, `A najwięcej ankietowanych powiedziało: ${top.text}.`, `Najczęściej padało: ${top.text}.`];
+        return { ...line, text: `${line.text} ${tops[Math.floor(Math.random() * tops.length)]}` };
       }
       case 'finaleEnd': {
         const v = { ...base, team: teamOf(ev.team), total: ev.total };

@@ -438,6 +438,8 @@ function confirmPress(id, label, fn) {
   });
 }
 confirmPress('btn-restart', 'Od nowa', () => hub.send({ t: 'cmd', c: 'restart' }));
+$('btn-test-fin').addEventListener('click', () => { hub.send({ t: 'cmd', c: 'testFinal' }); toast('Test: sam finał – dolosowuję gości i zaczynamy', 'ok'); });
+$('btn-test-steal').addEventListener('click', () => { hub.send({ t: 'cmd', c: 'testSteal' }); toast('Test: przejęcie – goście będą pudłować', 'ok'); });
 $('btn-fill').addEventListener('click', () => { hub.send({ t: 'cmd', c: 'fillBots' }); toast('Dolosowuję gości na wolne miejsca…', 'ok'); });
 confirmPress('btn-end', 'Zakończ grę', exitToMenu);
 
@@ -793,6 +795,7 @@ function renderJoin(v) {
 function renderSplash(v) {
   renderJoin(v);
   // Wolne miejsca w poczekalni: można je zapełnić wirtualnymi gośćmi (prowadzi ich Karol, znikają z końcem gry).
+  $('test-btns').hidden = !(v.game.status === 'setup' && karolAwake() && !$('join-box').hidden && v.players.some((p) => !p.bot));
   $('btn-fill').hidden = !(v.game.status === 'setup' && karolAwake() && !$('join-box').hidden && v.players.length < MIN_PLAYERS);
   if (drawAnim) return;
   const sub = $('splash-sub');
