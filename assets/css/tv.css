@@ -91,9 +91,10 @@ body.boardview .scorebar { display: block; }
 .karol img.on { visibility: visible; }
 /* Karol ze zdjęć: okrągły kadr w złotej obręczy */
 .karol.photo { left: 1cqw; bottom: 1.6cqh; height: 27cqh; aspect-ratio: 1; border-radius: 50%; animation: none; filter: none; background: #0a1a66; box-shadow: 0 0 0 .32cqw #f6c565, 0 1cqh 3cqh rgba(1,4,24,.65); }
-.karol.photo img { border-radius: 50%; object-fit: cover; visibility: visible; opacity: 0; transition: opacity .16s linear .1s; }
+.karol.photo img { border-radius: 50%; object-fit: cover; visibility: visible; opacity: 0; transition: opacity 0s .3s; } /* stara mina znika dopiero pod nową, bez prześwitu tła */
 .karol.photo img.on { z-index: 1; opacity: 1; transition: opacity .16s linear; }
 .karol.photo img[data-pose="mrugniecie"], .karol.photo img[data-pose="mrugniecie"].on { transition: none; }
+body.host-quiet .karol.photo { height: 19cqh; } /* poczekalnia: miejsce na napis pod kodem QR */
 .host.speaking .karol.photo { box-shadow: 0 0 0 .5cqw #ffd97f, 0 0 3cqh .6cqh rgba(255,206,110,.55), 0 1cqh 3cqh rgba(1,4,24,.65); }
 @keyframes breathe { from { transform: scaleY(1) rotate(-.6deg); } to { transform: scaleY(1.018) rotate(.8deg); } }
 .karol.hop { animation: hop .55s cubic-bezier(.3,0,.3,1) 3, breathe 3.6s ease-in-out 1.65s infinite alternate; }
@@ -279,7 +280,7 @@ body.fin-low .led-clock { animation: tick .5s ease-in-out infinite alternate; }
 .overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(4,9,48,.82); padding: 2vh 2vw; overflow: auto; }
 .start-overlay { padding: 0; background: #071033; }
 .start-stage { position: relative; width: min(100vw, calc(100vh * 16 / 9)); height: min(100vh, calc(100vw * 9 / 16)); container-type: size; overflow: hidden; background: url("../images/scena-poczekalnia.jpg") center / cover; }
-.start-karol { position: absolute; left: 2.5cqw; bottom: -1cqh; height: 56cqh; filter: drop-shadow(0 1cqh 2cqh rgba(1,4,24,.6)); }
+.start-karol { position: absolute; left: 4cqw; bottom: 6cqh; height: 44cqh; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 .4cqw #f6c565, 0 1cqh 3cqh rgba(1,4,24,.65); }
 .start-card { position: absolute; left: 22cqw; right: 22cqw; top: 31cqh; height: 31cqh; display: grid; align-content: center; justify-items: center; gap: 2.2cqh; text-align: center; }
 .start-card p { margin: 0; font: 800 2.2cqw/1.2 var(--font-ui); }
 .start-card .start-hint { font-size: 1.45cqw; color: #d5dfff; }
