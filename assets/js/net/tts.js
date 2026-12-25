@@ -89,7 +89,7 @@ export class AiVoice {
       } catch (e) {
         this.cache.delete(key);
         this.failures += 1;
-        if (this.failures >= 3) { this.pausedUntil = Date.now() + 60000; this.failures = 0; }
+        if (this.failures >= 3) { this.pausedUntil = Date.now() + 5 * 60000; this.failures = 0; } // np. skończone kredyty ElevenLabs: 5 min głosem urządzenia, potem próba
         this.last = { ok: false, error: e.name === 'AbortError' ? 'brak odpowiedzi na czas' : e.message, at: Date.now() };
         throw e;
       } finally {
@@ -153,7 +153,11 @@ export class AiVoice {
     let first;
     try {
       first = await Promise.race([chunks[0].job, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), firstTimeout))]);
+      if (!chunks[0].stock) this.slow = 0;
     } catch {
+      // Lektor za wolny (np. Jan 25.12: skończyły się kredyty ElevenLabs i odpowiada wolny zapas):
+      // po dwóch takich kwestiach z rzędu na 10 min mówi od razu głos urządzenia, bez ciszy. Nagrane kwestie grają dalej.
+      if (!chunks[0].stock) { this.slow = (this.slow || 0) + 1; if (this.slow >= 2) { this.slow = 0; this.pausedUntil = Date.now() + 10 * 60000; } }
       if (!chunks[0].stock && !chunks.some((c) => c.stock)) return false;
       first = null;
     }
