@@ -293,7 +293,7 @@ function onPlayerMsg(msg) {
       if (r.phase === 'play' && r.strikes >= 2) {
         if (!apPre || apPre.round !== state.game.roundIndex || apPre.team !== team) apPre = { round: state.game.roundIndex, team, props: [] };
         add(apPre.props);
-      } else if (r.phase === 'steal' && apSteal && !apSteal.picked && apSteal.team === team && p.id !== apSteal.pid) add(apSteal.props);
+      } else if (r.phase === 'steal' && apSteal && !apSteal.picked && apSteal.team === team && p.id !== apSteal.pid) { add(apSteal.props); if (apSteal.asked) sendStealProps(); }
       else break;
       sendPlayersState();
       break;
@@ -1514,6 +1514,7 @@ function apAnswer(p, text, t) {
     if (p.id === apSteal.pid) { apStealPick({ pid: p.id, name: p.name, text: said }); return true; }
     const old = apSteal.props.find((x) => x.pid === p.id);
     if (old) old.text = said; else apSteal.props.push({ pid: p.id, name: p.name, text: said });
+    sendStealProps();
     sendPlayersState();
     return true;
   }
@@ -1574,11 +1575,24 @@ function apStealStart(ri) {
   apQuiet(() => {
     if (apSteal?.round !== ri || state.round?.phase !== 'steal') return;
     aiToken++;
-    setHostLine({ id: 'steal-' + Date.now(), text: `[excited] Drużyna ${teamName(team)}, narada! Każdy podaje na telefonie swoją propozycję, a kapitan, ${cap.name}, wybiera jedną odpowiedź za całą drużynę!`, at: Date.now() }, { player: cap.id });
+    // Jan 25.12: po trzecim błędzie Karol odczytuje propozycje z narady, TV je pokazuje, a kapitan wybiera jedną na telefonie
+    const seen = new Set();
+    const uniq = apSteal.props.filter((x) => { const k = normalizeText(x.text); if (!k || seen.has(k)) return false; seen.add(k); return true; });
+    const list = uniq.slice(0, 6).map((x) => `„${String(x.text).trim().replace(/[.!?…]+$/, '')}”`);
+    const text = list.length
+      ? `[excited] Trzeci błąd! Drużyna ${teamName(team)} może przejąć punkty. Wasze propozycje: ${list.join(', ')}. ${cap.name}, jako kapitan wybierz jedną na telefonie!`
+      : `[excited] Drużyna ${teamName(team)}, narada! Każdy podaje na telefonie swoją propozycję, a kapitan, ${cap.name}, wybiera jedną odpowiedź za całą drużynę!`;
+    setHostLine({ id: 'steal-' + Date.now(), text, at: Date.now() }, { player: cap.id });
     apSteal.asked = true;
+    sendStealProps();
     sendPlayersState();
     apArm(STEAL_MS, apStealTimeout);
   }, 300);
+}
+/** Propozycje drużyny na ekranie TV (Jan 25.12). picked: wybrana propozycja się wyróżnia. */
+function sendStealProps(picked = null) {
+  if (!apSteal) { hub.send({ t: 'stealProps', props: null }); return; }
+  hub.send({ t: 'stealProps', team: teamName(apSteal.team), captain: state.players.find((x) => x.id === apSteal.pid)?.name || '', props: apSteal.props.map(({ pid, name, text }) => ({ pid, name, text })), picked });
 }
 function apStealTimeout() {
   if (!apSteal || apSteal.picked || state.round?.phase !== 'steal') return;
@@ -1593,6 +1607,7 @@ function apStealPick(pr, late = false) {
   apSteal.picked = true;
   apClearDeadline();
   sendPlayersState();
+  sendStealProps(pr.pid);
   const cap = state.players.find((x) => x.id === apSteal.pid) || state.players.find((x) => x.id === pr.pid);
   const said = `„${String(pr.text).trim().replace(/[.!?…]+$/, '').slice(0, 50)}”`;
   const line = late ? `Czas minął! Bierzemy propozycję: ${said}. Sprawdźmy!`

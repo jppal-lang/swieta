@@ -537,6 +537,23 @@ function setTvClock(c) {
 
 // ——— Wiadomości z panelu ———
 let hushed = false;
+// Przejęcie (Jan 25.12): propozycje drużyny z narady na ekranie, kapitan wybiera jedną na telefonie
+function showStealProps(msg) {
+  const box = $('steal-props');
+  const list = msg?.props || [];
+  if (!list.length) { box.hidden = true; return; }
+  $('steal-props-h').textContent = msg.picked ? `Kapitan ${msg.captain} wybrał:` : `Propozycje drużyny ${msg.team} · wybiera ${msg.captain}`;
+  $('steal-props-list').replaceChildren(...list.map((x) => {
+    const li = document.createElement('li');
+    if (msg.picked && x.pid === msg.picked) li.className = 'picked';
+    const b = document.createElement('b'); b.textContent = x.text;
+    const s = document.createElement('small'); s.textContent = x.name;
+    li.append(b, s);
+    return li;
+  }));
+  box.hidden = false;
+}
+
 hub.on('message', (msg) => {
   if (msg?.t === 'karolLog') { logWaiter?.(msg.log || []); return; }
   switch (msg.t) {
@@ -553,6 +570,7 @@ hub.on('message', (msg) => {
     case 'fullscreen': requestFullscreen(); break;
     case 'photos': photos = msg.map || {}; save(PHOTOS_KEY, photos); if (view) renderSplash(view); break;
     case 'buzz': showBuzz(msg); break;
+    case 'stealProps': showStealProps(msg); break;
     case 'said': showSaid(msg); break;
     case 'handoverState': {
       const to = handoverTo;
@@ -596,6 +614,7 @@ function setText(id, text) { const el = $(id); if (el.textContent !== String(tex
 function render(prev, v) {
   const r = v.round;
   const g = v.game;
+  if (!(r && r.phase === 'steal' && g.status === 'playing')) $('steal-props').hidden = true; // koniec przejęcia: chowamy propozycje
   const mode = v.finale && (g.status === 'finale' || g.status === 'finished') ? 'finale' : g.status === 'finished' ? 'summary' : r && (g.status === 'playing' || g.status === 'roundEnd') ? 'board' : 'splash';
   stage.className = 'stage mode-' + mode + (stage.classList.contains('q-hidden') ? ' q-hidden' : '') + (stage.classList.contains('shake') ? ' shake' : '');
   const pregame = mode === 'splash' && ['setup', 'intro'].includes(g.status);
