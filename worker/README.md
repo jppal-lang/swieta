@@ -36,6 +36,8 @@ Pośrednik ma też adres `/tts`. Strona wysyła tekst kwestii, a pośrednik zwra
 
 Jakość ustawia się w grze (Ustawienia → Dźwięk): „najlepsza” to `eleven_multilingual_v2` (1 kredyt za znak), „oszczędna” to `eleven_flash_v2_5` (0,5 kredytu za znak). Gra zużywa około 12–15 tys. znaków. Gotowe nagrania pośrednik trzyma w KV `LIMITS` przez 30 dni, więc ten sam tekst (pytanie, powtarzająca się kwestia) nie kosztuje drugi raz. Osobny dzienny limit to `TTS_DAILY_LIMIT` (domyślnie 3000 nagrań).
 
+Gra „Moja wioska” (repozytorium `jppal-lang.github.io`) korzysta z tego samego pośrednika i podaje w `/tts` pole `voice: "guslarz"`. Dostaje wtedy głos z listy `VOICES` w kodzie. Familiada pola nie podaje, więc `ELEVEN_VOICE_ID` nadal dotyczy tylko Karola. Limity, STOP i kredyty są wspólne.
+
 ## Mowa na tekst (odpowiedzi graczy)
 
 Telefon gracza najpierw próbuje rozpoznawania mowy wbudowanego w przeglądarkę (Chrome na Androidzie, Safari na iPhonie). Gdy go nie ma albo zawiedzie, nagrywa odpowiedź i wysyła ją do pośrednika. Pośrednik przepisuje ją darmowym Whisperem z Cloudflare Workers AI (wiązanie `AI`: Settings → Bindings → Add binding → Workers AI, nazwa `AI`), z wymuszonym językiem polskim i pytaniem jako podpowiedzią. Gdy Whisper zawiedzie, przepisuje ją Gemini. Darmowy limit Workers AI to 10 tys. „neuronów” dziennie, czyli ok. 200 minut nagrań.
