@@ -867,9 +867,10 @@ function startClock(t, sfxOn) {
   clock = setInterval(tick, 200);
 }
 
+let finActive = -1;
 function renderFinale(prevF, f) {
   $('fin-name1').textContent = f.names[0] || '';
-  $('fin-name2').textContent = f.phase === 'p1' ? '' : (f.names[1] || '');
+  $('fin-name2').textContent = f.names[1] || ''; // nowy finał: obie osoby grają razem
   if (f.timer && f.timer.id !== clockId && started) startClock(f.timer, view?.sfx !== false);
   if (!f.timer && clockId !== null) stopClock();
   const board = $('fin-board');
@@ -899,7 +900,17 @@ function renderFinale(prevF, f) {
       el.classList.toggle('hidden', !!c && c.text == null); // odpowiedź już jest, ale jeszcze zakryta
     }
     li.led.draw({ cells: [...cells(row.p1, true), ...cells(row.p2, false)] }, fresh);
+    if (fresh) finActive = i;
   });
+  // Jan 25.12: pytania finału na ekranie (obie osoby są przy telewizorze), przy sprawdzaniu podświetla się bieżące
+  const qs = $('fin-qs');
+  const revealing = f.rows.some((r) => r.p1?.text != null || r.p2?.text != null);
+  // przed sprawdzaniem: lista pytań na tablicy; przy sprawdzaniu: bieżące pytanie nad tablicą
+  qs.hidden = revealing || f.phase === 'done' || !f.rows.some((r) => r.q);
+  setText('fin-q', revealing && f.phase !== 'done' && finActive >= 0 ? f.rows[finActive]?.q || '' : '');
+  if (qs.children.length !== f.rows.length || f.rows.some((r, i) => qs.children[i]?.dataset.q !== r.q)) {
+    qs.replaceChildren(...f.rows.map((r) => { const li = document.createElement('li'); li.textContent = r.q || ''; li.dataset.q = r.q || ''; return li; }));
+  }
   led.sum.set(f.total, !!prevF);
   setText('fin-sum', f.total);
   setText('fin-target', f.target);

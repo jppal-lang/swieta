@@ -980,6 +980,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
         if (st.finpick) { play.fin = (play.fin || 0) + 1; for (const n of [1, 0]) await ph.pg.click(`#j-finpick-list .j-prop >> nth=${n}`, QUICK).catch(() => {}); await ph.pg.click('#j-finpick-ok', QUICK).catch(() => {}); continue; } // kapitan wybiera finalistów
         if (st.fin2) {
           play.fin2 = (play.fin2 || 0) + 1;
+          if (play.fin2 === 1) await t.screenshot({ path: path.join(OUT, "karol-finale-qs.png") }).catch(() => {});
           const fqText = await ph.pg.textContent('#j-fin2-q').catch(() => '');
           const fq = s?.finale?.questions.find((q) => q.question === fqText);
           const ans = fq ? fq.answers[play.fin2 % 2].text : 'nie wiem'; // czasem ta sama odpowiedź u obojga – powtórka i poprawka kapitana

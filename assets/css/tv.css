@@ -355,3 +355,10 @@ body.lite .endcard, body.lite .endcard-av { animation: none; }
 .steal-props li { display: flex; flex-direction: column; padding: .8cqh 1.2cqw; border-radius: 1cqw; background: rgba(255,255,255,.1); font-size: 2cqw; }
 .steal-props li small { font-size: 1.1cqw; opacity: .75; }
 .steal-props li.picked { background: #e9c46a; color: #1a1a2e; transform: scale(1.08); }
+
+/* Finał: pytania na ekranie (Jan 25.12): przed sprawdzaniem lista na tablicy, potem bieżące pytanie nad nią */
+.fin-qs { position: absolute; left: 15.4cqw; right: 15.4cqw; top: 31.4cqh; height: 29.6cqh; margin: 0; padding: 0; list-style: none; display: grid; grid-auto-rows: minmax(0, 1fr); gap: .5cqh; counter-reset: fq; z-index: 2; }
+.fin-qs[hidden] { display: none; }
+.fin-qs li { counter-increment: fq; display: flex; align-items: center; gap: 1cqw; padding: 0 1.4cqw; border-radius: .7cqw; background: linear-gradient(180deg, rgba(2,5,28,.96), rgba(5,10,46,.94)); box-shadow: inset 0 0 0 .1cqw rgba(140,170,255,.25); color: #fff; font: 800 1.9cqw/1.1 var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fin-qs li::before { content: counter(fq); color: var(--gold-300); font-size: 2.1cqw; }
+.fin-q { flex: 1; text-align: center; font-size: 1.7cqw; color: var(--gold-300); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 1.5cqw; }

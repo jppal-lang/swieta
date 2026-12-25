@@ -562,7 +562,7 @@ function finaleView(state) {
     won: f.won,
     timer: f.timer,
     // podczas gry drugiej osoby odpowiedzi pierwszej są zasłonięte (jak w programie)
-    rows: f.questions.map((q, i) => ({ p1: cell(f.entries[0][i], f.phase === 'p2' && !f.showP1), p2: cell(f.entries[1][i], false) })),
+    rows: f.questions.map((q, i) => ({ q: q.question, p1: cell(f.entries[0][i], f.phase === 'p2' && !f.showP1), p2: cell(f.entries[1][i], false) })),
   };
 }
 
