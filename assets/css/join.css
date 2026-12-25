@@ -174,3 +174,18 @@ button.j-avatar { border: 0; padding: 0; color: #fff; cursor: pointer; }
 
 .j-fin2-q { margin: 0; font-size: 1.35em; font-weight: 800; text-align: center; }
 #j-fin2-skip { width: 100%; }
+
+/* Telefon (Jan 25.12): przy wpisywaniu i wyborze Karol znika, treść od góry, pole zawsze widoczne */
+.j-panel:has(#j-fin2:not([hidden]), #j-confer:not([hidden]), #j-props:not([hidden]), #j-finpick:not([hidden])) { justify-content: flex-start; }
+.j-panel:has(#j-fin2:not([hidden]), #j-confer:not([hidden]), #j-props:not([hidden]), #j-finpick:not([hidden]), #j-answer:not([hidden]), #j-buzz:not([hidden]), #j-choice:not([hidden])) .j-karol { display: none; }
+.j-panel:has(#j-props:not([hidden])) .j-mic, .j-panel:has(#j-props:not([hidden])) .j-live { display: none; } /* kapitan: wybór dotknięciem albo wpisanie własnej */
+.j-panel:has(#j-props:not([hidden])) .j-type input { min-height: 52px; }
+.j-fin2 { display: grid; gap: 14px; }
+.j-fin2-q { font-size: 1.55em; line-height: 1.2; text-wrap: balance; padding: 6px 0; }
+.j-fin2 .j-type input, .j-confer .j-type input { min-height: 52px; font-size: 1.15em; }
+.j-fin2 .j-props-h { color: var(--gold-200); margin: 0; }
+/* pasek wyników: nazwy drużyn w jednej linii */
+.j-score div { padding: 6px 10px; }
+.j-score span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: normal; word-break: normal; font-size: .82em; line-height: 1.1; }
+.j-score div { gap: 6px; }
+.j-score .team-sign { width: 28px; height: 28px; margin-left: -4px; }

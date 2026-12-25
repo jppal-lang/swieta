@@ -595,6 +595,7 @@ export function tvView(state) {
       awardedTo: r.awardedTo,
       awarded: r.awarded,
       current: { A: currentPlayer(state, 'A')?.name || null, B: currentPlayer(state, 'B')?.name || null },
+      currentId: { A: currentPlayer(state, 'A')?.id || null, B: currentPlayer(state, 'B')?.id || null },
       answers: r.answers.map((a, i) => (a.revealed ? { n: i + 1, revealed: true, text: a.text, points: a.points * r.multiplier, by: a.by, free: !!a.free } : { n: i + 1, revealed: false })),
     },
     finale: finaleView(state),

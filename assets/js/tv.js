@@ -641,6 +641,15 @@ function render(prev, v) {
     el.classList.toggle('active', !!active);
     el.classList.toggle('stealing', !!stealing);
     setText(`team${t.id}-player`, r && r.phase !== 'done' ? (r.current?.[t.id] || '') : '');
+    // Jan 25.12: kolejka drużyny pod paskiem – zdjęcia w kolejności odpowiadania, bieżąca osoba wyróżniona
+    const q = $(`team${t.id}-queue`);
+    const members = (v.players || []).filter((p) => p.team === t.id);
+    const cur = r && r.phase !== 'done' ? r.currentId?.[t.id] : null;
+    const qk = members.map((p) => p.id + (photos[p.id] ? '+' : '')).join(',');
+    if (q.dataset.k !== qk) { q.dataset.k = qk; q.replaceChildren(...members.map((p) => { const li = document.createElement('li'); li.dataset.pid = p.id; li.innerHTML = faceHtml(p) + `<small>${esc(p.name)}</small>`; return li; })); }
+    q.hidden = !r || mode !== 'board' || !members.length;
+    [...q.children].forEach((li) => li.classList.toggle('on', li.dataset.pid === cur));
+    q.classList.toggle('turn', !!(active || stealing || (r && r.phase === 'faceoff')));
     const strikes = mode !== 'finale' && r && r.controlling === t.id ? r.strikes : 0;
     $(`team${t.id}-strikes`).querySelectorAll('i').forEach((x, i) => x.classList.toggle('on', i < strikes));
   });

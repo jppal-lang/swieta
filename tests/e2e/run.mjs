@@ -974,6 +974,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
           ans: !document.getElementById('j-answer').hidden,
           q: document.getElementById('j-q').hidden ? '' : document.getElementById('j-q').textContent,
         }))).catch(() => ({}));
+        for (const k of ['ready', 'buzz', 'choice', 'props', 'conf', 'fin2', 'ans']) if (st[k] && !(play.shots ||= {})[k]) { play.shots[k] = 1; await ph.pg.screenshot({ path: path.join(OUT, `phone-${k}.png`) }).catch(() => {}); }
         if (st.ready) { await ph.pg.click('#j-ready', QUICK).catch(() => {}); continue; }
         if (st.buzz && !(rereads === 0 || topCuts === 0)) { await ph.pg.click('#j-buzz', QUICK).catch(() => {}); continue; }
         if (st.choice) { choices++; const pass = choices % 2 === 0; if (pass) passes++; await ph.pg.click(pass ? '#j-pass' : '#j-play', QUICK).catch(() => {}); continue; }

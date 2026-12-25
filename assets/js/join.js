@@ -256,6 +256,7 @@ let propsKey = '';
 function renderProps(t) {
   const show = !!t.propose && t.pick?.pid === pid && t.pids?.includes(pid) && t.pick.props.length > 0;
   $('j-props').hidden = !show;
+  $('j-text').placeholder = show ? 'albo wpisz własną odpowiedź' : 'albo wpisz tutaj';
   if (!show) { propsKey = ''; return; }
   const k = JSON.stringify(t.pick.props);
   if (k === propsKey) return;

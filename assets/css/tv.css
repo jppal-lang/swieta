@@ -362,3 +362,19 @@ body.lite .endcard, body.lite .endcard-av { animation: none; }
 .fin-qs li { counter-increment: fq; display: flex; align-items: center; gap: 1cqw; padding: 0 1.4cqw; border-radius: .7cqw; background: linear-gradient(180deg, rgba(2,5,28,.96), rgba(5,10,46,.94)); box-shadow: inset 0 0 0 .1cqw rgba(140,170,255,.25); color: #fff; font: 800 1.9cqw/1.1 var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fin-qs li::before { content: counter(fq); color: var(--gold-300); font-size: 2.1cqw; }
 .fin-q { flex: 1; text-align: center; font-size: 1.7cqw; color: var(--gold-300); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 1.5cqw; }
+
+/* Kolejka drużyny po bokach ekranu (Jan 25.12): A po lewej, B po prawej, w kolejności odpowiadania, bieżąca osoba wyróżniona */
+.team > .team-queue { position: absolute; top: 14cqh; width: 12.6cqw; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .7cqh; max-height: 42cqh; }
+.team[data-team="A"] > .team-queue { left: -14.6cqw; align-items: flex-start; }
+.team[data-team="B"] > .team-queue { right: -14.6cqw; align-items: flex-end; }
+.team-queue[hidden] { display: none; }
+.team-queue li { display: flex; align-items: center; gap: .5cqw; flex: 0 1 5.4cqh; min-height: 0; max-width: 100%; padding: .3cqh .7cqw .3cqh .3cqh; border-radius: 3cqh; background: rgba(2,5,28,.85); opacity: .85; transition: opacity .3s, transform .3s, background .3s; }
+.team[data-team="B"] .team-queue li { flex-direction: row-reverse; padding: .3cqh .3cqh .3cqh .7cqw; }
+.team-queue img, .team-queue .ini { height: 100%; max-height: 4.8cqh; aspect-ratio: 1; width: auto; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 .15cqw var(--tc); display: grid; place-items: center; background: #1b2a6b; color: #fff; font: 900 1.6cqh/1 var(--font-display); flex: none; }
+.team-queue small { font: 800 2.2cqh/1.1 var(--font-ui); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.team-queue li.on { opacity: 1; background: #ffd35c; transform: scale(1.12); }
+.team[data-team="A"] .team-queue li.on { transform-origin: 0 50%; } .team[data-team="B"] .team-queue li.on { transform-origin: 100% 50%; }
+.team-queue li.on small { color: #1a1a2e; }
+.team-queue li.on img, .team-queue li.on .ini { box-shadow: 0 0 0 .2cqw #fff, 0 0 1.2cqw #ffd35c; }
+.team-queue.turn li.on { animation: qpulse 1s ease-in-out infinite alternate; }
+@keyframes qpulse { to { box-shadow: 0 0 2cqw #ffd35c; } }
