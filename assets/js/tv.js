@@ -503,6 +503,9 @@ function showSpotlight(line) {
   const ids = (line.players || (line.player ? [line.player] : [])).filter(Boolean);
   const st = view?.game?.status;
   const people = ids.map((id) => view?.players?.find((p) => p.id === id)).filter(Boolean);
+  // Jan 25.12: zdjęcia po stronie swojej drużyny, jak na tablicy – drużyna A po lewej, B po prawej
+  if (people.length === 2 && people[0].team === 'B' && people[1].team === 'A') people.reverse();
+  el.classList.toggle('side-a', people.length === 1 && people[0].team === 'A');
   if (!people.length || !['playing', 'finale', 'roundEnd'].includes(st)) { el.hidden = true; el.replaceChildren(); return; }
   el.classList.toggle('duel', people.length === 2);
   // W pojedynku przy zdjęciu awatar drużyny: Melo (Ogon Mela, A) i Pluto (Nos Pluta, B).
