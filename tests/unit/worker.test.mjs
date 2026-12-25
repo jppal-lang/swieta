@@ -161,6 +161,26 @@ test('lektor: identyfikator głosu z ręcznie nazwanej zmiennej (np. „voice id
   assert.match(url, /text-to-speech\/AbC123xyz\?/);
 });
 
+test('lektor: Moja wioska ma własny głos, a Karol i jego nagrania zostają bez zmian', async () => {
+  const store = new Map();
+  const LIMITS = {
+    get: async (k) => store.get(k)?.v ?? null,
+    put: async (k, v, o = {}) => { store.set(k, { v, m: o.metadata }); },
+    getWithMetadata: async (k) => (store.has(k) ? { value: store.get(k).v, metadata: store.get(k).m } : { value: null, metadata: null }),
+  };
+  const urls = [];
+  const f = async (u) => { urls.push(u); return new Response(new Uint8Array(1000)); };
+  const e2 = { ...env, ELEVENLABS_API_KEY: 'e', ELEVEN_VOICE_ID: 'KarolGlos', LIMITS };
+  const say = (body) => handle(req({ text: 'Zapada noc.', ...body }, { path: '/tts' }), e2, f);
+  await say({});
+  await say({ voice: 'guslarz' });
+  await say({ voice: 'constructor' }); // nieznana nazwa = Karol, z pamięci
+  await say({ voice: 'guslarz' });
+  assert.equal(urls.length, 2, 'każdy głos ma osobne nagranie, powtórki z pamięci');
+  assert.match(urls[0], /text-to-speech\/KarolGlos\?/);
+  assert.match(urls[1], /text-to-speech\/O4uxPTtvgxrA0QCLHI1J\?/);
+});
+
 test('mowa na tekst: najpierw darmowy Whisper (po polsku, z pytaniem jako podpowiedzią), Gemini tylko w zapasie', async () => {
   let seen;
   const AI = { run: async (model, input) => { seen = { model, input }; return { text: ' Choinka. ' }; } };

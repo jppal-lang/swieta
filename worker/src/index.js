@@ -274,6 +274,21 @@ export function parseQuestions(text) {
 // ——— Lektor ———
 const MAX_TTS_TEXT = 600;
 
+// Głosy innych gier niż Familiada: gra podaje nazwę w polu „voice”. Bez niej (albo z nieznaną nazwą) mówi głos Karola.
+const VOICES = {
+  guslarz: { // narrator „Mojej wioski”, ten sam głos co w zwiastunie: Arkadius - Old Storyteller
+    eleven: 'O4uxPTtvgxrA0QCLHI1J', gemini: 'Algenib',
+    style: 'Przeczytaj po polsku, niskim, chrapliwym głosem starego gawędziarza przy ognisku',
+  },
+};
+function voiceFor(env, name) {
+  if (Object.hasOwn(VOICES, String(name))) return VOICES[name];
+  return {
+    eleven: secret(env, 'ELEVEN_VOICE_ID') || DEFAULTS.ELEVEN_VOICE_ID, gemini: cfg(env, 'GEMINI_TTS_VOICE'),
+    style: 'Przeczytaj po polsku, ciepło i z energią, jak prowadzący rodzinnego teleturnieju',
+  };
+}
+
 /** Tekst do czytania: bez znaczników i emotikonów, przycięty. */
 export function ttsText(t) {
   return String(t || '').replace(/[*_#>`]/g, '').replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim().slice(0, MAX_TTS_TEXT);
@@ -285,10 +300,10 @@ const ELEVEN_MODELS = { best: 'eleven_v4', flash: 'eleven_v4_turbo' };
 const ELEVEN_FALLBACK = { best: 'eleven_multilingual_v2', flash: 'eleven_flash_v2_5' };
 const elevenModel = (env, q) => env.ELEVEN_MODEL || ELEVEN_MODELS[q] || ELEVEN_MODELS.best;
 
-async function ttsEleven(env, text, ms, quality) {
+async function ttsEleven(env, text, ms, quality, who) {
   const key = secret(env, 'ELEVENLABS_API_KEY');
   if (!key) throw new Error('brak klucza ElevenLabs');
-  const voice = String(secret(env, 'ELEVEN_VOICE_ID') || DEFAULTS.ELEVEN_VOICE_ID).replace(/[^A-Za-z0-9]/g, '');
+  const voice = String(who.eleven).replace(/[^A-Za-z0-9]/g, '');
   const started = Date.now();
   const send = (model, t) => {
     const expressive = /v3|v4/.test(model);
@@ -331,15 +346,15 @@ export function pcmToWav(pcm, rate = 24000) {
   return out.buffer;
 }
 
-async function ttsGemini(env, text, ms) {
+async function ttsGemini(env, text, ms, who) {
   const key = secret(env, 'GEMINI_API_KEY');
   if (!key) throw new Error('brak klucza Gemini');
   const res = await withTimeout(http(`https://generativelanguage.googleapis.com/v1beta/models/${cfg(env, 'GEMINI_TTS_MODEL')}:generateContent`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
     body: JSON.stringify({
-      contents: [{ parts: [{ text: `Przeczytaj po polsku, ciepło i z energią, jak prowadzący rodzinnego teleturnieju: ${text}` }] }],
-      generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: cfg(env, 'GEMINI_TTS_VOICE') } } } },
+      contents: [{ parts: [{ text: `${who.style}: ${text}` }] }],
+      generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: who.gemini } } } },
     }),
   }), ms);
   if (!res.ok) throw new Error('Gemini TTS HTTP ' + res.status);
@@ -351,8 +366,8 @@ async function ttsGemini(env, text, ms) {
   return { audio: pcmToWav(pcm, rate), type: 'audio/wav', provider: 'gemini' };
 }
 
-async function cacheKey(env, text, quality) {
-  const id = [cfg(env, 'TTS_PROVIDERS'), elevenModel(env, quality), secret(env, 'ELEVEN_VOICE_ID') || DEFAULTS.ELEVEN_VOICE_ID, cfg(env, 'GEMINI_TTS_VOICE'), text].join('|');
+async function cacheKey(env, text, quality, who) {
+  const id = [cfg(env, 'TTS_PROVIDERS'), elevenModel(env, quality), who.eleven, who.gemini, text].join('|');
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id));
   return 'https://tts.cache/' + Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('');
 }
@@ -368,7 +383,8 @@ async function handleTts(request, env, ok) {
   // Ten sam tekst (np. pytanie, powtarzająca się kwestia) nie kosztuje drugi raz: nagranie trafia do KV
   // (na workers.dev pamięć podręczna Cloudflare nie działa), przechowywane 30 dni.
   const quality = ELEVEN_MODELS[body.quality] ? body.quality : '';
-  const ck = 'a:' + (await cacheKey(env, text, quality)).split('/').pop();
+  const who = voiceFor(env, body.voice);
+  const ck = 'a:' + (await cacheKey(env, text, quality, who)).split('/').pop();
   if (env.LIMITS) {
     const hit = await env.LIMITS.getWithMetadata(ck, 'arrayBuffer').catch(() => null);
     if (hit?.value) return new Response(hit.value, { headers: headers(hit.metadata?.type || 'audio/mpeg', (hit.metadata?.provider || '') + '-cache') });
@@ -378,8 +394,8 @@ async function handleTts(request, env, ok) {
   for (const prov of String(cfg(env, 'TTS_PROVIDERS')).split(',').map((x) => x.trim())) {
     try {
       let r;
-      if (prov === 'elevenlabs') { if (!secret(env, 'ELEVENLABS_API_KEY')) continue; r = await ttsEleven(env, text, 10000, quality); }
-      else if (prov === 'gemini') r = await ttsGemini(env, stripTags(text), 15000);
+      if (prov === 'elevenlabs') { if (!secret(env, 'ELEVENLABS_API_KEY')) continue; r = await ttsEleven(env, text, 10000, quality, who); }
+      else if (prov === 'gemini') r = await ttsGemini(env, stripTags(text), 15000, who);
       else continue;
       if (env.LIMITS) await env.LIMITS.put(ck, r.audio, { expirationTtl: 60 * 60 * 24 * 30, metadata: { type: r.type, provider: r.provider } }).catch(() => {});
       return new Response(r.audio, { headers: headers(r.type, r.provider) });
