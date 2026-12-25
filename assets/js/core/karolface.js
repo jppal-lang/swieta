@@ -3,8 +3,8 @@
 /** Wszystkie miny zestawu; plik: assets/images/karol/<mina>.webp */
 export const FACES = ['neutralna', 'powitanie', 'radosc', 'triumf', 'smiech', 'napiecie', 'ciekawosc', 'szept', 'zart', 'smutek', 'zaskoczenie', 'stop', 'cieplo', 'mrugniecie'];
 
-/** Miny, których zdjęcia są już w repozytorium. Dopóki nie ma „neutralna”, na scenie stoi Karol 3D. */
-export const READY = [];
+/** Miny ze zdjęciem w repozytorium. Bez „neutralna” na scenie stoi Karol 3D. */
+export const READY = FACES;
 
 /** Gdy zdjęcia danej miny brakuje, używamy najbliższej. */
 const NEAR = { triumf: 'radosc', smiech: 'radosc', radosc: 'cieplo', powitanie: 'cieplo', szept: 'ciekawosc', zart: 'smiech', zaskoczenie: 'napiecie', stop: 'zaskoczenie', napiecie: 'ciekawosc' };
