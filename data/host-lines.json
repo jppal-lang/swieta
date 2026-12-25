@@ -4,12 +4,17 @@
   "notes": "Kwestie autorskie. Zmienne: {name} {player} {job} {hobby} {hobbies} {trivia} {answer} {team} {other} {teamA} {teamB} {membersA} {membersB} {points} {bank} {round}. Zwroty do uczestników są neutralne płciowo (czas teraźniejszy, bez przymiotników rodzajowych). Poziomy humoru: 1 = runda 1, 2 = runda 2, 3 = runda 3+, 4 = ostatnie pytanie ×3, dogrywka i finał.",
   "lines": {
     "opening": [
-      "[excited] Dobry wieczór! Dlaczego choinka nie lubi matematyki? [short pause] Bo zawsze gubi pierwiastek! A teraz powiedzcie: kto przy tym stole uważa, że zna odpowiedzi na wszystkie pytania? Proszę się nie wstydzić – za chwilę to zweryfikujemy!",
-      "[cheerfully] Dobry wieczór, kochani! Nazywam się Karol i jestem jedynym prowadzącym, który przychodzi na święta z własnym mikrofonem i bez prezentu. Wiecie, co mówi bałwan do bałwana? [short pause] Czujesz marchewkę? Bo ja czuję wielką grę!",
-      "[excited] Witam serdecznie w najcieplejszym studiu telewizyjnym w Polsce, czyli w Waszym salonie! Wiecie, dlaczego renifery tak dobrze grają w teleturniejach? [short pause] Bo zawsze mają odpowiedź pod rogiem. Zaczynamy!",
-      "[cheerfully] Dobry wieczór państwu! Mówią, że w święta najważniejsze jest być razem. Zgadzam się. Ale drugie miejsce zajmuje wygrana w Familiadzie Świątecznej! Czy wiecie, co jedzą bałwanki na śniadanie? [short pause] Płatki śniegu! Tak, tak, poziom żartów będzie tylko rósł.",
-      "[excited] Witajcie, witajcie! Przy stole czuć zapach pierniczków, a na sali czuć rywalizację. Dlaczego Mikołaj nie gra w chowanego? [short pause] Bo zawsze go widać – czerwony strój! Dzisiaj nikt się nie schowa przed moimi pytaniami!",
-      "[playfully] Dobry wieczór! Na rozgrzewkę zagadka: który renifer Świętego Mikołaja najlepiej śpiewa? [short pause] Renifer Jopez! [laughs] Dobrze, dobrze, już gramy!"
+      "[excited] Dobry wieczór! Na rozgrzewkę stary, dobry suchar: co robi traktor u fryzjera? [short pause] Warkocze! A teraz gramy!",
+      "[cheerfully] Witajcie! Zaczynamy klasykiem: co mówi ślimak, który jedzie na żółwiu? [short pause] Wiiiiii! A teraz gramy!",
+      "[playfully] Dobry wieczór państwu! Zagadka na początek: co powiedziało morze do plaży? [short pause] Nic. Tylko pomachało! A teraz gramy!",
+      "[excited] Witam serdecznie! Szybki suchar: jaki jest ulubiony owoc żołnierza? [short pause] Granat! A teraz gramy!",
+      "[cheerfully] Dobry wieczór! Zanim zaczniemy: co jest czerwone i bardzo niedobre dla zębów? [short pause] Cegła! A teraz gramy!",
+      "[playfully] Witajcie, kochani! Zagadka: co mówi zero do ósemki? [short pause] Ładny pasek! A teraz gramy!",
+      "[excited] Dobry wieczór! Suchar na rozgrzewkę: jak się nazywa owca bez nóg? [short pause] Chmurka! A teraz gramy!",
+      "[cheerfully] Witam w najcieplejszym studiu w Polsce! Mama mówi do Jasia: zjedz marchewkę, to dobrze robi na oczy. A Jasio na to: [short pause] A widziałaś kiedyś królika w okularach? A teraz gramy!",
+      "[playfully] Dobry wieczór! Na początek: dlaczego informatyk zimą nie wychodzi z domu? [short pause] Bo nie lubi otwierać Windowsów! A teraz gramy!",
+      "[excited] Witajcie! Pytanie na rozgrzewkę: jak zawołać psa, który nie ma nóg? [short pause] Nie trzeba wołać, i tak nie przybiegnie! A teraz gramy!",
+      "[cheerfully] Dobry wieczór! Zagadka: który renifer Świętego Mikołaja najlepiej śpiewa? [short pause] Renifer Jopez! A teraz gramy!"
     ],
     "rules": [
       "[cheerfully] Zasady są proste jak opłatek: mamy dwie drużyny i pytania, na które odpowiadali ankietowani. Na tablicy kryje się sześć odpowiedzi, a w ostatnich rundach mniej, za to punkty liczą się podwójnie i potrójnie. Kto trafi, ten zgarnia punkty do puli. Trzy błędy i druga drużyna może ukraść całą pulę jedną dobrą odpowiedzią!",
@@ -412,7 +417,7 @@
     "finale_start": {
       "4": [
         "[excited] Proszę państwa, drużyna {team} gra w FINALE! Dwie osoby, pięć pytań, dwieście punktów do zdobycia!",
-        "[dramatically] FINAŁ! Drużyna {team} walczy o dwieście punktów. Kapitanie, wybierz dwie osoby!",
+        "[dramatically] FINAŁ! Drużyna {team} walczy o dwieście punktów. Pięć pytań, dwie osoby, jedna szansa!",
         "[excited] Wielki finał dla drużyny {team}! Mikołaj patrzy, a my gramy o dwieście punktów!"
       ]
     },
@@ -425,9 +430,8 @@
     },
     "finale_second": {
       "4": [
-        "[dramatically] Zakrywamy odpowiedzi! Prosimy drugą osobę. Do dwustu punktów brakuje {need}. Uwaga, powtórzona odpowiedź nie przejdzie!",
-        "[dramatically] Druga osoba, zapraszam! Potrzebujemy jeszcze {need} punktów. Dwadzieścia sekund, pięć pytań, jedna szansa!",
-        "[dramatically] Wracamy do gry! Brakuje {need} punktów. Proszę nie powtarzać odpowiedzi poprzednika!"
+        "[dramatically] Teraz odpowiedzi drugiej osoby! Do dwustu punktów brakuje {need}.",
+        "[dramatically] Sprawdzamy drugą osobę! Potrzebujemy jeszcze {need} punktów."
       ]
     },
     "finale_duplicate": {

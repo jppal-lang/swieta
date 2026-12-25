@@ -39,6 +39,8 @@ export function stepSituation(step, state) {
   const player = profileOf(p, state);
   switch (step.kind) {
     case 'opening':
+      return null; // Jan 24.12: na powitanie stały, sprawdzony suchar z puli, nie wymyślany przez AI
+      // eslint-disable-next-line no-unreachable
       return { situation: 'Początek programu, rodzina siedzi przy świątecznym stole przed telewizorem.', instruction: 'Przywitaj wszystkich jako Karol i rozgrzej atmosferę jednym świeżym, świątecznym żartem. Krótko: 1–2 zdania.', players: playersSummary(state) };
     case 'greet':
       if (p?.anon) return { situation: 'Do rozmowy podchodzi kolejna osoba, której imienia jeszcze nie znasz.', instruction: 'Przywitaj tę osobę i zapytaj, jak ma na imię – może podać prawdziwe albo wymyślone imię, ksywkę, cokolwiek. Jedno pytanie na końcu.', player };

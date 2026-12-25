@@ -604,6 +604,12 @@ function openLocalTv() {
 }
 
 // ———————————————————— Rozgrywka ————————————————————
+// Pytania zagrane kiedykolwiek na tym urządzeniu (Jan 24.12: jutro bez powtórek z wcześniejszych gier).
+// Osobno od stanu gry, więc „Zakończ grę” ani nowa gra ich nie czyszczą. Gdy pula się skończy, bank i tak coś dobierze.
+const PLAYED_KEY = 'familiada.swieta.played.v1';
+function playedIds() { const a = load(PLAYED_KEY, []); return Array.isArray(a) ? a : []; }
+function markPlayed(ids) { save(PLAYED_KEY, [...new Set([...playedIds(), ...ids])].slice(-2000)); }
+function usedEver() { return [...new Set([...state.game.usedQuestionIds, ...playedIds()])]; }
 function startRound() {
   // Test „Sam finał” (przycisk w poczekalni): od razu finał dla drużyny z prawdziwymi graczami
   if (BRAIN && testMode === 'final' && state.game.status !== 'finale') {
@@ -613,8 +619,9 @@ function startRound() {
     dispatch({ type: 'ADJUST_SCORE', team, delta: 250 }, { speak: false, undoable: false });
     return startFinale();
   }
-  const q = bank.pickNext(state.settings, state.game.usedQuestionIds, Math.random, answersFor(state.settings, state.game.roundIndex + 1));
+  const q = bank.pickNext(state.settings, usedEver(), Math.random, answersFor(state.settings, state.game.roundIndex + 1));
   if (!q) { toast('Brak pytań do wylosowania', 'err'); return; }
+  markPlayed([q.id]);
   dispatch({ type: 'START_ROUND', question: q });
   clearAnswerInput();
 }
@@ -645,7 +652,7 @@ function startFinale() {
   const team = leadingTeam(state);
   if (!team) { toast('Remis – zagrajcie dogrywkę.', 'err'); return; }
   const n = state.settings.finale?.questions || 5;
-  const used = [...state.game.usedQuestionIds];
+  const used = usedEver();
   const qs = [];
   for (let i = 0; i < n; i++) {
     const q = bank.pickNext(state.settings, used, Math.random, 5);
@@ -658,6 +665,7 @@ function startFinale() {
   const ps = [...members.filter((p) => !p.bot), ...members.filter((p) => p.bot)].map((p) => p.id);
   finQ = 0;
   apFinPick = null; apF2 = null;
+  markPlayed(qs.map((q) => q.id));
   dispatch({ type: 'FINALE_START', team, players: ps.slice(0, 2), questions: qs });
 }
 
@@ -751,7 +759,7 @@ function renderFinale() {
   $('#fin-info').textContent = f.phase === 'done'
     ? (f.won ? `🏆 Wygrana! ${f.total} pkt.` : `Koniec finału: ${f.total} pkt (cel ${f.target}).`)
     : f.phase === 'p1'
-      ? `Odpowiada pierwsza osoba${name(f.players[0]) ? ': ' + name(f.players[0]) : ''} (${f.times[0]} s). Druga osoba wychodzi z pokoju.`
+      ? `Odpowiada pierwsza osoba${name(f.players[0]) ? ': ' + name(f.players[0]) : ''} (${f.times[0]} s).`
       : `Odpowiada druga osoba${name(f.players[1]) ? ': ' + name(f.players[1]) : ''} (${f.times[1]} s). Brakuje ${Math.max(0, f.target - p1sum)} pkt. Powtórzenie odpowiedzi = sygnał.`;
   $('#fin-total').textContent = f.total;
   $('#fin-target').textContent = f.target;
@@ -1690,7 +1698,7 @@ function apAskChoice() {
   apQuiet(() => {
     if (apFo?.round !== ri || apFo.final) return;
     aiToken++;
-    setHostLine({ id: 'choice-' + Date.now(), text: `[excited] Pojedynek wygrywa drużyna ${teamName(team)}! Teraz drużyna decyduje: gracie dalej czy oddajecie pytanie rywalom? ${p.name}, wybierz na telefonie!`, at: Date.now() }, { player: p.id });
+    setHostLine({ id: 'choice-' + Date.now(), text: `[excited] Pojedynek wygrywa drużyna ${teamName(team)}! Teraz drużyna decyduje: gracie dalej czy oddajecie pytanie rywalom?${p.bot ? '' : ` ${p.name}, wybierz na telefonie!`}`, at: Date.now() }, { player: p.id });
     apFo.choice.asked = true;
     sendPlayersState();
     apArm(15000, () => apDecide(true));
@@ -1906,7 +1914,7 @@ function apF2Drive() {
       aiToken++;
       setHostLine({ id: 'f2go-' + Date.now(), text: '[excited] Zaczynamy! Czas start!', at: Date.now() });
       dispatch({ type: 'FINALE_TIMER', seconds: Math.round(F2_MS / 1000) }, { undoable: false, speak: false });
-      apArm(F2_MS * (FAST ? 0.3 : 1), apF2TimeUp);
+      apArm(F2_MS, apF2TimeUp); // apArm sam skraca czas w trybie testowym
       sendPlayersState();
     }
     return;
@@ -1940,7 +1948,7 @@ function apF2TimeUp() {
   apQuiet(() => {
     if (apF2?.stage !== 'fix') return;
     dispatch({ type: 'FINALE_TIMER', seconds: Math.round(F2_FIX_MS / 1000) }, { undoable: false, speak: false });
-    apArm(F2_FIX_MS * (FAST ? 0.6 : 1) + 600, apF2FixEnd);
+    apArm(F2_FIX_MS * (FAST ? 2 : 1) + 600, apF2FixEnd); // apArm skraca w teście (×0,3) – tam ok. 3 s, w grze 5,6 s
   }, 200);
   if (isBot(apF2.fix.pid)) setTimeout(() => { if (apF2?.stage === 'fix') { apF2.fix.qs.forEach((i) => { apF2.fix.ans[i] = botFinText(i); }); apF2.fix.done = true; apF2Drive(); } }, 1500);
 }
