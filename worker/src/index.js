@@ -555,6 +555,31 @@ async function imageEleven(env, prompt, people, cup, ratio) {
   }
   throw new Error('za długo');
 }
+// Jan 26.12: TV wysyła selfie graczy z ostatniej gry, żeby Claude zrobił z nich zdjęcia w przeglądarce.
+// Paczka leży 24 h pod losowym 6-znakowym kodem, który widać tylko na TV.
+async function handleSelfies(request, env, ok, put) {
+  if (!env.LIMITS) return json({ error: 'Brak KV.' }, 503, ok);
+  const raw = await request.text();
+  if (raw.length > MAX_IMAGE_BODY * 2) return json({ error: 'Za duże zapytanie.' }, 413, ok);
+  let body;
+  try { body = JSON.parse(raw); } catch { return json({ error: 'Zły JSON.' }, 400, ok); }
+  if (!put) {
+    const code = String(body.code || '').toLowerCase();
+    if (!/^[a-z0-9]{6}$/.test(code)) return json({ error: 'not found' }, 404, ok);
+    const v = await env.LIMITS.get('sel:' + code);
+    return v ? new Response(v, { headers: { 'content-type': 'application/json', 'access-control-allow-origin': ok, vary: 'origin' } }) : json({ error: 'Paczka wygasła.' }, 404, ok);
+  }
+  const people = (Array.isArray(body.people) ? body.people : []).slice(0, 16)
+    .map((p) => ({ name: String(p?.name || '').slice(0, 40), team: p?.team === 'B' ? 'B' : p?.team === 'A' ? 'A' : '', photo: inlinePhoto(p?.photo) ? String(p.photo) : null }))
+    .filter((p) => p.photo);
+  if (!people.length) return json({ error: 'Brak selfie.' }, 400, ok);
+  const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const code = [...crypto.getRandomValues(new Uint8Array(6))].map((b) => abc[b % abc.length]).join('');
+  const m = body.meta && typeof body.meta === 'object' ? body.meta : {};
+  const meta = Object.fromEntries(['winner', 'gp', 'mvp', 'teamA', 'teamB', 'score'].map((k) => [k, String(m[k] ?? '').slice(0, 80)]));
+  await env.LIMITS.put('sel:' + code, JSON.stringify({ at: Date.now(), meta, people }), { expirationTtl: 86400 });
+  return json({ ok: true, code, count: people.length }, 200, ok);
+}
 async function handleImg(request, env, ok) {
   let body;
   try { body = JSON.parse(await request.text()); } catch { return json({ error: 'Zły JSON.' }, 400, ok); }
@@ -576,7 +601,7 @@ export async function handle(request, env, fetchImpl) {
   if (request.method === 'GET' && url.pathname === '/health') {
     return json({ ok: true, providers: String(cfg(env, 'PROVIDERS')).split(','), gemini: !!secret(env, 'GEMINI_API_KEY'), elevenlabs: !!secret(env, 'ELEVENLABS_API_KEY'), whisper: !!env.AI, voice: secret(env, 'ELEVEN_VOICE_ID') ? 'własny' : 'domyślny', openrouter: !!secret(env, 'OPENROUTER_API_KEY'), code: !!secret(env, 'ACCESS_CODE'), turnstile: !!secret(env, 'TURNSTILE_SECRET_KEY') }, 200, ok);
   }
-  if (request.method !== 'POST' || !['/ai', '/tts', '/stop', '/resume', '/human', '/image', '/img'].includes(url.pathname)) return json({ error: 'not found' }, 404, ok);
+  if (request.method !== 'POST' || !['/ai', '/tts', '/stop', '/resume', '/human', '/image', '/img', '/selfies', '/selfies-get'].includes(url.pathname)) return json({ error: 'not found' }, 404, ok);
   const code = secret(env, 'ACCESS_CODE');
   if (code && request.headers.get('x-familiada-code') !== await codeHash(code)) return json({ error: 'Zły kod dostępu.' }, 401, ok);
   if (url.pathname === '/human') return handleHuman(request, env, ok);
@@ -586,6 +611,7 @@ export async function handle(request, env, fetchImpl) {
   if (url.pathname === '/tts') return handleTts(request, env, ok);
   if (url.pathname === '/image') return handleImage(request, env, ok);
   if (url.pathname === '/img') return handleImg(request, env, ok);
+  if (url.pathname === '/selfies' || url.pathname === '/selfies-get') return handleSelfies(request, env, ok, url.pathname === '/selfies');
   const raw = await request.text();
   if (raw.length > MAX_AUDIO_BODY || (raw.length > MAX_BODY && !raw.includes('"task":"transcribe"'))) return json({ error: 'Za duże zapytanie.' }, 413, ok);
   let body;

@@ -5,6 +5,7 @@ import { RelayLink, makeRoomCode, parseRoomCode, brokers, relaySupported } from 
 import { qrSvg, scanQr, extractCode } from './ui/qr.js';
 import { playSfx, speak, stopSpeaking as stopDeviceSpeech, ttsStatus, onVoicesReady, audioContext } from './ui/audio.js';
 import { AiVoice } from './net/tts.js';
+import { DEFAULT_AI_URL } from './net/ai.js';
 import { stripTags } from './core/stock.js';
 import { music } from './ui/music.js';
 import { load, save, remove, KEYS, saveGame } from './core/storage.js';
@@ -202,6 +203,23 @@ $('set-log').addEventListener('click', async () => {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   toast(`Pobrano log: ${log.length} wypowiedzi`, 'ok');
+});
+// Jan 26.12: selfie z ostatniej gry idą na 24 h do Workera; na TV pojawia się kod do przekazania Claude'owi.
+$('set-selfies')?.addEventListener('click', async () => {
+  const btn = $('set-selfies');
+  const v = view || {};
+  const fin = v.finale;
+  const people = Object.entries(photos).map(([id, photo]) => { const p = (v.players || []).find((x) => x.id === id) || {}; return { name: p.name || '', team: p.team || '', photo }; });
+  if (!people.length) { setLabel(btn, 'Brak selfie na tym ekranie'); return; }
+  setLabel(btn, 'Wysyłam…');
+  const aw = fin?.awards;
+  const meta = { winner: fin?.winnerTeam ? teamName(v, fin.winnerTeam) : '', gp: aw?.gp?.name || '', mvp: aw?.mvp?.name || '', teamA: teamName(v, 'A'), teamB: teamName(v, 'B'), score: (v.teams || []).map((t) => t.score).join(':') };
+  try {
+    const url = (v.voice?.aiUrl || DEFAULT_AI_URL).replace(/\/+$/, '');
+    const res = await fetch(url + '/selfies', { method: 'POST', headers: { 'content-type': 'application/json', 'x-familiada-code': PIN_HASH }, body: JSON.stringify({ people, meta }) });
+    const d = await res.json().catch(() => ({}));
+    setLabel(btn, d.code ? `Kod dla Claude’a: ${d.code.toUpperCase()} (${d.count} selfie)` : 'Błąd: ' + (d.error || res.status));
+  } catch (e) { setLabel(btn, 'Błąd wysyłki: ' + (e.message || e)); }
 });
 $('set-exit').addEventListener('click', () => {
   if (Date.now() - exitArmed > 4000) { exitArmed = Date.now(); setLabel($('set-exit'), 'Na pewno? Naciśnij jeszcze raz'); return; }

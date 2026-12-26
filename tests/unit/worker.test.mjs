@@ -349,3 +349,19 @@ test('worker: zdjęcia biorą klucz GEMINI_API_KEY2, gdy jest', async () => {
   assert.equal(r.status, 200);
   assert.equal(used, 'nowy');
 });
+
+test('worker: paczka selfie dla Claude’a – zapis pod kodem i odczyt tylko z kodem', async () => {
+  const kv = new Map();
+  const LIMITS = { get: async (k) => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); }, delete: async (k) => kv.delete(k) };
+  const e = { ...env, LIMITS };
+  const r = await handle(req({ people: [{ name: 'Ala', team: 'A', photo: 'data:image/jpeg;base64,/9j/AAAA' }, { name: 'X', photo: 'zle' }], meta: { winner: 'Ogon Mela' } }, { path: '/selfies' }), e, async () => { throw new Error('bez sieci'); });
+  const d = await r.json();
+  assert.equal(r.status, 200);
+  assert.match(d.code, /^[a-z0-9]{6}$/);
+  assert.equal(d.count, 1);
+  const g = await handle(req({ code: d.code.toUpperCase() }, { path: '/selfies-get' }), e);
+  const p = await g.json();
+  assert.equal(p.people[0].name, 'Ala');
+  assert.equal(p.meta.winner, 'Ogon Mela');
+  assert.equal((await handle(req({ code: 'zzzzzz' }, { path: '/selfies-get' }), e)).status, 404);
+});

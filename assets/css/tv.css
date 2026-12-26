@@ -519,7 +519,7 @@ body.lite .endcard, body.lite .endcard-av { animation: none; }
 .ab-head small { color: #777; font-size: 1.7cqh; }
 .ab-head .ab-post-tag { margin-left: auto; font-size: 1.7cqh; padding: .6cqh 1.4cqh; }
 .ab-post-media { position: relative; background: #000; flex: none; }
-.ab-post-img { display: block; width: 100%; height: auto; max-height: 52cqh; object-fit: cover; }
+.ab-post-img { display: block; width: 100%; height: auto; max-height: 46cqh; object-fit: cover; }
 .ab-post-dots { position: absolute; left: 0; right: 0; bottom: 1.2cqh; display: flex; justify-content: center; gap: .8cqh; }
 .ab-ov-hearts { position: absolute; right: 5cqw; bottom: 0; width: 14cqw; height: 100%; pointer-events: none; overflow: visible; }
 .ab-ov-hearts i { position: absolute; bottom: 0; left: 50%; font-style: normal; font-size: calc(3.6cqh * var(--s, 1)); animation: heartup 3s ease-out forwards; }
