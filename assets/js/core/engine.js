@@ -190,6 +190,14 @@ export function finaleAwards(state) {
   };
 }
 
+function missStat(state, playerId, action) {
+  bumpStat(state, playerId, 'misses');
+  const st = state.stats[playerId];
+  st.run = 0;
+  const t = typeof action.text === 'string' ? action.text.trim().slice(0, 80) : '';
+  // najbardziej „z czapy” pudło: najmniej podobne do czegokolwiek na tablicy
+  if (t && (!st.oddMiss || (action.odd ?? 1) < st.oddMiss.odd)) st.oddMiss = { text: t, odd: action.odd ?? 1 };
+}
 function bumpStat(state, playerId, key) {
   if (!playerId) return;
   const s = state.stats[playerId] || (state.stats[playerId] = { hits: 0, misses: 0, points: 0 });
@@ -312,7 +320,16 @@ export function reduce(prev, action) {
       a.by = team;
       r.bank += pts;
       const player = team ? currentPlayer(state, team) : null;
-      if (player) { bumpStat(state, player.id, 'hits'); state.stats[player.id].points += pts; }
+      if (player) {
+        bumpStat(state, player.id, 'hits');
+        const st = state.stats[player.id];
+        st.points += pts;
+        // Jan 26.12: dane do nagrody specjalnej Karola i statystyk gry
+        st.run = (st.run || 0) + 1; st.bestRun = Math.max(st.bestRun || 0, st.run);
+        if (!st.bestHit || pts > st.bestHit.points) st.bestHit = { text: a.text, points: pts };
+        if (Math.max(...r.answers.map((x) => x.points)) === a.points) st.tops = (st.tops || 0) + 1;
+        if (!st.lowHit || a.points < st.lowHit.points) st.lowHit = { text: a.text, points: a.points };
+      }
       const top = Math.max(...r.answers.map((x) => x.points)) === a.points;
       r.lastHit = { index: action.index, team, playerId: player?.id || null };
       events.push({ type: 'hit', index: action.index, team, points: pts, top, playerId: player?.id || null, phase: r.phase });
@@ -334,13 +351,13 @@ export function reduce(prev, action) {
       if (r.phase === 'steal') {
         const stealer = other(r.controlling);
         const p = currentPlayer(state, stealer);
-        if (p) bumpStat(state, p.id, 'misses');
+        if (p) missStat(state, p.id, action);
         events.push({ type: 'stealFail', team: stealer, playerId: p?.id || null });
         finishRound(state, r.controlling, events, 'stealFailed');
         break;
       }
       const p = currentPlayer(state, r.controlling);
-      if (p) bumpStat(state, p.id, 'misses');
+      if (p) missStat(state, p.id, action);
       r.strikes += 1;
       events.push({ type: 'strike', team: r.controlling, strikes: r.strikes, playerId: p?.id || null });
       if (r.strikes >= MAX_STRIKES) {
@@ -490,8 +507,9 @@ export function reduce(prev, action) {
 
     case 'FINALE_AWARD': { // plansze nagród po finale: gp → mvp → done
       const f = state.finale;
-      if (!f || f.mode !== 'teams' || f.phase !== 'done' || !['gp', 'mvp', 'team', 'done'].includes(action.show)) { changed = false; break; }
+      if (!f || f.mode !== 'teams' || f.phase !== 'done' || !['gp', 'mvp', 'team', 'special', 'stats', 'cover', 'done'].includes(action.show)) { changed = false; break; }
       f.awardShow = action.show;
+      if (action.special) f.special = action.special; // Jan 26.12: nagroda specjalna Karola (jedna na grę)
       events.push({ type: 'finaleAward', show: action.show });
       break;
     }
@@ -720,10 +738,13 @@ function finaleView(state) {
       mode: 'teams',
       phase: f.phase,
       timer: f.timer,
+      seconds: f.seconds,
+      answered: !!f.players?.some((pid) => f.answers?.[pid]),
       totals: f.totals,
       winnerTeam: f.winnerTeam,
       awards: f.phase === 'done' ? f.awards : null,
       awardShow: f.phase === 'done' ? f.awardShow || 'done' : null,
+      special: f.phase === 'done' ? f.special || null : null,
       progress: f.phase === 'play' ? f.players.map((pid) => {
         const p = state.players.find((x) => x.id === pid);
         return { id: pid, name: p?.name || '', team: p?.team, n: f.progress?.[pid]?.n || 0, done: !!f.progress?.[pid]?.done };
@@ -760,7 +781,7 @@ export function tvView(state) {
   return {
     rev: state.rev,
     teams: state.teams.map((t) => ({ id: t.id, name: t.name, score: t.score })),
-    players: state.players.map((p) => ({ id: p.id, name: p.name, team: p.team })),
+    players: state.players.map((p) => ({ id: p.id, name: p.name, team: p.team, ...(p.bot ? { bot: true } : {}) })),
     game: {
       status: state.game.status,
       paused: state.game.paused,

@@ -1599,8 +1599,9 @@ function apJudgeRound(p, text) {
       const rr = state.round;
       const { index } = judge(text, rr.answers);
       if (index < 0) {
-        apAbsurd = (matchAnswer(text, rr.answers)[0]?.score || 0) < 0.25 && Math.random() < 0.6;
-        dispatch({ type: 'STRIKE' });
+        const odd = matchAnswer(text, rr.answers)[0]?.score || 0;
+        apAbsurd = odd < 0.25 && Math.random() < 0.6;
+        dispatch({ type: 'STRIKE', text, odd });
         return;
       }
       // Zwykłe trafienie w trakcie gry: Karol mówi, co jest na tablicy i za ile punktów.
@@ -2051,7 +2052,7 @@ function tQuiet(fn, extra = 450) {
 // ——— Finał drużynowy (Jan 26.12): wszyscy wpisują odpowiedzi na telefonach, potem sprawdzamy pytanie po pytaniu A i B ———
 function apTDrive() {
   const f = state.finale;
-  if (f?.mode === 'teams' && f.phase === 'done' && ['wait', 'gp', 'mvp', 'team'].includes(f.awardShow) && !tAwarding) { apTAwards(); return; }
+  if (f?.mode === 'teams' && f.phase === 'done' && ['wait', 'gp', 'mvp', 'team', 'special', 'stats', 'cover'].includes(f.awardShow) && !tAwarding) { apTAwards(); return; }
   if (!f || f.mode !== 'teams' || f.phase === 'done') return;
   if (!apF2 || apF2.mode !== 'teams' || apF2.id !== f.questions[0]?.id) {
     apF2 = { mode: 'teams', id: f.questions[0]?.id, stage: f.phase === 'play' ? 'gate' : 'reveal', ansBy: {}, doneSet: new Set(), q: f.revealed.findIndex((rv) => !rv.A || !rv.B), side: 'A' };
@@ -2163,35 +2164,54 @@ function apTEnd() {
   }
 }
 // ——— Zdjęcia po finale (Jan 26.12): Grand Prix, MVP i 3 zdjęcia zwycięskiej drużyny z selfie graczy, przez Gemini w Workerze ———
-const awardImgs = { game: null, items: {}, pending: new Set(), gifts: {} };
+const awardImgs = { game: null, items: {}, pending: new Set(), gifts: {}, streak: 1 };
 const imgChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('familiada.swieta.awardimg') : null;
 function startAwardImages() {
   const f = state.finale;
   if (!BRAIN || !f || f.mode !== 'teams' || !ai.enabled || state.settings.finale?.photos === false) return;
   const key = f.questions.map((q) => q.id).join(',');
   if (awardImgs.game === key) return;
-  Object.assign(awardImgs, { game: key, items: {}, pending: new Set(), gifts: {} });
+  Object.assign(awardImgs, { game: key, items: {}, pending: new Set(), gifts: {}, streak: 1 });
   const out = finaleOutcome(state);
   const real = (pid) => { const p = state.players.find((x) => x.id === pid); return p && !p.bot && photos[pid] ? p : null; };
   const jobs = [];
   for (const k of ['gp', 'mvp']) { const p = out.awards && real(out.awards[k].id); if (p) jobs.push({ kind: k, people: [p], gift: [p.id] }); }
-  const team = out.winnerTeam ? state.players.filter((p) => p.team === out.winnerTeam && real(p.id)).slice(0, 8) : [];
-  const teamAll = out.winnerTeam ? state.players.filter((p) => p.team === out.winnerTeam && !p.bot).map((p) => p.id) : [];
-  if (team.length) for (let i = 0; i < 3; i++) jobs.push({ kind: 'team' + i, people: team, gift: teamAll });
+  // Jan 26.12 22:40: zamiast 3 zdjęć zwycięzców jedno zdjęcie obu drużyn (wygrani z pucharem, przegrani klaszczą),
+  // na pełnym ekranie TV; każdy uczestnik dostaje je na telefon z datą i ksywkami.
+  if (out.winnerTeam) {
+    const lose = out.winnerTeam === 'A' ? 'B' : 'A';
+    const humans = state.players.filter((p) => !p.bot);
+    const inPhoto = [...humans.filter((p) => p.team === out.winnerTeam && real(p.id)), ...humans.filter((p) => p.team === lose && real(p.id))].slice(0, 12);
+    awardImgs.streak = loseStreak(key, humans.filter((p) => p.team === lose).map((p) => p.id));
+    const names = (t) => humans.filter((p) => p.team === t).map((p) => p.name).join(', ');
+    const cap = { date: new Date().toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }), win: names(out.winnerTeam), lose: names(lose), score: `${out.totals?.[out.winnerTeam] ?? ''}:${out.totals?.[lose] ?? ''}` };
+    if (inPhoto.length) jobs.push({ kind: 'final', people: inPhoto, gift: humans.map((p) => p.id), extra: { win: out.winnerTeam, streak: awardImgs.streak }, cap });
+  }
   for (const j of jobs) {
     awardImgs.pending.add(j.kind);
-    ai.image(j.kind, j.people.map((p) => ({ team: p.team, photo: photos[p.id] }))).then((img) => {
+    ai.image(j.kind, j.people.map((p) => ({ team: p.team, photo: photos[p.id] })), undefined, j.extra).then((img) => {
       if (awardImgs.game !== key) return;
       awardImgs.pending.delete(j.kind);
       if (!img) return;
       awardImgs.items[j.kind] = img;
       imgChannel?.postMessage({ game: key, kind: j.kind, src: img.src });
-      if (img.id) for (const pid of j.gift) (awardImgs.gifts[pid] ||= []).push({ kind: j.kind, id: img.id });
+      if (img.id) for (const pid of j.gift) (awardImgs.gifts[pid] ||= []).push({ kind: j.kind, id: img.id, ...(j.cap ? { cap: j.cap } : {}) });
       sendPlayersState();
     });
   }
 }
-function hasTeamImgs() { return Object.keys(awardImgs.items).some((k) => k.startsWith('team')); }
+function hasTeamImgs() { return !!awardImgs.items.final; }
+// Seria porażek tej samej drużyny (te same osoby) w kolejnych rewanżach: 1 = pierwsza porażka.
+const STREAK_KEY = 'familiada.swieta.losestreak.v1';
+function loseStreak(gameKey, loserIds) {
+  const who = [...loserIds].sort().join(',');
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(STREAK_KEY) || 'null'); } catch { /* brak */ }
+  if (s && s.game === gameKey) return s.n;
+  const n = s && who && s.who === who ? s.n + 1 : 1;
+  try { localStorage.setItem(STREAK_KEY, JSON.stringify({ game: gameKey, who, n })); } catch { /* pełne */ }
+  return n;
+}
 // Jan 26.12 wieczorem: najpierw finaliści (zdjęcie drużyny), po 10 s nagrody indywidualne, każda z żartem o lajkach.
 const LIKE_JOKES = {
   team: [
@@ -2222,7 +2242,75 @@ const LIKE_JOKES = {
   ],
 };
 const likeJoke = (k) => LIKE_JOKES[k][Math.floor(Math.random() * LIKE_JOKES[k].length)];
-function awardOrder() { return [...(hasTeamImgs() ? ['team'] : []), 'gp', 'mvp']; }
+function awardOrder() { return [...(hasTeamImgs() ? ['team'] : []), 'gp', 'mvp', ...(specialAward() ? ['special'] : []), 'stats', 'cover']; }
+// ——— Nagroda specjalna Karola (Jan 26.12): jedna na grę; Karol wybiera kategorię, która najlepiej pasuje do tego,
+// co naprawdę wydarzyło się w grze, i mówi, za co (z cytatem odpowiedzi). ———
+const qt = (t) => `„${t}”`;
+function specialAward() {
+  const f = state.finale;
+  if (!f?.awards) return null;
+  if (f.special) return f.special;
+  const humans = state.players.filter((p) => !p.bot && p.team);
+  if (!humans.length) return null;
+  const st = (p) => state.stats[p.id] || {};
+  const finHits = (p) => (f.answers?.[p.id] || []).filter((a) => a && a.ai >= 0).length;
+  const lose = f.winnerTeam === 'A' ? 'B' : f.winnerTeam === 'B' ? 'A' : null;
+  const cands = [];
+  const add = (p, score, cat) => { if (p && score > 0) cands.push({ p, score: score - (p.id === f.awards.gp.id || p.id === f.awards.mvp.id ? 1.5 : 0), ...cat }); };
+  const top = (fn) => humans.reduce((b, p) => (fn(p) > fn(b) ? p : b), humans[0]);
+  // 1. Najbardziej z czapy
+  { const p = humans.filter((x) => st(x).oddMiss).sort((a, b) => st(a).oddMiss.odd - st(b).oddMiss.odd)[0];
+    if (p && st(p).oddMiss.odd < 0.3) add(p, 3 + (0.3 - st(p).oddMiss.odd) * 10, { icon: '🎩', title: 'Najbardziej z czapy', why: `Odpowiedź ${qt(st(p).oddMiss.text)}`,
+      line: `Za odpowiedź ${qt(st(p).oddMiss.text)}! [laughs] Stu ankietowanych o tym nie pomyślało, ale ${p.name} tak. To się nazywa kreatywność!` }); }
+  // 2. Król lub królowa pudła
+  { const p = top((x) => st(x).misses || 0); const n = st(p).misses || 0;
+    if (n >= 3) add(p, n * 0.8, { icon: '🥔', title: 'Mistrz pudła', why: `${n} odpowiedzi obok tablicy`,
+      line: `${n} razy obok tablicy, a zapał ani na chwilę nie zgasł! [laughs] Taka wytrwałość zasługuje na order. No, przynajmniej na pierniczka.` }); }
+  // 3. Seria bez pudła
+  { const p = top((x) => st(x).bestRun || 0); const n = st(p).bestRun || 0;
+    if (n >= 3) add(p, n, { icon: '🔥', title: 'Seria jak z karabinu', why: `${n} trafień z rzędu`,
+      line: `${n} trafień z rzędu bez jednego pudła! Tablica nie nadążała się odsłaniać!` }); }
+  // 4. Złoty strzał
+  { const p = top((x) => st(x).bestHit?.points || 0); const h = st(p).bestHit;
+    if (h && h.points >= 30) add(p, h.points / 12, { icon: '🎯', title: 'Złoty strzał', why: `${qt(h.text)} za ${h.points} pkt`,
+      line: `Jedna odpowiedź, a jaka! ${qt(h.text)} za ${h.points} punktów. Tak się gra o puchar!` }); }
+  // 5. Snajper
+  { const p = humans.filter((x) => (st(x).hits || 0) >= 3 && !(st(x).misses)).sort((a, b) => st(b).hits - st(a).hits)[0];
+    if (p) add(p, 4 + st(p).hits * 0.5, { icon: '🔭', title: 'Snajper', why: `${st(p).hits} trafień, zero pudeł`,
+      line: `${st(p).hits} odpowiedzi i każda na tablicy! Ani jednego pudła. Proszę sprawdzić, czy ${p.name} nie ma przypadkiem wyników ankiety w kieszeni!` }); }
+  // 6. Pewniak
+  { const p = top((x) => st(x).tops || 0); const n = st(p).tops || 0;
+    if (n >= 2) add(p, n * 1.5, { icon: '🥇', title: 'Czytam w myślach', why: `${n} razy najwyżej punktowana odpowiedź`,
+      line: `${n} razy prosto w najwyżej punktowaną odpowiedź! Ta osoba myśli dokładnie jak stu ankietowanych naraz.` }); }
+  // 7. Łowca niszy
+  { const p = humans.filter((x) => st(x).lowHit).sort((a, b) => st(a).lowHit.points - st(b).lowHit.points)[0]; const h = p && st(p).lowHit;
+    if (h && h.points <= 6) add(p, 7 - h.points, { icon: '🔎', title: 'Łowca niszy', why: `${qt(h.text)}, tylko ${h.points} pkt`,
+      line: `Odpowiedź, którą podało zaledwie ${h.points} na stu ankietowanych: ${qt(h.text)}! To jak igła w stogu siana.` }); }
+  // 8. Bohater przegranych
+  if (lose) { const ps = humans.filter((x) => x.team === lose); const p = ps.length && ps.reduce((b, x) => ((f.awards.scores?.[x.id]?.all || 0) > (f.awards.scores?.[b.id]?.all || 0) ? x : b), ps[0]);
+    const pts = p && (f.awards.scores?.[p.id]?.all || 0);
+    if (pts > 0) add(p, 2 + pts / 60, { icon: '🛡️', title: 'Bohater przegranych', why: `${pts} pkt dla drużyny ${teamName(lose)}`,
+      line: `Drużyna ${teamName(lose)} nie wygrała, ale ${pts} punktów od tej osoby to prawdziwa walka do końca! Szacunek!` }); }
+  // 9. Finałowa rakieta
+  { const p = top(finHits); const n = finHits(p);
+    if (n >= 4) add(p, n, { icon: '🚀', title: 'Finałowa rakieta', why: `${n} z 5 trafień w finale`,
+      line: `W finale ${n} trafień na pięć pytań! Zegar tykał, a palce fruwały po klawiaturze jak natchnione!` }); }
+  // 10. Nieustraszony
+  { const tot = (x) => (st(x).hits || 0) + (st(x).misses || 0); const p = top(tot); const n = tot(p);
+    if (n >= 6) add(p, n * 0.4, { icon: '🎤', title: 'Najodważniejszy przy mikrofonie', why: `${n} odpowiedzi w rundach`,
+      line: `${n} odpowiedzi w rundach! Kiedy inni jeszcze się zastanawiali, tu odpowiedź była już gotowa. Mikrofon się prawie przegrzał!` }); }
+  if (!cands.length) return null;
+  const best = cands.sort((a, b) => b.score - a.score)[0];
+  return { id: best.p.id, name: best.p.name, team: best.p.team, icon: best.icon, title: best.title, why: best.why, line: best.line };
+}
+/** Statystyki gry do planszy i gazety. */
+function gameStats() {
+  const humans = state.players.filter((p) => p.team);
+  const st = (p) => state.stats[p.id] || {};
+  const top = (fn) => humans.length ? humans.reduce((b, p) => (fn(p) > fn(b) ? p : b), humans[0]) : null;
+  const hits = top((p) => st(p).hits || 0), run = top((p) => st(p).bestRun || 0), hit = top((p) => st(p).bestHit?.points || 0);
+  return { hits: hits && { name: hits.name, n: st(hits).hits || 0 }, run: run && { name: run.name, n: st(run).bestRun || 0 }, best: hit && st(hit).bestHit ? { name: hit.name, ...st(hit).bestHit } : null };
+}
 /** Osobne plansze: zdjęcie finalistów, po 10 s Grand Prix, potem MVP, na końcu plansza końcowa. */
 function apTAwards() {
   const f = state.finale;
@@ -2238,11 +2326,27 @@ function apTAwards() {
     tQuiet(() => { tAwarding = false; dispatch({ type: 'FINALE_AWARD', show: 'done' }, { undoable: false, speak: false }); }, 800);
     return;
   }
-  dispatch({ type: 'FINALE_AWARD', show: next }, { undoable: false, speak: false });
+  dispatch({ type: 'FINALE_AWARD', show: next, ...(next === 'special' ? { special: specialAward() } : {}) }, { undoable: false, speak: false });
   aiToken++;
   if (next === 'team') {
-    setHostLine({ id: 'tteam-' + Date.now(), text: `[excited] Oto nasi finaliści, drużyna ${teamName(f.winnerTeam)}! ${likeJoke('team')} Zdjęcia znajdziecie też na swoich telefonach.`, at: Date.now() });
-    tQuiet(apTAwards, 10000);
+    const lose = f.winnerTeam === 'A' ? 'B' : 'A';
+    const sk = awardImgs.streak >= 3 ? `[laughs] A drużyna ${teamName(lose)}… przegrywa trzeci raz z rzędu i już nie wytrzymała, polały się łzy! Chusteczki proszę!`
+      : awardImgs.streak === 2 ? `[laughs] A drużyna ${teamName(lose)} przegrywa drugi raz z rzędu, stąd te kwaśne miny. Głowa do góry!`
+        : `Brawa dla drużyny ${teamName(lose)} za walkę do końca!`;
+    setHostLine({ id: 'tteam-' + Date.now(), text: `[excited] Oto pamiątkowe zdjęcie! Drużyna ${teamName(f.winnerTeam)} z pucharem! ${sk} ${likeJoke('team')} Każdy z Was znajdzie to zdjęcie na swoim telefonie.`, at: Date.now() });
+    tQuiet(apTAwards, 12000);
+  } else if (next === 'special') {
+    const sp = specialAward();
+    setHostLine({ id: 'tsp-' + Date.now(), text: `[dramatically] A teraz moja nagroda specjalna! Kategoria: ${sp.title}! Zdobywa ją… [short pause] ${sp.name}! ${sp.line}`, at: Date.now() }, { players: [sp.id] });
+    tQuiet(apTAwards, 2500);
+  } else if (next === 'stats') {
+    const g = gameStats();
+    const bits = [g.hits?.n ? `najwięcej trafień: ${g.hits.name}, ${g.hits.n}` : '', g.best ? `najwyżej punktowana odpowiedź gry: ${qt(g.best.text)} za ${g.best.points} punktów, ${g.best.name}` : '', g.run?.n >= 2 ? `najdłuższa seria bez pudła: ${g.run.name}, ${g.run.n} z rzędu` : ''].filter(Boolean);
+    setHostLine({ id: 'tst-' + Date.now(), text: bits.length ? `Kilka liczb na koniec. ${bits.join('. ')}.` : 'Kilka liczb na koniec!', at: Date.now() });
+    tQuiet(apTAwards, 4000);
+  } else if (next === 'cover') {
+    setHostLine({ id: 'tcv-' + Date.now(), text: `[excited] Gorąca wiadomość! Jutrzejszy Kurier Świąteczny już wydrukowany. Na pierwszej stronie: drużyna ${teamName(f.winnerTeam)}!`, at: Date.now() });
+    tQuiet(apTAwards, 6000);
   } else if (next === 'gp') {
     setHostLine({ id: 'tgp-' + Date.now(), text: `[dramatically] A teraz nagrody indywidualne! Grand Prix za najlepszy finał zdobywa… [short pause] ${aw.gp.name}! ${aw.gp.points} punktów w finale! [laughs] ${likeJoke('gp')}`, at: Date.now() }, { players: [aw.gp.id] });
     tQuiet(apTAwards, 2500);

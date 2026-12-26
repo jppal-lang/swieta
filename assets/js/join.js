@@ -30,7 +30,8 @@ let photo = profile?.photo || null;
 let pstate = null;
 // Zdjęcia po finale (Jan 26.12): tylko zdobywca ma swoje zdjęcie na telefonie i może je zapisać.
 const giftSrc = {};
-const GIFT_LABEL = { gp: '🏆 Grand Prix turnieju', mvp: '⭐ MVP gry', team0: '🎉 Zwycięska drużyna', team1: '🎉 Zwycięska drużyna', team2: '🎉 Zwycięska drużyna' };
+const giftMeta = {};
+const GIFT_LABEL = { final: '📸 Pamiątkowe zdjęcie obu drużyn', gp: '🏆 Grand Prix turnieju', mvp: '⭐ MVP gry', team0: '🎉 Zwycięska drużyna', team1: '🎉 Zwycięska drużyna', team2: '🎉 Zwycięska drużyna' };
 let giftKey = '';
 function renderGifts(list) {
   const box = document.getElementById('j-gifts');
@@ -40,17 +41,41 @@ function renderGifts(list) {
   box.hidden = !list.length;
   document.getElementById('j-gifts-list').innerHTML = list.map((g) => `<figure class="j-gift">${giftSrc[g.id] ? `<img src="${giftSrc[g.id]}" alt="">` : '<div class="j-gift-wait">Pobieram zdjęcie…</div>'}<figcaption>${GIFT_LABEL[g.kind] || ''}</figcaption>${giftSrc[g.id] ? `<button class="btn gold block" type="button" data-gift="${g.id}">Zapisz zdjęcie</button>` : ''}</figure>`).join('');
   for (const g of list) {
+    giftMeta[g.id] = g;
     if (giftSrc[g.id] !== undefined) continue;
     giftSrc[g.id] = null;
     ai.storedImage(g.id).then((src) => { if (src) { giftSrc[g.id] = src; giftKey = ''; renderGifts(pstate?.gifts?.[pid] || list); } else delete giftSrc[g.id]; });
   }
+}
+// Jan 26.12: zapisane zdjęcie ma pasek z datą, ksywkami obu drużyn i wynikiem.
+async function withCaption(src, cap) {
+  const raw = await (await fetch(src)).blob();
+  if (!cap) return raw;
+  try {
+    const img = await createImageBitmap(raw);
+    const w = img.width, fs = Math.round(w / 42), pad = Math.round(fs * 0.9);
+    const lines = [`🎄 Familiada Świąteczna · ${cap.date}`, `🏆 ${cap.win}`, `👏 ${cap.lose}`];
+    const c = document.createElement('canvas');
+    const ctx = c.getContext('2d');
+    ctx.font = `${fs}px system-ui, sans-serif`;
+    const wrap = (t) => { const out = []; let cur = ''; for (const word of t.split(' ')) { const n = cur ? cur + ' ' + word : word; if (ctx.measureText(n).width > w - pad * 2 && cur) { out.push(cur); cur = word; } else cur = n; } out.push(cur); return out; };
+    const rows = lines.flatMap(wrap);
+    const bar = pad * 2 + rows.length * fs * 1.35;
+    c.width = w; c.height = img.height + bar;
+    ctx.fillStyle = '#0b1240'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0);
+    ctx.textBaseline = 'top';
+    rows.forEach((r, i) => { ctx.font = `${i === 0 ? 'bold ' : ''}${fs}px system-ui, sans-serif`; ctx.fillStyle = i === 0 ? '#f5c84b' : '#fff'; ctx.fillText(r, pad, img.height + pad + i * fs * 1.35); });
+    if (cap.score) { ctx.font = `bold ${Math.round(fs * 1.4)}px system-ui, sans-serif`; ctx.fillStyle = '#f5c84b'; ctx.textAlign = 'right'; ctx.fillText(cap.score.replace(':', ' : '), w - pad, img.height + pad); }
+    return await new Promise((r) => c.toBlob((b) => r(b || raw), 'image/jpeg', 0.92));
+  } catch { return raw; }
 }
 document.addEventListener('click', async (e) => {
   const b = e.target.closest?.('[data-gift]');
   if (!b) return;
   const src = giftSrc[b.dataset.gift];
   if (!src) return;
-  const blob = await (await fetch(src)).blob();
+  const blob = await withCaption(src, giftMeta[b.dataset.gift]?.cap);
   const file = new File([blob], `familiada-${b.dataset.gift.slice(0, 6)}.${blob.type.includes('png') ? 'png' : 'jpg'}`, { type: blob.type });
   if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Familiada Świąteczna' }); return; } catch { /* anulowane – zostaje pobranie */ } }
   const a = document.createElement('a');

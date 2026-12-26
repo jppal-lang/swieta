@@ -197,3 +197,21 @@ button.j-avatar { border: 0; padding: 0; color: #fff; cursor: pointer; }
 .j-gift img { width: 100%; border-radius: .8rem; box-shadow: 0 0 0 3px rgba(255,211,92,.7); }
 .j-gift figcaption { text-align: center; font-weight: 800; }
 .j-gift-wait { padding: 2.5rem 1rem; text-align: center; border-radius: .8rem; background: rgba(255,255,255,.08); }
+/* Jan 26.12: pytanie w finale ma być czytelne bez okularów – duży, ciemny tekst na jasnej karcie */
+.j-fin2 { gap: 16px; }
+.j-fin2 .j-props-h { font-size: 1.25em; font-weight: 900; text-align: center; letter-spacing: .02em; }
+.j-fin2-q { margin: 0; padding: 18px 16px; border-radius: 16px; background: #fff8e6; color: #10123a; font-size: clamp(28px, 8.2vw, 40px); font-weight: 900; line-height: 1.15; text-align: center; text-wrap: balance; box-shadow: 0 0 0 4px var(--gold-200, #ffd35c), 0 8px 24px rgba(0,0,0,.45); }
+.j-fin2 .j-type { gap: 10px; }
+.j-fin2 .j-type input { min-height: 64px; font-size: 24px; font-weight: 700; padding: 0 16px; background: #fff; color: #10123a; border: 3px solid var(--gold-200, #ffd35c); border-radius: 14px; }
+.j-fin2 .j-type input::placeholder { color: #6b6f93; }
+.j-fin2 #j-fin2-send { min-height: 64px; font-size: 22px; padding: 0 20px; }
+#j-fin2-skip { min-height: 56px; font-size: 19px; }
+#j-fin2-done { font-size: 1.3em; font-weight: 800; text-align: center; }
+.j-panel:has(#j-fin2:not([hidden])) .j-clock { transform: scale(1.25); transform-origin: top center; margin-bottom: 8px; }
+.j-panel:has(#j-fin2:not([hidden])) #j-clock-n { font-size: 1.5em; }
+/* pytanie w zwykłych rundach na telefonie też większe */
+.j-q { font-size: clamp(22px, 6.4vw, 30px); font-weight: 800; line-height: 1.2; text-wrap: balance; }
+
+.j-fin2 .j-type { grid-template-columns: 1fr; }
+.j-fin2 .j-type input { flex: 1 1 100%; width: 100%; }
+.j-fin2 #j-fin2-send { flex: 1 1 100%; }

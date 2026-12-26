@@ -102,6 +102,19 @@
     <div class="big-x" id="big-x" aria-hidden="true"></div>
     <div class="flash" id="flash" aria-hidden="true"></div>
     <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+    <!-- Jan 26.12: osobny ekran z instrukcją finału, zanim ruszy zegar -->
+    <section class="fin-rules" id="fin-rules" hidden aria-live="polite">
+      <p class="fr-kicker">Wielki finał</p>
+      <h2 class="fr-title"><span id="fr-a"></span> <i>kontra</i> <span id="fr-b"></span></h2>
+      <ol class="fr-steps">
+        <li><b>📱</b><span><strong>Gra każdy.</strong> Pięć pytań pojawi się na Waszych telefonach, nie na telewizorze.</span></li>
+        <li><b>⏱️</b><span><strong id="fr-sec">35 sekund</strong> na wszystkie pytania. Zegar rusza po słowie „start”.</span></li>
+        <li><b>✍️</b><span><strong>Wpisz odpowiedź i „Wyślij”.</strong> Nie wiesz? Kliknij „Dalej”, wrócisz do pytania.</span></li>
+        <li><b>🙈</b><span><strong>Nie podglądamy!</strong> Telewizor pokazuje tylko, ile odpowiedzi wpisał każdy.</span></li>
+        <li><b>➕</b><span><strong>Punkty drużyny:</strong> każda trafiona odpowiedź liczy się raz. Ta sama odpowiedź u kilku osób = punkty dzielone.</span></li>
+        <li><b>🏆</b><span><strong>Wygrywa drużyna z większą liczbą punktów w finale.</strong> Najlepszy w finale: Grand Prix, najlepszy w całej grze: MVP.</span></li>
+      </ol>
+    </section>
     <section class="award-board" id="award-board" hidden aria-live="polite">
       <canvas class="fireworks" id="award-fw" aria-hidden="true"></canvas>
       <div class="ab-card">
@@ -129,6 +142,33 @@
         </div>
         <div class="ab-likewall" aria-hidden="true"><i>❤️</i><b id="award-post-nbig">0</b><small>polubień i rośnie!</small><span>↗️ <b id="award-post-nshare">0</b> udostępnień</span></div>
       </article>
+      <!-- Jan 26.12: statystyki gry -->
+      <div class="ab-stats" id="award-stats" hidden>
+        <p class="ab-kicker">Statystyki gry</p>
+        <ul id="award-stats-list"></ul>
+      </div>
+      <!-- Jan 26.12: okładka gazety „Kurier Świąteczny” -->
+      <div class="ab-cover" id="award-cover" hidden>
+        <div class="kc-paper">
+          <header class="kc-mast"><span class="kc-side" id="kc-date"></span><b>Kurier Świąteczny</b><span class="kc-side">Wydanie specjalne · 0 zł</span></header>
+          <h2 class="kc-head" id="kc-head"></h2>
+          <figure class="kc-photo"><img id="kc-img" alt=""><figcaption id="kc-cap"></figcaption></figure>
+          <div class="kc-cols">
+            <p id="kc-lead"></p>
+            <p id="kc-side"></p>
+          </div>
+        </div>
+      </div>
+      <!-- Jan 26.12 22:40: zdjęcie obu drużyn na pełnym ekranie (wygrani z pucharem, przegrani klaszczą) -->
+      <figure class="ab-full" id="award-full" hidden>
+        <img id="award-full-img" alt="">
+        <figcaption class="ab-full-cap">
+          <span class="ab-full-brand">🎄 Familiada Świąteczna · <b id="award-full-date"></b></span>
+          <span class="ab-full-win">🏆 <b id="award-full-wname"></b>: <span id="award-full-wppl"></span></span>
+          <span class="ab-full-lose">👏 <b id="award-full-lname"></b>: <span id="award-full-lppl"></span></span>
+          <span class="ab-full-score" id="award-full-score"></span>
+        </figcaption>
+      </figure>
     </section>
     <section class="endcard" id="endcard" hidden aria-live="polite">
       <canvas class="fireworks" id="fireworks" aria-hidden="true"></canvas>

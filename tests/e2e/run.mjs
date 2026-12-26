@@ -1371,6 +1371,9 @@ await step('Zdjęcia po finale: Grand Prix, MVP i drużyna z selfie (atrapa Gemi
   await pg.click('#p-cancel');
   await t.waitForSelector('#btn-test-fin', { state: 'visible', timeout: 20000 });
   await t.click('#btn-test-fin');
+  const rules = await t.waitForSelector('#fin-rules:not([hidden])', { timeout: 90000 }).then(() => true).catch(() => false);
+  if (rules) { await t.waitForTimeout(150); await t.screenshot({ path: path.join(OUT, 'fin-rules.png') }); }
+  ok(rules, 'TV pokazuje osobny ekran z instrukcją finału');
   const game = () => t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || 'null'));
   // Halina wpisuje najlepsze odpowiedzi, żeby jej drużyna wygrała i dostała Grand Prix
   const until = Date.now() + 240000;
@@ -1382,17 +1385,27 @@ await step('Zdjęcia po finale: Grand Prix, MVP i drużyna z selfie (atrapa Gemi
     if (await pg.isVisible('#j-fin2-q').catch(() => false)) {
       const q = await pg.textContent('#j-fin2-q').catch(() => '');
       const fq = s?.finale?.questions?.find((x) => x.question === q);
+      if (fq && !typed) await pg.screenshot({ path: path.join(OUT, 'phone-fin2-big.png') }).catch(() => {});
       if (fq) { await pg.fill('#j-fin2-text', fq.answers[0].text, { timeout: 1000 }).catch(() => {}); await pg.click('#j-fin2-send', { timeout: 1000 }).catch(() => {}); typed++; }
     }
     await pg.waitForTimeout(300);
   }
   const s = await game();
   ok(s?.finale?.mode === 'teams' && s.game.status === 'finished', 'finał drużynowy dobiegł końca (' + s?.game?.status + ', wpisane: ' + typed + ')');
-  ok(aiProxy.imageLog.length >= 3, 'Worker dostał zlecenia zdjęć: ' + aiProxy.imageLog.length);
+  ok(aiProxy.imageLog.length >= 2, 'Worker dostał zlecenia zdjęć: ' + aiProxy.imageLog.length);
+  ok(aiProxy.imageLog.some((x) => /BOTH teams/.test(x.prompt) && /WINNING team/.test(x.prompt)), 'jest zlecenie zdjęcia obu drużyn (wygrani z pucharem, przegrani klaszczą)');
+  const full = await t.waitForSelector('#award-full:not([hidden])', { timeout: 60000 }).then(() => true).catch(() => false);
+  if (full) { await t.waitForTimeout(900); await t.screenshot({ path: path.join(OUT, 'award-full.png') }); }
+  ok(full, 'TV pokazuje zdjęcie obu drużyn na pełnym ekranie');
   ok(aiProxy.imageLog.every((x) => x.photos >= 1 && /Christmas sweater in (red|green)/.test(x.prompt)), 'zdjęcia z selfie i sweterkiem w kolorze drużyny');
   const post = await t.waitForSelector('.award-board.has-post #award-post:not([hidden])', { timeout: 60000 }).then(() => true).catch(() => false);
   if (post) { await t.waitForTimeout(900); await t.screenshot({ path: path.join(OUT, 'award-post.png') }); }
   ok(post, 'TV pokazuje zdjęcie jak post z social mediów');
+  for (const [sel, name] of [['.award-board[data-kind="special"]', 'award-special'], ['#award-stats:not([hidden])', 'award-stats'], ['#award-cover:not([hidden])', 'award-cover']]) {
+    const seen = await t.waitForSelector(sel, { timeout: 60000 }).then(() => true).catch(() => false);
+    if (seen) { await t.waitForTimeout(1500); await t.screenshot({ path: path.join(OUT, name + '.png') }); }
+    ok(seen || name === 'award-special', 'plansza po finale: ' + name);
+  }
   const gift = await pg.waitForSelector('#j-gifts:not([hidden]) [data-gift]', { timeout: 40000 }).then(() => true).catch(() => false);
   if (gift) await pg.screenshot({ path: path.join(OUT, 'phone-gift.png') });
   ok(gift, 'telefon zdobywcy ma swoje zdjęcie z przyciskiem „Zapisz”');

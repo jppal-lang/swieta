@@ -720,6 +720,7 @@ function render(prev, v) {
   if (mode === 'splash') renderSplash(v);
   if (mode === 'summary') renderSummary(v);
   renderEndcard(v);
+  renderFinRules(v);
   $('pause').hidden = !g.paused;
 
   if (v.host && (!prev || prev.host?.id !== v.host.id || prev.host?.at !== v.host.at)) showLine(v.host);
@@ -1120,17 +1121,102 @@ function renderPost(v, show) {
   if (srcs.length > 1) postTimer = setInterval(() => { i = (i + 1) % srcs.length; show1(); }, 2700);
   return true;
 }
+/** Zdjęcie obu drużyn na pełnym ekranie, z datą, ksywkami i wynikiem finału. */
+function renderFull(v, on) {
+  const fig = $('award-full');
+  const src = on && awardImgs.final;
+  fig.hidden = !src;
+  $('award-board').classList.toggle('has-full', !!src);
+  if (!src) return false;
+  const f = v.finale;
+  const win = f.winnerTeam, lose = win === 'A' ? 'B' : 'A';
+  const ppl = (t) => (v.players || []).filter((p) => p.team === t && !p.bot).map((p) => p.name).join(', ');
+  const img = $('award-full-img');
+  if (img.src !== src) { img.src = src; img.style.animation = 'none'; void img.offsetWidth; img.style.animation = ''; }
+  setText('award-full-date', new Date().toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }));
+  setText('award-full-wname', teamName(v, win)); setText('award-full-wppl', ppl(win));
+  setText('award-full-lname', teamName(v, lose)); setText('award-full-lppl', ppl(lose));
+  setText('award-full-score', `${f.totals[win]} : ${f.totals[lose]}`);
+  return true;
+}
+/** Statystyki gry i okładka gazety (Jan 26.12). */
+function gameStatsTv(v) {
+  const st = v.stats || {};
+  const ps = (v.players || []).filter((p) => p.team);
+  const top = (fn) => ps.length ? ps.reduce((b, p) => (fn(st[p.id] || {}) > fn(st[b.id] || {}) ? p : b), ps[0]) : null;
+  const hits = top((s) => s.hits || 0), run = top((s) => s.bestRun || 0), best = top((s) => s.bestHit?.points || 0), miss = top((s) => s.misses || 0);
+  const out = [];
+  if (hits && st[hits.id]?.hits) out.push(['🎯', 'Najwięcej trafień', hits.name, st[hits.id].hits]);
+  if (best && st[best.id]?.bestHit) out.push(['💎', `Najwyżej punktowana odpowiedź: „${st[best.id].bestHit.text}”`, best.name, st[best.id].bestHit.points + ' pkt']);
+  if (run && (st[run.id]?.bestRun || 0) >= 2) out.push(['🔥', 'Najdłuższa seria bez pudła', run.name, st[run.id].bestRun + ' z rzędu']);
+  if (miss && st[miss.id]?.misses) out.push(['🥔', 'Najwięcej pudeł (ale z uśmiechem)', miss.name, st[miss.id].misses]);
+  const sc = v.finale?.awards?.scores || {};
+  const byFin = ps.filter((p) => sc[p.id]).sort((a, b) => sc[b.id].fin - sc[a.id].fin);
+  if (byFin[0] && out.length < 4) out.push(['🚀', 'Najwięcej punktów w finale', byFin[0].name, sc[byFin[0].id].fin + ' pkt']);
+  const teamPts = ['A', 'B'].map((t) => [t, ps.filter((p) => p.team === t).reduce((n, p) => n + (sc[p.id]?.all || 0), 0)]);
+  if (out.length < 4) out.push(['📊', 'Punkty drużyn w całej grze', teamPts.map(([t]) => teamName(v, t)).join(' : '), teamPts.map(([, n]) => n).join(' : ')]);
+  return out;
+}
+function renderAltBoard(v, show) {
+  const el = $('award-board');
+  const sp = v.finale.special;
+  $('award-stats').hidden = show !== 'stats';
+  $('award-cover').hidden = show !== 'cover';
+  el.classList.toggle('has-alt', show !== 'special');
+  if (show === 'special' && sp) {
+    el.style.setProperty('--tc', `var(--team-${String(sp.team || 'a').toLowerCase()})`);
+    setText('award-kicker', 'Nagroda specjalna Karola');
+    setText('award-icon', sp.icon || '🎁');
+    const p = (v.players || []).find((q) => q.id === sp.id) || sp;
+    $('award-face').innerHTML = faceHtml(p);
+    setText('award-name', sp.name);
+    setText('award-team', teamName(v, sp.team));
+    setText('award-pts', sp.title);
+    setText('award-why', sp.why);
+  } else if (show === 'stats') {
+    $('award-stats-list').innerHTML = gameStatsTv(v).map(([i, t, n, val]) => `<li><i>${i}</i><span>${esc(n)}<small>${esc(t)}</small></span><b class="v">${esc(String(val))}</b></li>`).join('');
+  } else if (show === 'cover') {
+    const f = v.finale, win = f.winnerTeam, lose = win === 'A' ? 'B' : 'A';
+    const wn = teamName(v, win) || 'Zwycięzcy';
+    const heads = [`${wn} bierze wszystko!`, `Sensacja przy stole: ${wn} z pucharem!`, `${wn} mistrzami Familiady!`, `Rodzina w szoku: ${wn} nie do zatrzymania!`];
+    setText('kc-head', win ? heads[(f.totals[win] + f.totals[lose]) % heads.length] : 'Remis! Rodzina żąda rewanżu!');
+    setText('kc-date', new Date().toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+    const img = $('kc-img');
+    img.src = awardImgs.final || awardImgs.gp || '../assets/images/puchar.jpg';
+    const ppl = (t) => (v.players || []).filter((p) => p.team === t && !p.bot).map((p) => p.name).join(', ');
+    setText('kc-cap', win ? `Na zdjęciu: ${ppl(win) || wn} z pucharem. Obok bijący brawo ${ppl(lose) || teamName(v, lose)}.` : 'Obie drużyny po zaciętym finale.');
+    const aw = f.awards;
+    setText('kc-lead', win ? `Wieczór przy świątecznym stole zakończył się wielkim finałem. Drużyna ${wn} pokonała drużynę ${teamName(v, lose)} ${f.totals[win]} do ${f.totals[lose]}. Prowadzący Karol nie krył wzruszenia, a ciocia od razu zapowiedziała rewanż.` : 'Finał zakończył się remisem. Prowadzący Karol zapowiada dogrywkę.');
+    setText('kc-side', [aw?.gp ? `Grand Prix: ${aw.gp.name} (${aw.gp.points} pkt w finale).` : '', aw?.mvp ? `MVP: ${aw.mvp.name}.` : '', f.special ? `Nagroda specjalna „${f.special.title}”: ${f.special.name}.` : ''].filter(Boolean).join(' '));
+  }
+}
 function renderAwardBoard(v, show) {
   const el = $('award-board');
   const aw = v.finale?.awards;
-  const key = show && aw ? show + ':' + (show === 'team' ? v.finale.winnerTeam : aw[show].id) + ':' + (show === 'team' ? ['team0', 'team1', 'team2'].filter((k) => awardImgs[k]).length : awardImgs[show] ? 1 : 0) : '';
+  if (['special', 'stats', 'cover'].includes(show) && aw) {
+    const k = show + ':' + (awardImgs.final ? 1 : 0) + ':' + (v.finale.special?.id || '');
+    if (k === awardKey) return;
+    awardKey = k;
+    stopAwardFw?.(); stopAwardFw = null;
+    clearInterval(postTimer); stopPostLayer(); $('award-post').hidden = true; el.classList.remove('has-post');
+    renderFull(v, false);
+    el.dataset.kind = show;
+    renderAltBoard(v, show);
+    el.hidden = false;
+    el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
+    if (show !== 'stats') stopAwardFw = fireworks($('award-fw'));
+    return;
+  }
+  el.classList.remove('has-alt'); $('award-stats').hidden = true; $('award-cover').hidden = true;
+  const key = show && aw ? show + ':' + (show === 'team' ? v.finale.winnerTeam : aw[show].id) + ':' + (show === 'team' ? (awardImgs.final ? 1 : 0) : awardImgs[show] ? 1 : 0) : '';
   if (key === awardKey) return;
   awardKey = key;
   stopAwardFw?.(); stopAwardFw = null;
-  if (!key) { el.hidden = true; clearInterval(postTimer); stopPostLayer(); return; }
+  if (!key) { el.hidden = true; clearInterval(postTimer); stopPostLayer(); renderFull(v, false); return; }
   el.dataset.kind = show;
   if (show === 'team') {
-    renderPost(v, 'team');
+    clearInterval(postTimer); stopPostLayer(); $('award-post').hidden = true;
+    renderFull(v, true);
     el.hidden = false;
     el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
     stopAwardFw = fireworks($('award-fw'));
@@ -1147,6 +1233,7 @@ function renderAwardBoard(v, show) {
   setText('award-team', teamName(v, x.team));
   setText('award-pts', show === 'gp' ? `${x.points} pkt w finale` : `${x.points} pkt w całej grze`);
   setText('award-why', show === 'gp' ? 'Najwięcej punktów w finale' : 'Najwięcej punktów w rundach i finale');
+  renderFull(v, false);
   renderPost(v, show);
   el.hidden = false;
   el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
@@ -1155,6 +1242,16 @@ function renderAwardBoard(v, show) {
 
 // ——— Plansza końcowa: zwycięska drużyna (awatar, uczestnicy), fajerwerki, „Graj dalej” ———
 let endTimer = null, endKey = '', stopFireworks = null;
+function renderFinRules(v) {
+  const f = v.finale;
+  const on = !!(f && f.mode === 'teams' && f.phase === 'play' && !f.timer && !f.answered && v.game.status === 'finale' && (f.progress || []).every((p) => !p.n && !p.done));
+  const el = $('fin-rules');
+  if (el.hidden === !on) return;
+  el.hidden = !on;
+  if (!on) return;
+  setText('fr-a', teamName(v, 'A')); setText('fr-b', teamName(v, 'B'));
+  setText('fr-sec', `${f.seconds || 35} sekund`);
+}
 function renderEndcard(v) {
   const el = $('endcard');
   const fin = v.game.status === 'finished';
@@ -1162,7 +1259,7 @@ function renderEndcard(v) {
   if (!fin) { clearTimeout(endTimer); endTimer = null; endKey = ''; el.hidden = true; stopFireworks?.(); stopFireworks = null; renderAwardBoard(v, null); return; }
   // Finał drużynowy: najpierw osobne plansze Grand Prix i MVP, plansza końcowa dopiero po nich.
   const awShow = v.finale?.mode === 'teams' && v.finale.awards ? v.finale.awardShow : 'done';
-  renderAwardBoard(v, ['gp', 'mvp', 'team'].includes(awShow) ? awShow : null);
+  renderAwardBoard(v, ['gp', 'mvp', 'team', 'special', 'stats', 'cover'].includes(awShow) ? awShow : null);
   if (awShow !== 'done') { clearTimeout(endTimer); endTimer = null; endKey = ''; el.hidden = true; return; }
   if (key === endKey) return;
   endKey = key;

@@ -32,7 +32,7 @@ const DEFAULTS = {
   ELEVEN_IMAGE_MODEL: 'gemini-3.1-flash-image',
   TROPHY_URL: 'https://prografit.pl/swieta/assets/images/puchar.jpg',
 };
-const MAX_IMAGE_BODY = 1500000; // do 10 selfie po ok. 100 KB
+const MAX_IMAGE_BODY = 1800000; // do 12 selfie po ok. 100 KB (zdjęcie obu drużyn)
 const MAX_BODY = 12000;
 const MAX_AUDIO_BODY = 700000; // ok. 15 s nagrania z telefonu gracza
 let http = (...a) => fetch(...a);
@@ -458,7 +458,29 @@ const SCENES = {
   team0: 'the whole group standing side by side on a TV game show stage at the end of the show, all waving to the camera and smiling, the trophy on a pedestal in front of them, golden lights and confetti.',
   team1: 'the whole group cheering and jumping with joy, one of them lifting the trophy, everyone celebrating together on a TV game show stage with golden confetti falling.',
   team2: 'the whole group posing close together for a happy souvenir photo, arms around each other, the trophy held in the middle, warm Christmas lights and a decorated Christmas tree behind them.',
+  final: 'the final moment of the show with BOTH teams together on a glittering TV game show stage, golden lights, confetti, a decorated Christmas tree.',
 };
+// Jan 26.12 22:40: jedno zdjęcie obu drużyn – wygrani trzymają puchar, przegrani klaszczą;
+// przegrani 2. raz z rzędu (rewanż) mają skwaszone miny, za 3. razem płaczą (komicznie).
+const LOSER_MOOD = [
+  'The losing team stands next to them and applauds the winners, smiling like good sports.',
+  'The losing team stands next to them and applauds half-heartedly: they lost for the second time in a row, so they look sad and sulky, with sour, crooked faces and pouting lips (funny, not dramatic).',
+  'The losing team stands next to them still clapping, but they lost for the third time in a row, so they are comically crying, with big tears, trembling lips and one wiping eyes with a sweater sleeve (light-hearted and funny, not tragic).',
+];
+function finalPrompt(people, win, streak) {
+  const lose = win === 'A' ? 'B' : 'A';
+  const who = people.map((p, i) => `Person ${i + 1} (reference photo ${i + 1}) is on the ${p.team === win ? 'WINNING' : 'LOSING'} team and wears a knitted Christmas sweater in ${SWEATER[p.team]} with a white Christmas pattern.`).join(' ');
+  const nw = people.filter((p) => p.team === win).length;
+  return [
+    'Photorealistic photograph, like a real press photo from a Polish Christmas family TV quiz show. Natural skin, real fabric, real lighting, no illustration, no cartoon, no 3D render look. Wide landscape shot, everyone fully visible from the waist up, faces clearly visible.',
+    `Scene: ${SCENES.final}`,
+    `There are exactly ${people.length} people in the photo: ${nw} on the winning team in ${SWEATER[win]} sweaters and ${people.length - nw} on the losing team in ${SWEATER[lose]} sweaters. Keep each person's face, age, hair and identity exactly as in their reference photo. If a reference photo shows accessories (hat, glasses, headband, tiara, antlers, scarf, beard, ears, bow tie or other decorations), the same person wears exactly those accessories. If a reference photo shows an animal, it appears as that real animal with the same accessories.`,
+    `The winning team stands in the centre, cheering with joy and holding the trophy together. ${LOSER_MOOD[Math.min(2, Math.max(0, streak - 1))]}`,
+    who,
+    'The trophy must look exactly like the trophy in the last reference image: gold cup with two handles, gold star on top, red ribbon with the word FAMILIADA, snowflake, green marble base with a gold plaque FAMILIADA ŚWIĄTECZNA. Only the winning team holds it.',
+    'No other text, no logos, no watermarks.',
+  ].join('\n');
+}
 function imagePrompt(kind, people) {
   const who = people.map((p, i) => `Person ${i + 1} (reference photo ${i + 1}) wears a knitted Christmas sweater in ${SWEATER[p.team] || 'red'} with a white Christmas pattern.`).join(' ');
   return [
@@ -492,14 +514,16 @@ async function handleImage(request, env, ok) {
   try { body = JSON.parse(raw); } catch { return json({ error: 'Zły JSON.' }, 400, ok); }
   const kind = String(body.kind || '');
   if (!SCENES[kind]) return json({ error: 'Nieznany rodzaj zdjęcia.' }, 400, ok);
-  const people = (Array.isArray(body.people) ? body.people : []).slice(0, kind.startsWith('team') ? 8 : 1)
+  const people = (Array.isArray(body.people) ? body.people : []).slice(0, kind === 'final' ? 12 : kind.startsWith('team') ? 8 : 1)
     .map((p) => ({ team: p?.team === 'B' ? 'B' : 'A', photo: inlinePhoto(p?.photo) })).filter((p) => p.photo);
   if (!people.length) return json({ error: 'Brak selfie.' }, 400, ok);
+  const win = body.win === 'B' ? 'B' : 'A';
+  const streak = Math.min(3, Math.max(1, Math.floor(Number(body.streak)) || 1));
   if (await bump(env, 'i', 1, Number(cfg(env, 'IMAGE_DAILY_LIMIT')) || 40)) return json({ error: 'Dzienny limit zdjęć wyczerpany.' }, 429, ok);
   let cup;
   try { cup = await trophy(env); } catch { cup = null; }
-  const prompt = imagePrompt(kind, people);
-  const ratio = kind.startsWith('team') ? '3:2' : '4:5';
+  const prompt = kind === 'final' ? finalPrompt(people, win, streak) : imagePrompt(kind, people);
+  const ratio = kind === 'final' ? '16:9' : kind.startsWith('team') ? '3:2' : '4:5';
   const errs = [];
   for (const prov of String(cfg(env, 'IMAGE_PROVIDERS')).split(',').map((x) => x.trim())) {
     try {
@@ -539,7 +563,7 @@ async function imageEleven(env, prompt, people, cup, ratio) {
   const images = people.map((p) => ({ type: 'inline_base64', content_base64: p.photo.data, mime_type: p.photo.mime_type }));
   if (cup) images.push({ type: 'inline_base64', content_base64: cup.data, mime_type: cup.mime });
   const h = { 'content-type': 'application/json', 'xi-api-key': key };
-  const res = await withTimeout(http('https://api.elevenlabs.io/v1/flows/image', { method: 'POST', headers: h, body: JSON.stringify({ model_id: cfg(env, 'ELEVEN_IMAGE_MODEL'), prompt, aspect_ratio: ratio === '4:5' ? '3:4' : '4:3', images }) }), 20000);
+  const res = await withTimeout(http('https://api.elevenlabs.io/v1/flows/image', { method: 'POST', headers: h, body: JSON.stringify({ model_id: cfg(env, 'ELEVEN_IMAGE_MODEL'), prompt, aspect_ratio: ratio === '4:5' ? '3:4' : ratio === '16:9' ? '16:9' : '4:3', images }) }), 20000);
   const d = await res.json().catch(() => ({}));
   if (!res.ok || !d.id) throw new Error((d.detail?.message || d.detail || d.error || 'HTTP ' + res.status).toString().slice(0, 200));
   const until = Date.now() + 100000;

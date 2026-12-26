@@ -63,13 +63,13 @@ export class AiClient {
     }
   }
 
-  /** Zdjęcie po finale (Gemini w Workerze): kind = gp | mvp | team0..2, people = [{ team, photo }]. Zwraca { id, src } albo null. */
-  async image(kind, people, timeout = 100000) {
+  /** Zdjęcie po finale (Gemini w Workerze): kind = gp | mvp | team0..2 | final, people = [{ team, photo }], extra = { win, streak } dla final. Zwraca { id, src } albo null. */
+  async image(kind, people, timeout = 100000, extra = {}) {
     if (!this.enabled) return null;
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), timeout);
     try {
-      const res = await fetch(this.url + '/image', { method: 'POST', headers: { 'content-type': 'application/json', 'x-familiada-code': PIN_HASH }, body: JSON.stringify({ kind, people }), signal: ctl.signal });
+      const res = await fetch(this.url + '/image', { method: 'POST', headers: { 'content-type': 'application/json', 'x-familiada-code': PIN_HASH }, body: JSON.stringify({ kind, people, ...extra }), signal: ctl.signal });
       const d = await res.json().catch(() => ({}));
       if (!res.ok || (!d.data && !d.id)) throw new Error(d.error || 'HTTP ' + res.status);
       if (d.data) return { id: d.id, src: `data:${d.mime || 'image/png'};base64,${d.data}` };
