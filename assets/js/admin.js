@@ -2154,11 +2154,11 @@ function apTEnd() {
   const { A, B } = f.totals;
   const win = f.winnerTeam;
   aiToken++;
-  setHostLine({ id: 'tend-' + Date.now(), text: `[excited] Koniec finału! ${teamName('A')} ${A}, ${teamName('B')} ${B}. ${win ? `Wygrywa drużyna ${teamName(win)}!` : 'Remis!'}${f.awards ? ' A teraz nagrody indywidualne!' : ''}`, at: Date.now() });
+  setHostLine({ id: 'tend-' + Date.now(), text: `[excited] Koniec finału! ${teamName('A')} ${A}, ${teamName('B')} ${B}. ${win ? `Wygrywa drużyna ${teamName(win)}!` : 'Remis!'}${f.awards ? ' A teraz chwila dla zwycięzców!' : ''}`, at: Date.now() });
   sendPlayersState();
   if (f.awards) {
     const t0 = Date.now();
-    const go = () => (awardImgs.pending.has('gp') || awardImgs.pending.has('mvp')) && Date.now() - t0 < 20000 ? setTimeout(go, 500) : tQuiet(apTAwards, 600);
+    const go = () => awardImgs.pending.size && Date.now() - t0 < 20000 ? setTimeout(go, 500) : tQuiet(apTAwards, 600);
     go();
   }
 }
@@ -2192,29 +2192,64 @@ function startAwardImages() {
   }
 }
 function hasTeamImgs() { return Object.keys(awardImgs.items).some((k) => k.startsWith('team')); }
-/** Osobne plansze: najpierw Grand Prix, potem MVP, potem plansza końcowa. */
+// Jan 26.12 wieczorem: najpierw finaliści (zdjęcie drużyny), po 10 s nagrody indywidualne, każda z żartem o lajkach.
+const LIKE_JOKES = {
+  team: [
+    'Ta fotka trafi na lodówkę u każdej cioci w rodzinie!',
+    'Uwaga, ta drużyna właśnie dorobiła się fanklubu. Serduszka już lecą!',
+    'Spodziewajcie się lawiny lajków, a ciocia na pewno skomentuje: „Pięknie wyglądacie, dzieciaki!”',
+    'Takiego zdjęcia grupowego nie powstydziłaby się żadna gwiazda Instagrama!',
+  ],
+  gp: [
+    'Twoja ścianka na Facebooku i Instagramie właśnie zbiera nowe lajki i serduszka!',
+    'Ten post ma już więcej serduszek niż babcine pierogi pochwał!',
+    'Algorytm Instagrama właśnie dostał zadyszki.',
+    'Szykuj telefon, bo powiadomienia o lajkach nie dadzą Ci dziś zasnąć!',
+    'Wujek już pyta w komentarzach, czy ten puchar jest ze szczerego złota.',
+  ],
+  mvp: [
+    'Babcia już udostępnia to zdjęcie we wszystkich rodzinnych grupach!',
+    'Serduszka lecą szybciej niż makowiec ze świątecznego stołu!',
+    'Influencerzy w całej Polsce nerwowo sprawdzają swoje statystyki.',
+    'Takiego wyniku w lajkach nie miał jeszcze nikt w tej rodzinie!',
+    'Za chwilę zadzwonią z telewizji śniadaniowej. Odbierzesz?',
+  ],
+  end: [
+    'I to by było na tyle! Oznaczajcie Karola na zdjęciach, a ja idę na pierniczka.',
+    'Dziękuję za wspaniałą grę! Lajki zbierajcie, ale o rewanżu nie zapominajcie!',
+    'Brawo wszyscy! Zdjęcia macie, serduszka się sypią, a ja lecę po kompot.',
+    'Koniec na dziś! Pamiętajcie: najwięcej serduszek i tak zbiera ten, kto pozmywa po kolacji.',
+  ],
+};
+const likeJoke = (k) => LIKE_JOKES[k][Math.floor(Math.random() * LIKE_JOKES[k].length)];
+function awardOrder() { return [...(hasTeamImgs() ? ['team'] : []), 'gp', 'mvp']; }
+/** Osobne plansze: zdjęcie finalistów, po 10 s Grand Prix, potem MVP, na końcu plansza końcowa. */
 function apTAwards() {
   const f = state.finale;
   const aw = f?.awards;
   if (!aw || f.phase !== 'done') return;
   tAwarding = true;
-  if (f.awardShow === 'team') { tAwarding = false; dispatch({ type: 'FINALE_AWARD', show: 'done' }, { undoable: false, speak: false }); return; }
-  if (f.awardShow !== 'mvp') {
-    if (f.awardShow !== 'gp') dispatch({ type: 'FINALE_AWARD', show: 'gp' }, { undoable: false, speak: false });
+  const order = awardOrder();
+  const at = order.indexOf(f.awardShow);
+  const next = f.awardShow === 'wait' || at < 0 ? order[0] : order[at + 1];
+  if (!next) { // po ostatniej planszy: żartobliwe zakończenie i plansza końcowa
     aiToken++;
-    setHostLine({ id: 'tgp-' + Date.now(), text: `[dramatically] Grand Prix turnieju za najlepszy finał zdobywa… [short pause] ${aw.gp.name}! ${aw.gp.points} punktów w finale!`, at: Date.now() }, { players: [aw.gp.id] });
-    tQuiet(() => { dispatch({ type: 'FINALE_AWARD', show: 'mvp' }, { undoable: false, speak: false }); apTAwards(); }, 1800);
+    setHostLine({ id: 'tend2-' + Date.now(), text: `[cheerful] ${likeJoke('end')}`, at: Date.now() });
+    tQuiet(() => { tAwarding = false; dispatch({ type: 'FINALE_AWARD', show: 'done' }, { undoable: false, speak: false }); }, 800);
     return;
   }
+  dispatch({ type: 'FINALE_AWARD', show: next }, { undoable: false, speak: false });
   aiToken++;
-  setHostLine({ id: 'tmvp-' + Date.now(), text: `[dramatically] A tytuł MVP, najlepszego gracza całej gry, zdobywa… [short pause] ${aw.mvp.name}! Razem ${aw.mvp.points} punktów!`, at: Date.now() }, { players: [aw.mvp.id] });
-  tQuiet(() => {
-    if (!hasTeamImgs()) { tAwarding = false; dispatch({ type: 'FINALE_AWARD', show: 'done' }, { undoable: false, speak: false }); return; }
-    dispatch({ type: 'FINALE_AWARD', show: 'team' }, { undoable: false, speak: false });
-    aiToken++;
-    setHostLine({ id: 'tteam-' + Date.now(), text: `[excited] A na koniec pamiątkowe zdjęcia zwycięzców: drużyna ${teamName(f.winnerTeam)}! Zdjęcia znajdziecie też na swoich telefonach.`, at: Date.now() });
-    tQuiet(() => { tAwarding = false; dispatch({ type: 'FINALE_AWARD', show: 'done' }, { undoable: false, speak: false }); }, 8000);
-  }, 1800);
+  if (next === 'team') {
+    setHostLine({ id: 'tteam-' + Date.now(), text: `[excited] Oto nasi finaliści, drużyna ${teamName(f.winnerTeam)}! ${likeJoke('team')} Zdjęcia znajdziecie też na swoich telefonach.`, at: Date.now() });
+    tQuiet(apTAwards, 10000);
+  } else if (next === 'gp') {
+    setHostLine({ id: 'tgp-' + Date.now(), text: `[dramatically] A teraz nagrody indywidualne! Grand Prix za najlepszy finał zdobywa… [short pause] ${aw.gp.name}! ${aw.gp.points} punktów w finale! [laughs] ${likeJoke('gp')}`, at: Date.now() }, { players: [aw.gp.id] });
+    tQuiet(apTAwards, 2500);
+  } else {
+    setHostLine({ id: 'tmvp-' + Date.now(), text: `[dramatically] A tytuł MVP, najlepszego gracza całej gry, zdobywa… [short pause] ${aw.mvp.name}! Razem ${aw.mvp.points} punktów! [laughs] ${likeJoke('mvp')}`, at: Date.now() }, { players: [aw.mvp.id] });
+    tQuiet(apTAwards, 2500);
+  }
 }
 function apF2FixEnd() {
   const f = state.finale;
