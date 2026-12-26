@@ -55,3 +55,7 @@ npx wrangler secret put ACCESS_CODE
 ## Testy
 
 Testy jednostkowe (`tests/unit/worker.test.mjs`) i scenariusz w przeglądarce uruchamiają prawdziwy kod Workera z atrapą dostawcy AI (`scripts/test-ai.mjs`). Nie używają sieci ani kluczy.
+
+## Test człowieka na stronie wyboru gier (Turnstile)
+
+`POST /human` z `{ token }` sprawdza potwierdzenie w Cloudflare Turnstile. Wymaga sekretu `TURNSTILE_SECRET_KEY` (Secret key widżetu). Klucz publiczny (Site key) jest w `gry/brama.js` w repozytorium strony głównej. Bez sekretu zwraca 503, a strona pokazuje wtedy obrazki.

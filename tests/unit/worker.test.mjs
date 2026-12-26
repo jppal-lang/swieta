@@ -271,3 +271,17 @@ test('liczniki: mniej zapisów KV (najwyżej jeden zapis licznika na 2 minuty)',
   for (let i = 0; i < 10; i++) await handle(req({ task: 'line', data: { situation: 'x' } }), e2, f);
   assert.ok(puts <= 1, `zapisów: ${puts}`);
 });
+
+test('worker: test człowieka sprawdza potwierdzenie w Turnstile i nie zdradza klucza', async () => {
+  const e = { ...env, TURNSTILE_SECRET_KEY: 'tajny' };
+  const post = (body, en, f) => handle(req(body, { path: '/human' }), en, f);
+  let seen;
+  const good = await post({ token: 't' }, e, async (url, init) => { seen = { url, body: JSON.parse(init.body) }; return new Response('{"success":true}'); });
+  assert.deepEqual(await good.json(), { human: true });
+  assert.equal(seen.url, 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
+  assert.deepEqual(seen.body, { secret: 'tajny', response: 't' });
+  assert.deepEqual(await (await post({ token: 't' }, e, reply(200, { success: false, 'error-codes': ['invalid-input-response'] }))).json(), { human: false });
+  assert.equal((await post({ token: 't' }, e, reply(200, { success: false, 'error-codes': ['invalid-input-secret'] }))).status, 502);
+  assert.equal((await post({}, e, reply(200, {}))).status, 400);
+  assert.equal((await post({ token: 't' }, env, reply(200, { success: true }))).status, 503);
+});
