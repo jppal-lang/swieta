@@ -26,8 +26,9 @@ const DEFAULTS = {
   // Zdjęcia po finale (Jan 26.12): Nano Banana z selfie graczy. Płatne za obraz, więc twardy dzienny limit.
   IMAGE_MODELS: 'gemini-3.1-flash-image-preview,gemini-3.1-flash-image,gemini-2.5-flash-image',
   IMAGE_DAILY_LIMIT: '40',
-  // Jan 26.12 wieczorem: „zrób to przez flow” – najpierw ElevenLabs Flows (kredyty ElevenLabs, ok. 400 na zdjęcie), potem Gemini.
-  IMAGE_PROVIDERS: 'elevenlabs,gemini',
+  // Jan 26.12: zdjęcia przez płatny klucz Gemini (GEMINI_API_KEY2). ElevenLabs Flows (ok. 400 kredytów na zdjęcie)
+  // włącza się zmienną IMAGE_PROVIDERS='gemini,elevenlabs' – domyślnie wyłączone, żeby nie zjadać kredytów głosu Karola.
+  IMAGE_PROVIDERS: 'gemini',
   ELEVEN_IMAGE_MODEL: 'gemini-3.1-flash-image',
   TROPHY_URL: 'https://prografit.pl/swieta/assets/images/puchar.jpg',
 };
@@ -516,7 +517,7 @@ async function handleImage(request, env, ok) {
   return json({ error: errs.join(' | ') || 'brak dostawcy zdjęć' }, 502, ok);
 }
 async function imageGemini(env, prompt, people, cup, ratio) {
-  const key = secret(env, 'GEMINI_API_KEY');
+  const key = secret(env, 'GEMINI_API_KEY2') || secret(env, 'GEMINI_API_KEY'); // Jan 26.12: płatny klucz do zdjęć jako GEMINI_API_KEY2
   if (!key) return null;
   const parts = [{ text: prompt }, ...people.map((p) => ({ inline_data: p.photo }))];
   if (cup) parts.push({ inline_data: { mime_type: cup.mime, data: cup.data } });

@@ -317,7 +317,7 @@ test('worker: zdjęcie nagrody – prompt składa Worker, sweterek w kolorze dru
 test('worker: zdjęcie przez ElevenLabs Flows (najpierw), plik w KV, /img oddaje bajty', async () => {
   const kv = new Map();
   const LIMITS = { get: async (k) => kv.get(k)?.v ?? null, getWithMetadata: async (k) => { const e = kv.get(k); return { value: e?.v ?? null, metadata: e?.m || null }; }, put: async (k, v, o = {}) => { kv.set(k, { v, m: o.metadata }); }, delete: async (k) => kv.delete(k) };
-  const e3 = { ...env, ELEVENLABS_API_KEY: 'x', LIMITS };
+  const e3 = { ...env, ELEVENLABS_API_KEY: 'x', IMAGE_PROVIDERS: 'elevenlabs,gemini', LIMITS };
   const calls = [];
   const f = async (url, init = {}) => {
     calls.push(url);
@@ -336,4 +336,16 @@ test('worker: zdjęcie przez ElevenLabs Flows (najpierw), plik w KV, /img oddaje
   const g = await handle(req({ id: d.id }, { path: '/img' }), e3, f);
   assert.equal(g.headers.get('content-type'), 'image/png');
   assert.deepEqual([...new Uint8Array(await g.arrayBuffer())], [137, 80, 78, 71]);
+});
+
+test('worker: zdjęcia biorą klucz GEMINI_API_KEY2, gdy jest', async () => {
+  let used = '';
+  const f = async (url, init = {}) => {
+    if (url.includes('puchar.jpg')) return new Response(new Uint8Array([255, 216, 255]));
+    used = init.headers?.['x-goog-api-key'];
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: 'iVBO' } }] } }] }));
+  };
+  const r = await handle(req({ kind: 'gp', people: [{ photo: 'data:image/jpeg;base64,/9j/AAAA' }] }, { path: '/image' }), { ...env, GEMINI_API_KEY: 'stary', GEMINI_API_KEY2: 'nowy' }, f);
+  assert.equal(r.status, 200);
+  assert.equal(used, 'nowy');
 });
