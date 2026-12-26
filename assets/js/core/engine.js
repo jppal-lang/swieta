@@ -164,6 +164,15 @@ export function finalePlayerPoints(state, pid) {
   }, 0);
   return Math.round(sum);
 }
+/** Wynik finału drużynowego, liczony od razu po odpowiedziach (mózg zamawia wtedy zdjęcia). Remis rozstrzyga wynik gry. */
+export function finaleOutcome(state) {
+  const f = state.finale;
+  const totals = { A: 0, B: 0 };
+  f.questions.forEach((_, i) => { for (const tt of ['A', 'B']) totals[tt] += teamQuestionPoints(state, i, tt); });
+  const sc = (id) => state.teams.find((t) => t.id === id)?.score || 0;
+  const winnerTeam = totals.A === totals.B ? (sc('A') === sc('B') ? null : sc('A') > sc('B') ? 'A' : 'B') : totals.A > totals.B ? 'A' : 'B';
+  return { totals, winnerTeam, awards: finaleAwards(state) };
+}
 /** Grand Prix (najwięcej w finale) i MVP (najwięcej w całej grze: rundy + finał). */
 export function finaleAwards(state) {
   const f = state.finale;
@@ -480,7 +489,7 @@ export function reduce(prev, action) {
 
     case 'FINALE_AWARD': { // plansze nagród po finale: gp → mvp → done
       const f = state.finale;
-      if (!f || f.mode !== 'teams' || f.phase !== 'done' || !['gp', 'mvp', 'done'].includes(action.show)) { changed = false; break; }
+      if (!f || f.mode !== 'teams' || f.phase !== 'done' || !['gp', 'mvp', 'team', 'done'].includes(action.show)) { changed = false; break; }
       f.awardShow = action.show;
       events.push({ type: 'finaleAward', show: action.show });
       break;
@@ -563,15 +572,13 @@ export function reduce(prev, action) {
       if (!f || f.phase === 'done') { changed = false; break; }
       if (f.mode === 'teams') {
         f.revealed.forEach((rv) => { rv.A = true; rv.B = true; });
-        f.totals = { A: 0, B: 0 };
-        f.questions.forEach((_, i) => { for (const tt of ['A', 'B']) f.totals[tt] += teamQuestionPoints(state, i, tt); });
+        const out = finaleOutcome(state);
+        f.totals = out.totals;
         const { A, B } = f.totals;
-        // Wygrywa drużyna z większą sumą w finale; przy remisie decyduje wynik gry.
-        const sc = (id) => state.teams.find((t) => t.id === id)?.score || 0;
-        f.winnerTeam = A === B ? (sc('A') === sc('B') ? null : sc('A') > sc('B') ? 'A' : 'B') : A > B ? 'A' : 'B';
+        f.winnerTeam = out.winnerTeam;
         f.total = Math.max(A, B);
         f.won = !!f.winnerTeam;
-        f.awards = finaleAwards(state);
+        f.awards = out.awards;
         f.awardShow = f.awards ? 'wait' : 'done'; // mózg pokazuje potem plansze gp → mvp → done
         f.phase = 'done';
         f.timer = null;

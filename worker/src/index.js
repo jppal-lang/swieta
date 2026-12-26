@@ -23,7 +23,12 @@ const DEFAULTS = {
   TTS_DAILY_LIMIT: '3000',
   // Twardy limit kosztów lektora: tyle znaków dziennie może pójść do ElevenLabs/Gemini (nagrania z pamięci się nie liczą).
   TTS_DAILY_CHARS: '20000', // Jan 22.12: podniesione z 8000
+  // Zdjęcia po finale (Jan 26.12): Nano Banana z selfie graczy. Płatne za obraz, więc twardy dzienny limit.
+  IMAGE_MODELS: 'gemini-3.1-flash-image-preview,gemini-3.1-flash-image,gemini-2.5-flash-image',
+  IMAGE_DAILY_LIMIT: '40',
+  TROPHY_URL: 'https://prografit.pl/swieta/assets/images/puchar.jpg',
 };
+const MAX_IMAGE_BODY = 1500000; // do 10 selfie po ok. 100 KB
 const MAX_BODY = 12000;
 const MAX_AUDIO_BODY = 700000; // ok. 15 s nagrania z telefonu gracza
 let http = (...a) => fetch(...a);
@@ -439,6 +444,87 @@ async function handleHuman(request, env, ok) {
   } catch { return json({ error: 'Turnstile nie odpowiada.' }, 502, ok); }
 }
 
+// ——— Zdjęcia po finale: Grand Prix, MVP i 3 zdjęcia zwycięskiej drużyny (Jan 26.12) ———
+// Strona wysyła tylko rodzaj zdjęcia, drużyny i selfie; opis (prompt) składa Worker, więc nie da się
+// zlecić tu dowolnego obrazka. Gotowe zdjęcie trafia do KV na 7 dni pod losowym id (bez imion).
+const SWEATER = { A: 'green', B: 'red' };
+const SCENES = {
+  gp: 'a single person proudly holding the trophy with both hands, smiling at the camera, on a glittering TV game show stage with golden lights, light confetti in the air. Waist-up portrait.',
+  mvp: 'a single person raising the trophy above their head in triumph, laughing, on a glittering TV game show stage with golden lights and sparkles. Waist-up portrait.',
+  team0: 'the whole group standing side by side on a TV game show stage at the end of the show, all waving to the camera and smiling, the trophy on a pedestal in front of them, golden lights and confetti.',
+  team1: 'the whole group cheering and jumping with joy, one of them lifting the trophy, everyone celebrating together on a TV game show stage with golden confetti falling.',
+  team2: 'the whole group posing close together for a happy souvenir photo, arms around each other, the trophy held in the middle, warm Christmas lights and a decorated Christmas tree behind them.',
+};
+function imagePrompt(kind, people) {
+  const who = people.map((p, i) => `Person ${i + 1} (reference photo ${i + 1}) wears a knitted Christmas sweater in ${SWEATER[p.team] || 'red'} with a white Christmas pattern.`).join(' ');
+  return [
+    'Photorealistic photograph, like a real press photo from a Polish Christmas family TV quiz show. Natural skin, real fabric, real lighting, no illustration, no cartoon, no 3D render look.',
+    `Scene: ${SCENES[kind]}`,
+    `There are exactly ${people.length} ${people.length === 1 ? 'person' : 'people'} in the photo. Keep each person's face, age, hair and identity exactly as in their reference photo. If a reference photo shows accessories (hat, glasses, headband, antlers, scarf, beard, ears or other decorations), the same person wears exactly those accessories in the photo.`,
+    who,
+    'The trophy must look exactly like the trophy in the last reference image: gold cup with two handles, gold star on top, red ribbon with the word FAMILIADA, snowflake, green marble base with a gold plaque FAMILIADA ŚWIĄTECZNA.',
+    'No other text, no logos, no watermarks. Everyone looks happy and natural.',
+  ].join('\n');
+}
+let trophyCache = null;
+async function trophy(env) {
+  if (trophyCache) return trophyCache;
+  const res = await withTimeout(http(cfg(env, 'TROPHY_URL')), 8000);
+  if (!res.ok) throw new Error('brak zdjęcia pucharu');
+  const buf = new Uint8Array(await res.arrayBuffer());
+  let bin = '';
+  for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+  trophyCache = { mime: 'image/jpeg', data: btoa(bin) };
+  return trophyCache;
+}
+function inlinePhoto(dataUrl) {
+  const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
+  return m && m[2].length < 400000 ? { mime_type: m[1], data: m[2] } : null;
+}
+async function handleImage(request, env, ok) {
+  const raw = await request.text();
+  if (raw.length > MAX_IMAGE_BODY) return json({ error: 'Za duże zapytanie.' }, 413, ok);
+  let body;
+  try { body = JSON.parse(raw); } catch { return json({ error: 'Zły JSON.' }, 400, ok); }
+  const kind = String(body.kind || '');
+  if (!SCENES[kind]) return json({ error: 'Nieznany rodzaj zdjęcia.' }, 400, ok);
+  const people = (Array.isArray(body.people) ? body.people : []).slice(0, kind.startsWith('team') ? 8 : 1)
+    .map((p) => ({ team: p?.team === 'B' ? 'B' : 'A', photo: inlinePhoto(p?.photo) })).filter((p) => p.photo);
+  if (!people.length) return json({ error: 'Brak selfie.' }, 400, ok);
+  const key = secret(env, 'GEMINI_API_KEY');
+  if (!key) return json({ error: 'Brak klucza Gemini.' }, 503, ok);
+  if (await bump(env, 'i', 1, Number(cfg(env, 'IMAGE_DAILY_LIMIT')) || 40)) return json({ error: 'Dzienny limit zdjęć wyczerpany.' }, 429, ok);
+  let cup;
+  try { cup = await trophy(env); } catch { cup = null; }
+  const parts = [{ text: imagePrompt(kind, people) }, ...people.map((p) => ({ inline_data: p.photo }))];
+  if (cup) parts.push({ inline_data: { mime_type: cup.mime, data: cup.data } });
+  const payload = { contents: [{ role: 'user', parts }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: kind.startsWith('team') ? '3:2' : '4:5' } } };
+  let lastErr = 'brak odpowiedzi';
+  for (const model of String(cfg(env, 'IMAGE_MODELS')).split(',').map((x) => x.trim()).filter(Boolean)) {
+    try {
+      const res = await withTimeout(http(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(payload) }), 90000);
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) { lastErr = d.error?.message || 'HTTP ' + res.status; if (res.status === 404 || res.status === 400) continue; break; }
+      const img = (d.candidates?.[0]?.content?.parts || []).map((x) => x.inlineData || x.inline_data).find((x) => x?.data);
+      if (!img) { lastErr = 'model nie oddał obrazu'; continue; }
+      const id = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
+      const mime = img.mimeType || img.mime_type || 'image/png';
+      if (env.LIMITS) { try { await env.LIMITS.put('img:' + id, JSON.stringify({ mime, data: img.data }), { expirationTtl: 7 * 86400 }); } catch { /* KV pełne – zdjęcie tylko na TV */ } }
+      return json({ ok: true, id, mime, data: img.data, model }, 200, ok);
+    } catch (e) { lastErr = e.message || String(e); }
+  }
+  return json({ error: 'Gemini: ' + lastErr }, 502, ok);
+}
+async function handleImg(request, env, ok) {
+  let body;
+  try { body = JSON.parse(await request.text()); } catch { return json({ error: 'Zły JSON.' }, 400, ok); }
+  const id = String(body.id || '');
+  if (!/^[0-9a-f]{24}$/.test(id) || !env.LIMITS) return json({ error: 'not found' }, 404, ok);
+  const v = await env.LIMITS.get('img:' + id).catch(() => null);
+  if (!v) return json({ error: 'Zdjęcie wygasło.' }, 404, ok);
+  return json({ ok: true, ...JSON.parse(v) }, 200, ok);
+}
+
 export async function handle(request, env, fetchImpl) {
   if (fetchImpl) http = fetchImpl;
   const origin = request.headers.get('origin');
@@ -449,7 +535,7 @@ export async function handle(request, env, fetchImpl) {
   if (request.method === 'GET' && url.pathname === '/health') {
     return json({ ok: true, providers: String(cfg(env, 'PROVIDERS')).split(','), gemini: !!secret(env, 'GEMINI_API_KEY'), elevenlabs: !!secret(env, 'ELEVENLABS_API_KEY'), whisper: !!env.AI, voice: secret(env, 'ELEVEN_VOICE_ID') ? 'własny' : 'domyślny', openrouter: !!secret(env, 'OPENROUTER_API_KEY'), code: !!secret(env, 'ACCESS_CODE'), turnstile: !!secret(env, 'TURNSTILE_SECRET_KEY') }, 200, ok);
   }
-  if (request.method !== 'POST' || !['/ai', '/tts', '/stop', '/resume', '/human'].includes(url.pathname)) return json({ error: 'not found' }, 404, ok);
+  if (request.method !== 'POST' || !['/ai', '/tts', '/stop', '/resume', '/human', '/image', '/img'].includes(url.pathname)) return json({ error: 'not found' }, 404, ok);
   const code = secret(env, 'ACCESS_CODE');
   if (code && request.headers.get('x-familiada-code') !== await codeHash(code)) return json({ error: 'Zły kod dostępu.' }, 401, ok);
   if (url.pathname === '/human') return handleHuman(request, env, ok);
@@ -457,6 +543,8 @@ export async function handle(request, env, fetchImpl) {
   if (url.pathname === '/resume') { await setStopped(env, false); return json({ ok: true, stopped: false }, 200, ok); }
   if (await stopped(env)) return json({ error: 'Zatrzymano przyciskiem STOP.' }, 423, ok);
   if (url.pathname === '/tts') return handleTts(request, env, ok);
+  if (url.pathname === '/image') return handleImage(request, env, ok);
+  if (url.pathname === '/img') return handleImg(request, env, ok);
   const raw = await request.text();
   if (raw.length > MAX_AUDIO_BODY || (raw.length > MAX_BODY && !raw.includes('"task":"transcribe"'))) return json({ error: 'Za duże zapytanie.' }, 413, ok);
   let body;

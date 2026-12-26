@@ -63,6 +63,32 @@ export class AiClient {
     }
   }
 
+  /** Zdjęcie po finale (Gemini w Workerze): kind = gp | mvp | team0..2, people = [{ team, photo }]. Zwraca { id, src } albo null. */
+  async image(kind, people, timeout = 100000) {
+    if (!this.enabled) return null;
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), timeout);
+    try {
+      const res = await fetch(this.url + '/image', { method: 'POST', headers: { 'content-type': 'application/json', 'x-familiada-code': PIN_HASH }, body: JSON.stringify({ kind, people }), signal: ctl.signal });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || !d.data) throw new Error(d.error || 'HTTP ' + res.status);
+      return { id: d.id, src: `data:${d.mime || 'image/png'};base64,${d.data}` };
+    } catch (e) {
+      this.last = { ok: false, error: 'zdjęcie: ' + (e.name === 'AbortError' ? 'brak odpowiedzi na czas' : e.message), at: Date.now() };
+      return null;
+    } finally { clearTimeout(t); }
+  }
+
+  /** Zapisane zdjęcie po id (telefon zdobywcy pobiera swoje zdjęcie). */
+  async storedImage(id) {
+    if (!this.enabled || !/^[0-9a-f]{24}$/.test(String(id))) return null;
+    try {
+      const res = await fetch(this.url + '/img', { method: 'POST', headers: { 'content-type': 'application/json', 'x-familiada-code': PIN_HASH }, body: JSON.stringify({ id }) });
+      const d = await res.json().catch(() => ({}));
+      return res.ok && d.data ? `data:${d.mime || 'image/png'};base64,${d.data}` : null;
+    } catch { return null; }
+  }
+
   /** Kwestia Karola albo null (wtedy szablon). */
   async line(data, timeout = 6000) {
     if (!this.available) return null;

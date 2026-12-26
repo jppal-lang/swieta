@@ -1340,6 +1340,66 @@ await step('Gracz wychodzi z gry i wraca: w poczekalni, po odświeżeniu i w tra
   await ctx.close(); await tvc.close();
 });
 
+await step('Zdjęcia po finale: Grand Prix, MVP i drużyna z selfie (atrapa Gemini), zdjęcie na telefonie zdobywcy', async () => {
+  const tvc = await prepCtx(await browser.newContext({ viewport: { width: 1280, height: 720 } }));
+  await tvc.addInitScript(() => { if (location.protocol !== 'about:') localStorage.setItem('familiada.test.fast', '1'); });
+  const ad = await newPage(tvc, 'img-admin', PHONE);
+  await ad.goto(BASE + 'admin/');
+  await ad.waitForSelector('#loading', { state: 'hidden' });
+  await ad.click('[data-go="settings"]');
+  await ad.click('details:has(#s-ai-url) > summary');
+  await ad.fill('#s-ai-url', aiProxy.url);
+  await ad.press('#s-ai-url', 'Tab');
+  await ad.close();
+  const t = await newPage(tvc, 'img-tv', { width: 1280, height: 720 });
+  await t.goto(BASE + 'tv/');
+  await t.click('#btn-start');
+  await t.waitForFunction(() => JSON.parse(localStorage.getItem('familiada.swieta.tvview.v1') || 'null')?.join, null, { timeout: 15000 });
+  const url = await t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.tvview.v1')).join);
+  const png = fs.readFileSync(new URL('../../assets/images/druzyny/melo.webp', import.meta.url));
+  const ctx = await prepCtx(await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true }), { unlock: false });
+  const pg = await newPage(ctx, 'img-phone', PHONE);
+  await pg.goto(url);
+  await pg.fill('[name="name"]', 'Halina');
+  await pg.fill('[name="age"]', '44');
+  await pg.waitForFunction(() => document.getElementById('j-conn').classList.contains('on'), null, { timeout: 10000 });
+  await pg.click('#j-form button[type="submit"]');
+  await pg.waitForSelector('#p-src', { state: 'visible' });
+  await pg.setInputFiles('#j-photo', { name: 'me.webp', mimeType: 'image/webp', buffer: png });
+  await pg.click('#p-ok:not([disabled])');
+  await pg.waitForSelector('#p-tools', { state: 'visible' });
+  await pg.click('#p-cancel');
+  await t.waitForSelector('#btn-test-fin', { state: 'visible', timeout: 20000 });
+  await t.click('#btn-test-fin');
+  const game = () => t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1') || 'null'));
+  // Halina wpisuje najlepsze odpowiedzi, żeby jej drużyna wygrała i dostała Grand Prix
+  const until = Date.now() + 240000;
+  let typed = 0;
+  while (Date.now() < until) {
+    const s = await game().catch(() => null);
+    if (s?.game?.status === 'finished') break;
+    if (await pg.isVisible('#j-ready').catch(() => false)) await pg.click('#j-ready', { timeout: 1000 }).catch(() => {});
+    if (await pg.isVisible('#j-fin2-q').catch(() => false)) {
+      const q = await pg.textContent('#j-fin2-q').catch(() => '');
+      const fq = s?.finale?.questions?.find((x) => x.question === q);
+      if (fq) { await pg.fill('#j-fin2-text', fq.answers[0].text, { timeout: 1000 }).catch(() => {}); await pg.click('#j-fin2-send', { timeout: 1000 }).catch(() => {}); typed++; }
+    }
+    await pg.waitForTimeout(300);
+  }
+  const s = await game();
+  ok(s?.finale?.mode === 'teams' && s.game.status === 'finished', 'finał drużynowy dobiegł końca (' + s?.game?.status + ', wpisane: ' + typed + ')');
+  ok(aiProxy.imageLog.length >= 3, 'Worker dostał zlecenia zdjęć: ' + aiProxy.imageLog.length);
+  ok(aiProxy.imageLog.every((x) => x.photos >= 1 && /Christmas sweater in (red|green)/.test(x.prompt)), 'zdjęcia z selfie i sweterkiem w kolorze drużyny');
+  const post = await t.waitForSelector('.award-board.has-post #award-post:not([hidden])', { timeout: 60000 }).then(() => true).catch(() => false);
+  if (post) { await t.waitForTimeout(900); await t.screenshot({ path: path.join(OUT, 'award-post.png') }); }
+  ok(post, 'TV pokazuje zdjęcie jak post z social mediów');
+  const gift = await pg.waitForSelector('#j-gifts:not([hidden]) [data-gift]', { timeout: 40000 }).then(() => true).catch(() => false);
+  if (gift) await pg.screenshot({ path: path.join(OUT, 'phone-gift.png') });
+  ok(gift, 'telefon zdobywcy ma swoje zdjęcie z przyciskiem „Zapisz”');
+  await t.hover('#conn').catch(() => {}); await t.click('#btn-end').catch(() => {}); await t.click('#btn-end').catch(() => {});
+  await ctx.close(); await tvc.close();
+});
+
 await step('Konsola i sieć bez błędów', async () => {
   const filtered = consoleErrors.filter((e) => !/favicon|about:blank/.test(e));
   ok(filtered.length === 0, filtered.join('\n'));

@@ -2,7 +2,7 @@
 // i wysyłana do ekranu TV jako pełny widok (spójność wyników na obu urządzeniach).
 import { fixTeamPhrase } from './core/teamnames.js';
 import { dramaQuestion, moreQuestion } from './core/qtalk.js';
-import { reduce, createInitialState, tvView, currentPlayer, other, isFinalRound, isTiebreak, sanitizePlayer, newId, nextStep, answersFor, leadingTeam, teamPlayers, multiplierFor } from './core/engine.js';
+import { reduce, createInitialState, tvView, currentPlayer, other, isFinalRound, isTiebreak, sanitizePlayer, newId, nextStep, answersFor, leadingTeam, teamPlayers, multiplierFor, finaleOutcome } from './core/engine.js';
 import { Host, HOST_NAME } from './core/host.js';
 import { matchAnswer, normalizeText } from './core/normalize.js';
 import { repairQuestion } from './core/qcheck.js';
@@ -220,6 +220,8 @@ function sendPlayersState() {
     missing: missingPlayers(),
     minPlayers: MIN_PLAYERS,
     karol: BRAIN,
+    aiUrl: state.settings.ai?.url || '',
+    gifts: state.game.status === 'finished' || state.game.status === 'finale' ? awardImgs.gifts : null, // id zdjęć po finale: telefon pokazuje tylko swoje
   });
 }
 
@@ -2049,7 +2051,7 @@ function tQuiet(fn, extra = 450) {
 // ——— Finał drużynowy (Jan 26.12): wszyscy wpisują odpowiedzi na telefonach, potem sprawdzamy pytanie po pytaniu A i B ———
 function apTDrive() {
   const f = state.finale;
-  if (f?.mode === 'teams' && f.phase === 'done' && ['wait', 'gp', 'mvp'].includes(f.awardShow) && !tAwarding) { apTAwards(); return; }
+  if (f?.mode === 'teams' && f.phase === 'done' && ['wait', 'gp', 'mvp', 'team'].includes(f.awardShow) && !tAwarding) { apTAwards(); return; }
   if (!f || f.mode !== 'teams' || f.phase === 'done') return;
   if (!apF2 || apF2.mode !== 'teams' || apF2.id !== f.questions[0]?.id) {
     apF2 = { mode: 'teams', id: f.questions[0]?.id, stage: f.phase === 'play' ? 'gate' : 'reveal', ansBy: {}, doneSet: new Set(), q: f.revealed.findIndex((rv) => !rv.A || !rv.B), side: 'A' };
@@ -2089,6 +2091,7 @@ function apTTimeUp() {
   }
   dispatch({ type: 'FINALE_T_ANSWERS', answers }, { undoable: false, speak: false });
   sendPlayersState();
+  startAwardImages();
   aiToken++;
   setHostLine({ id: 'tstop-' + Date.now(), text: '[excited] Koniec czasu! Sprawdzamy odpowiedzi, pytanie po pytaniu.', at: Date.now() });
   apF2.q = 0; apF2.side = 'A'; apF2.running = true;
@@ -2153,14 +2156,49 @@ function apTEnd() {
   aiToken++;
   setHostLine({ id: 'tend-' + Date.now(), text: `[excited] Koniec finału! ${teamName('A')} ${A}, ${teamName('B')} ${B}. ${win ? `Wygrywa drużyna ${teamName(win)}!` : 'Remis!'}${f.awards ? ' A teraz nagrody indywidualne!' : ''}`, at: Date.now() });
   sendPlayersState();
-  if (f.awards) tQuiet(apTAwards, 600);
+  if (f.awards) {
+    const t0 = Date.now();
+    const go = () => (awardImgs.pending.has('gp') || awardImgs.pending.has('mvp')) && Date.now() - t0 < 20000 ? setTimeout(go, 500) : tQuiet(apTAwards, 600);
+    go();
+  }
 }
+// ——— Zdjęcia po finale (Jan 26.12): Grand Prix, MVP i 3 zdjęcia zwycięskiej drużyny z selfie graczy, przez Gemini w Workerze ———
+const awardImgs = { game: null, items: {}, pending: new Set(), gifts: {} };
+const imgChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('familiada.swieta.awardimg') : null;
+function startAwardImages() {
+  const f = state.finale;
+  if (!BRAIN || !f || f.mode !== 'teams' || !ai.enabled || state.settings.finale?.photos === false) return;
+  const key = f.questions.map((q) => q.id).join(',');
+  if (awardImgs.game === key) return;
+  Object.assign(awardImgs, { game: key, items: {}, pending: new Set(), gifts: {} });
+  const out = finaleOutcome(state);
+  const real = (pid) => { const p = state.players.find((x) => x.id === pid); return p && !p.bot && photos[pid] ? p : null; };
+  const jobs = [];
+  for (const k of ['gp', 'mvp']) { const p = out.awards && real(out.awards[k].id); if (p) jobs.push({ kind: k, people: [p], gift: [p.id] }); }
+  const team = out.winnerTeam ? state.players.filter((p) => p.team === out.winnerTeam && real(p.id)).slice(0, 8) : [];
+  const teamAll = out.winnerTeam ? state.players.filter((p) => p.team === out.winnerTeam && !p.bot).map((p) => p.id) : [];
+  if (team.length) for (let i = 0; i < 3; i++) jobs.push({ kind: 'team' + i, people: team, gift: teamAll });
+  for (const j of jobs) {
+    awardImgs.pending.add(j.kind);
+    ai.image(j.kind, j.people.map((p) => ({ team: p.team, photo: photos[p.id] }))).then((img) => {
+      if (awardImgs.game !== key) return;
+      awardImgs.pending.delete(j.kind);
+      if (!img) return;
+      awardImgs.items[j.kind] = img;
+      imgChannel?.postMessage({ game: key, kind: j.kind, src: img.src });
+      if (img.id) for (const pid of j.gift) (awardImgs.gifts[pid] ||= []).push({ kind: j.kind, id: img.id });
+      sendPlayersState();
+    });
+  }
+}
+function hasTeamImgs() { return Object.keys(awardImgs.items).some((k) => k.startsWith('team')); }
 /** Osobne plansze: najpierw Grand Prix, potem MVP, potem plansza końcowa. */
 function apTAwards() {
   const f = state.finale;
   const aw = f?.awards;
   if (!aw || f.phase !== 'done') return;
   tAwarding = true;
+  if (f.awardShow === 'team') { tAwarding = false; dispatch({ type: 'FINALE_AWARD', show: 'done' }, { undoable: false, speak: false }); return; }
   if (f.awardShow !== 'mvp') {
     if (f.awardShow !== 'gp') dispatch({ type: 'FINALE_AWARD', show: 'gp' }, { undoable: false, speak: false });
     aiToken++;
@@ -2170,7 +2208,13 @@ function apTAwards() {
   }
   aiToken++;
   setHostLine({ id: 'tmvp-' + Date.now(), text: `[dramatically] A tytuł MVP, najlepszego gracza całej gry, zdobywa… [short pause] ${aw.mvp.name}! Razem ${aw.mvp.points} punktów!`, at: Date.now() }, { players: [aw.mvp.id] });
-  tQuiet(() => { tAwarding = false; dispatch({ type: 'FINALE_AWARD', show: 'done' }, { undoable: false, speak: false }); }, 1800);
+  tQuiet(() => {
+    if (!hasTeamImgs()) { tAwarding = false; dispatch({ type: 'FINALE_AWARD', show: 'done' }, { undoable: false, speak: false }); return; }
+    dispatch({ type: 'FINALE_AWARD', show: 'team' }, { undoable: false, speak: false });
+    aiToken++;
+    setHostLine({ id: 'tteam-' + Date.now(), text: `[excited] A na koniec pamiątkowe zdjęcia zwycięzców: drużyna ${teamName(f.winnerTeam)}! Zdjęcia znajdziecie też na swoich telefonach.`, at: Date.now() });
+    tQuiet(() => { tAwarding = false; dispatch({ type: 'FINALE_AWARD', show: 'done' }, { undoable: false, speak: false }); }, 8000);
+  }, 1800);
 }
 function apF2FixEnd() {
   const f = state.finale;

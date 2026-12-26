@@ -285,3 +285,31 @@ test('worker: test człowieka sprawdza potwierdzenie w Turnstile i nie zdradza k
   assert.equal((await post({}, e, reply(200, {}))).status, 400);
   assert.equal((await post({ token: 't' }, env, reply(200, { success: true }))).status, 503);
 });
+
+test('worker: zdjęcie nagrody – prompt składa Worker, sweterek w kolorze drużyny, zapis w KV pod losowym id', async () => {
+  const kv = new Map();
+  const LIMITS = { get: async (k) => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); }, delete: async (k) => kv.delete(k) };
+  const e2 = { ...env, LIMITS };
+  const sent = [];
+  const f = async (url, init) => {
+    if (url.includes('puchar.jpg')) return new Response(new Uint8Array([255, 216, 255]));
+    sent.push({ url, body: JSON.parse(init.body) });
+    if (url.includes('gemini-3.1-flash-image-preview')) return new Response('{"error":{"message":"not found"}}', { status: 404 });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: 'QUJD' } }] } }] }));
+  };
+  const photo = 'data:image/jpeg;base64,/9j/AAAA';
+  const r = await handle(req({ kind: 'gp', people: [{ team: 'B', photo }], prompt: 'cokolwiek innego' }, { path: '/image' }), e2, f);
+  const d = await r.json();
+  assert.equal(r.status, 200);
+  assert.match(d.id, /^[0-9a-f]{24}$/);
+  assert.equal(d.data, 'QUJD');
+  assert.equal(sent.length, 2); // pierwszy model 404 → następny
+  const parts = sent[1].body.contents[0].parts;
+  assert.match(parts[0].text, /sweater in red/);
+  assert.ok(!parts[0].text.includes('cokolwiek'));
+  assert.equal(parts.length, 3); // prompt, selfie, puchar
+  const g = await (await handle(req({ id: d.id }, { path: '/img' }), e2, f)).json();
+  assert.equal(g.data, 'QUJD');
+  assert.equal((await handle(req({ kind: 'zly', people: [{ photo }] }, { path: '/image' }), e2, f)).status, 400);
+  assert.equal((await handle(req({ kind: 'gp', people: [{ photo: 'http://x' }] }, { path: '/image' }), e2, f)).status, 400);
+});

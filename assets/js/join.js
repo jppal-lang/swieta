@@ -21,13 +21,42 @@ function snapMeta() {
   const s = load(SNAP_KEY);
   return s?.snap?.state ? { rev: s.snap.state.rev || 0, age: Date.now() - s.at, status: s.snap.state.game?.status || '' } : null;
 }
-const ai = new AiClient(() => ({ ai: {} }));
+const ai = new AiClient(() => ({ ai: { url: pstate?.aiUrl || '' } })); // adres pośrednika jak na TV (domyślny, gdy TV nie ma własnego)
 
 let pid = load(PID_KEY);
 if (!pid) { pid = 'p' + Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => (b % 36).toString(36)).join(''); save(PID_KEY, pid); }
 let profile = load(PROFILE_KEY) || null;
 let photo = profile?.photo || null;
 let pstate = null;
+// Zdjęcia po finale (Jan 26.12): tylko zdobywca ma swoje zdjęcie na telefonie i może je zapisać.
+const giftSrc = {};
+const GIFT_LABEL = { gp: '🏆 Grand Prix turnieju', mvp: '⭐ MVP gry', team0: '🎉 Zwycięska drużyna', team1: '🎉 Zwycięska drużyna', team2: '🎉 Zwycięska drużyna' };
+let giftKey = '';
+function renderGifts(list) {
+  const box = document.getElementById('j-gifts');
+  const key = list.map((g) => g.id + (giftSrc[g.id] ? '+' : '')).join(',');
+  if (key === giftKey) return;
+  giftKey = key;
+  box.hidden = !list.length;
+  document.getElementById('j-gifts-list').innerHTML = list.map((g) => `<figure class="j-gift">${giftSrc[g.id] ? `<img src="${giftSrc[g.id]}" alt="">` : '<div class="j-gift-wait">Pobieram zdjęcie…</div>'}<figcaption>${GIFT_LABEL[g.kind] || ''}</figcaption>${giftSrc[g.id] ? `<button class="btn gold block" type="button" data-gift="${g.id}">Zapisz zdjęcie</button>` : ''}</figure>`).join('');
+  for (const g of list) {
+    if (giftSrc[g.id] !== undefined) continue;
+    giftSrc[g.id] = null;
+    ai.storedImage(g.id).then((src) => { if (src) { giftSrc[g.id] = src; giftKey = ''; renderGifts(pstate?.gifts?.[pid] || list); } else delete giftSrc[g.id]; });
+  }
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest?.('[data-gift]');
+  if (!b) return;
+  const src = giftSrc[b.dataset.gift];
+  if (!src) return;
+  const blob = await (await fetch(src)).blob();
+  const file = new File([blob], `familiada-${b.dataset.gift.slice(0, 6)}.${blob.type.includes('png') ? 'png' : 'jpg'}`, { type: blob.type });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Familiada Świąteczna' }); return; } catch { /* anulowane – zostaje pobranie */ } }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
 let link = null;
 let joined = false;
 let lastTurnKey = '';
@@ -542,6 +571,7 @@ async function connect() {
       if (joined && profile && !msg.players.some((p) => p.id === pid)) sendJoin(); // panel nas nie zna (np. nowa gra)
       render();
       renderCall();
+      renderGifts(msg.gifts?.[pid] || []);
     }
     if (msg.t === 'snap' && msg.snap?.state) save(SNAP_KEY, { at: Date.now(), snap: msg.snap });
     if (msg.t === 'needSnap' && msg.pid === pid) { const s = load(SNAP_KEY); if (s?.snap) link.send({ t: 'snapOffer', pid, snap: s.snap, at: s.at }); }

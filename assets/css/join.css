@@ -189,3 +189,11 @@ button.j-avatar { border: 0; padding: 0; color: #fff; cursor: pointer; }
 .j-score span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: normal; word-break: normal; font-size: .82em; line-height: 1.1; }
 .j-score div { gap: 6px; }
 .j-score .team-sign { width: 28px; height: 28px; margin-left: -4px; }
+/* Zdjęcia po finale – tylko zdobywca (Jan 26.12) */
+.j-gifts[hidden] { display: none; }
+.j-gifts h2 { margin: 0 0 .6rem; font-size: 1.15rem; text-align: center; color: var(--gold-200, #ffd35c); }
+.j-gifts-list { display: grid; gap: 1rem; }
+.j-gift { margin: 0; display: grid; gap: .5rem; }
+.j-gift img { width: 100%; border-radius: .8rem; box-shadow: 0 0 0 3px rgba(255,211,92,.7); }
+.j-gift figcaption { text-align: center; font-weight: 800; }
+.j-gift-wait { padding: 2.5rem 1rem; text-align: center; border-radius: .8rem; background: rgba(255,255,255,.08); }

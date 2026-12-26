@@ -457,3 +457,25 @@ body.lite .endcard, body.lite .endcard-av { animation: none; }
 .award-board.in .ab-name, .award-board.in .ab-team, .award-board.in .ab-pts, .award-board.in .ab-why { animation: abpop .6s cubic-bezier(.16,1,.3,1) .6s backwards; }
 @keyframes abpop { from { opacity: 0; transform: scale(.6) translateY(3cqh); } }
 @media (prefers-reduced-motion: reduce) { .award-board.in * { animation: none !important; } }
+
+/* Zdjęcia po finale jak post z social mediów (Jan 26.12) */
+.award-board.has-post .ab-card { display: none; }
+.ab-post { position: relative; width: min(46cqw, 62cqh); background: #fff; color: #111; border-radius: 1.6cqh; overflow: hidden; box-shadow: 0 3cqh 8cqh rgba(0,0,0,.6), 0 0 0 .5cqh rgba(255,211,92,.8); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.ab-post[hidden] { display: none; }
+.award-board[data-kind^="team"] .ab-post { width: min(70cqw, 112cqh); }
+.ab-post header { display: flex; align-items: center; gap: 1.2cqh; padding: 1.2cqh 1.6cqh; }
+.ab-post-av { width: 5cqh; height: 5cqh; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 .3cqh #e1306c; }
+.ab-post header b { display: block; font-size: 2.2cqh; }
+.ab-post header small { color: #666; font-size: 1.7cqh; }
+.ab-post-tag { margin-left: auto; padding: .6cqh 1.4cqh; border-radius: 99px; background: linear-gradient(90deg, #f9ce34, #ee2a7b, #6228d7); color: #fff; font-weight: 800; font-size: 1.8cqh; }
+.ab-post-media { position: relative; background: #000; }
+.ab-post-media img { display: block; width: 100%; max-height: 66cqh; object-fit: cover; }
+.ab-post-dots { position: absolute; left: 0; right: 0; bottom: 1.2cqh; display: flex; justify-content: center; gap: .8cqh; }
+.ab-post-dots i { width: 1.1cqh; height: 1.1cqh; border-radius: 50%; background: rgba(255,255,255,.5); }
+.ab-post-dots i.on { background: #fff; }
+.ab-post footer { padding: 1.2cqh 1.8cqh 1.6cqh; }
+.ab-post-icons { margin: 0 0 .6cqh; font-size: 2.6cqh; }
+.ab-post-icons span { font-size: 1.9cqh; font-weight: 700; vertical-align: middle; margin-left: 1cqh; }
+.ab-post-cap { margin: 0; font-size: 2.1cqh; line-height: 1.3; }
+.ab-post-cap b { font-weight: 800; }
+.award-board.in .ab-post { animation: abpop .8s cubic-bezier(.16,1,.3,1) backwards; }

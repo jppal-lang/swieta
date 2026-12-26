@@ -991,16 +991,62 @@ function renderFinale(prevF, f) {
   $('fin-result').className = 'fin-result ' + (f.phase === 'done' ? (f.won ? 'win' : 'lose') : '');
 }
 
-// ——— Osobne plansze nagród finału drużynowego: Grand Prix, potem MVP ———
-let awardKey = '', stopAwardFw = null;
+// ——— Osobne plansze nagród finału drużynowego: Grand Prix, potem MVP, potem zdjęcia drużyny ———
+// Zdjęcia z Gemini przychodzą od mózgu (ta sama przeglądarka) kanałem BroadcastChannel – nie przez sieć.
+const awardImgs = {};
+let awardGame = '';
+if (typeof BroadcastChannel === 'function') {
+  new BroadcastChannel('familiada.swieta.awardimg').onmessage = (e) => {
+    const m = e.data || {};
+    if (m.game !== awardGame) { awardGame = m.game; for (const k of Object.keys(awardImgs)) delete awardImgs[k]; }
+    awardImgs[m.kind] = m.src;
+    if (view) { awardKey = ''; renderEndcard(view); }
+  };
+}
+let awardKey = '', stopAwardFw = null, postTimer = null;
+function renderPost(v, show) {
+  const post = $('award-post');
+  clearInterval(postTimer);
+  const team = show === 'team';
+  const srcs = team ? ['team0', 'team1', 'team2'].map((k) => awardImgs[k]).filter(Boolean) : awardImgs[show] ? [awardImgs[show]] : [];
+  $('award-board').classList.toggle('has-post', !!srcs.length);
+  post.hidden = !srcs.length;
+  if (!srcs.length) return false;
+  const f = v.finale;
+  const aw = f.awards;
+  const tm = team ? f.winnerTeam : aw[show].team;
+  $('award-post-av').src = `../assets/images/druzyny/${tm === 'A' ? 'melo' : 'pluto'}.webp`;
+  setText('award-post-tag', team ? '🎉 Zwycięzcy' : show === 'gp' ? '🏆 Grand Prix' : '⭐ MVP');
+  setText('award-post-likes', new Date().toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' }));
+  const cap = team ? `<b>Drużyna ${esc(teamName(v, tm))}</b> wygrywa Familiadę Świąteczną! Finał ${f.totals.A} : ${f.totals.B} 🎄 #FamiliadaŚwiąteczna`
+    : show === 'gp' ? `<b>${esc(aw.gp.name)}</b> zdobywa Grand Prix turnieju: ${aw.gp.points} pkt w finale! 🏆 #FamiliadaŚwiąteczna`
+      : `<b>${esc(aw.mvp.name)}</b> to MVP całej gry: ${aw.mvp.points} pkt! ⭐ #FamiliadaŚwiąteczna`;
+  $('award-post-cap').innerHTML = cap;
+  let i = 0;
+  const show1 = () => {
+    $('award-post-img').src = srcs[i];
+    $('award-post-dots').innerHTML = srcs.length > 1 ? srcs.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('') : '';
+  };
+  show1();
+  if (srcs.length > 1) postTimer = setInterval(() => { i = (i + 1) % srcs.length; show1(); }, 2700);
+  return true;
+}
 function renderAwardBoard(v, show) {
   const el = $('award-board');
   const aw = v.finale?.awards;
-  const key = show && aw ? show + ':' + aw[show].id : '';
+  const key = show && aw ? show + ':' + (show === 'team' ? v.finale.winnerTeam : aw[show].id) + ':' + (show === 'team' ? ['team0', 'team1', 'team2'].filter((k) => awardImgs[k]).length : awardImgs[show] ? 1 : 0) : '';
   if (key === awardKey) return;
   awardKey = key;
   stopAwardFw?.(); stopAwardFw = null;
-  if (!key) { el.hidden = true; return; }
+  if (!key) { el.hidden = true; clearInterval(postTimer); return; }
+  el.dataset.kind = show;
+  if (show === 'team') {
+    renderPost(v, 'team');
+    el.hidden = false;
+    el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
+    stopAwardFw = fireworks($('award-fw'));
+    return;
+  }
   const x = aw[show];
   const p = (v.players || []).find((q) => q.id === x.id) || x;
   el.dataset.kind = show;
@@ -1012,6 +1058,7 @@ function renderAwardBoard(v, show) {
   setText('award-team', teamName(v, x.team));
   setText('award-pts', show === 'gp' ? `${x.points} pkt w finale` : `${x.points} pkt w całej grze`);
   setText('award-why', show === 'gp' ? 'Najwięcej punktów w finale' : 'Najwięcej punktów w rundach i finale');
+  renderPost(v, show);
   el.hidden = false;
   el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
   stopAwardFw = fireworks($('award-fw'));
@@ -1026,7 +1073,7 @@ function renderEndcard(v) {
   if (!fin) { clearTimeout(endTimer); endTimer = null; endKey = ''; el.hidden = true; stopFireworks?.(); stopFireworks = null; renderAwardBoard(v, null); return; }
   // Finał drużynowy: najpierw osobne plansze Grand Prix i MVP, plansza końcowa dopiero po nich.
   const awShow = v.finale?.mode === 'teams' && v.finale.awards ? v.finale.awardShow : 'done';
-  renderAwardBoard(v, awShow === 'gp' || awShow === 'mvp' ? awShow : null);
+  renderAwardBoard(v, ['gp', 'mvp', 'team'].includes(awShow) ? awShow : null);
   if (awShow !== 'done') { clearTimeout(endTimer); endTimer = null; endKey = ''; el.hidden = true; return; }
   if (key === endKey) return;
   endKey = key;
