@@ -20,6 +20,7 @@ export function parseQuestions(text) {
       if (PREFIX[c]) { cat = c; counters[c] = 0; }
       return;
     }
+    if (line.startsWith('#x ')) { if (cat) counters[cat] += 1; return; } // wycofane pytanie: numer zostaje zajęty, id pozostałych się nie zmieniają
     if (line.startsWith('#')) return;
     if (!cat) { errors.push(`linia ${i + 1}: brak kategorii`); return; }
     const [q, rest] = line.split('|').map((s) => s?.trim());

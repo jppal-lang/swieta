@@ -19,7 +19,7 @@
     "rules": [
       "[cheerfully] Zasady są proste jak opłatek: mamy dwie drużyny i pytania, na które odpowiadali ankietowani. Na tablicy kryje się sześć odpowiedzi, a w ostatnich rundach mniej, za to punkty liczą się podwójnie i potrójnie. Kto trafi, ten zgarnia punkty do puli. Trzy błędy i druga drużyna może ukraść całą pulę jedną dobrą odpowiedzią!",
       "[cheerfully] Krótko o zasadach: odgadujecie najpopularniejsze odpowiedzi z ankiety. Każde trafienie to punkty, każdy błąd to iks. Po trzech iksach rywale mają jedną szansę na przejęcie puli. W kolejnych rundach punkty się mnożą, więc nic nie jest przesądzone!",
-      "[cheerfully] Zasady? Słuchamy, myślimy, odpowiadamy. Pięć ukrytych odpowiedzi, trzy szanse na pomyłkę, a potem rywale mogą przejąć punkty. Ostatnie słowo i tak należy do prowadzącego, ale obiecuję być sprawiedliwy jak waga w kuchni babci."
+      "[cheerfully] Zasady? Słuchamy, myślimy, odpowiadamy. Pięć ukrytych odpowiedzi, trzy szanse na pomyłkę, a potem rywale mogą przejąć punkty. Ostatnie słowo i tak należy do prowadzącego, ale obiecuję być sprawiedliwy jak waga w kuchni cioci."
     ],
     "greet": [
       "[warmly] A teraz poznajmy naszych zawodników. {name}, witam serdecznie w studiu!",
@@ -193,7 +193,7 @@
         "[excited] Drużyna {team} gra! Drużyna {other} w tym czasie może tylko trzymać kciuki… za porażkę rywali."
       ],
       "4": [
-        "[excited] Pytanie za potrójne punkty w rękach drużyny {team}! Historia patrzy, babcia patrzy, wszyscy patrzą!"
+        "[excited] Pytanie za potrójne punkty w rękach drużyny {team}! Historia patrzy, ciocia patrzy, wszyscy patrzą!"
       ]
     },
     "switch_team": [
@@ -308,7 +308,7 @@
         "[sighs] Drugi błąd. Rywale już zacierają ręce. Proszę przestać zacierać ręce, to rozprasza!"
       ],
       "3": [
-        "[dramatically] Dwa iksy! Atmosfera gęstnieje jak kisiel babci. Jeszcze jeden i pula może zmienić właściciela!",
+        "[dramatically] Dwa iksy! Atmosfera gęstnieje jak kisiel cioci. Jeszcze jeden i pula może zmienić właściciela!",
         "[sighs] Drugi błąd! Słyszę, jak drużyna {other} szepcze odpowiedzi. Szepczcie ciszej, wszystko słychać!"
       ],
       "4": [
@@ -532,7 +532,7 @@
         "admin"
       ],
       "l": [
-        "Informatyk! Wreszcie ktoś, kto wie, co zrobić, gdy babcia mówi, że internet się zepsuł!",
+        "Informatyk! Wreszcie ktoś, kto wie, co zrobić, gdy ciocia mówi, że internet się zepsuł!",
         "Programowanie? Mam nadzieję, że w odpowiedziach nie będzie żadnych błędów… ani bugów!",
         "Ktoś od komputerów! Czy próbowałeś wyłączyć i włączyć konkurencję?"
       ]

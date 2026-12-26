@@ -1009,9 +1009,9 @@ let awardKey = '', stopAwardFw = null, postTimer = null;
 const POST_COMS = {
   team: ['Najlepsza drużyna w rodzinie! 👏', 'Rewanż na Wielkanoc! 😤', 'Duma rodziny ❤️', 'Ale sweterki! 😍', 'Gratulacje, mistrzowie! 🏆', 'Mam to zdjęcie na tapecie 😂'],
   gp: ['Wiedziałam, że wygrasz! 😍', 'Gdzie można kupić taki puchar? 😂', 'Mistrzostwo! 🏆', 'Duma rodziny ❤️', 'Autograf poproszę ✍️', 'Brawo, brawo, brawo! 👏'],
-  mvp: ['MVP! Kto by pomyślał 😎', 'Legenda świątecznego stołu 🙌', 'Teraz to Ty zmywasz 😂', 'Brawo!!! 👏👏', 'Najlepszy gracz wieczoru ⭐', 'Udostępniam babci ❤️'],
+  mvp: ['MVP! Kto by pomyślał 😎', 'Legenda świątecznego stołu 🙌', 'Teraz to Ty zmywasz 😂', 'Brawo!!! 👏👏', 'Najlepszy gracz wieczoru ⭐', 'Udostępniam cioci ❤️'],
 };
-const POST_WHO = ['ciocia_basia', 'wujek.zbyszek', 'babcia_online', 'kuzyn_kamil', 'sasiadka_z_parteru', 'pierniczek_2026', 'mama_wszystkich'];
+const POST_WHO = ['ciocia_basia', 'wujek.zbyszek', 'ciocia_online', 'kuzyn_kamil', 'sasiadka_z_parteru', 'pierniczek_2026', 'mama_wszystkich'];
 let postFx = [];
 function stopPostLayer() { postFx.forEach(clearInterval); postFx = []; $('award-post-hearts')?.replaceChildren(); $('award-post-coms')?.replaceChildren(); }
 function startPostLayer(kind) {

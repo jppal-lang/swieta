@@ -1209,7 +1209,7 @@ const BOT_POOL = [
   { name: 'Bartek', age: 35, job: 'informatyk', hobbies: 'rower górski' },
   { name: 'Basia', age: 29, job: 'fryzjerka', hobbies: 'podróże' },
 ];
-const BOT_MISS = ['skarpetki', 'kapusta', 'telewizor', 'rower', 'śnieg', 'babcia', 'pierniki', 'kot', 'samochód', 'parasol', 'gitara', 'herbata'];
+const BOT_MISS = ['skarpetki', 'kapusta', 'telewizor', 'rower', 'śnieg', 'ciocia', 'pierniki', 'kot', 'samochód', 'parasol', 'gitara', 'herbata'];
 const BOT_CHAT = ['Oj, to długa historia!', 'Najbardziej lubię, jak cała rodzina jest razem.', 'Szczerze? Lubię {h}.', 'U nas w Krakowie to zawsze jest wesoło!', 'Nie powiem, żeby mnie zaskoczyć!'];
 const isBot = (pid) => !!state.players.find((p) => p.id === pid)?.bot;
 
@@ -2202,13 +2202,13 @@ const LIKE_JOKES = {
   ],
   gp: [
     'Twoja ścianka na Facebooku i Instagramie właśnie zbiera nowe lajki i serduszka!',
-    'Ten post ma już więcej serduszek niż babcine pierogi pochwał!',
+    'Ten post ma już więcej serduszek niż pierogi cioci pochwał!',
     'Algorytm Instagrama właśnie dostał zadyszki.',
     'Szykuj telefon, bo powiadomienia o lajkach nie dadzą Ci dziś zasnąć!',
     'Wujek już pyta w komentarzach, czy ten puchar jest ze szczerego złota.',
   ],
   mvp: [
-    'Babcia już udostępnia to zdjęcie we wszystkich rodzinnych grupach!',
+    'Ciocia już udostępnia to zdjęcie we wszystkich rodzinnych grupach!',
     'Serduszka lecą szybciej niż makowiec ze świątecznego stołu!',
     'Influencerzy w całej Polsce nerwowo sprawdzają swoje statystyki.',
     'Takiego wyniku w lajkach nie miał jeszcze nikt w tej rodzinie!',
@@ -2902,7 +2902,7 @@ async function toggleStereoTest() {
 
 // ——— Tryb demo: przykładowa rodzina, bez wpisywania imion ———
 const DEMO_FAMILY = [
-  { name: 'Babcia Zosia', age: 78, job: 'emerytowana nauczycielka', hobbies: 'pierogi, krzyżówki', team: 'A' },
+  { name: 'Ciocia Zosia', age: 78, job: 'emerytowana nauczycielka', hobbies: 'pierogi, krzyżówki', team: 'A' },
   { name: 'Tomek', age: 41, job: 'kierowca autobusu', hobbies: 'wędkarstwo, piłka nożna', team: 'B' },
   { name: 'Halina', age: 44, job: 'pielęgniarka', hobbies: 'ogród, pieczenie ciast', team: 'A' },
   { name: 'Kuba', age: 15, job: 'uczeń', hobbies: 'gry komputerowe, deskorolka', team: 'B' },

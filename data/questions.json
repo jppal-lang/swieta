@@ -2646,61 +2646,6 @@
    ]
   },
   {
-   "id": "ro-007",
-   "category": "rodzina",
-   "question": "Co robi babcia, gdy przychodzą wnuki?",
-   "answers": [
-    {
-     "text": "gotuje",
-     "points": 34,
-     "synonyms": [
-      "karmi",
-      "obiad"
-     ]
-    },
-    {
-     "text": "przytula",
-     "points": 20,
-     "synonyms": [
-      "całuje",
-      "ściska"
-     ]
-    },
-    {
-     "text": "daje pieniądze",
-     "points": 17,
-     "synonyms": [
-      "pieniążki",
-      "kieszonkowe"
-     ]
-    },
-    {
-     "text": "daje słodycze",
-     "points": 15,
-     "synonyms": [
-      "słodycze",
-      "cukierki"
-     ]
-    },
-    {
-     "text": "opowiada historie",
-     "points": 8,
-     "synonyms": [
-      "opowiada",
-      "wspomina"
-     ]
-    },
-    {
-     "text": "piecze ciasto",
-     "points": 6,
-     "synonyms": [
-      "ciasto",
-      "pieczenie"
-     ]
-    }
-   ]
-  },
-  {
    "id": "ro-008",
    "category": "rodzina",
    "question": "Jaki obowiązek domowy jest najmniej lubiany?",
@@ -3327,58 +3272,6 @@
    ]
   },
   {
-   "id": "ro-020",
-   "category": "rodzina",
-   "question": "Gdzie rodzina jeździ na niedzielny obiad?",
-   "answers": [
-    {
-     "text": "do babci",
-     "points": 48,
-     "synonyms": [
-      "babcia",
-      "dziadkowie"
-     ]
-    },
-    {
-     "text": "do restauracji",
-     "points": 22,
-     "synonyms": [
-      "restauracja"
-     ]
-    },
-    {
-     "text": "do teściów",
-     "points": 13,
-     "synonyms": [
-      "teściowie"
-     ]
-    },
-    {
-     "text": "do cioci",
-     "points": 9,
-     "synonyms": [
-      "ciocia",
-      "wujek"
-     ]
-    },
-    {
-     "text": "do pizzerii",
-     "points": 5,
-     "synonyms": [
-      "pizza"
-     ]
-    },
-    {
-     "text": "do McDonalda",
-     "points": 3,
-     "synonyms": [
-      "na burgera",
-      "fast food"
-     ]
-    }
-   ]
-  },
-  {
    "id": "ro-021",
    "category": "rodzina",
    "question": "Co nosimy w torebce lub plecaku?",
@@ -3635,47 +3528,6 @@
    ]
   },
   {
-   "id": "ro-026",
-   "category": "rodzina",
-   "question": "Kto w rodzinie najczęściej opowiada żarty?",
-   "answers": [
-    {
-     "text": "tata",
-     "points": 42,
-     "synonyms": [
-      "ojciec"
-     ]
-    },
-    {
-     "text": "dziadek",
-     "points": 24,
-     "synonyms": []
-    },
-    {
-     "text": "wujek",
-     "points": 18,
-     "synonyms": []
-    },
-    {
-     "text": "brat",
-     "points": 9,
-     "synonyms": []
-    },
-    {
-     "text": "mama",
-     "points": 5,
-     "synonyms": []
-    },
-    {
-     "text": "babcia",
-     "points": 2,
-     "synonyms": [
-      "babunia"
-     ]
-    }
-   ]
-  },
-  {
    "id": "ro-027",
    "category": "rodzina",
    "question": "Co w domu działa na prąd?",
@@ -3718,62 +3570,6 @@
      "text": "odkurzacz",
      "points": 6,
      "synonyms": []
-    }
-   ]
-  },
-  {
-   "id": "ro-028",
-   "category": "rodzina",
-   "question": "Czego babcia zawsze nam dokłada na talerz?",
-   "answers": [
-    {
-     "text": "ziemniaków",
-     "points": 36,
-     "synonyms": [
-      "ziemniaki",
-      "kartofle"
-     ]
-    },
-    {
-     "text": "mięsa",
-     "points": 21,
-     "synonyms": [
-      "mięso",
-      "kotlet",
-      "schabowy"
-     ]
-    },
-    {
-     "text": "ciasta",
-     "points": 17,
-     "synonyms": [
-      "ciasto",
-      "kawałek ciasta"
-     ]
-    },
-    {
-     "text": "zupy",
-     "points": 12,
-     "synonyms": [
-      "zupa",
-      "rosół"
-     ]
-    },
-    {
-     "text": "pierogów",
-     "points": 9,
-     "synonyms": [
-      "pierogi"
-     ]
-    },
-    {
-     "text": "surówki",
-     "points": 5,
-     "synonyms": [
-      "sałatka",
-      "surówka",
-      "warzywa"
-     ]
     }
    ]
   },
@@ -3946,55 +3742,6 @@
      "synonyms": [
       "witamy",
       "radość"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "ro-032",
-   "category": "rodzina",
-   "question": "Kto w domu najdłużej siedzi w łazience?",
-   "answers": [
-    {
-     "text": "siostra",
-     "points": 42,
-     "synonyms": [
-      "córka"
-     ]
-    },
-    {
-     "text": "mama",
-     "points": 20,
-     "synonyms": [
-      "żona"
-     ]
-    },
-    {
-     "text": "nastolatek",
-     "points": 14,
-     "synonyms": [
-      "brat",
-      "syn",
-      "dzieci"
-     ]
-    },
-    {
-     "text": "tata",
-     "points": 11,
-     "synonyms": [
-      "mąż"
-     ]
-    },
-    {
-     "text": "babcia",
-     "points": 8,
-     "synonyms": []
-    },
-    {
-     "text": "kot",
-     "points": 5,
-     "synonyms": [
-      "pies"
      ]
     }
    ]
@@ -4265,53 +4012,6 @@
    ]
   },
   {
-   "id": "ro-038",
-   "category": "rodzina",
-   "question": "Kto w rodzinie gotuje najlepiej?",
-   "answers": [
-    {
-     "text": "babcia",
-     "points": 46,
-     "synonyms": [
-      "babuni"
-     ]
-    },
-    {
-     "text": "mama",
-     "points": 32,
-     "synonyms": [
-      "mamusia"
-     ]
-    },
-    {
-     "text": "tata",
-     "points": 9,
-     "synonyms": [
-      "tato"
-     ]
-    },
-    {
-     "text": "dziadek",
-     "points": 5,
-     "synonyms": []
-    },
-    {
-     "text": "ciocia",
-     "points": 5,
-     "synonyms": [
-      "wujek"
-     ]
-    },
-    {
-     "text": "ja",
-     "points": 3,
-     "synonyms": [
-      "ja sam"
-     ]
-    }
-   ]
-  },
-  {
    "id": "ro-039",
    "category": "rodzina",
    "question": "Co robi rodzina w długi zimowy wieczór?",
@@ -4463,57 +4163,6 @@
    ]
   },
   {
-   "id": "ro-042",
-   "category": "rodzina",
-   "question": "Gdzie rodzina jedzie na wakacje?",
-   "answers": [
-    {
-     "text": "nad morze",
-     "points": 44,
-     "synonyms": [
-      "morze",
-      "Bałtyk"
-     ]
-    },
-    {
-     "text": "w góry",
-     "points": 28,
-     "synonyms": [
-      "góry",
-      "Zakopane"
-     ]
-    },
-    {
-     "text": "za granicę",
-     "points": 12,
-     "synonyms": [
-      "do Chorwacji",
-      "do Włoch"
-     ]
-    },
-    {
-     "text": "nad jezioro",
-     "points": 8,
-     "synonyms": [
-      "jezioro",
-      "Mazury"
-     ]
-    },
-    {
-     "text": "do babci",
-     "points": 5,
-     "synonyms": [
-      "na wieś"
-     ]
-    },
-    {
-     "text": "nigdzie",
-     "points": 3,
-     "synonyms": []
-    }
-   ]
-  },
-  {
    "id": "ro-043",
    "category": "rodzina",
    "question": "Co robi tata przy samochodzie?",
@@ -4609,49 +4258,6 @@
      "points": 4,
      "synonyms": [
       "zawody"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "ro-045",
-   "category": "rodzina",
-   "question": "Co babcia robi na drutach?",
-   "answers": [
-    {
-     "text": "sweter",
-     "points": 38,
-     "synonyms": []
-    },
-    {
-     "text": "szalik",
-     "points": 26,
-     "synonyms": []
-    },
-    {
-     "text": "skarpety",
-     "points": 16,
-     "synonyms": [
-      "skarpetki"
-     ]
-    },
-    {
-     "text": "czapkę",
-     "points": 12,
-     "synonyms": [
-      "czapka"
-     ]
-    },
-    {
-     "text": "rękawiczki",
-     "points": 5,
-     "synonyms": []
-    },
-    {
-     "text": "kocyk",
-     "points": 3,
-     "synonyms": [
-      "koc"
      ]
     }
    ]
