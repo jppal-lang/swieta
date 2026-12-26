@@ -488,3 +488,10 @@ body.lite .endcard, body.lite .endcard-av { animation: none; }
 .fp-col li.done img, .fp-col li.done .ini { box-shadow: 0 0 0 .35cqh #7dffa8, 0 0 0 .7cqh rgba(255,255,255,.85), 0 0 2.4cqh rgba(125,255,168,.6); }
 .fp-dots i { width: 1.6cqh; height: 1.6cqh; }
 .fp-col ul { flex: 1; align-content: center; }
+/* Jan 26.12: kolejki drużyn w rundach jako kafelki – duże zdjęcie, imię pod spodem (2 kolumny) */
+.team > .team-queue { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.4cqh .6cqw; max-height: 56cqh; align-content: start; }
+.team[data-team="A"] > .team-queue, .team[data-team="B"] > .team-queue { align-items: start; justify-items: center; }
+.team-queue li, .team[data-team="B"] .team-queue li { flex-direction: column; align-items: center; justify-content: flex-start; gap: .5cqh; width: 100%; padding: .7cqh .3cqw .6cqh; border-radius: 1.2cqh; flex: none; }
+.team-queue img, .team-queue .ini { height: 7.4cqh; max-height: none; width: 7.4cqh; box-shadow: 0 0 0 .3cqh var(--tc), 0 0 0 .55cqh rgba(255,255,255,.8); font-size: 3cqh; }
+.team-queue small { max-width: 100%; font-size: 1.9cqh; text-align: center; }
+.team[data-team="A"] .team-queue li.on, .team[data-team="B"] .team-queue li.on { transform-origin: 50% 50%; transform: scale(1.1); }
