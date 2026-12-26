@@ -114,9 +114,20 @@
         <p class="ab-why" id="award-why"></p>
       </div>
       <article class="ab-post" id="award-post" hidden>
-        <header><img class="ab-post-av" src="../assets/images/druzyny/pluto.webp" alt="" id="award-post-av"><div><b>Familiada Świąteczna</b><small id="award-post-when">teraz · 🎄</small></div><span class="ab-post-tag" id="award-post-tag"></span></header>
-        <div class="ab-post-media"><img id="award-post-img" alt=""><div class="ab-post-dots" id="award-post-dots"></div></div>
-        <footer><p class="ab-post-icons">❤️ 💬 🔁 <span id="award-post-likes"></span></p><p class="ab-post-cap" id="award-post-cap"></p></footer>
+        <!-- Jan 26.12: osobna warstwa „telefon” w HTML; w ekran wpada tylko zdjęcie z finału -->
+        <div class="ab-phone">
+          <div class="ab-screen">
+            <div class="ab-status"><span id="award-post-clock">20:00</span><i class="ab-notch"></i><span>📶 🔋</span></div>
+            <div class="ab-app"><b>Familiogram</b><span>♡ ✉</span></div>
+            <header class="ab-head"><img class="ab-post-av" src="../assets/images/druzyny/pluto.webp" alt="" id="award-post-av"><div><b>familiada.swiateczna</b><small id="award-post-when">teraz · 🎄</small></div><span class="ab-post-tag" id="award-post-tag"></span></header>
+            <div class="ab-post-media"><img class="ab-post-img" id="award-post-img" alt=""><div class="ab-post-dots" id="award-post-dots"></div><div class="ab-ov-hearts" id="award-post-hearts" aria-hidden="true"></div><i class="ab-bigheart" id="award-post-pop" aria-hidden="true">❤️</i></div>
+            <div class="ab-actions"><i class="like">❤️</i><i>💬</i><i>↗️</i><span id="award-post-likes"></span></div>
+            <p class="ab-likes">Lubi to <b id="award-post-nlike">0</b> osób · <b id="award-post-ncom">0</b> komentarzy</p>
+            <p class="ab-post-cap" id="award-post-cap"></p>
+            <ul class="ab-ov-coms" id="award-post-coms" aria-hidden="true"></ul>
+          </div>
+        </div>
+        <div class="ab-likewall" aria-hidden="true"><i>❤️</i><b id="award-post-nbig">0</b><small>polubień i rośnie!</small><span>↗️ <b id="award-post-nshare">0</b> udostępnień</span></div>
       </article>
     </section>
     <section class="endcard" id="endcard" hidden aria-live="polite">

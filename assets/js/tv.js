@@ -1005,6 +1005,57 @@ if (typeof BroadcastChannel === 'function') {
   };
 }
 let awardKey = '', stopAwardFw = null, postTimer = null;
+// Warstwa „social” na zdjęciu (Jan 26.12): licznik lajków rośnie, serduszka lecą w górę, wpadają komentarze rodziny.
+const POST_COMS = {
+  team: ['Najlepsza drużyna w rodzinie! 👏', 'Rewanż na Wielkanoc! 😤', 'Duma rodziny ❤️', 'Ale sweterki! 😍', 'Gratulacje, mistrzowie! 🏆', 'Mam to zdjęcie na tapecie 😂'],
+  gp: ['Wiedziałam, że wygrasz! 😍', 'Gdzie można kupić taki puchar? 😂', 'Mistrzostwo! 🏆', 'Duma rodziny ❤️', 'Autograf poproszę ✍️', 'Brawo, brawo, brawo! 👏'],
+  mvp: ['MVP! Kto by pomyślał 😎', 'Legenda świątecznego stołu 🙌', 'Teraz to Ty zmywasz 😂', 'Brawo!!! 👏👏', 'Najlepszy gracz wieczoru ⭐', 'Udostępniam babci ❤️'],
+};
+const POST_WHO = ['ciocia_basia', 'wujek.zbyszek', 'babcia_online', 'kuzyn_kamil', 'sasiadka_z_parteru', 'pierniczek_2026', 'mama_wszystkich'];
+let postFx = [];
+function stopPostLayer() { postFx.forEach(clearInterval); postFx = []; $('award-post-hearts')?.replaceChildren(); $('award-post-coms')?.replaceChildren(); }
+function startPostLayer(kind) {
+  stopPostLayer();
+  const fmt = (n) => (n >= 1000 ? (n / 1000).toFixed(1).replace('.', ',') + ' tys.' : String(n));
+  const goal = { like: 1800 + Math.floor(Math.random() * 3200), com: 60 + Math.floor(Math.random() * 140), share: 20 + Math.floor(Math.random() * 60) };
+  const t0 = Date.now();
+  const count = () => {
+    const k = Math.min(1, (Date.now() - t0) / 9000);
+    const e = 1 - (1 - k) ** 3;
+    setText('award-post-nlike', fmt(Math.round(goal.like * e)));
+    setText('award-post-ncom', fmt(Math.round(goal.com * e)));
+    setText('award-post-nshare', fmt(Math.round(goal.share * e)));
+    setText('award-post-nbig', Math.round(goal.like * e).toLocaleString('pl-PL'));
+  };
+  count();
+  postFx.push(setInterval(count, 120));
+  setText('award-post-clock', new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }));
+  const pop = $('award-post-pop');
+  pop.classList.remove('go'); void pop.offsetWidth; pop.classList.add('go'); // „podwójne stuknięcie” w zdjęcie
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('lite')) return;
+  const hearts = $('award-post-hearts');
+  postFx.push(setInterval(() => {
+    const h = document.createElement('i');
+    h.textContent = ['❤️', '💖', '😍', '👏', '🎉', '💛'][Math.floor(Math.random() * 6)];
+    h.style.setProperty('--x', (Math.random() * 6 - 3).toFixed(1) + 'cqh');
+    h.style.setProperty('--s', (0.8 + Math.random() * 0.8).toFixed(2));
+    h.style.animationDuration = (2.4 + Math.random() * 1.6).toFixed(1) + 's';
+    hearts.append(h);
+    h.addEventListener('animationend', () => h.remove());
+  }, 260));
+  const coms = $('award-post-coms');
+  const pool = [...POST_COMS[kind] || POST_COMS.team].sort(() => Math.random() - 0.5);
+  let ci = 0;
+  const addCom = () => {
+    if (ci >= pool.length) return;
+    const li = document.createElement('li');
+    li.innerHTML = `<b>${esc(POST_WHO[Math.floor(Math.random() * POST_WHO.length)])}</b> ${esc(pool[ci++])}`;
+    coms.append(li);
+    while (coms.children.length > 3) coms.firstElementChild.remove();
+  };
+  setTimeout(addCom, 900);
+  postFx.push(setInterval(addCom, 1700));
+}
 function renderPost(v, show) {
   const post = $('award-post');
   clearInterval(postTimer);
@@ -1012,7 +1063,7 @@ function renderPost(v, show) {
   const srcs = team ? ['team0', 'team1', 'team2'].map((k) => awardImgs[k]).filter(Boolean) : awardImgs[show] ? [awardImgs[show]] : [];
   $('award-board').classList.toggle('has-post', !!srcs.length);
   post.hidden = !srcs.length;
-  if (!srcs.length) return false;
+  if (!srcs.length) { stopPostLayer(); return false; }
   const f = v.finale;
   const aw = f.awards;
   const tm = team ? f.winnerTeam : aw[show].team;
@@ -1023,6 +1074,7 @@ function renderPost(v, show) {
     : show === 'gp' ? `<b>${esc(aw.gp.name)}</b> zdobywa Grand Prix turnieju: ${aw.gp.points} pkt w finale! 🏆 #FamiliadaŚwiąteczna`
       : `<b>${esc(aw.mvp.name)}</b> to MVP całej gry: ${aw.mvp.points} pkt! ⭐ #FamiliadaŚwiąteczna`;
   $('award-post-cap').innerHTML = cap;
+  startPostLayer(team ? 'team' : show);
   let i = 0;
   const show1 = () => {
     $('award-post-img').src = srcs[i];
@@ -1039,7 +1091,7 @@ function renderAwardBoard(v, show) {
   if (key === awardKey) return;
   awardKey = key;
   stopAwardFw?.(); stopAwardFw = null;
-  if (!key) { el.hidden = true; clearInterval(postTimer); return; }
+  if (!key) { el.hidden = true; clearInterval(postTimer); stopPostLayer(); return; }
   el.dataset.kind = show;
   if (show === 'team') {
     renderPost(v, 'team');

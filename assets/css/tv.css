@@ -502,4 +502,49 @@ body.lite .endcard, body.lite .endcard-av { animation: none; }
 .team-queue img, .team-queue .ini { height: var(--ph); width: var(--ph); font-size: calc(var(--ph) * .4); }
 .team-queue small { font-size: 2.1cqh; }
 .team[data-team="A"] .team-queue li.on, .team[data-team="B"] .team-queue li.on { transform: scale(1.06); }
-
+/* Jan 26.12 wieczorem: osobna warstwa „telefon” (HTML/CSS) – w ekran wpada zdjęcie z finału, obok rosnące lajki. */
+.ab-post { position: absolute; inset: 0; width: auto !important; display: flex; align-items: center; justify-content: center; gap: 6cqw; background: none; color: #111; border-radius: 0; box-shadow: none; overflow: visible; }
+.ab-phone { position: relative; height: 92cqh; aspect-ratio: 9 / 19; padding: 1.3cqh; border-radius: 6.5cqh; background: linear-gradient(145deg, #3a3a44, #0c0c10 40%, #24242c); box-shadow: 0 0 0 .35cqh #6b6b78, 0 4cqh 10cqh rgba(0,0,0,.7), 0 0 8cqh rgba(255,211,92,.35); }
+.ab-phone::before { content: ""; position: absolute; right: -.7cqh; top: 20cqh; width: .7cqh; height: 9cqh; border-radius: 0 .5cqh .5cqh 0; background: #3a3a44; }
+.ab-screen { position: relative; height: 100%; border-radius: 5.3cqh; overflow: hidden; background: #fff; container-type: size; display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.ab-status { display: flex; justify-content: space-between; align-items: center; padding: 1.6cqh 6cqw .6cqh; font: 700 2.1cqh/1 system-ui, sans-serif; }
+.ab-notch { width: 26cqw; height: 3.2cqh; border-radius: 99px; background: #000; }
+.ab-status span:last-child { font-size: 1.6cqh; }
+.ab-app { display: flex; justify-content: space-between; align-items: center; padding: .8cqh 4.5cqw; border-bottom: 1px solid #eee; }
+.ab-app b { font: italic 800 3.4cqh/1 Georgia, serif; }
+.ab-app span { font-size: 3cqh; letter-spacing: .4em; }
+.ab-head { display: flex; align-items: center; gap: 2.5cqw; padding: 1.2cqh 4cqw; }
+.ab-head .ab-post-av { width: 5.4cqh; height: 5.4cqh; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 .3cqh #fff, 0 0 0 .6cqh #e1306c; }
+.ab-head b { display: block; font-size: 2.2cqh; }
+.ab-head small { color: #777; font-size: 1.7cqh; }
+.ab-head .ab-post-tag { margin-left: auto; font-size: 1.7cqh; padding: .6cqh 1.4cqh; }
+.ab-post-media { position: relative; background: #000; flex: none; }
+.ab-post-img { display: block; width: 100%; height: auto; max-height: 52cqh; object-fit: cover; }
+.ab-post-dots { position: absolute; left: 0; right: 0; bottom: 1.2cqh; display: flex; justify-content: center; gap: .8cqh; }
+.ab-ov-hearts { position: absolute; right: 5cqw; bottom: 0; width: 14cqw; height: 100%; pointer-events: none; overflow: visible; }
+.ab-ov-hearts i { position: absolute; bottom: 0; left: 50%; font-style: normal; font-size: calc(3.6cqh * var(--s, 1)); animation: heartup 3s ease-out forwards; }
+@keyframes heartup { 0% { transform: translate(-50%, 0) scale(.4); opacity: 0; } 12% { opacity: 1; transform: translate(-50%, -4cqh) scale(1); } 100% { transform: translate(calc(-50% + var(--x, 0)), -44cqh) scale(1.1); opacity: 0; } }
+.ab-bigheart { position: absolute; left: 50%; top: 50%; font-style: normal; font-size: 16cqh; opacity: 0; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 1cqh 3cqh rgba(0,0,0,.4)); }
+.ab-bigheart.go { animation: bigheart 1.4s cubic-bezier(.16,1,.3,1) .6s; }
+@keyframes bigheart { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 45% { transform: translate(-50%, -50%) scale(.95); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -60%) scale(1); } }
+.ab-actions { display: flex; align-items: center; gap: 4cqw; padding: 1.2cqh 4cqw .4cqh; font-size: 3.2cqh; }
+.ab-actions i { font-style: normal; }
+.ab-actions i.like { animation: likebeat 1s ease-in-out infinite; }
+.ab-actions span { margin-left: auto; color: #888; font-size: 1.7cqh; }
+@keyframes likebeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.25); } 30% { transform: scale(1); } }
+.ab-likes { margin: 0; padding: 0 4cqw; font-size: 2cqh; }
+.ab-likes b { font-variant-numeric: tabular-nums; }
+.ab-screen .ab-post-cap { margin: .6cqh 0 0; padding: 0 4cqw; font-size: 2cqh; line-height: 1.3; }
+.ab-ov-coms { margin: auto 0 0; padding: 1cqh 3cqw 2.4cqh; list-style: none; display: grid; gap: .8cqh; }
+.ab-ov-coms li { justify-self: start; max-width: 100%; padding: .8cqh 1.6cqh; border-radius: 2cqh; background: #f0f1f5; font-size: 1.9cqh; line-height: 1.25; animation: comin .45s cubic-bezier(.16,1,.3,1) backwards; }
+.ab-ov-coms li b { font-weight: 800; margin-right: .4em; }
+@keyframes comin { from { transform: translateY(2cqh) scale(.9); opacity: 0; } }
+.ab-likewall { display: grid; justify-items: center; gap: 1cqh; color: #fff; text-align: center; font-family: var(--font-display); }
+.ab-likewall i { font-style: normal; font-size: 16cqh; line-height: 1; animation: likebeat 1s ease-in-out infinite; filter: drop-shadow(0 0 4cqh rgba(238,42,123,.7)); }
+.ab-likewall > b { font: 900 12cqh/1 var(--font-display); font-variant-numeric: tabular-nums; text-shadow: 0 .8cqh 3cqh rgba(0,0,0,.6); }
+.ab-likewall small { font: 800 3.6cqh/1 var(--font-display); color: #ffd35c; }
+.ab-likewall span { margin-top: 2cqh; font: 800 3cqh/1 var(--font-ui, sans-serif); color: #cfe0ff; }
+.award-board.has-post { justify-items: stretch; }
+@media (prefers-reduced-motion: reduce) { .ab-actions i.like, .ab-likewall i, .ab-ov-coms li, .ab-bigheart.go { animation: none; } }
+.ab-head .ab-post-tag { white-space: nowrap; }
+.ab-post-media { overflow: hidden; }
