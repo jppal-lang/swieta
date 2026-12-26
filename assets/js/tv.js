@@ -890,10 +890,23 @@ function renderTeamFinale(f) {
   sec.classList.add('teams');
   if (f.timer && f.timer.id !== clockId && started) startClock(f.timer, view?.sfx !== false);
   if (!f.timer && clockId !== null) stopClock();
-  const qs = $('fin-qs');
-  qs.hidden = f.phase !== 'play';
-  if (!qs.hidden && (qs.children.length !== f.rows.length || f.rows.some((r, i) => qs.children[i]?.dataset.q !== r.q))) {
-    qs.replaceChildren(...f.rows.map((r) => { const li = document.createElement('li'); li.textContent = r.q; li.dataset.q = r.q; return li; }));
+  // Jan 26.12: pytania tylko na telefonach; tablica pokazuje postęp każdego gracza.
+  $('fin-qs').hidden = true;
+  const prog = $('fin-prog');
+  prog.hidden = f.phase !== 'play';
+  if (!prog.hidden) {
+    for (const t of ['A', 'B']) {
+      setText(`fp-name${t}`, teamName(view, t));
+      const rows = (f.progress || []).filter((x) => x.team === t);
+      const ul = $(`fp-list${t}`);
+      const k = JSON.stringify(rows);
+      if (ul.dataset.k === k) continue;
+      ul.dataset.k = k;
+      ul.innerHTML = rows.map((x) => {
+        const p = (view.players || []).find((q) => q.id === x.id) || x;
+        return `<li class="${x.done ? 'done' : ''}">${faceHtml(p)}<span>${esc(x.name)}</span><b class="fp-dots">${f.rows.map((_, i) => `<i class="${i < x.n ? 'on' : ''}"></i>`).join('')}</b></li>`;
+      }).join('');
+    }
   }
   const box = $('fin-teams');
   box.hidden = f.phase === 'play';
@@ -927,7 +940,7 @@ function renderTeamFinale(f) {
 }
 function renderFinale(prevF, f) {
   if (f.mode === 'teams') { renderTeamFinale(f); return; }
-  $('finale').classList.remove('teams'); $('fin-teams').hidden = true;
+  $('finale').classList.remove('teams'); $('fin-teams').hidden = true; $('fin-prog').hidden = true;
   $('fin-name1').textContent = f.names[0] || '';
   $('fin-name2').textContent = f.names[1] || ''; // nowy finał: obie osoby grają razem
   if (f.timer && f.timer.id !== clockId && started) startClock(f.timer, view?.sfx !== false);
@@ -978,13 +991,43 @@ function renderFinale(prevF, f) {
   $('fin-result').className = 'fin-result ' + (f.phase === 'done' ? (f.won ? 'win' : 'lose') : '');
 }
 
+// ——— Osobne plansze nagród finału drużynowego: Grand Prix, potem MVP ———
+let awardKey = '', stopAwardFw = null;
+function renderAwardBoard(v, show) {
+  const el = $('award-board');
+  const aw = v.finale?.awards;
+  const key = show && aw ? show + ':' + aw[show].id : '';
+  if (key === awardKey) return;
+  awardKey = key;
+  stopAwardFw?.(); stopAwardFw = null;
+  if (!key) { el.hidden = true; return; }
+  const x = aw[show];
+  const p = (v.players || []).find((q) => q.id === x.id) || x;
+  el.dataset.kind = show;
+  el.style.setProperty('--tc', `var(--team-${String(x.team || 'a').toLowerCase()})`);
+  setText('award-kicker', show === 'gp' ? 'Grand Prix turnieju' : 'MVP gry');
+  setText('award-icon', show === 'gp' ? '🏆' : '⭐');
+  $('award-face').innerHTML = faceHtml(p);
+  setText('award-name', x.name);
+  setText('award-team', teamName(v, x.team));
+  setText('award-pts', show === 'gp' ? `${x.points} pkt w finale` : `${x.points} pkt w całej grze`);
+  setText('award-why', show === 'gp' ? 'Najwięcej punktów w finale' : 'Najwięcej punktów w rundach i finale');
+  el.hidden = false;
+  el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
+  stopAwardFw = fireworks($('award-fw'));
+}
+
 // ——— Plansza końcowa: zwycięska drużyna (awatar, uczestnicy), fajerwerki, „Graj dalej” ———
 let endTimer = null, endKey = '', stopFireworks = null;
 function renderEndcard(v) {
   const el = $('endcard');
   const fin = v.game.status === 'finished';
-  const key = fin ? `${v.rev ? '' : ''}${v.teams.map((t) => t.score).join(':')}:${v.finale?.total ?? ''}` : '';
-  if (!fin) { clearTimeout(endTimer); endTimer = null; endKey = ''; el.hidden = true; stopFireworks?.(); stopFireworks = null; return; }
+  const key = fin ? `${v.teams.map((t) => t.score).join(':')}:${v.finale?.total ?? ''}:${v.finale?.awardShow ?? ''}` : '';
+  if (!fin) { clearTimeout(endTimer); endTimer = null; endKey = ''; el.hidden = true; stopFireworks?.(); stopFireworks = null; renderAwardBoard(v, null); return; }
+  // Finał drużynowy: najpierw osobne plansze Grand Prix i MVP, plansza końcowa dopiero po nich.
+  const awShow = v.finale?.mode === 'teams' && v.finale.awards ? v.finale.awardShow : 'done';
+  renderAwardBoard(v, awShow === 'gp' || awShow === 'mvp' ? awShow : null);
+  if (awShow !== 'done') { clearTimeout(endTimer); endTimer = null; endKey = ''; el.hidden = true; return; }
   if (key === endKey) return;
   endKey = key;
   clearTimeout(endTimer);
@@ -1005,18 +1048,14 @@ function renderEndcard(v) {
     // Finał drużynowy: wynik finału, Grand Prix i MVP z awatarami
     const aw = f?.mode === 'teams' ? f.awards : null;
     if (f?.mode === 'teams') $('endcard-sub').textContent = `Finał: ${A.name} ${f.totals.A} : ${f.totals.B} ${B.name}`;
-    const awEl = $('endcard-awards');
-    awEl.hidden = !aw;
-    if (aw) {
-      const card = (kind, title, x, pts) => { const p = (v.players || []).find((q) => q.id === x.id) || x; return `<figure class="aw ${kind}" style="--tc: var(--team-${String(x.team || 'a').toLowerCase()})"><figcaption>${title}</figcaption>${faceHtml(p)}<b>${esc(x.name)}</b><small>${pts}</small></figure>`; };
-      awEl.innerHTML = card('gp', '🏆 Grand Prix turnieju', aw.gp, `${aw.gp.points} pkt w finale`) + card('mvp', '⭐ MVP gry', aw.mvp, `${aw.mvp.points} pkt w całej grze`);
-    }
+    $('endcard-awards').hidden = true; // nagrody mają własne plansze (Jan 26.12)
+    if (aw) $('endcard-sub').textContent += ` · 🏆 Grand Prix: ${aw.gp.name} · ⭐ MVP: ${aw.mvp.name}`;
     el.style.setProperty('--tc', `var(--team-${String(w || 'a').toLowerCase()})`);
     el.hidden = false;
     stopFireworks?.();
     stopFireworks = fireworks($('fireworks'));
     $('btn-again').focus({ preventScroll: true });
-  }, v.finale ? 7000 : 2500);
+  }, v.finale?.mode === 'teams' && v.finale.awards ? 1200 : v.finale ? 7000 : 2500);
 }
 $('btn-end-card').addEventListener('click', () => exitToMenu()); // Jan: po grze także „Zakończ grę”
 $('btn-again').addEventListener('click', () => {
@@ -1060,6 +1099,7 @@ function playEvents(events, v) {
       case 'stealChance': if (sfxOn) setTimeout(() => playSfx('steal'), 900); break;
       case 'control': if (sfxOn) playSfx('switch'); break;
       case 'roundStart': if (sfxOn) playSfx('round'); break;
+      case 'finaleAward': if (ev.show === 'gp' || ev.show === 'mvp') { lights.play('hit', 1400); karol.react('happy', 1600); if (sfxOn) playSfx('hit'); flash('gold'); } break;
       case 'finaleTReveal': lights.play(ev.points ? 'hit' : 'miss', 1100); karol.react(ev.points ? 'happy' : 'sad', 1300); if (sfxOn) playSfx(ev.points ? 'hit' : 'miss'); if (ev.points) flash('gold'); break;
       case 'revealRest': case 'revealFree': if (sfxOn) playSfx('reveal'); break;
       case 'roundEnd': if (ev.team && ev.points && sfxOn) setTimeout(() => playSfx('bells'), 600); break;

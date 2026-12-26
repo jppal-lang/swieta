@@ -985,7 +985,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
         if (st.finpick) { play.fin = (play.fin || 0) + 1; for (const n of [1, 0]) await ph.pg.click(`#j-finpick-list .j-prop >> nth=${n}`, QUICK).catch(() => {}); await ph.pg.click('#j-finpick-ok', QUICK).catch(() => {}); continue; } // kapitan wybiera finalistów
         if (st.fin2) {
           play.fin2 = (play.fin2 || 0) + 1;
-          if (play.fin2 === 1) await t.screenshot({ path: path.join(OUT, "karol-finale-qs.png") }).catch(() => {});
+          if (play.fin2 === 6) await t.screenshot({ path: path.join(OUT, "karol-finale-qs.png") }).catch(() => {});
           const fqText = await ph.pg.textContent('#j-fin2-q').catch(() => '');
           const fq = s?.finale?.questions.find((q) => q.question === fqText);
           const ans = fq ? fq.answers[play.fin2 % 2].text : 'nie wiem'; // czasem ta sama odpowiedź u obojga – powtórka i poprawka kapitana
@@ -1044,6 +1044,13 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   for (const ph of phones) await ph.pg.goto(url);
   const after = await waitGame(t, (s) => s.game.status !== 'setup', 30000, 'laptop nie przejął gry z telefonów');
   ok(after.game.roundIndex >= before.game.roundIndex && after.teams[0].score + after.teams[1].score >= before.teams[0].score + before.teams[1].score - 1, `stan po zmianie ekranu: runda ${after.game.roundIndex} (było ${before.game.roundIndex}), wyniki ${after.teams.map((x) => x.score)} (było ${before.teams.map((x) => x.score)})`);
+  const awardWatch = (async () => { // plansze nagród mijają szybko (mowa w testach jest skrócona) – patrzymy od razu
+    const gp = await t.waitForSelector('#award-board[data-kind="gp"]:not([hidden])', { timeout: 420000 }).then(() => true).catch(() => false);
+    if (gp) await t.waitForTimeout(1100), await t.screenshot({ path: path.join(OUT, 'karol-award-gp.png') }).catch(() => {});
+    const mvp = await t.waitForSelector('#award-board[data-kind="mvp"]:not([hidden])', { timeout: 60000 }).then(() => true).catch(() => false);
+    if (mvp) await t.waitForTimeout(1100), await t.screenshot({ path: path.join(OUT, 'karol-award-mvp.png') }).catch(() => {});
+    return gp && mvp;
+  })();
   const fin = await waitGame(t, (s) => s.game.status === 'finished', 360000, 'gra nie dobiegła końca');
   stop = true;
   ok(play.picks > 0, 'przejęcie: kapitan wybrał propozycję drużyny na telefonie');
@@ -1064,8 +1071,9 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
     ok(fin.finale.revealed.every((rv) => rv.A && rv.B), 'finał drużynowy: sprawdzone wszystkie pytania obu drużyn');
     ok(fin.finale.awards?.gp?.name && fin.finale.awards?.mvp?.name, `Grand Prix: ${fin.finale.awards?.gp?.name} (${fin.finale.awards?.gp?.points}), MVP: ${fin.finale.awards?.mvp?.name} (${fin.finale.awards?.mvp?.points})`);
     ok(fin.game.winner === fin.finale.winnerTeam, `wygrywa drużyna z finału: ${fin.finale.totals.A} : ${fin.finale.totals.B}`);
-    await t.waitForSelector('#endcard-awards:not([hidden])', { timeout: 15000 }).catch(() => {});
-    ok(await t.isVisible('#endcard-awards'), 'plansza końcowa: Grand Prix i MVP');
+    ok(await awardWatch, 'osobne plansze: Grand Prix, potem MVP');
+    await t.waitForSelector('#endcard:not([hidden])', { timeout: 40000 }).catch(() => {});
+    ok(await t.isVisible('#endcard') && !(await t.isVisible('#award-board')), 'po nagrodach plansza końcowa');
     ok(await t.isVisible('#btn-newteams') && /Rewanż/.test(await t.textContent('#btn-again')), 'przyciski: Rewanż, Nowe składy, Zakończ grę');
     await t.waitForTimeout(3000);
     await t.screenshot({ path: path.join(OUT, 'karol-endcard-awards.png') });

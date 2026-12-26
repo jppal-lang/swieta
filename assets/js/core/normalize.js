@@ -71,6 +71,33 @@ export function levenshtein(a, b) {
   return prev[b.length];
 }
 
+/** Odległość z przestawieniem sąsiednich liter (Damerau, wersja OSA). */
+export function typoDistance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 0; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const c = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+/** Literówka w całym haśle: 0 = nie, 0.8 = tak. Krótkie (4–5 liter): tylko brak/nadmiar/przestawienie litery, nie zamiana (kawa ≠ kara). */
+export function typoMatch(a, b) {
+  const min = Math.min(a.length, b.length);
+  if (min < 4 || a === b) return 0;
+  const dist = typoDistance(a, b);
+  if (min >= 9) return dist <= 2 ? 0.8 : 0;
+  if (dist !== 1) return 0;
+  if (min >= 6) return 0.8;
+  const sameLen = a.length === b.length;
+  if (!sameLen) return 0.8; // brak lub nadmiar litery
+  const diff = [...a].map((c, i) => (c !== b[i] ? i : -1)).filter((i) => i >= 0);
+  return diff.length === 2 && diff[1] === diff[0] + 1 ? 0.8 : 0; // przestawienie sąsiednich
+}
+
 /** Czy dwa tematy słów są „tym samym” słowem (z tolerancją literówki)? 0 = nie, 1 = dokładnie, 0.8 = literówka */
 export function tokenSimilarity(a, b) {
   if (a === b) return 1;
@@ -91,6 +118,9 @@ export function phraseScore(input, phrase) {
   const pt = contentStems(phrase);
   if (!it.length || !pt.length) return 0;
   if (it.join(' ') === pt.join(' ')) return 0.97;
+  // Jan 26.12: literówki („iglo” = „igloo”, „krap” = „karp”): całe hasło bez spacji z tolerancją.
+  const typo = typoMatch(ni.replace(/ /g, ''), np.replace(/ /g, ''));
+  if (typo) return typo;
 
   let sum = 0;
   let matched = 0;

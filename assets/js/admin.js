@@ -308,7 +308,14 @@ function onPlayerMsg(msg) {
       const q = Number(msg.q);
       const text = String(msg.text || '').trim().slice(0, 60);
       if (!f.questions[q] || !text) break;
-      if (apF2.mode === 'teams') { if (apF2.stage === 'play' && f.players.includes(pid)) (apF2.ansBy[pid] ||= {})[q] = text; break; }
+      if (apF2.mode === 'teams') {
+        if (apF2.stage === 'play' && f.players.includes(pid)) {
+          (apF2.ansBy[pid] ||= {})[q] = text;
+          const n = Object.values(apF2.ansBy[pid]).filter((x) => x && !SKIP.test(x)).length;
+          dispatch({ type: 'FINALE_T_PROGRESS', player: pid, n }, { undoable: false, speak: false });
+        }
+        break;
+      }
       if (apF2.stage === 'play') { const i = f.players.indexOf(pid); if (i >= 0 && !apF2.done[i]) apF2.ans[i][q] = text; }
       else if (apF2.stage === 'fix' && apF2.fix?.pid === pid && apF2.fix.qs.includes(q)) apF2.fix.ans[q] = text;
       break;
@@ -316,7 +323,11 @@ function onPlayerMsg(msg) {
     case 'fin2done': {
       if (!BRAIN || !apF2 || !state.finale) break;
       if (apF2.mode === 'teams') {
-        if (apF2.stage === 'play' && state.finale.players.includes(pid)) apF2.doneSet.add(pid);
+        if (apF2.stage === 'play' && state.finale.players.includes(pid)) {
+          apF2.doneSet.add(pid);
+          const n = Object.values(apF2.ansBy[pid] || {}).filter((x) => x && !SKIP.test(x)).length;
+          dispatch({ type: 'FINALE_T_PROGRESS', player: pid, n, done: true }, { undoable: false, speak: false });
+        }
         sendPlayersState();
         if (apF2.stage === 'play' && state.finale.players.every((x) => apF2.doneSet.has(x))) apTTimeUp(); // wszyscy skończyli przed czasem
         break;
@@ -1118,7 +1129,7 @@ let rematchOrder = null; // rewanż: składy i kolejka z poprzedniej gry (najlep
 let testMode = null; // 'final' | 'steal' – tryby z przycisków testowych w poczekalni
 function brainNewGame({ keepPlayers = false } = {}) {
   testMode = null;
-  clearTimeout(tTimer);
+  clearTimeout(tTimer); tAwarding = false;
   // „Zakończ grę”: najpierw mówimy telefonom, że gra skończona – inaczej, widząc pustą listę graczy, same by dołączyły.
   if (!keepPlayers) playersCh?.send({ t: 'ended' });
   clearTimeout(apTimer);
@@ -2038,6 +2049,7 @@ function tQuiet(fn, extra = 450) {
 // ——— Finał drużynowy (Jan 26.12): wszyscy wpisują odpowiedzi na telefonach, potem sprawdzamy pytanie po pytaniu A i B ———
 function apTDrive() {
   const f = state.finale;
+  if (f?.mode === 'teams' && f.phase === 'done' && ['wait', 'gp', 'mvp'].includes(f.awardShow) && !tAwarding) { apTAwards(); return; }
   if (!f || f.mode !== 'teams' || f.phase === 'done') return;
   if (!apF2 || apF2.mode !== 'teams' || apF2.id !== f.questions[0]?.id) {
     apF2 = { mode: 'teams', id: f.questions[0]?.id, stage: f.phase === 'play' ? 'gate' : 'reveal', ansBy: {}, doneSet: new Set(), q: f.revealed.findIndex((rv) => !rv.A || !rv.B), side: 'A' };
@@ -2050,7 +2062,7 @@ function apTDrive() {
       if (apF2?.stage !== 'gate') return;
       const [A, B] = state.teams;
       aiToken++;
-      setHostLine({ id: 'tgate-' + Date.now(), text: `[dramatically] Wielki finał! Gra każdy: drużyna ${A.name} kontra drużyna ${B.name}. Na telefonach dostaniecie pięć pytań i ${f.seconds} sekund. Wpisujcie odpowiedzi, a gdy nie wiecie, klikajcie „Dalej”, wrócicie do tego pytania, jeśli starczy czasu. Każda trafiona odpowiedź liczy się dla drużyny raz, sumujemy wszystkie pięć pytań. Najlepszy gracz finału dostanie Grand Prix, a najlepszy w całej grze tytuł MVP. Uwaga… start!`, at: Date.now() });
+      setHostLine({ id: 'tgate-' + Date.now(), text: `[dramatically] Wielki finał! Gra każdy: drużyna ${A.name} kontra drużyna ${B.name}. Pięć pytań dostaniecie na telefonach, na tablicy ich nie pokazujemy, żeby nikt nie podglądał. Tablica pokaże za to, ile odpowiedzi wpisał już każdy z was. Macie ${f.seconds} sekund. Wpisujcie odpowiedzi, a gdy nie wiecie, klikajcie „Dalej”, wrócicie do tego pytania, jeśli starczy czasu. Każda trafiona odpowiedź liczy się dla drużyny raz, a gdy kilka osób wpisze to samo, punkty dzielimy między nie. Najlepszy gracz finału dostanie Grand Prix, a najlepszy w całej grze tytuł MVP. Uwaga… start!`, at: Date.now() });
       sendPlayersState();
       tQuiet(() => {
         if (apF2?.stage !== 'gate') return;
@@ -2088,7 +2100,6 @@ function apTRevealStep() {
   const qi = apF2.q;
   if (qi >= f.questions.length) { apTEnd(); return; }
   const t = apF2.side;
-  const view = tvView(state).finale;
   const tn = teamName(t);
   // przed odsłonięciem: Karol mówi, co drużyna wpisała
   const texts = [];
@@ -2105,26 +2116,61 @@ function apTRevealStep() {
     dispatch({ type: 'FINALE_T_REVEAL', q: qi, team: t }, { undoable: false, speak: false });
     const pts = tvView(state).finale.rows[qi][t]?.points || 0;
     aiToken++;
-    const after = t === 'B' ? (() => {
-      const top = f.questions[qi].answers[0];
-      const hitTop = f.players.some((pid) => state.finale.answers[pid]?.[qi]?.ai === 0);
-      return hitTop ? '' : ` Najwyżej punktowana była odpowiedź: ${top.text}.`;
-    })() : '';
-    setHostLine({ id: `tpts-${qi}-${t}-` + Date.now(), text: `${pts ? `[excited] ${pts} punktów dla drużyny ${tn}!` : `[sighs] Zero punktów dla drużyny ${tn}.`}${after}`, at: Date.now() });
+    const other = tvView(state).finale.rows[qi].A?.points || 0;
+    let line;
+    if (t === 'A') line = pts ? `[excited] ${pts} punktów dla drużyny ${tn}! Czy drużyna ${teamName('B')} to przebije?` : `[sighs] Zero punktów dla drużyny ${tn}. Drużyna ${teamName('B')} ma szansę!`;
+    else line = (pts ? `[excited] ${pts} punktów dla drużyny ${tn}!` : `[sighs] Zero punktów dla drużyny ${tn}.`) + (pts > other ? ' To pytanie dla nich!' : pts < other ? ` To pytanie wygrywa drużyna ${teamName('A')}!` : pts ? ' Remis w tym pytaniu!' : '') + ' ' + tQuestionSummary(qi);
+    setHostLine({ id: `tpts-${qi}-${t}-` + Date.now(), text: line, at: Date.now() });
     if (t === 'A') apF2.side = 'B'; else { apF2.side = 'A'; apF2.q = qi + 1; }
     tQuiet(apTRevealStep, 700);
   }, 500);
-  void view;
 }
+/** Podsumowanie pytania finału: kto najlepiej, a potem z napięciem najwyżej punktowana odpowiedź. */
+function tQuestionSummary(qi) {
+  const f = state.finale;
+  const q = f.questions[qi];
+  let best = 0; const who = [];
+  for (const pid of f.players) {
+    const a = f.answers[pid]?.[qi];
+    if (!a?.points) continue;
+    const name = state.players.find((p) => p.id === pid)?.name || '';
+    if (a.points > best) { best = a.points; who.length = 0; who.push({ name, text: q.answers[a.ai].text }); } else if (a.points === best) who.push({ name, text: q.answers[a.ai].text });
+  }
+  const top = q.answers[0];
+  const topBy = f.players.filter((pid) => f.answers[pid]?.[qi]?.ai === 0).map((pid) => state.players.find((p) => p.id === pid)?.name).filter(Boolean);
+  let out = '';
+  if (who.length && best < top.points) out += `Najlepiej w tym pytaniu: ${who.slice(0, 3).map((w) => w.name).join(', ')}, „${who[0].text}”, ${best} punktów. `;
+  out += `A najwyżej punktowana odpowiedź to… [short pause] ${top.text}! ${top.points} punktów.`;
+  out += topBy.length ? ` Trafił${topBy.length > 1 ? 'y' : ''} ją: ${topBy.slice(0, 4).join(', ')}. Brawo!` : ' Nikt jej nie wpisał!';
+  return out;
+}
+let tAwarding = false;
 function apTEnd() {
   dispatch({ type: 'FINALE_END' }, { undoable: false, speak: false });
   const f = state.finale;
   const { A, B } = f.totals;
-  const aw = f.awards;
   const win = f.winnerTeam;
   aiToken++;
-  setHostLine({ id: 'tend-' + Date.now(), text: `[excited] Koniec finału! ${teamName('A')} ${A}, ${teamName('B')} ${B}. ${win ? `Wygrywa drużyna ${teamName(win)}!` : 'Remis!'}${aw ? ` Grand Prix turnieju dla: ${aw.gp.name}, ${aw.gp.points} punktów w finale! A tytuł MVP całej gry zdobywa ${aw.mvp.name}!` : ''}`, at: Date.now() }, { players: aw ? [...new Set([aw.gp.id, aw.mvp.id])] : [] });
+  setHostLine({ id: 'tend-' + Date.now(), text: `[excited] Koniec finału! ${teamName('A')} ${A}, ${teamName('B')} ${B}. ${win ? `Wygrywa drużyna ${teamName(win)}!` : 'Remis!'}${f.awards ? ' A teraz nagrody indywidualne!' : ''}`, at: Date.now() });
   sendPlayersState();
+  if (f.awards) tQuiet(apTAwards, 600);
+}
+/** Osobne plansze: najpierw Grand Prix, potem MVP, potem plansza końcowa. */
+function apTAwards() {
+  const f = state.finale;
+  const aw = f?.awards;
+  if (!aw || f.phase !== 'done') return;
+  tAwarding = true;
+  if (f.awardShow !== 'mvp') {
+    if (f.awardShow !== 'gp') dispatch({ type: 'FINALE_AWARD', show: 'gp' }, { undoable: false, speak: false });
+    aiToken++;
+    setHostLine({ id: 'tgp-' + Date.now(), text: `[dramatically] Grand Prix turnieju za najlepszy finał zdobywa… [short pause] ${aw.gp.name}! ${aw.gp.points} punktów w finale!`, at: Date.now() }, { players: [aw.gp.id] });
+    tQuiet(() => { dispatch({ type: 'FINALE_AWARD', show: 'mvp' }, { undoable: false, speak: false }); apTAwards(); }, 1800);
+    return;
+  }
+  aiToken++;
+  setHostLine({ id: 'tmvp-' + Date.now(), text: `[dramatically] A tytuł MVP, najlepszego gracza całej gry, zdobywa… [short pause] ${aw.mvp.name}! Razem ${aw.mvp.points} punktów!`, at: Date.now() }, { players: [aw.mvp.id] });
+  tQuiet(() => { tAwarding = false; dispatch({ type: 'FINALE_AWARD', show: 'done' }, { undoable: false, speak: false }); }, 1800);
 }
 function apF2FixEnd() {
   const f = state.finale;

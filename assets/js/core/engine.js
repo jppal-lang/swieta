@@ -417,6 +417,8 @@ export function reduce(prev, action) {
           won: null,
           winnerTeam: null,
           awards: null,
+          awardShow: null, // 'wait' | 'gp' | 'mvp' | 'done' – osobne plansze nagród po finale
+          progress: {}, // pid → { n: ile odpowiedzi wpisanych, done }
           total: 0,
           target: 0,
         };
@@ -462,6 +464,25 @@ export function reduce(prev, action) {
       f.phase = 'reveal';
       f.timer = null;
       events.push({ type: 'finaleAnswers' });
+      break;
+    }
+
+    case 'FINALE_T_PROGRESS': { // postęp gracza w finale drużynowym (TV pokazuje, pytań nie)
+      const f = state.finale;
+      if (!f || f.mode !== 'teams' || f.phase !== 'play' || !f.players.includes(action.player)) { changed = false; break; }
+      const cur = (f.progress ||= {})[action.player] || { n: 0, done: false };
+      const n = Math.max(0, Math.min(f.questions.length, Number(action.n) || 0));
+      const done = !!action.done || cur.done;
+      if (cur.n === n && cur.done === done) { changed = false; break; }
+      f.progress[action.player] = { n, done };
+      break;
+    }
+
+    case 'FINALE_AWARD': { // plansze nagród po finale: gp → mvp → done
+      const f = state.finale;
+      if (!f || f.mode !== 'teams' || f.phase !== 'done' || !['gp', 'mvp', 'done'].includes(action.show)) { changed = false; break; }
+      f.awardShow = action.show;
+      events.push({ type: 'finaleAward', show: action.show });
       break;
     }
 
@@ -551,6 +572,7 @@ export function reduce(prev, action) {
         f.total = Math.max(A, B);
         f.won = !!f.winnerTeam;
         f.awards = finaleAwards(state);
+        f.awardShow = f.awards ? 'wait' : 'done'; // mózg pokazuje potem plansze gp → mvp → done
         f.phase = 'done';
         f.timer = null;
         g.winner = f.winnerTeam;
@@ -693,6 +715,11 @@ function finaleView(state) {
       totals: f.totals,
       winnerTeam: f.winnerTeam,
       awards: f.phase === 'done' ? f.awards : null,
+      awardShow: f.phase === 'done' ? f.awardShow || 'done' : null,
+      progress: f.phase === 'play' ? f.players.map((pid) => {
+        const p = state.players.find((x) => x.id === pid);
+        return { id: pid, name: p?.name || '', team: p?.team, n: f.progress?.[pid]?.n || 0, done: !!f.progress?.[pid]?.done };
+      }) : null,
       total: f.total,
       target: 0,
       names: [],
