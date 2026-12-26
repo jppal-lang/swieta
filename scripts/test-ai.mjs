@@ -51,7 +51,11 @@ export async function startAiProxy(port = 18885) {
   const kv = new Map();
   const LIMITS = {
     get: async (k) => kv.get(k)?.v ?? null,
-    getWithMetadata: async () => ({ value: null, metadata: null }), // bez pamięci nagrań: testy liczą każde nagranie lektora
+    getWithMetadata: async (k) => { // bez pamięci nagrań (a:): testy liczą każde nagranie lektora; zdjęcia (img:) jak w KV
+      const e = k.startsWith('img:') ? kv.get(k) : null;
+      if (!e) return { value: null, metadata: null };
+      return { value: typeof e.v === 'string' ? new TextEncoder().encode(e.v).buffer : e.v, metadata: e.m };
+    },
     put: async (k, v, o = {}) => { if (!k.startsWith('a:')) kv.set(k, { v, m: o.metadata || null }); },
     delete: async (k) => { kv.delete(k); },
   };
