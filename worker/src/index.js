@@ -34,6 +34,7 @@ const ALIASES = {
   GEMINI_API_KEY: ['geminiapikey', 'gemini', 'geminikey', 'googleapikey'],
   OPENROUTER_API_KEY: ['openrouterapikey', 'openrouter', 'openroute', 'openrouterkey'],
   ACCESS_CODE: ['accesscode', 'kod', 'koddostepu', 'pin'],
+  TURNSTILE_SECRET_KEY: ['turnstilesecretkey', 'turnstilesecret', 'turnstile', 'turnstilekey'],
   ELEVEN_VOICE_ID: ['elevenvoiceid', 'elevenlabsvoiceid', 'voiceid', 'voice', 'glos', 'karolvoice'],
   ELEVENLABS_API_KEY: ['elevenlabsapikey', 'elevenlabs', 'elevenlabskey', 'elevenapikey', 'xiapikey', 'eleven'],
 };
@@ -420,6 +421,24 @@ export async function transcribeWhisper(env, data) {
   return cleanLine(r?.text || '').slice(0, 200);
 }
 
+// Test „czy to człowiek” (Cloudflare Turnstile) ze strony wyboru gier. Nie zależy od STOP ani limitów AI.
+async function handleHuman(request, env, ok) {
+  const key = secret(env, 'TURNSTILE_SECRET_KEY');
+  if (!key) return json({ error: 'Brak klucza Turnstile.' }, 503, ok);
+  const raw = await request.text();
+  let token = '';
+  try { token = raw.length < 4000 ? JSON.parse(raw).token : ''; } catch { /* zły JSON */ }
+  if (typeof token !== 'string' || !token || token.length > 2048) return json({ error: 'Brak potwierdzenia.' }, 400, ok);
+  try {
+    const r = await withTimeout(http('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ secret: key, response: token }),
+    }), 8000);
+    const d = await r.json();
+    if ((d['error-codes'] || []).some((c) => /secret|internal/.test(c))) return json({ error: 'Turnstile: ' + d['error-codes'].join(', ') }, 502, ok);
+    return json({ human: d.success === true }, 200, ok);
+  } catch { return json({ error: 'Turnstile nie odpowiada.' }, 502, ok); }
+}
+
 export async function handle(request, env, fetchImpl) {
   if (fetchImpl) http = fetchImpl;
   const origin = request.headers.get('origin');
@@ -428,11 +447,12 @@ export async function handle(request, env, fetchImpl) {
   if (!ok) return json({ error: 'Niedozwolony adres strony.' }, 403);
   const url = new URL(request.url);
   if (request.method === 'GET' && url.pathname === '/health') {
-    return json({ ok: true, providers: String(cfg(env, 'PROVIDERS')).split(','), gemini: !!secret(env, 'GEMINI_API_KEY'), elevenlabs: !!secret(env, 'ELEVENLABS_API_KEY'), whisper: !!env.AI, voice: secret(env, 'ELEVEN_VOICE_ID') ? 'własny' : 'domyślny', openrouter: !!secret(env, 'OPENROUTER_API_KEY'), code: !!secret(env, 'ACCESS_CODE') }, 200, ok);
+    return json({ ok: true, providers: String(cfg(env, 'PROVIDERS')).split(','), gemini: !!secret(env, 'GEMINI_API_KEY'), elevenlabs: !!secret(env, 'ELEVENLABS_API_KEY'), whisper: !!env.AI, voice: secret(env, 'ELEVEN_VOICE_ID') ? 'własny' : 'domyślny', openrouter: !!secret(env, 'OPENROUTER_API_KEY'), code: !!secret(env, 'ACCESS_CODE'), turnstile: !!secret(env, 'TURNSTILE_SECRET_KEY') }, 200, ok);
   }
-  if (request.method !== 'POST' || !['/ai', '/tts', '/stop', '/resume'].includes(url.pathname)) return json({ error: 'not found' }, 404, ok);
+  if (request.method !== 'POST' || !['/ai', '/tts', '/stop', '/resume', '/human'].includes(url.pathname)) return json({ error: 'not found' }, 404, ok);
   const code = secret(env, 'ACCESS_CODE');
   if (code && request.headers.get('x-familiada-code') !== await codeHash(code)) return json({ error: 'Zły kod dostępu.' }, 401, ok);
+  if (url.pathname === '/human') return handleHuman(request, env, ok);
   if (url.pathname === '/stop') { await setStopped(env, true); return json({ ok: true, stopped: true }, 200, ok); }
   if (url.pathname === '/resume') { await setStopped(env, false); return json({ ok: true, stopped: false }, 200, ok); }
   if (await stopped(env)) return json({ error: 'Zatrzymano przyciskiem STOP.' }, 423, ok);
