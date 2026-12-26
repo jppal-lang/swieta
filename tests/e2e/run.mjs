@@ -1398,10 +1398,13 @@ await step('Zdjęcia po finale: Grand Prix, MVP i drużyna z selfie (atrapa Gemi
   if (full) { await t.waitForTimeout(900); await t.screenshot({ path: path.join(OUT, 'award-full.png') }); }
   ok(full, 'TV pokazuje zdjęcie obu drużyn na pełnym ekranie');
   ok(aiProxy.imageLog.every((x) => x.photos >= 1 && /Christmas sweater in (red|green)/.test(x.prompt)), 'zdjęcia z selfie i sweterkiem w kolorze drużyny');
+  const sus = await t.waitForSelector('.award-board.suspense[data-kind="gp"]', { timeout: 60000 }).then(() => true).catch(() => false);
+  if (sus) { await t.waitForTimeout(700); await t.screenshot({ path: path.join(OUT, 'award-suspense.png') }); }
+  ok(sus, 'Grand Prix: najpierw kategoria, zwycięzca ukryty (napięcie)');
   const post = await t.waitForSelector('.award-board.has-post #award-post:not([hidden])', { timeout: 60000 }).then(() => true).catch(() => false);
   if (post) { await t.waitForTimeout(900); await t.screenshot({ path: path.join(OUT, 'award-post.png') }); }
   ok(post, 'TV pokazuje zdjęcie jak post z social mediów');
-  for (const [sel, name] of [['.award-board[data-kind="special"]', 'award-special'], ['#award-stats:not([hidden])', 'award-stats'], ['#award-cover:not([hidden])', 'award-cover']]) {
+  for (const [sel, name] of [['.award-board[data-kind="special"]:not(.suspense)', 'award-special'], ['#award-stats:not([hidden])', 'award-stats'], ['#award-cover:not([hidden])', 'award-cover']]) {
     const seen = await t.waitForSelector(sel, { timeout: 60000 }).then(() => true).catch(() => false);
     if (seen) { await t.waitForTimeout(1500); await t.screenshot({ path: path.join(OUT, name + '.png') }); }
     ok(seen || name === 'award-special', 'plansza po finale: ' + name);

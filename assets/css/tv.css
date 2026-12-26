@@ -598,3 +598,20 @@ body.lite .endcard, body.lite .endcard-av { animation: none; }
 .fr-steps li b { font-size: 6.5cqh; text-align: center; }
 .fr-steps li:nth-child(2) { animation-delay: .5s; } .fr-steps li:nth-child(3) { animation-delay: 1s; } .fr-steps li:nth-child(4) { animation-delay: 1.5s; } .fr-steps li:nth-child(5) { animation-delay: 2s; } .fr-steps li:nth-child(6) { animation-delay: 2.5s; }
 @keyframes frIn { from { opacity: 0; transform: translateY(2cqh); } to { opacity: 1; transform: none; } }
+
+/* Jan 26.12: napięcie przy nagrodach – tajemnicza twarz, potem efektowne odsłonięcie */
+.ab-mystery { width: 34cqh; height: 34cqh; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(from 0deg, #ffd35c, #b8860b, #fff3c4, #ffd35c); box-shadow: 0 0 0 1.8cqh rgba(255,211,92,.35), 0 0 10cqh rgba(255,211,92,.7); animation: mysSpin 2.4s linear infinite, mysPulse .5s ease-in-out infinite alternate; }
+.ab-mystery span { width: 29cqh; height: 29cqh; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 40% 35%, #2c3d93, #0b1240); color: #ffd35c; font: 900 18cqh/1 var(--font-display); text-shadow: 0 0 4cqh rgba(255,211,92,.8); animation: mysSpin 2.4s linear infinite reverse; }
+@keyframes mysSpin { to { transform: rotate(360deg); } }
+@keyframes mysPulse { from { filter: brightness(.9); } to { filter: brightness(1.25); } }
+.award-board.suspense .ab-name { color: #ffd35c; font-size: 6.5cqh; animation: susBlink 1s ease-in-out infinite alternate; }
+@keyframes susBlink { from { opacity: .55; } to { opacity: 1; } }
+.award-board.suspense::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(35% 45% at 50% 45%, transparent 55%, rgba(0,0,0,.55)); animation: susLight 1.2s ease-in-out infinite alternate; }
+@keyframes susLight { from { opacity: .6; } to { opacity: 1; } }
+.award-board.reveal .ab-face { animation: abReveal 1s cubic-bezier(.2,1.5,.4,1) both; }
+.award-board.reveal .ab-name { animation: abName .9s cubic-bezier(.2,1.6,.4,1) .25s both; }
+.award-board.reveal .ab-team { animation: abpop .6s ease-out .5s both; }
+.award-board.reveal .ab-post { animation: abpop .8s cubic-bezier(.16,1,.3,1) .6s backwards; }
+@keyframes abReveal { 0% { transform: perspective(80cqh) rotateY(90deg) scale(.6); filter: brightness(3); } 60% { transform: perspective(80cqh) rotateY(-12deg) scale(1.12); filter: brightness(1.4); } 100% { transform: none; filter: none; } }
+@keyframes abName { 0% { transform: scale(2.6); opacity: 0; letter-spacing: 2cqh; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ab-mystery, .ab-mystery span, .award-board.suspense .ab-name, .award-board.suspense::after, .award-board.reveal * { animation: none !important; } }

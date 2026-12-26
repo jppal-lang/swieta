@@ -1193,7 +1193,7 @@ function renderAltBoard(v, show) {
 function renderAwardBoard(v, show) {
   const el = $('award-board');
   const aw = v.finale?.awards;
-  if (['special', 'stats', 'cover'].includes(show) && aw) {
+  if (['stats', 'cover'].includes(show) && aw) {
     const k = show + ':' + (awardImgs.final ? 1 : 0) + ':' + (v.finale.special?.id || '');
     if (k === awardKey) return;
     awardKey = k;
@@ -1208,8 +1208,12 @@ function renderAwardBoard(v, show) {
     return;
   }
   el.classList.remove('has-alt'); $('award-stats').hidden = true; $('award-cover').hidden = true;
-  const key = show && aw ? show + ':' + (show === 'team' ? v.finale.winnerTeam : aw[show].id) + ':' + (show === 'team' ? (awardImgs.final ? 1 : 0) : awardImgs[show] ? 1 : 0) : '';
+  if (show === 'special' && !v.finale.special) show = null;
+  const hidden = !!v.finale?.awardHidden && ['gp', 'mvp', 'special'].includes(show);
+  const xid = show === 'special' ? v.finale.special.id : show && show !== 'team' && aw ? aw[show].id : v.finale?.winnerTeam;
+  const key = show && aw ? show + ':' + xid + ':' + (show === 'team' ? (awardImgs.final ? 1 : 0) : awardImgs[show] ? 1 : 0) + (hidden ? ':?' : '') : '';
   if (key === awardKey) return;
+  const wasSuspense = awardKey === show + ':' + xid + ':' + (awardImgs[show] ? 1 : 0) + ':?' || (awardKey.startsWith(show + ':') && awardKey.endsWith(':?'));
   awardKey = key;
   stopAwardFw?.(); stopAwardFw = null;
   if (!key) { el.hidden = true; clearInterval(postTimer); stopPostLayer(); renderFull(v, false); return; }
@@ -1222,21 +1226,36 @@ function renderAwardBoard(v, show) {
     stopAwardFw = fireworks($('award-fw'));
     return;
   }
-  const x = aw[show];
+  const sp = v.finale.special;
+  const x = show === 'special' ? sp : aw[show];
   const p = (v.players || []).find((q) => q.id === x.id) || x;
   el.dataset.kind = show;
-  el.style.setProperty('--tc', `var(--team-${String(x.team || 'a').toLowerCase()})`);
-  setText('award-kicker', show === 'gp' ? 'Grand Prix turnieju' : 'MVP gry');
-  setText('award-icon', show === 'gp' ? '🏆' : '⭐');
+  el.classList.remove('has-alt');
+  el.style.setProperty('--tc', hidden ? 'var(--gold, #f5c84b)' : `var(--team-${String(x.team || 'a').toLowerCase()})`);
+  setText('award-kicker', show === 'gp' ? 'Grand Prix turnieju' : show === 'mvp' ? 'MVP gry' : 'Nagroda specjalna Karola');
+  setText('award-icon', show === 'gp' ? '🏆' : show === 'mvp' ? '⭐' : sp.icon || '🎁');
+  setText('award-pts', show === 'gp' ? `${x.points} pkt w finale` : show === 'mvp' ? `${x.points} pkt w całej grze` : sp.title);
+  setText('award-why', show === 'gp' ? 'Najwięcej punktów w finale' : show === 'mvp' ? 'Najwięcej punktów w rundach i finale' : sp.why);
+  renderFull(v, false);
+  // Jan 26.12: napięcie – najpierw kategoria i za co, twarz i imię zwycięzcy dopiero przy ogłoszeniu
+  if (hidden) {
+    $('award-face').innerHTML = '<div class="ab-mystery" aria-hidden="true"><span>?</span></div>';
+    setText('award-name', 'A zwycięzcą jest…');
+    setText('award-team', '');
+    clearInterval(postTimer); stopPostLayer(); $('award-post').hidden = true; el.classList.remove('has-post');
+    el.classList.add('suspense'); el.classList.remove('reveal');
+    el.hidden = false;
+    el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
+    return;
+  }
   $('award-face').innerHTML = faceHtml(p);
   setText('award-name', x.name);
   setText('award-team', teamName(v, x.team));
-  setText('award-pts', show === 'gp' ? `${x.points} pkt w finale` : `${x.points} pkt w całej grze`);
-  setText('award-why', show === 'gp' ? 'Najwięcej punktów w finale' : 'Najwięcej punktów w rundach i finale');
-  renderFull(v, false);
-  renderPost(v, show);
+  el.classList.remove('suspense');
+  if (show !== 'special') renderPost(v, show); else { clearInterval(postTimer); stopPostLayer(); $('award-post').hidden = true; el.classList.remove('has-post'); }
   el.hidden = false;
-  el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
+  if (wasSuspense) { el.classList.remove('reveal'); void el.offsetWidth; el.classList.add('reveal'); }
+  else { el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
   stopAwardFw = fireworks($('award-fw'));
 }
 

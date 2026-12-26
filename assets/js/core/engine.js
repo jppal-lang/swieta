@@ -509,6 +509,7 @@ export function reduce(prev, action) {
       const f = state.finale;
       if (!f || f.mode !== 'teams' || f.phase !== 'done' || !['gp', 'mvp', 'team', 'special', 'stats', 'cover', 'done'].includes(action.show)) { changed = false; break; }
       f.awardShow = action.show;
+      f.awardHidden = !!action.hidden; // Jan 26.12: zwycięzca ukryty, dopóki Karol go nie ogłosi
       if (action.special) f.special = action.special; // Jan 26.12: nagroda specjalna Karola (jedna na grę)
       events.push({ type: 'finaleAward', show: action.show });
       break;
@@ -745,6 +746,7 @@ function finaleView(state) {
       awards: f.phase === 'done' ? f.awards : null,
       awardShow: f.phase === 'done' ? f.awardShow || 'done' : null,
       special: f.phase === 'done' ? f.special || null : null,
+      awardHidden: f.phase === 'done' ? !!f.awardHidden : false,
       progress: f.phase === 'play' ? f.players.map((pid) => {
         const p = state.players.find((x) => x.id === pid);
         return { id: pid, name: p?.name || '', team: p?.team, n: f.progress?.[pid]?.n || 0, done: !!f.progress?.[pid]?.done };

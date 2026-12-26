@@ -2065,7 +2065,7 @@ function apTDrive() {
       if (apF2?.stage !== 'gate') return;
       const [A, B] = state.teams;
       aiToken++;
-      setHostLine({ id: 'tgate-' + Date.now(), text: `[dramatically] Wielki finał! Gra każdy: drużyna ${A.name} kontra drużyna ${B.name}. Pięć pytań dostaniecie na telefonach, na tablicy ich nie pokazujemy, żeby nikt nie podglądał. Tablica pokaże za to, ile odpowiedzi wpisał już każdy z was. Macie ${f.seconds} sekund. Wpisujcie odpowiedzi, a gdy nie wiecie, klikajcie „Dalej”, wrócicie do tego pytania, jeśli starczy czasu. Każda trafiona odpowiedź liczy się dla drużyny raz, a gdy kilka osób wpisze to samo, punkty dzielimy między nie. Najlepszy gracz finału dostanie Grand Prix, a najlepszy w całej grze tytuł MVP. Uwaga… start!`, at: Date.now() });
+      setHostLine({ id: 'tgate-' + Date.now(), text: `[dramatically] Wielki finał! Gra każdy: drużyna ${A.name} kontra drużyna ${B.name}. Pięć pytań dostaniecie na telefonach, na tablicy ich nie pokazujemy, żeby nikt nie podglądał. Tablica pokaże za to, ile odpowiedzi wpisał już każdy z was. Macie ${f.seconds} sekund. Wpisujcie odpowiedzi, a gdy nie wiecie, klikajcie „Dalej”, wrócicie do tego pytania, jeśli starczy czasu. Każda trafiona odpowiedź liczy się dla drużyny raz, a gdy kilka osób wpisze to samo, punkty dzielimy między nie. Uwaga… start!`, at: Date.now() });
       sendPlayersState();
       tQuiet(() => {
         if (apF2?.stage !== 'gate') return;
@@ -2326,8 +2326,17 @@ function apTAwards() {
     tQuiet(() => { tAwarding = false; dispatch({ type: 'FINALE_AWARD', show: 'done' }, { undoable: false, speak: false }); }, 800);
     return;
   }
-  dispatch({ type: 'FINALE_AWARD', show: next, ...(next === 'special' ? { special: specialAward() } : {}) }, { undoable: false, speak: false });
+  const sp = next === 'special' ? specialAward() : null;
+  // Jan 26.12: przy nagrodach Karol buduje napięcie: kategoria i za co, a zwycięzca dopiero na końcu.
+  const hide = ['gp', 'mvp', 'special'].includes(next);
+  dispatch({ type: 'FINALE_AWARD', show: next, hidden: hide, ...(sp ? { special: sp } : {}) }, { undoable: false, speak: false });
   aiToken++;
+  const reveal = (text, pid, wait = 2500) => tQuiet(() => {
+    dispatch({ type: 'FINALE_AWARD', show: next, hidden: false, ...(sp ? { special: sp } : {}) }, { undoable: false, speak: false });
+    aiToken++;
+    setHostLine({ id: 'trv-' + next + Date.now(), text, at: Date.now() }, { players: [pid] });
+    tQuiet(apTAwards, wait);
+  }, 700);
   if (next === 'team') {
     const lose = f.winnerTeam === 'A' ? 'B' : 'A';
     const sk = awardImgs.streak >= 3 ? `[laughs] A drużyna ${teamName(lose)}… przegrywa trzeci raz z rzędu i już nie wytrzymała, polały się łzy! Chusteczki proszę!`
@@ -2335,10 +2344,15 @@ function apTAwards() {
         : `Brawa dla drużyny ${teamName(lose)} za walkę do końca!`;
     setHostLine({ id: 'tteam-' + Date.now(), text: `[excited] Oto pamiątkowe zdjęcie! Drużyna ${teamName(f.winnerTeam)} z pucharem! ${sk} ${likeJoke('team')} Każdy z Was znajdzie to zdjęcie na swoim telefonie.`, at: Date.now() });
     tQuiet(apTAwards, 12000);
+  } else if (next === 'gp') {
+    setHostLine({ id: 'tgp-' + Date.now(), text: `[dramatically] A teraz nagrody indywidualne! Pierwsza z nich to Grand Prix turnieju. Dostaje ją osoba, która zdobyła najwięcej punktów w samym finale. [short pause] Zwycięzca uzbierał ${aw.gp.points} punktów… [short pause] A Grand Prix zdobywa… [long pause]`, at: Date.now() });
+    reveal(`[excited] ${aw.gp.name}! [laughs] ${likeJoke('gp')}`, aw.gp.id);
+  } else if (next === 'mvp') {
+    setHostLine({ id: 'tmvp-' + Date.now(), text: `[dramatically] Kolejny tytuł: MVP, czyli najlepszy gracz całej gry. Liczą się punkty ze wszystkich rund i z finału razem. [short pause] Ta osoba zebrała aż ${aw.mvp.points} punktów… [short pause] Tytuł MVP otrzymuje… [long pause]`, at: Date.now() });
+    reveal(`[excited] ${aw.mvp.name}! [laughs] ${likeJoke('mvp')}`, aw.mvp.id);
   } else if (next === 'special') {
-    const sp = specialAward();
-    setHostLine({ id: 'tsp-' + Date.now(), text: `[dramatically] A teraz moja nagroda specjalna! Kategoria: ${sp.title}! Zdobywa ją… [short pause] ${sp.name}! ${sp.line}`, at: Date.now() }, { players: [sp.id] });
-    tQuiet(apTAwards, 2500);
+    setHostLine({ id: 'tsp-' + Date.now(), text: `[dramatically] A teraz coś ode mnie: nagroda specjalna Karola! [short pause] W tej grze przyznaję ją w kategorii… ${sp.title}! [short pause] Za co? ${sp.why}. [short pause] Nagroda specjalna wędruje do… [long pause]`, at: Date.now() });
+    reveal(`[excited] ${sp.name}! ${sp.line}`, sp.id);
   } else if (next === 'stats') {
     const g = gameStats();
     const bits = [g.hits?.n ? `najwięcej trafień: ${g.hits.name}, ${g.hits.n}` : '', g.best ? `najwyżej punktowana odpowiedź gry: ${qt(g.best.text)} za ${g.best.points} punktów, ${g.best.name}` : '', g.run?.n >= 2 ? `najdłuższa seria bez pudła: ${g.run.name}, ${g.run.n} z rzędu` : ''].filter(Boolean);
@@ -2347,12 +2361,6 @@ function apTAwards() {
   } else if (next === 'cover') {
     setHostLine({ id: 'tcv-' + Date.now(), text: `[excited] Gorąca wiadomość! Jutrzejszy Kurier Świąteczny już wydrukowany. Na pierwszej stronie: drużyna ${teamName(f.winnerTeam)}!`, at: Date.now() });
     tQuiet(apTAwards, 6000);
-  } else if (next === 'gp') {
-    setHostLine({ id: 'tgp-' + Date.now(), text: `[dramatically] A teraz nagrody indywidualne! Grand Prix za najlepszy finał zdobywa… [short pause] ${aw.gp.name}! ${aw.gp.points} punktów w finale! [laughs] ${likeJoke('gp')}`, at: Date.now() }, { players: [aw.gp.id] });
-    tQuiet(apTAwards, 2500);
-  } else {
-    setHostLine({ id: 'tmvp-' + Date.now(), text: `[dramatically] A tytuł MVP, najlepszego gracza całej gry, zdobywa… [short pause] ${aw.mvp.name}! Razem ${aw.mvp.points} punktów! [laughs] ${likeJoke('mvp')}`, at: Date.now() }, { players: [aw.mvp.id] });
-    tQuiet(apTAwards, 2500);
   }
 }
 function apF2FixEnd() {
