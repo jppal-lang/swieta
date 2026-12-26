@@ -55,7 +55,7 @@ export async function startAiProxy(port = 18885) {
     put: async (k, v, o = {}) => { if (!k.startsWith('a:')) kv.set(k, { v, m: o.metadata || null }); },
     delete: async (k) => { kv.delete(k); },
   };
-  const env = { GEMINI_API_KEY: 'test', ELEVENLABS_API_KEY: 'test', ACCESS_CODE: '7309', ALLOW_LOCALHOST: '1', PROVIDERS: 'gemini', LIMITS, TROPHY_URL: 'http://local/puchar.jpg' };
+  const env = { GEMINI_API_KEY: 'test', ELEVENLABS_API_KEY: 'test', ACCESS_CODE: '7309', ALLOW_LOCALHOST: '1', PROVIDERS: 'gemini', IMAGE_PROVIDERS: 'gemini', LIMITS, TROPHY_URL: 'http://local/puchar.jpg' };
   const fake = fakeProvider(log, ttsLog, imageLog);
   const server = http.createServer(async (req, res) => {
     const chunks = [];

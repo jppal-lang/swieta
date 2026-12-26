@@ -26,6 +26,9 @@ const DEFAULTS = {
   // Zdjęcia po finale (Jan 26.12): Nano Banana z selfie graczy. Płatne za obraz, więc twardy dzienny limit.
   IMAGE_MODELS: 'gemini-3.1-flash-image-preview,gemini-3.1-flash-image,gemini-2.5-flash-image',
   IMAGE_DAILY_LIMIT: '40',
+  // Jan 26.12 wieczorem: „zrób to przez flow” – najpierw ElevenLabs Flows (kredyty ElevenLabs, ok. 400 na zdjęcie), potem Gemini.
+  IMAGE_PROVIDERS: 'elevenlabs,gemini',
+  ELEVEN_IMAGE_MODEL: 'gemini-3.1-flash-image',
   TROPHY_URL: 'https://prografit.pl/swieta/assets/images/puchar.jpg',
 };
 const MAX_IMAGE_BODY = 1500000; // do 10 selfie po ok. 100 KB
@@ -491,38 +494,75 @@ async function handleImage(request, env, ok) {
   const people = (Array.isArray(body.people) ? body.people : []).slice(0, kind.startsWith('team') ? 8 : 1)
     .map((p) => ({ team: p?.team === 'B' ? 'B' : 'A', photo: inlinePhoto(p?.photo) })).filter((p) => p.photo);
   if (!people.length) return json({ error: 'Brak selfie.' }, 400, ok);
-  const key = secret(env, 'GEMINI_API_KEY');
-  if (!key) return json({ error: 'Brak klucza Gemini.' }, 503, ok);
   if (await bump(env, 'i', 1, Number(cfg(env, 'IMAGE_DAILY_LIMIT')) || 40)) return json({ error: 'Dzienny limit zdjęć wyczerpany.' }, 429, ok);
   let cup;
   try { cup = await trophy(env); } catch { cup = null; }
-  const parts = [{ text: imagePrompt(kind, people) }, ...people.map((p) => ({ inline_data: p.photo }))];
+  const prompt = imagePrompt(kind, people);
+  const ratio = kind.startsWith('team') ? '3:2' : '4:5';
+  const errs = [];
+  for (const prov of String(cfg(env, 'IMAGE_PROVIDERS')).split(',').map((x) => x.trim())) {
+    try {
+      const img = prov === 'elevenlabs' ? await imageEleven(env, prompt, people, cup, ratio) : prov === 'gemini' ? await imageGemini(env, prompt, people, cup, ratio) : null;
+      if (!img) continue;
+      const id = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
+      if (img.bytes) { // ElevenLabs: gotowy plik – w KV jako bajty, strona pobiera go przez /img
+        if (env.LIMITS) await env.LIMITS.put('img:' + id, img.bytes, { expirationTtl: 7 * 86400, metadata: { mime: img.mime, raw: 1 } });
+        return json({ ok: true, id, mime: img.mime, provider: prov }, 200, ok);
+      }
+      if (env.LIMITS) { try { await env.LIMITS.put('img:' + id, JSON.stringify({ mime: img.mime, data: img.data }), { expirationTtl: 7 * 86400 }); } catch { /* KV pełne – zdjęcie tylko na TV */ } }
+      return json({ ok: true, id, mime: img.mime, data: img.data, provider: prov }, 200, ok);
+    } catch (e) { errs.push(`${prov}: ${e.message || e}`); }
+  }
+  return json({ error: errs.join(' | ') || 'brak dostawcy zdjęć' }, 502, ok);
+}
+async function imageGemini(env, prompt, people, cup, ratio) {
+  const key = secret(env, 'GEMINI_API_KEY');
+  if (!key) return null;
+  const parts = [{ text: prompt }, ...people.map((p) => ({ inline_data: p.photo }))];
   if (cup) parts.push({ inline_data: { mime_type: cup.mime, data: cup.data } });
-  const payload = { contents: [{ role: 'user', parts }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: kind.startsWith('team') ? '3:2' : '4:5' } } };
+  const payload = { contents: [{ role: 'user', parts }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: ratio } } };
   let lastErr = 'brak odpowiedzi';
   for (const model of String(cfg(env, 'IMAGE_MODELS')).split(',').map((x) => x.trim()).filter(Boolean)) {
-    try {
-      const res = await withTimeout(http(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(payload) }), 90000);
-      const d = await res.json().catch(() => ({}));
-      if (!res.ok) { lastErr = d.error?.message || 'HTTP ' + res.status; if (res.status === 404 || res.status === 400) continue; break; }
-      const img = (d.candidates?.[0]?.content?.parts || []).map((x) => x.inlineData || x.inline_data).find((x) => x?.data);
-      if (!img) { lastErr = 'model nie oddał obrazu'; continue; }
-      const id = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
-      const mime = img.mimeType || img.mime_type || 'image/png';
-      if (env.LIMITS) { try { await env.LIMITS.put('img:' + id, JSON.stringify({ mime, data: img.data }), { expirationTtl: 7 * 86400 }); } catch { /* KV pełne – zdjęcie tylko na TV */ } }
-      return json({ ok: true, id, mime, data: img.data, model }, 200, ok);
-    } catch (e) { lastErr = e.message || String(e); }
+    const res = await withTimeout(http(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(payload) }), 90000);
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) { lastErr = d.error?.message || 'HTTP ' + res.status; if (res.status === 404 || res.status === 400) continue; break; }
+    const img = (d.candidates?.[0]?.content?.parts || []).map((x) => x.inlineData || x.inline_data).find((x) => x?.data);
+    if (img) return { mime: img.mimeType || img.mime_type || 'image/png', data: img.data };
+    lastErr = 'model nie oddał obrazu';
   }
-  return json({ error: 'Gemini: ' + lastErr }, 502, ok);
+  throw new Error(lastErr.slice(0, 200));
+}
+async function imageEleven(env, prompt, people, cup, ratio) {
+  const key = secret(env, 'ELEVENLABS_API_KEY');
+  if (!key) return null;
+  const images = people.map((p) => ({ type: 'inline_base64', content_base64: p.photo.data, mime_type: p.photo.mime_type }));
+  if (cup) images.push({ type: 'inline_base64', content_base64: cup.data, mime_type: cup.mime });
+  const h = { 'content-type': 'application/json', 'xi-api-key': key };
+  const res = await withTimeout(http('https://api.elevenlabs.io/v1/flows/image', { method: 'POST', headers: h, body: JSON.stringify({ model_id: cfg(env, 'ELEVEN_IMAGE_MODEL'), prompt, aspect_ratio: ratio === '4:5' ? '3:4' : '4:3', images }) }), 20000);
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok || !d.id) throw new Error((d.detail?.message || d.detail || d.error || 'HTTP ' + res.status).toString().slice(0, 200));
+  const until = Date.now() + 100000;
+  while (Date.now() < until) {
+    await new Promise((r) => setTimeout(r, 3000));
+    const g = await (await withTimeout(http('https://api.elevenlabs.io/v1/flows/image/' + d.id, { headers: { 'xi-api-key': key } }), 10000)).json().catch(() => ({}));
+    if (g.status === 'failed') throw new Error(g.error_message || g.failure_reason || 'nie udało się');
+    if (g.status === 'completed' && g.content_url) {
+      const f = await withTimeout(http(g.content_url), 20000);
+      if (!f.ok) throw new Error('pobranie zdjęcia: HTTP ' + f.status);
+      return { mime: g.content_mime_type || f.headers.get('content-type') || 'image/png', bytes: await f.arrayBuffer() };
+    }
+  }
+  throw new Error('za długo');
 }
 async function handleImg(request, env, ok) {
   let body;
   try { body = JSON.parse(await request.text()); } catch { return json({ error: 'Zły JSON.' }, 400, ok); }
   const id = String(body.id || '');
   if (!/^[0-9a-f]{24}$/.test(id) || !env.LIMITS) return json({ error: 'not found' }, 404, ok);
-  const v = await env.LIMITS.get('img:' + id).catch(() => null);
-  if (!v) return json({ error: 'Zdjęcie wygasło.' }, 404, ok);
-  return json({ ok: true, ...JSON.parse(v) }, 200, ok);
+  const hit = await env.LIMITS.getWithMetadata('img:' + id, 'arrayBuffer').catch(() => null);
+  if (!hit?.value) return json({ error: 'Zdjęcie wygasło.' }, 404, ok);
+  if (hit.metadata?.raw) return new Response(hit.value, { headers: { 'content-type': hit.metadata.mime || 'image/png', 'access-control-allow-origin': ok, vary: 'origin', 'cache-control': 'private, max-age=604800' } });
+  return json({ ok: true, ...JSON.parse(new TextDecoder().decode(hit.value)) }, 200, ok);
 }
 
 export async function handle(request, env, fetchImpl) {

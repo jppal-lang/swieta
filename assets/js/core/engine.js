@@ -16,7 +16,7 @@ export const DEFAULT_SETTINGS = {
   multipliers: [1, 1, 1, 2, 3],
   answerCounts: [6, 6, 6, 5, 3],
   target: 300, // 0 = bez progu (gra kończy się po ostatnim pytaniu)
-  finale: { enabled: true, target: 200, times: [30, 35], questions: 5, mode: 'teams', teamSeconds: 25 }, // mode: 'teams' (Jan 26.12, drużyna na drużynę) albo 'duo' (dwie osoby)
+  finale: { enabled: true, target: 200, times: [30, 35], questions: 5, mode: 'teams', teamSeconds: 35 }, // mode: 'teams' (Jan 26.12, drużyna na drużynę) albo 'duo' (dwie osoby)
   categories: [], // puste = wszystkie
   questionSource: 'random', // 'random' | 'set:<id>'
   faceoff: true,
@@ -418,7 +418,7 @@ export function reduce(prev, action) {
           players: state.players.filter((p) => p.team === 'A' || p.team === 'B').map((p) => p.id),
           questions: qs.map((q) => ({ id: q.id, question: q.question, answers: with100([...q.answers].sort((a, b) => b.points - a.points)).map((a) => ({ text: a.text, points: a.points, synonyms: a.synonyms || [] })) })),
           phase: 'play',
-          seconds: Number(fs.teamSeconds) || 25,
+          seconds: Number(fs.teamSeconds) > 25 ? Number(fs.teamSeconds) : 35, // Jan 26.12 wieczorem: +10 s (zapisane 25 → 35)
           answers: {}, // pid → [{ text, ai, points } | null] × pytania
           revealed: qs.map(() => ({ A: false, B: false })),
           totals: { A: 0, B: 0 },

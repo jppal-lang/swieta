@@ -288,7 +288,7 @@ test('worker: test człowieka sprawdza potwierdzenie w Turnstile i nie zdradza k
 
 test('worker: zdjęcie nagrody – prompt składa Worker, sweterek w kolorze drużyny, zapis w KV pod losowym id', async () => {
   const kv = new Map();
-  const LIMITS = { get: async (k) => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); }, delete: async (k) => kv.delete(k) };
+  const LIMITS = { get: async (k) => kv.get(k)?.v ?? null, getWithMetadata: async (k) => { const e = kv.get(k); return { value: e ? (typeof e.v === 'string' ? new TextEncoder().encode(e.v).buffer : e.v) : null, metadata: e?.m || null }; }, put: async (k, v, o = {}) => { kv.set(k, { v, m: o.metadata }); }, delete: async (k) => kv.delete(k) };
   const e2 = { ...env, LIMITS };
   const sent = [];
   const f = async (url, init) => {
@@ -312,4 +312,28 @@ test('worker: zdjęcie nagrody – prompt składa Worker, sweterek w kolorze dru
   assert.equal(g.data, 'QUJD');
   assert.equal((await handle(req({ kind: 'zly', people: [{ photo }] }, { path: '/image' }), e2, f)).status, 400);
   assert.equal((await handle(req({ kind: 'gp', people: [{ photo: 'http://x' }] }, { path: '/image' }), e2, f)).status, 400);
+});
+
+test('worker: zdjęcie przez ElevenLabs Flows (najpierw), plik w KV, /img oddaje bajty', async () => {
+  const kv = new Map();
+  const LIMITS = { get: async (k) => kv.get(k)?.v ?? null, getWithMetadata: async (k) => { const e = kv.get(k); return { value: e?.v ?? null, metadata: e?.m || null }; }, put: async (k, v, o = {}) => { kv.set(k, { v, m: o.metadata }); }, delete: async (k) => kv.delete(k) };
+  const e3 = { ...env, ELEVENLABS_API_KEY: 'x', LIMITS };
+  const calls = [];
+  const f = async (url, init = {}) => {
+    calls.push(url);
+    if (url.includes('puchar.jpg')) return new Response(new Uint8Array([255, 216, 255]));
+    if (url.endsWith('/v1/flows/image')) { const b = JSON.parse(init.body); assert.equal(b.model_id, 'gemini-3.1-flash-image'); assert.equal(b.images[0].type, 'inline_base64'); assert.equal(init.headers['xi-api-key'], 'x'); return new Response(JSON.stringify({ id: 'g1', status: 'pending' })); }
+    if (url.endsWith('/v1/flows/image/g1')) return new Response(JSON.stringify({ id: 'g1', status: 'completed', content_url: 'https://cdn.example/a.png', content_mime_type: 'image/png' }));
+    if (url === 'https://cdn.example/a.png') return new Response(new Uint8Array([137, 80, 78, 71]));
+    throw new Error('nieoczekiwane ' + url);
+  };
+  const r = await handle(req({ kind: 'team1', people: [{ team: 'A', photo: 'data:image/jpeg;base64,/9j/AAAA' }] }, { path: '/image' }), e3, f);
+  const d = await r.json();
+  assert.equal(r.status, 200);
+  assert.equal(d.provider, 'elevenlabs');
+  assert.ok(!d.data);
+  assert.ok(!calls.some((u) => u.includes('googleapis')));
+  const g = await handle(req({ id: d.id }, { path: '/img' }), e3, f);
+  assert.equal(g.headers.get('content-type'), 'image/png');
+  assert.deepEqual([...new Uint8Array(await g.arrayBuffer())], [137, 80, 78, 71]);
 });
