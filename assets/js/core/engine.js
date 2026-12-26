@@ -264,10 +264,11 @@ export function reduce(prev, action) {
         bank: 0,
         awardedTo: null,
         awarded: 0,
-        playerIdx: { A: prev.round?.playerIdx?.A ?? 0, B: prev.round?.playerIdx?.B ?? 0 },
+        // Jan 26.12: pojedynek w rundzie k to gracz nr k z drużyny A i gracz nr k z B (kapitan z kapitanem, nr 2 z nr 2…);
+        // przy nierównych drużynach mniejsza zaczyna kolejkę od nowa.
+        playerIdx: { A: g.roundIndex % Math.max(1, teamPlayers(state, 'A').length), B: g.roundIndex % Math.max(1, teamPlayers(state, 'B').length) },
         lastHit: null,
       };
-      if (prev.round) { advancePlayer(state, 'A'); advancePlayer(state, 'B'); }
       events.push({ type: 'roundStart', roundIndex: g.roundIndex, final: isFinalRound(state), tiebreak: isTiebreak(state), multiplier: state.round.multiplier });
       break;
     }

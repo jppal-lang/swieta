@@ -172,3 +172,18 @@ test('ten sam gracz może wyjść drugi raz (po powrocie do gry)', () => {
   assert.ok(!r.ignored, 'drugie wyjście nie jest duplikatem');
   assert.equal(r.state.players.length, 0);
 });
+
+test('pojedynki w parach: kapitan z kapitanem, nr 2 z nr 2…, mniejsza drużyna zaczyna od nowa (Jan 26.12)', async () => {
+  const { currentPlayer } = await import('../../assets/js/core/engine.js');
+  let s = fresh({ faceoff: true });
+  for (const [id, team] of [['a1', 'A'], ['b1', 'B'], ['a2', 'A'], ['b2', 'B'], ['a3', 'A'], ['b3', 'B'], ['a4', 'A']]) s = reduce(s, { type: 'UPSERT_PLAYER', player: { id, name: id, team } }).state;
+  const pairs = [];
+  for (let r = 0; r < 5; r++) {
+    s = reduce(s, { type: 'START_ROUND', question: { ...Q, id: 'q' + r } }).state;
+    pairs.push(currentPlayer(s, 'A').id + '-' + currentPlayer(s, 'B').id);
+    // w trakcie rundy kolejka drużyny idzie dalej – nie może to rozjechać par w kolejnych rundach
+    s = reduce(s, { type: 'NEXT_PLAYER', team: 'A' }).state;
+    s = reduce(s, { type: 'NEXT_PLAYER', team: 'A' }).state;
+  }
+  assert.deepEqual(pairs, ['a1-b1', 'a2-b2', 'a3-b3', 'a4-b1', 'a1-b2']);
+});

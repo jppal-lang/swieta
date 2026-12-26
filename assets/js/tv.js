@@ -654,6 +654,7 @@ function render(prev, v) {
     const cur = r && r.phase !== 'done' ? r.currentId?.[t.id] : null;
     const qk = members.map((p) => p.id + (photos[p.id] ? '+' : '')).join(',');
     if (q.dataset.k !== qk) { q.dataset.k = qk; q.replaceChildren(...members.map((p) => { const li = document.createElement('li'); li.dataset.pid = p.id; li.innerHTML = faceHtml(p) + `<small>${esc(p.name)}</small>`; return li; })); }
+    q.style.setProperty('--qn', String(Math.max(3, members.length))); // Jan 26.12: jedna kolumna, zdjęcia tym większe, im mniej osób
     q.hidden = !r || mode !== 'board' || !members.length;
     [...q.children].forEach((li) => li.classList.toggle('on', li.dataset.pid === cur));
     q.classList.toggle('turn', !!(active || stealing || (r && r.phase === 'faceoff')));

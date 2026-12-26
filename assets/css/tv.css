@@ -495,3 +495,11 @@ body.lite .endcard, body.lite .endcard-av { animation: none; }
 .team-queue img, .team-queue .ini { height: 7.4cqh; max-height: none; width: 7.4cqh; box-shadow: 0 0 0 .3cqh var(--tc), 0 0 0 .55cqh rgba(255,255,255,.8); font-size: 3cqh; }
 .team-queue small { max-width: 100%; font-size: 1.9cqh; text-align: center; }
 .team[data-team="A"] .team-queue li.on, .team[data-team="B"] .team-queue li.on { transform-origin: 50% 50%; transform: scale(1.1); }
+/* Jan 26.12 wieczorem: kolejka w rundach w JEDNEJ kolumnie, większe zdjęcia, imię pod zdjęciem.
+   Rozmiar zdjęcia zależy od liczby osób (--qn), żeby kolumna nie wchodziła na Karola. */
+.team > .team-queue { grid-template-columns: 1fr; gap: 1cqh; max-height: 48cqh; --ph: clamp(4.5cqh, calc(42cqh / var(--qn, 4) - 4.8cqh), 10.5cqh); }
+.team-queue li, .team[data-team="B"] .team-queue li { padding: .6cqh .3cqw .5cqh; gap: .4cqh; }
+.team-queue img, .team-queue .ini { height: var(--ph); width: var(--ph); font-size: calc(var(--ph) * .4); }
+.team-queue small { font-size: 2.1cqh; }
+.team[data-team="A"] .team-queue li.on, .team[data-team="B"] .team-queue li.on { transform: scale(1.06); }
+
