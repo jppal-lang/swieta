@@ -1145,10 +1145,11 @@ function renderFull(v, on) {
   const win = f.winnerTeam, lose = win === 'A' ? 'B' : 'A';
   const ppl = (t) => (v.players || []).filter((p) => p.team === t && !p.bot).map((p) => p.name).join(', ');
   const img = $('award-full-img');
-  if (img.src !== src) { img.src = src; img.style.animation = 'none'; void img.offsetWidth; img.style.animation = ''; }
+  if (img.src !== src) { img.src = src; $('award-full-bg').src = src; img.style.animation = 'none'; void img.offsetWidth; img.style.animation = ''; }
   setText('award-full-date', new Date().toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }));
   setText('award-full-wname', teamName(v, win)); setText('award-full-wppl', ppl(win));
   setText('award-full-lname', teamName(v, lose)); setText('award-full-lppl', ppl(lose));
+  document.querySelector('.ab-full-lose').hidden = !ppl(lose);
   setText('award-full-score', `${f.totals[win]} : ${f.totals[lose]}`);
   return true;
 }
@@ -1197,6 +1198,9 @@ function renderAltBoard(v, show) {
     const img = $('kc-img');
     img.src = awardImgs.final || awardImgs.gp || '../assets/images/puchar.jpg';
     const ppl = (t) => (v.players || []).filter((p) => p.team === t && !p.bot).map((p) => p.name).join(', ');
+    const humans = (v.players || []).filter((p) => p.team && !p.bot);
+    $('kc-faces').innerHTML = [...humans.filter((p) => p.team === win), ...humans.filter((p) => p.team !== win)].slice(0, 12)
+      .map((p, i) => `<li class="${p.team === win ? 'win' : ''}" style="animation-delay:${1.2 + i * 0.25}s">${faceHtml(p)}<span>${p.team === win ? '🏆 ' : ''}${esc(p.name)}</span></li>`).join('');
     setText('kc-cap', win ? `Na zdjęciu: ${ppl(win) || wn} z pucharem. Obok bijący brawo ${ppl(lose) || teamName(v, lose)}.` : 'Obie drużyny po zaciętym finale.');
     const aw = f.awards;
     setText('kc-lead', win ? `Wieczór przy świątecznym stole zakończył się wielkim finałem. Drużyna ${wn} pokonała drużynę ${teamName(v, lose)} ${f.totals[win]} do ${f.totals[lose]}. Prowadzący Karol nie krył wzruszenia, a ciocia od razu zapowiedziała rewanż.` : 'Finał zakończył się remisem. Prowadzący Karol zapowiada dogrywkę.');

@@ -2346,10 +2346,10 @@ function apTAwards() {
     tQuiet(apTAwards, 12000);
   } else if (next === 'gp') {
     setHostLine({ id: 'tgp-' + Date.now(), text: `[dramatically] A teraz nagrody indywidualne! Pierwsza z nich to Grand Prix turnieju. Dostaje ją osoba, która zdobyła najwięcej punktów w samym finale. [short pause] Zwycięzca uzbierał ${aw.gp.points} punktów… [short pause] A Grand Prix zdobywa… [long pause]`, at: Date.now() });
-    reveal(`[excited] ${aw.gp.name}! [laughs] ${likeJoke('gp')}`, aw.gp.id, awardImgs.items.gp ? 7000 : 2500);
+    reveal(`[excited] ${aw.gp.name}! [laughs] ${likeJoke('gp')}`, aw.gp.id, awardImgs.items.gp ? 13000 : 2500);
   } else if (next === 'mvp') {
     setHostLine({ id: 'tmvp-' + Date.now(), text: `[dramatically] Kolejny tytuł: MVP, czyli najlepszy gracz całej gry. Liczą się punkty ze wszystkich rund i z finału razem. [short pause] Ta osoba zebrała aż ${aw.mvp.points} punktów… [short pause] Tytuł MVP otrzymuje… [long pause]`, at: Date.now() });
-    reveal(`[excited] ${aw.mvp.name}! [laughs] ${likeJoke('mvp')}`, aw.mvp.id, awardImgs.items.mvp ? 7000 : 2500);
+    reveal(`[excited] ${aw.mvp.name}! [laughs] ${likeJoke('mvp')}`, aw.mvp.id, awardImgs.items.mvp ? 13000 : 2500);
   } else if (next === 'special') {
     setHostLine({ id: 'tsp-' + Date.now(), text: `[dramatically] A teraz coś ode mnie: nagroda specjalna Karola! [short pause] W tej grze przyznaję ją w kategorii… ${sp.title}! [short pause] Za co? ${sp.why}. [short pause] Nagroda specjalna wędruje do… [long pause]`, at: Date.now() });
     reveal(`[excited] ${sp.name}! ${sp.line}`, sp.id);
@@ -2360,7 +2360,7 @@ function apTAwards() {
     tQuiet(apTAwards, 4000);
   } else if (next === 'cover') {
     setHostLine({ id: 'tcv-' + Date.now(), text: `[excited] Gorąca wiadomość! Jutrzejszy Kurier Świąteczny już wydrukowany. Na pierwszej stronie: drużyna ${teamName(f.winnerTeam)}!`, at: Date.now() });
-    tQuiet(apTAwards, 6000);
+    tQuiet(apTAwards, 9000);
   }
 }
 function apF2FixEnd() {
