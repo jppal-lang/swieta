@@ -479,3 +479,12 @@ body.lite .endcard, body.lite .endcard-av { animation: none; }
 .ab-post-cap { margin: 0; font-size: 2.1cqh; line-height: 1.3; }
 .ab-post-cap b { font-weight: 800; }
 .award-board.in .ab-post { animation: abpop .8s cubic-bezier(.16,1,.3,1) backwards; }
+
+/* Jan 26.12: postęp w finale jako kafelki – duże zdjęcie, imię pod nim, kropki pod imieniem */
+.fp-col ul { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 1.6cqh 1.6cqw; }
+.fp-col li { display: flex; flex-direction: column; align-items: center; gap: .7cqh; width: 9.5cqw; text-align: center; }
+.fp-col li img, .fp-col li .ini { width: 11cqh; height: 11cqh; box-shadow: 0 0 0 .35cqh var(--tc), 0 0 0 .7cqh rgba(255,255,255,.85), 0 1cqh 2cqh rgba(0,0,0,.5); font-size: 4.4cqh; }
+.fp-col li span { max-width: 100%; font-size: 2.6cqh; line-height: 1.1; text-shadow: 0 .2cqh .6cqh rgba(0,0,0,.6); }
+.fp-col li.done img, .fp-col li.done .ini { box-shadow: 0 0 0 .35cqh #7dffa8, 0 0 0 .7cqh rgba(255,255,255,.85), 0 0 2.4cqh rgba(125,255,168,.6); }
+.fp-dots i { width: 1.6cqh; height: 1.6cqh; }
+.fp-col ul { flex: 1; align-content: center; }
