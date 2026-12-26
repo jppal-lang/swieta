@@ -1341,7 +1341,7 @@ await step('Gracz wychodzi z gry i wraca: w poczekalni, po odświeżeniu i w tra
 });
 
 await step('Zdjęcia po finale: Grand Prix, MVP i drużyna z selfie (atrapa Gemini), zdjęcie na telefonie zdobywcy', async () => {
-  const tvc = await prepCtx(await browser.newContext({ viewport: { width: 1280, height: 720 } }));
+  const tvc = await prepCtx(await browser.newContext({ viewport: { width: 1280, height: 720 }, ...(process.env.REC_AWARDS ? { recordVideo: { dir: process.env.REC_AWARDS, size: { width: 1280, height: 720 } } } : {}) }));
   await tvc.addInitScript(() => { if (location.protocol !== 'about:') localStorage.setItem('familiada.test.fast', '1'); });
   const ad = await newPage(tvc, 'img-admin', PHONE);
   await ad.goto(BASE + 'admin/');

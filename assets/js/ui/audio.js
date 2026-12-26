@@ -27,7 +27,25 @@ function tone(c, { freq, type = 'sine', start = 0, dur = 0.2, gain = 0.2, slide 
   o.stop(t0 + dur + 0.05);
 }
 
+let noiseBuf = null;
+function noise(c, { start = 0, dur = 0.1, gain = 0.2, type = 'bandpass', freq = 1800, q = 0.8, out }) {
+  if (!noiseBuf) { noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const src = c.createBufferSource(); src.buffer = noiseBuf;
+  const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+  const g = c.createGain(); const t0 = c.currentTime + start;
+  g.gain.setValueAtTime(gain, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(f).connect(g).connect(out); src.start(t0); src.stop(t0 + dur + 0.05);
+}
 const SOUNDS = {
+  // Jan 26.12: werbel przy napięciu (TV gra go w pętli) i talerz z fanfarą przy ogłoszeniu
+  snare(c, out) { noise(c, { dur: 0.09, gain: 0.5, freq: 1900, q: 0.7, out }); tone(c, { freq: 190, type: 'triangle', dur: 0.06, gain: 0.12, out }); },
+  crash(c, out) {
+    noise(c, { dur: 2.2, gain: 0.55, type: 'highpass', freq: 5200, q: 0.5, out });
+    noise(c, { dur: 0.35, gain: 0.5, freq: 900, q: 0.6, out });
+    tone(c, { freq: 65, type: 'sine', dur: 0.5, gain: 0.35, slide: 40, out });
+    [523.25, 659.25, 783.99, 1046.5].forEach((f) => tone(c, { freq: f, type: 'triangle', start: 0.05, dur: 1.4, gain: 0.12, out }));
+    [1046.5, 1318.5, 1568, 2093].forEach((f, i) => tone(c, { freq: f, type: 'sine', start: 0.25 + i * 0.07, dur: 0.9, gain: 0.07, out }));
+  },
   tick(c, out) { tone(c, { freq: 1500, type: 'square', start: 0, dur: 0.05, gain: 0.08, out }); },
   buzzer(c, out) {
     tone(c, { freq: 140, type: 'square', start: 0, dur: 0.7, gain: 0.25, out });

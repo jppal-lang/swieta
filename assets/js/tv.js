@@ -1121,6 +1121,19 @@ function renderPost(v, show) {
   if (srcs.length > 1) postTimer = setInterval(() => { i = (i + 1) % srcs.length; show1(); }, 2700);
   return true;
 }
+// Jan 26.12 „efekt wow”: werbel w pętli przy napięciu (coraz szybszy), talerz przy ogłoszeniu
+let drumTimer = null;
+function drumroll(on) {
+  clearTimeout(drumTimer); drumTimer = null;
+  if (!on || view?.sfx === false) return;
+  const t0 = Date.now();
+  const hit = () => {
+    const e = Math.min(1, (Date.now() - t0) / 8000);
+    playSfx('snare', 0.08 + 0.22 * e);
+    drumTimer = setTimeout(hit, 95 - 45 * e + Math.random() * 12);
+  };
+  hit();
+}
 /** Zdjęcie obu drużyn na pełnym ekranie, z datą, ksywkami i wynikiem finału. */
 function renderFull(v, on) {
   const fig = $('award-full');
@@ -1200,6 +1213,7 @@ function renderAwardBoard(v, show) {
     stopAwardFw?.(); stopAwardFw = null;
     clearInterval(postTimer); stopPostLayer(); $('award-post').hidden = true; el.classList.remove('has-post');
     renderFull(v, false);
+    drumroll(false); el.classList.remove('suspense', 'reveal');
     el.dataset.kind = show;
     renderAltBoard(v, show);
     el.hidden = false;
@@ -1208,6 +1222,7 @@ function renderAwardBoard(v, show) {
     return;
   }
   el.classList.remove('has-alt'); $('award-stats').hidden = true; $('award-cover').hidden = true;
+  if (show !== 'gp' && show !== 'mvp' && show !== 'special') { drumroll(false); el.classList.remove('suspense', 'reveal'); }
   if (show === 'special' && !v.finale.special) show = null;
   const hidden = !!v.finale?.awardHidden && ['gp', 'mvp', 'special'].includes(show);
   const xid = show === 'special' ? v.finale.special.id : show && show !== 'team' && aw ? aw[show].id : v.finale?.winnerTeam;
@@ -1216,7 +1231,7 @@ function renderAwardBoard(v, show) {
   const wasSuspense = awardKey === show + ':' + xid + ':' + (awardImgs[show] ? 1 : 0) + ':?' || (awardKey.startsWith(show + ':') && awardKey.endsWith(':?'));
   awardKey = key;
   stopAwardFw?.(); stopAwardFw = null;
-  if (!key) { el.hidden = true; clearInterval(postTimer); stopPostLayer(); renderFull(v, false); return; }
+  if (!key) { el.hidden = true; drumroll(false); el.classList.remove('suspense', 'reveal'); clearInterval(postTimer); stopPostLayer(); renderFull(v, false); return; }
   el.dataset.kind = show;
   if (show === 'team') {
     clearInterval(postTimer); stopPostLayer(); $('award-post').hidden = true;
@@ -1244,6 +1259,7 @@ function renderAwardBoard(v, show) {
     setText('award-team', '');
     clearInterval(postTimer); stopPostLayer(); $('award-post').hidden = true; el.classList.remove('has-post');
     el.classList.add('suspense'); el.classList.remove('reveal');
+    drumroll(true);
     el.hidden = false;
     el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
     return;
@@ -1252,7 +1268,17 @@ function renderAwardBoard(v, show) {
   setText('award-name', x.name);
   setText('award-team', teamName(v, x.team));
   el.classList.remove('suspense');
-  if (show !== 'special') renderPost(v, show); else { clearInterval(postTimer); stopPostLayer(); $('award-post').hidden = true; el.classList.remove('has-post'); }
+  drumroll(false);
+  if (wasSuspense) {
+    if (view?.sfx !== false) playSfx('crash', 0.7);
+    if (!document.body.classList.contains('lite')) setTimeout(() => confetti($('award-cf'), { duration: 5000 }), 150);
+  }
+  // po ogłoszeniu najpierw chwila na twarz i imię, dopiero potem post z wygenerowanym zdjęciem
+  if (show !== 'special' && wasSuspense) {
+    clearInterval(postTimer); stopPostLayer(); $('award-post').hidden = true; el.classList.remove('has-post');
+    const k = key;
+    setTimeout(() => { if (awardKey === k) renderPost(v, show); }, 3000);
+  } else if (show !== 'special') renderPost(v, show); else { clearInterval(postTimer); stopPostLayer(); $('award-post').hidden = true; el.classList.remove('has-post'); }
   el.hidden = false;
   if (wasSuspense) { el.classList.remove('reveal'); void el.offsetWidth; el.classList.add('reveal'); }
   else { el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
@@ -1351,7 +1377,7 @@ function playEvents(events, v) {
       case 'stealChance': if (sfxOn) setTimeout(() => playSfx('steal'), 900); break;
       case 'control': if (sfxOn) playSfx('switch'); break;
       case 'roundStart': if (sfxOn) playSfx('round'); break;
-      case 'finaleAward': if (ev.show === 'gp' || ev.show === 'mvp') { lights.play('hit', 1400); karol.react('happy', 1600); if (sfxOn) playSfx('hit'); flash('gold'); } break;
+      case 'finaleAward': if ((ev.show === 'gp' || ev.show === 'mvp' || ev.show === 'special') && !v.finale?.awardHidden) { lights.play('win', 2400); karol.react('happy', 1600); flash('gold'); } break;
       case 'finaleTReveal': lights.play(ev.points ? 'hit' : 'miss', 1100); karol.react(ev.points ? 'happy' : 'sad', 1300); if (sfxOn) playSfx(ev.points ? 'hit' : 'miss'); if (ev.points) flash('gold'); break;
       case 'revealRest': case 'revealFree': if (sfxOn) playSfx('reveal'); break;
       case 'roundEnd': if (ev.team && ev.points && sfxOn) setTimeout(() => playSfx('bells'), 600); break;

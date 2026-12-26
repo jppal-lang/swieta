@@ -615,3 +615,31 @@ body.lite .endcard, body.lite .endcard-av { animation: none; }
 @keyframes abReveal { 0% { transform: perspective(80cqh) rotateY(90deg) scale(.6); filter: brightness(3); } 60% { transform: perspective(80cqh) rotateY(-12deg) scale(1.12); filter: brightness(1.4); } 100% { transform: none; filter: none; } }
 @keyframes abName { 0% { transform: scale(2.6); opacity: 0; letter-spacing: 2cqh; } 100% { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ab-mystery, .ab-mystery span, .award-board.suspense .ab-name, .award-board.suspense::after, .award-board.reveal * { animation: none !important; } }
+
+/* Jan 26.12 „efekt wow”: reflektory i przyciemnienie przy napięciu, błysk, promienie, konfetti i „zoom kamery” przy ogłoszeniu */
+.ab-spots, .ab-rays, .ab-flash, .ab-cf { position: absolute; inset: 0; pointer-events: none; }
+.ab-cf { width: 100%; height: 100%; z-index: 4; }
+.ab-spots { display: none; z-index: 1; overflow: hidden; }
+.ab-spots i { position: absolute; top: -10%; width: 34cqw; height: 130%; background: linear-gradient(180deg, rgba(255,240,190,.55), rgba(255,240,190,.05) 80%, transparent); clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); filter: blur(1.2cqh); mix-blend-mode: screen; transform-origin: 50% 0; }
+.ab-spots i:first-child { left: 8%; animation: spotL 2.6s ease-in-out infinite alternate; }
+.ab-spots i:last-child { right: 8%; animation: spotR 2.2s ease-in-out infinite alternate; }
+@keyframes spotL { from { transform: rotate(-28deg); } to { transform: rotate(22deg); } }
+@keyframes spotR { from { transform: rotate(26deg); } to { transform: rotate(-24deg); } }
+.award-board.suspense .ab-spots { display: block; }
+.award-board.suspense .ab-card { animation: camIn 9s ease-out both; }
+@keyframes camIn { from { transform: scale(.96); } to { transform: scale(1.07); } }
+.ab-rays { display: none; z-index: 0; background: repeating-conic-gradient(from 0deg at 50% 45%, rgba(255,215,94,.22) 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(circle at 50% 45%, #000 0 18%, transparent 62%); mask: radial-gradient(circle at 50% 45%, #000 0 18%, transparent 62%); animation: raysSpin 14s linear infinite, raysIn 1s ease-out both; }
+@keyframes raysSpin { to { transform: rotate(360deg); } }
+@keyframes raysIn { from { opacity: 0; } to { opacity: 1; } }
+.award-board.reveal .ab-rays { display: block; }
+.ab-flash { z-index: 5; background: radial-gradient(circle at 50% 45%, #fff, rgba(255,240,200,.85) 35%, rgba(255,215,94,0) 75%); opacity: 0; }
+.award-board.reveal .ab-flash { animation: abFlash .9s ease-out; }
+@keyframes abFlash { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
+.award-board.reveal .ab-card { animation: camPunch 1.1s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes camPunch { 0% { transform: scale(1.22); filter: brightness(1.8); } 100% { transform: none; filter: none; } }
+.award-board.reveal .ab-face img, .award-board.reveal .ab-face .ini { animation: faceGlow 1.6s ease-in-out 1s infinite alternate; }
+@keyframes faceGlow { to { box-shadow: 0 0 0 1cqh var(--tc), 0 0 0 1.8cqh #ffd35c, 0 0 14cqh rgba(255,211,92,.95); } }
+/* lekka wersja: bez reflektorów, promieni i konfetti */
+body.lite .ab-spots, body.lite .ab-rays, body.lite .ab-cf { display: none !important; }
+body.lite .award-board.suspense .ab-card, body.lite .award-board.reveal .ab-card { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ab-spots, .ab-rays, .ab-flash { display: none !important; } }
