@@ -18,6 +18,9 @@ export function stockLines(lib) {
   return [...out];
 }
 
+/** Pytania z bazy tak, jak czyta je lektor (osobne nagranie, wspólne dla każdej kwestii z pytaniem). */
+export const questionLines = (bank) => [...new Set((bank.questions || []).map((q) => normalizeLine('Pytanie: ' + q.question)))];
+
 /** Nazwa pliku nagrania: 16 znaków skrótu SHA-256 z tekstu. */
 export async function audioKey(text) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normalizeLine(text)));

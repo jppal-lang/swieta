@@ -204,7 +204,10 @@ test('stałe kwestie: tylko teksty bez zmiennych, klucz nagrania niezależny od 
   assert.deepEqual(lines.sort(), ['Hej!', 'Jest!', 'Nie ma takiej odpowiedzi!']);
   assert.equal(await audioKey('Nie ma  takiej\nodpowiedzi! '), await audioKey('Nie ma takiej odpowiedzi!'));
   assert.match(await audioKey('Jest!'), /^[0-9a-f]{16}$/);
+  const { questionLines } = await import('../../assets/js/core/stock.js');
   const { splitQuestion, ttsChunks } = await import('../../assets/js/net/tts.js');
+  // klucz nagrania pytania musi być ten sam, którego szuka lektor
+  assert.deepEqual(questionLines({ questions: [{ question: 'Co jemy w Wigilię?' }, { question: 'Co jemy w  Wigilię?' }] }), [splitQuestion('Runda! Pytanie: Co jemy w Wigilię?')[1]]);
   assert.deepEqual(splitQuestion('Runda druga! Pytanie: Co jemy w Wigilię?'), ['Runda druga!', 'Pytanie: Co jemy w Wigilię?']);
   assert.equal(ttsChunks('Pytanie: Co jemy?').length, 1);
 });
