@@ -43,7 +43,7 @@ for (const f of files.filter((x) => /\.(html|css|js|mjs)$/.test(x) && !x.include
 // 4. Brak sekretów
 const SECRET = /(api[_-]?key|secret|token|password|passwd)\s*[:=]\s*["'][A-Za-z0-9_\-]{12,}["']|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|AIza[0-9A-Za-z_-]{35}/i;
 for (const f of files) {
-  if (/\.(png|jpg|ico)$/.test(f)) continue;
+  if (/\.(png|jpg|ico|mp4|webm)$/.test(f)) continue;
   const src = fs.readFileSync(f, 'utf8');
   if (SECRET.test(src)) problems.push(`${path.relative(root, f)}: wygląda na sekret`);
 }

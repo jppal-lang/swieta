@@ -65,7 +65,7 @@ function watch(page, label) {
   page.on('requestfailed', (r) => {
     // Muzyka przerwana przy zmianie utworu (np. koniec poczekalni) to nie błąd – przeglądarka porzuca pobieranie.
     if (r.url().includes('/audio/muzyka/') && /ABORTED/i.test(r.failure()?.errorText || '')) return;
-    if (!r.url().includes('stun')) consoleErrors.push(`[${label}] request failed: ${r.url()} ${r.failure()?.errorText || ''}`);
+    if (!r.url().includes('stun') && !(/\.(mp4|webm)(\?|$)/.test(r.url()) && /ABORTED/.test(r.failure()?.errorText || ''))) consoleErrors.push(`[${label}] request failed: ${r.url()} ${r.failure()?.errorText || ''}`);
   });
   page.on('response', (r) => { if (r.status() >= 400) consoleErrors.push(`[${label}] HTTP ${r.status()}: ${r.url()}`); });
   page.on('dialog', (d) => d.accept(d.type() === 'prompt' ? (page._promptAnswer || '') : undefined));
@@ -1394,6 +1394,9 @@ await step('Zdjęcia po finale: Grand Prix, MVP i drużyna z selfie (atrapa Gemi
   ok(s?.finale?.mode === 'teams' && s.game.status === 'finished', 'finał drużynowy dobiegł końca (' + s?.game?.status + ', wpisane: ' + typed + ')');
   ok(aiProxy.imageLog.length >= 2, 'Worker dostał zlecenia zdjęć: ' + aiProxy.imageLog.length);
   ok(aiProxy.imageLog.some((x) => /BOTH teams/.test(x.prompt) && /WINNING team/.test(x.prompt)), 'jest zlecenie zdjęcia obu drużyn (wygrani z pucharem, przegrani klaszczą)');
+  const trophy = await t.waitForSelector('#award-trophy:not([hidden])', { timeout: 60000 }).then(() => true).catch(() => false);
+  if (trophy) { await t.waitForTimeout(3500); await t.screenshot({ path: path.join(OUT, 'award-trophy.png') }); }
+  ok(trophy, 'TV pokazuje wejście pucharu (klip) przed zdjęciem');
   const full = await t.waitForSelector('#award-full:not([hidden])', { timeout: 60000 }).then(() => true).catch(() => false);
   if (full) { await t.waitForTimeout(900); await t.screenshot({ path: path.join(OUT, 'award-full.png') }); }
   ok(full, 'TV pokazuje zdjęcie obu drużyn na pełnym ekranie');

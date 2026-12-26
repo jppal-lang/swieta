@@ -2041,10 +2041,10 @@ const name0 = (id) => state.players.find((x) => x.id === id)?.name || '';
 
 // Własny zegar finału drużynowego: wspólne apQuiet/apRevealLater bywają nadpisywane przez inne kwestie
 let tTimer = null;
-function tQuiet(fn, extra = 450) {
+function tQuiet(fn, extra = 450, raw = false) {
   clearTimeout(tTimer);
   const tick = () => {
-    if (!apStarted || state.game.paused || aiBusy > 0 || Date.now() < speechBusyUntil + extra * WAIT_K) { tTimer = setTimeout(tick, 150); return; }
+    if (!apStarted || state.game.paused || aiBusy > 0 || Date.now() < speechBusyUntil + extra * (raw ? 1 : WAIT_K)) { tTimer = setTimeout(tick, 150); return; }
     tTimer = null; fn();
   };
   tTimer = setTimeout(tick, 150);
@@ -2052,7 +2052,7 @@ function tQuiet(fn, extra = 450) {
 // ——— Finał drużynowy (Jan 26.12): wszyscy wpisują odpowiedzi na telefonach, potem sprawdzamy pytanie po pytaniu A i B ———
 function apTDrive() {
   const f = state.finale;
-  if (f?.mode === 'teams' && f.phase === 'done' && ['wait', 'gp', 'mvp', 'team', 'special', 'stats', 'cover'].includes(f.awardShow) && !tAwarding) { apTAwards(); return; }
+  if (f?.mode === 'teams' && f.phase === 'done' && ['wait', 'trophy', 'gp', 'mvp', 'team', 'special', 'stats', 'cover'].includes(f.awardShow) && !tAwarding) { apTAwards(); return; }
   if (!f || f.mode !== 'teams' || f.phase === 'done') return;
   if (!apF2 || apF2.mode !== 'teams' || apF2.id !== f.questions[0]?.id) {
     apF2 = { mode: 'teams', id: f.questions[0]?.id, stage: f.phase === 'play' ? 'gate' : 'reveal', ansBy: {}, doneSet: new Set(), q: f.revealed.findIndex((rv) => !rv.A || !rv.B), side: 'A' };
@@ -2242,7 +2242,7 @@ const LIKE_JOKES = {
   ],
 };
 const likeJoke = (k) => LIKE_JOKES[k][Math.floor(Math.random() * LIKE_JOKES[k].length)];
-function awardOrder() { return [...(hasTeamImgs() ? ['team'] : []), 'gp', 'mvp', ...(specialAward() ? ['special'] : []), 'stats', 'cover']; }
+function awardOrder() { return ['trophy', ...(hasTeamImgs() ? ['team'] : []), 'gp', 'mvp', ...(specialAward() ? ['special'] : []), 'stats', 'cover']; }
 // ——— Nagroda specjalna Karola (Jan 26.12): jedna na grę; Karol wybiera kategorię, która najlepiej pasuje do tego,
 // co naprawdę wydarzyło się w grze, i mówi, za co (z cytatem odpowiedzi). ———
 const qt = (t) => `„${t}”`;
@@ -2255,53 +2255,54 @@ function specialAward() {
   const st = (p) => state.stats[p.id] || {};
   const finHits = (p) => (f.answers?.[p.id] || []).filter((a) => a && a.ai >= 0).length;
   const lose = f.winnerTeam === 'A' ? 'B' : f.winnerTeam === 'B' ? 'A' : null;
+  const finList = (p) => (f.answers?.[p.id] || []).filter((a) => a && a.ai >= 0 && a.text).slice(0, 5).map((a) => qt(a.text)).join(', ');
   const cands = [];
   const add = (p, score, cat) => { if (p && score > 0) cands.push({ p, score: score - (p.id === f.awards.gp.id || p.id === f.awards.mvp.id ? 1.5 : 0), ...cat }); };
   const top = (fn) => humans.reduce((b, p) => (fn(p) > fn(b) ? p : b), humans[0]);
   // 1. Najbardziej z czapy
   { const p = humans.filter((x) => st(x).oddMiss).sort((a, b) => st(a).oddMiss.odd - st(b).oddMiss.odd)[0];
-    if (p && st(p).oddMiss.odd < 0.3) add(p, 3 + (0.3 - st(p).oddMiss.odd) * 10, { icon: '🎩', title: 'Najbardziej z czapy', why: `Odpowiedź ${qt(st(p).oddMiss.text)}`,
+    if (p && st(p).oddMiss.odd < 0.3) add(p, 3 + (0.3 - st(p).oddMiss.odd) * 10, { icon: '🎩', title: 'Najbardziej z czapy', desc: 'Dostaje ją osoba, która dała najbardziej zaskakującą odpowiedź całej gry, taką, na którą nie wpadł nikt ze stu ankietowanych', why: st(p).oddMiss.q ? `Na pytanie ${qt(st(p).oddMiss.q)} padła odpowiedź ${qt(st(p).oddMiss.text)}` : `Padła odpowiedź ${qt(st(p).oddMiss.text)}`,
       line: `Za odpowiedź ${qt(st(p).oddMiss.text)}! [laughs] Stu ankietowanych o tym nie pomyślało, ale ${p.name} tak. To się nazywa kreatywność!` }); }
   // 2. Król lub królowa pudła
   { const p = top((x) => st(x).misses || 0); const n = st(p).misses || 0;
-    if (n >= 3) add(p, n * 0.8, { icon: '🥔', title: 'Mistrz pudła', why: `${n} odpowiedzi obok tablicy`,
+    if (n >= 3) add(p, n * 0.8, { icon: '🥔', title: 'Mistrz pudła', desc: 'To nagroda za wytrwałość: dla osoby, która najczęściej trafiała obok tablicy i mimo to grała dalej z uśmiechem', why: `Aż ${n} odpowiedzi obok tablicy, najwięcej przy całym stole`,
       line: `${n} razy obok tablicy, a zapał ani na chwilę nie zgasł! [laughs] Taka wytrwałość zasługuje na order. No, przynajmniej na pierniczka.` }); }
   // 3. Seria bez pudła
   { const p = top((x) => st(x).bestRun || 0); const n = st(p).bestRun || 0;
-    if (n >= 3) add(p, n, { icon: '🔥', title: 'Seria jak z karabinu', why: `${n} trafień z rzędu`,
+    if (n >= 3) add(p, n, { icon: '🔥', title: 'Seria jak z karabinu', desc: 'Dostaje ją osoba z najdłuższą serią trafień bez ani jednego pudła', why: `${n} odpowiedzi z rzędu i każda na tablicy, nikt inny nie zbliżył się do tego wyniku`,
       line: `${n} trafień z rzędu bez jednego pudła! Tablica nie nadążała się odsłaniać!` }); }
   // 4. Złoty strzał
   { const p = top((x) => st(x).bestHit?.points || 0); const h = st(p).bestHit;
-    if (h && h.points >= 30) add(p, h.points / 12, { icon: '🎯', title: 'Złoty strzał', why: `${qt(h.text)} za ${h.points} pkt`,
+    if (h && h.points >= 30) add(p, h.points / 12, { icon: '🎯', title: 'Złoty strzał', desc: 'Dostaje ją autor najcenniejszej pojedynczej odpowiedzi całej gry', why: `Odpowiedź ${qt(h.text)} dała aż ${h.points} punktów, więcej niż jakakolwiek inna`,
       line: `Jedna odpowiedź, a jaka! ${qt(h.text)} za ${h.points} punktów. Tak się gra o puchar!` }); }
   // 5. Snajper
   { const p = humans.filter((x) => (st(x).hits || 0) >= 3 && !(st(x).misses)).sort((a, b) => st(b).hits - st(a).hits)[0];
-    if (p) add(p, 4 + st(p).hits * 0.5, { icon: '🔭', title: 'Snajper', why: `${st(p).hits} trafień, zero pudeł`,
+    if (p) add(p, 4 + st(p).hits * 0.5, { icon: '🔭', title: 'Snajper', desc: 'Dostaje ją osoba, która ani razu nie spudłowała', why: `${st(p).hits} odpowiedzi w rundach, wszystkie na tablicy, zero pudeł`,
       line: `${st(p).hits} odpowiedzi i każda na tablicy! Ani jednego pudła. Proszę sprawdzić, czy ${p.name} nie ma przypadkiem wyników ankiety w kieszeni!` }); }
   // 6. Pewniak
   { const p = top((x) => st(x).tops || 0); const n = st(p).tops || 0;
-    if (n >= 2) add(p, n * 1.5, { icon: '🥇', title: 'Czytam w myślach', why: `${n} razy najwyżej punktowana odpowiedź`,
+    if (n >= 2) add(p, n * 1.5, { icon: '🥇', title: 'Czytam w myślach', desc: 'Dostaje ją osoba, która najczęściej trafiała w odpowiedź numer jeden na tablicy', why: `Aż ${n} razy od razu najwyżej punktowana odpowiedź`,
       line: `${n} razy prosto w najwyżej punktowaną odpowiedź! Ta osoba myśli dokładnie jak stu ankietowanych naraz.` }); }
   // 7. Łowca niszy
   { const p = humans.filter((x) => st(x).lowHit).sort((a, b) => st(a).lowHit.points - st(b).lowHit.points)[0]; const h = p && st(p).lowHit;
-    if (h && h.points <= 6) add(p, 7 - h.points, { icon: '🔎', title: 'Łowca niszy', why: `${qt(h.text)}, tylko ${h.points} pkt`,
+    if (h && h.points <= 6) add(p, 7 - h.points, { icon: '🔎', title: 'Łowca niszy', desc: 'Dostaje ją osoba, która odkryła najrzadszą odpowiedź z tablicy, tę z samego dołu', why: `Odpowiedź ${qt(h.text)} podało tylko ${h.points} na stu ankietowanych, a jednak trafiona`,
       line: `Odpowiedź, którą podało zaledwie ${h.points} na stu ankietowanych: ${qt(h.text)}! To jak igła w stogu siana.` }); }
   // 8. Bohater przegranych
   if (lose) { const ps = humans.filter((x) => x.team === lose); const p = ps.length && ps.reduce((b, x) => ((f.awards.scores?.[x.id]?.all || 0) > (f.awards.scores?.[b.id]?.all || 0) ? x : b), ps[0]);
     const pts = p && (f.awards.scores?.[p.id]?.all || 0);
-    if (pts > 0) add(p, 2 + pts / 60, { icon: '🛡️', title: 'Bohater przegranych', why: `${pts} pkt dla drużyny ${teamName(lose)}`,
+    if (pts > 0) add(p, 2 + pts / 60, { icon: '🛡️', title: 'Bohater przegranych', desc: 'Dostaje ją najlepszy gracz drużyny, której dziś zabrakło szczęścia', why: `${pts} punktów dla drużyny ${teamName(lose)}, najwięcej w tej drużynie`,
       line: `Drużyna ${teamName(lose)} nie wygrała, ale ${pts} punktów od tej osoby to prawdziwa walka do końca! Szacunek!` }); }
   // 9. Finałowa rakieta
   { const p = top(finHits); const n = finHits(p);
-    if (n >= 4) add(p, n, { icon: '🚀', title: 'Finałowa rakieta', why: `${n} z 5 trafień w finale`,
+    if (n >= 4) add(p, n, { icon: '🚀', title: 'Finałowa rakieta', desc: 'Dostaje ją osoba, która w finale pod presją zegara trafiła najwięcej odpowiedzi', why: `${n} trafień na 5 pytań finału${finList(p) ? `: ${finList(p)}` : ''}`,
       line: `W finale ${n} trafień na pięć pytań! Zegar tykał, a palce fruwały po klawiaturze jak natchnione!` }); }
   // 10. Nieustraszony
   { const tot = (x) => (st(x).hits || 0) + (st(x).misses || 0); const p = top(tot); const n = tot(p);
-    if (n >= 6) add(p, n * 0.4, { icon: '🎤', title: 'Najodważniejszy przy mikrofonie', why: `${n} odpowiedzi w rundach`,
+    if (n >= 6) add(p, n * 0.4, { icon: '🎤', title: 'Najodważniejszy przy mikrofonie', desc: 'Dostaje ją osoba, która najczęściej odważyła się odpowiadać w rundach', why: `${n} odpowiedzi w rundach, więcej niż ktokolwiek inny`,
       line: `${n} odpowiedzi w rundach! Kiedy inni jeszcze się zastanawiali, tu odpowiedź była już gotowa. Mikrofon się prawie przegrzał!` }); }
   if (!cands.length) return null;
   const best = cands.sort((a, b) => b.score - a.score)[0];
-  return { id: best.p.id, name: best.p.name, team: best.p.team, icon: best.icon, title: best.title, why: best.why, line: best.line };
+  return { id: best.p.id, name: best.p.name, team: best.p.team, icon: best.icon, title: best.title, desc: best.desc, why: best.why, line: best.line };
 }
 /** Statystyki gry do planszy i gazety. */
 function gameStats() {
@@ -2335,9 +2336,15 @@ function apTAwards() {
     dispatch({ type: 'FINALE_AWARD', show: next, hidden: false, ...(sp ? { special: sp } : {}) }, { undoable: false, speak: false });
     aiToken++;
     setHostLine({ id: 'trv-' + next + Date.now(), text, at: Date.now() }, { players: [pid] });
-    tQuiet(apTAwards, wait);
+    // Jan 26.12: post w Familiogramie ma trwać naprawdę długo, także w szybkim teście
+    tQuiet(apTAwards, wait, wait > 5000);
   }, 700);
-  if (next === 'team') {
+  if (next === 'trophy') {
+    // Jan 26.12: wielkie wejście pucharu jak w finale ligi (klip z Flow, 8 s), dopiero potem zdjęcie i nagrody
+    const t0 = Date.now();
+    setHostLine({ id: 'ttr-' + Date.now(), text: `[excited] Proszę państwa, nadeszła chwila, na którą wszyscy czekali! [short pause] Oto on… Puchar Familiady Świątecznej!`, at: Date.now() });
+    tQuiet(() => tQuiet(apTAwards, Math.max(300, 8600 - (Date.now() - t0)), true), 0);
+  } else if (next === 'team') {
     const lose = f.winnerTeam === 'A' ? 'B' : 'A';
     const sk = awardImgs.streak >= 3 ? `[laughs] A drużyna ${teamName(lose)}… przegrywa trzeci raz z rzędu i już nie wytrzymała, polały się łzy! Chusteczki proszę!`
       : awardImgs.streak === 2 ? `[laughs] A drużyna ${teamName(lose)} przegrywa drugi raz z rzędu, stąd te kwaśne miny. Głowa do góry!`
@@ -2346,12 +2353,12 @@ function apTAwards() {
     tQuiet(apTAwards, 12000);
   } else if (next === 'gp') {
     setHostLine({ id: 'tgp-' + Date.now(), text: `[dramatically] A teraz nagrody indywidualne! Pierwsza z nich to Grand Prix turnieju. Dostaje ją osoba, która zdobyła najwięcej punktów w samym finale. [short pause] Zwycięzca uzbierał ${aw.gp.points} punktów… [short pause] A Grand Prix zdobywa… [long pause]`, at: Date.now() });
-    reveal(`[excited] ${aw.gp.name}! [laughs] ${likeJoke('gp')}`, aw.gp.id, awardImgs.items.gp ? 13000 : 2500);
+    reveal(`[excited] ${aw.gp.name}! [laughs] ${likeJoke('gp')}`, aw.gp.id, awardImgs.items.gp ? 16000 : 2500);
   } else if (next === 'mvp') {
     setHostLine({ id: 'tmvp-' + Date.now(), text: `[dramatically] Kolejny tytuł: MVP, czyli najlepszy gracz całej gry. Liczą się punkty ze wszystkich rund i z finału razem. [short pause] Ta osoba zebrała aż ${aw.mvp.points} punktów… [short pause] Tytuł MVP otrzymuje… [long pause]`, at: Date.now() });
-    reveal(`[excited] ${aw.mvp.name}! [laughs] ${likeJoke('mvp')}`, aw.mvp.id, awardImgs.items.mvp ? 13000 : 2500);
+    reveal(`[excited] ${aw.mvp.name}! [laughs] ${likeJoke('mvp')}`, aw.mvp.id, awardImgs.items.mvp ? 16000 : 2500);
   } else if (next === 'special') {
-    setHostLine({ id: 'tsp-' + Date.now(), text: `[dramatically] A teraz coś ode mnie: nagroda specjalna Karola! [short pause] W tej grze przyznaję ją w kategorii… ${sp.title}! [short pause] Za co? ${sp.why}. [short pause] Nagroda specjalna wędruje do… [long pause]`, at: Date.now() });
+    setHostLine({ id: 'tsp-' + Date.now(), text: `[dramatically] A teraz coś ode mnie: nagroda specjalna Karola! [short pause] W tej grze przyznaję ją w kategorii… ${sp.title}! [short pause] ${sp.desc}. [short pause] Dlaczego właśnie ta osoba? ${sp.why}. [short pause] Nagroda specjalna wędruje do… [long pause]`, at: Date.now() });
     reveal(`[excited] ${sp.name}! ${sp.line}`, sp.id);
   } else if (next === 'stats') {
     const g = gameStats();

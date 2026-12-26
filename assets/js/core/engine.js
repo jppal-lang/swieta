@@ -196,7 +196,7 @@ function missStat(state, playerId, action) {
   st.run = 0;
   const t = typeof action.text === 'string' ? action.text.trim().slice(0, 80) : '';
   // najbardziej „z czapy” pudło: najmniej podobne do czegokolwiek na tablicy
-  if (t && (!st.oddMiss || (action.odd ?? 1) < st.oddMiss.odd)) st.oddMiss = { text: t, odd: action.odd ?? 1 };
+  if (t && (!st.oddMiss || (action.odd ?? 1) < st.oddMiss.odd)) st.oddMiss = { text: t, odd: action.odd ?? 1, q: String(state.round?.question || '').slice(0, 120) };
 }
 function bumpStat(state, playerId, key) {
   if (!playerId) return;
@@ -507,7 +507,7 @@ export function reduce(prev, action) {
 
     case 'FINALE_AWARD': { // plansze nagród po finale: gp → mvp → done
       const f = state.finale;
-      if (!f || f.mode !== 'teams' || f.phase !== 'done' || !['gp', 'mvp', 'team', 'special', 'stats', 'cover', 'done'].includes(action.show)) { changed = false; break; }
+      if (!f || f.mode !== 'teams' || f.phase !== 'done' || !['trophy', 'gp', 'mvp', 'team', 'special', 'stats', 'cover', 'done'].includes(action.show)) { changed = false; break; }
       f.awardShow = action.show;
       f.awardHidden = !!action.hidden; // Jan 26.12: zwycięzca ukryty, dopóki Karol go nie ogłosi
       if (action.special) f.special = action.special; // Jan 26.12: nagroda specjalna Karola (jedna na grę)

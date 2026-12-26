@@ -117,6 +117,12 @@
     </section>
     <section class="award-board" id="award-board" hidden aria-live="polite">
       <canvas class="fireworks" id="award-fw" aria-hidden="true"></canvas>
+      <figure class="ab-trophy" id="award-trophy" hidden>
+        <!-- Jan 26.12: klip pucharu z Google Flow; w trybie lekkim samo zdjęcie z najazdem -->
+        <video id="award-trophy-vid" poster="../assets/images/puchar-scena.jpg" muted playsinline preload="auto"><source src="../assets/video/puchar.webm" type="video/webm"><source src="../assets/video/puchar.mp4" type="video/mp4"></video>
+        <div class="ab-trophy-flash" aria-hidden="true"></div>
+        <figcaption class="ab-trophy-cap">Puchar Familiady Świątecznej</figcaption>
+      </figure>
       <div class="ab-spots" aria-hidden="true"><i></i><i></i></div>
       <div class="ab-rays" aria-hidden="true"></div>
       <canvas class="ab-cf" id="award-cf" aria-hidden="true"></canvas>
@@ -128,6 +134,7 @@
         <h2 class="ab-name" id="award-name"></h2>
         <p class="ab-team" id="award-team"></p>
         <p class="ab-pts" id="award-pts"></p>
+        <p class="ab-desc" id="award-desc"></p>
         <p class="ab-why" id="award-why"></p>
       </div>
       <article class="ab-post" id="award-post" hidden>
