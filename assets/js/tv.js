@@ -209,11 +209,12 @@ $('set-selfies')?.addEventListener('click', async () => {
   const btn = $('set-selfies');
   const v = view || {};
   const fin = v.finale;
-  const people = Object.entries(photos).map(([id, photo]) => { const p = (v.players || []).find((x) => x.id === id) || {}; return { name: p.name || '', team: p.team || '', photo }; });
+  const people = Object.entries(photos).map(([id, photo]) => { const p = (v.players || []).find((x) => x.id === id) || memo.people[id] || {}; return { name: p.name || '', team: p.team || '', photo }; });
   if (!people.length) { setLabel(btn, 'Brak selfie na tym ekranie'); return; }
   setLabel(btn, 'Wysyłam…');
   const aw = fin?.awards;
-  const meta = { winner: fin?.winnerTeam ? teamName(v, fin.winnerTeam) : '', gp: aw?.gp?.name || '', mvp: aw?.mvp?.name || '', teamA: teamName(v, 'A'), teamB: teamName(v, 'B'), score: (v.teams || []).map((t) => t.score).join(':') };
+  const last = memo.finale || {};
+  const meta = { winner: fin?.winnerTeam ? teamName(v, fin.winnerTeam) : last.winner || '', gp: aw?.gp?.name || last.gp || '', mvp: aw?.mvp?.name || last.mvp || '', teamA: teamName(v, 'A'), teamB: teamName(v, 'B'), score: fin?.totals ? `${fin.totals.A}:${fin.totals.B}` : last.score || '' };
   try {
     const url = (v.voice?.aiUrl || DEFAULT_AI_URL).replace(/\/+$/, '');
     const res = await fetch(url + '/selfies', { method: 'POST', headers: { 'content-type': 'application/json', 'x-familiada-code': PIN_HASH }, body: JSON.stringify({ people, meta }) });
@@ -638,7 +639,24 @@ function applyView(v, events) {
 
 function setText(id, text) { const el = $(id); if (el.textContent !== String(text)) el.textContent = text; }
 
+// Jan 26.12: imiona, drużyny i wynik finału zostają przy selfie także po „Zakończ grę” (dla zdjęć robionych później).
+const MEMO_KEY = 'familiada.swieta.tvmemo.v1';
+const memo = load(MEMO_KEY) || { people: {}, finale: null };
+function rememberGame(v) {
+  let dirty = false;
+  for (const p of v.players || []) {
+    const m = memo.people[p.id];
+    if (p.name && (!m || m.name !== p.name || m.team !== (p.team || ''))) { memo.people[p.id] = { name: p.name, team: p.team || '' }; dirty = true; }
+  }
+  const f = v.finale;
+  if (f?.awards && f.phase === 'done') {
+    const fin = { winner: f.winnerTeam ? teamName(v, f.winnerTeam) : '', winnerTeam: f.winnerTeam || '', gp: f.awards.gp?.name || '', mvp: f.awards.mvp?.name || '', score: `${f.totals?.A ?? ''}:${f.totals?.B ?? ''}` };
+    if (JSON.stringify(fin) !== JSON.stringify(memo.finale)) { memo.finale = fin; dirty = true; }
+  }
+  if (dirty) save(MEMO_KEY, memo);
+}
 function render(prev, v) {
+  try { rememberGame(v); } catch { /* pamięć pomocnicza */ }
   const r = v.round;
   const g = v.game;
   setText('set-finmode-l', v.finaleMode === 'duo' ? 'Finał: dwie osoby' : 'Finał: drużyna na drużynę');

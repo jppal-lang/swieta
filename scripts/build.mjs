@@ -64,5 +64,17 @@ for (const f of files) {
 let sha = process.env.GITHUB_SHA || '';
 try { if (!sha) sha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root }).toString().trim(); } catch { /* bez gita */ }
 fs.writeFileSync(path.join(dist, 'version.json'), JSON.stringify({ v: (sha || 'lokalna').slice(0, 7), at: new Date().toISOString() }));
+// 7. Znacznik wersji w adresach plików (Jan 26.12: po publikacji przeglądarka trzymała stary kod do 10 minut).
+const V = (sha || String(Date.now())).slice(0, 7);
+for (const f of walk(dist)) {
+  if (f.includes('/vendor/')) continue;
+  if (f.endsWith('.html')) {
+    const src = fs.readFileSync(f, 'utf8');
+    fs.writeFileSync(f, src.replace(/((?:src|href)=["'])((?:\.\.?\/)[^"'?#]+\.(?:js|css))(["'])/g, `$1$2?v=${V}$3`));
+  } else if (f.endsWith('.js')) {
+    const src = fs.readFileSync(f, 'utf8');
+    fs.writeFileSync(f, src.replace(/((?:\bfrom\s*|\bimport\s*\(\s*|^\s*import\s*)["'])(\.\.?\/[^"'?#]+\.js)(["'])/gm, `$1$2?v=${V}$3`));
+  }
+}
 const size = walk(dist).reduce((n, f) => n + fs.statSync(f).size, 0);
 console.log(`dist/: ${walk(dist).length} plików, ${(size / 1024).toFixed(0)} KB`);
