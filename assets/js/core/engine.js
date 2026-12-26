@@ -16,7 +16,7 @@ export const DEFAULT_SETTINGS = {
   multipliers: [1, 1, 1, 2, 3],
   answerCounts: [6, 6, 6, 5, 3],
   target: 300, // 0 = bez progu (gra kończy się po ostatnim pytaniu)
-  finale: { enabled: true, target: 200, times: [30, 35], questions: 5 },
+  finale: { enabled: true, target: 200, times: [30, 35], questions: 5, mode: 'teams', teamSeconds: 25 }, // mode: 'teams' (Jan 26.12, drużyna na drużynę) albo 'duo' (dwie osoby)
   categories: [], // puste = wszystkie
   questionSource: 'random', // 'random' | 'set:<id>'
   faceoff: true,
@@ -135,6 +135,50 @@ export function currentPlayer(state, teamId) {
   if (!list.length || !state.round) return null;
   const idx = (state.round.playerIdx?.[teamId] ?? 0) % list.length;
   return list[idx];
+}
+
+/** Finał drużynowy: punkty drużyny za pytanie – każda trafiona odpowiedź z tablicy liczy się raz. */
+export function teamQuestionPoints(state, qi, team) {
+  const f = state.finale;
+  if (!f || f.mode !== 'teams') return 0;
+  const seen = new Set();
+  let sum = 0;
+  for (const pid of f.players) {
+    if (state.players.find((p) => p.id === pid)?.team !== team) continue;
+    const a = f.answers[pid]?.[qi];
+    if (a && a.ai >= 0 && !seen.has(a.ai)) { seen.add(a.ai); sum += a.points; }
+  }
+  return sum;
+}
+/** Punkty osoby w finale drużynowym (każdy dostaje punkty swojej odpowiedzi). */
+export function finalePlayerPoints(state, pid) {
+  const f = state.finale;
+  if (!f || f.mode !== 'teams') return 0;
+  // Jan 26.12: ta sama odpowiedź u kilku osób z drużyny = punkty dzielone po równo (drużyna dostaje je raz).
+  const team = state.players.find((p) => p.id === pid)?.team;
+  const mates = f.players.filter((id) => state.players.find((p) => p.id === id)?.team === team);
+  const sum = (f.answers[pid] || []).reduce((s, a, qi) => {
+    if (!a?.points || !(a.ai >= 0)) return s;
+    const same = mates.filter((id) => f.answers[id]?.[qi]?.ai === a.ai).length || 1;
+    return s + a.points / same;
+  }, 0);
+  return Math.round(sum);
+}
+/** Grand Prix (najwięcej w finale) i MVP (najwięcej w całej grze: rundy + finał). */
+export function finaleAwards(state) {
+  const f = state.finale;
+  const ps = state.players.filter((p) => f?.players.includes(p.id));
+  if (!ps.length) return null;
+  const fin = (p) => finalePlayerPoints(state, p.id);
+  const all = (p) => (state.stats[p.id]?.points || 0) + fin(p);
+  const best = (fn) => ps.reduce((b, p) => (fn(p) > fn(b) ? p : b), ps[0]);
+  const gp = best(fin);
+  const mvp = best(all);
+  return {
+    gp: { id: gp.id, name: gp.name, team: gp.team, points: fin(gp) },
+    mvp: { id: mvp.id, name: mvp.name, team: mvp.team, points: all(mvp) },
+    scores: Object.fromEntries(ps.map((p) => [p.id, { fin: fin(p), all: all(p) }])),
+  };
 }
 
 function bumpStat(state, playerId, key) {
@@ -352,6 +396,33 @@ export function reduce(prev, action) {
     // ——— Finał ———
     case 'FINALE_START': {
       const qs = (action.questions || []).filter((q) => q && q.answers?.length);
+      if (action.mode === 'teams') {
+        // Finał drużynowy (Jan 26.12): grają wszyscy, każdy wpisuje odpowiedzi na telefonie, liczy się suma drużyny.
+        if (qs.length < 1) throw new Error('Brak pytań do finału.');
+        if (r && r.phase !== 'done') finishRound(state, r.controlling, events, 'manual');
+        const fs = state.settings.finale || DEFAULT_SETTINGS.finale;
+        qs.forEach((q) => { if (!g.usedQuestionIds.includes(q.id)) g.usedQuestionIds.push(q.id); });
+        g.status = 'finale';
+        state.finale = {
+          mode: 'teams',
+          team: null,
+          players: state.players.filter((p) => p.team === 'A' || p.team === 'B').map((p) => p.id),
+          questions: qs.map((q) => ({ id: q.id, question: q.question, answers: with100([...q.answers].sort((a, b) => b.points - a.points)).map((a) => ({ text: a.text, points: a.points, synonyms: a.synonyms || [] })) })),
+          phase: 'play',
+          seconds: Number(fs.teamSeconds) || 25,
+          answers: {}, // pid → [{ text, ai, points } | null] × pytania
+          revealed: qs.map(() => ({ A: false, B: false })),
+          totals: { A: 0, B: 0 },
+          timer: null,
+          won: null,
+          winnerTeam: null,
+          awards: null,
+          total: 0,
+          target: 0,
+        };
+        events.push({ type: 'finaleStart', team: null, mode: 'teams' });
+        break;
+      }
       const team = action.team || leadingTeam(state);
       if (!team || qs.length < 1) throw new Error('Brak pytań do finału.');
       if (r && r.phase !== 'done') finishRound(state, r.controlling, events, 'manual');
@@ -375,6 +446,37 @@ export function reduce(prev, action) {
       break;
     }
 
+    case 'FINALE_T_ANSWERS': { // finał drużynowy: wszystkie odpowiedzi po czasie (mózg już je ocenił)
+      const f = state.finale;
+      if (!f || f.mode !== 'teams' || f.phase !== 'play') { changed = false; break; }
+      const n = f.questions.length;
+      for (const pid of f.players) {
+        const list = action.answers?.[pid] || [];
+        f.answers[pid] = Array.from({ length: n }, (_, qi) => {
+          const a = list[qi];
+          if (!a || !String(a.text || '').trim()) return null;
+          const ai = Number.isInteger(a.ai) && a.ai >= 0 && f.questions[qi].answers[a.ai] ? a.ai : -1;
+          return { text: String(a.text).trim().slice(0, 60), ai, points: ai >= 0 ? f.questions[qi].answers[ai].points : 0 };
+        });
+      }
+      f.phase = 'reveal';
+      f.timer = null;
+      events.push({ type: 'finaleAnswers' });
+      break;
+    }
+
+    case 'FINALE_T_REVEAL': {
+      const f = state.finale;
+      const qi = Number(action.q);
+      const t = action.team === 'B' ? 'B' : 'A';
+      if (!f || f.mode !== 'teams' || f.phase !== 'reveal' || !f.revealed[qi] || f.revealed[qi][t]) { changed = false; break; }
+      f.revealed[qi][t] = true;
+      f.totals = { A: 0, B: 0 };
+      f.revealed.forEach((rv, i) => { for (const tt of ['A', 'B']) if (rv[tt]) f.totals[tt] += teamQuestionPoints(state, i, tt); });
+      events.push({ type: 'finaleTReveal', q: qi, team: t, points: teamQuestionPoints(state, qi, t), totals: { ...f.totals } });
+      break;
+    }
+
     case 'FINALE_PLAYERS': {
       const f = state.finale;
       if (!f) { changed = false; break; }
@@ -386,7 +488,7 @@ export function reduce(prev, action) {
       const f = state.finale;
       if (!f || f.phase === 'done') { changed = false; break; }
       const p = f.phase === 'p2' ? 1 : 0;
-      f.timer = action.stop ? null : { id: (f.timer?.id || 0) + 1, seconds: Number(action.seconds) || f.times[p] };
+      f.timer = action.stop ? null : { id: (f.timer?.id || 0) + 1, seconds: Number(action.seconds) || (f.times?.[p] || f.seconds || 30) };
       events.push({ type: action.stop ? 'finaleTimerStop' : 'finaleTimer', seconds: f.timer?.seconds || 0 });
       break;
     }
@@ -438,6 +540,24 @@ export function reduce(prev, action) {
     case 'FINALE_END': {
       const f = state.finale;
       if (!f || f.phase === 'done') { changed = false; break; }
+      if (f.mode === 'teams') {
+        f.revealed.forEach((rv) => { rv.A = true; rv.B = true; });
+        f.totals = { A: 0, B: 0 };
+        f.questions.forEach((_, i) => { for (const tt of ['A', 'B']) f.totals[tt] += teamQuestionPoints(state, i, tt); });
+        const { A, B } = f.totals;
+        // Wygrywa drużyna z większą sumą w finale; przy remisie decyduje wynik gry.
+        const sc = (id) => state.teams.find((t) => t.id === id)?.score || 0;
+        f.winnerTeam = A === B ? (sc('A') === sc('B') ? null : sc('A') > sc('B') ? 'A' : 'B') : A > B ? 'A' : 'B';
+        f.total = Math.max(A, B);
+        f.won = !!f.winnerTeam;
+        f.awards = finaleAwards(state);
+        f.phase = 'done';
+        f.timer = null;
+        g.winner = f.winnerTeam;
+        g.status = 'finished';
+        events.push({ type: 'finaleEnd', won: f.won, total: f.total, team: f.winnerTeam, mode: 'teams', totals: { A, B }, awards: f.awards });
+        break;
+      }
       f.entries.flat().forEach((x) => { if (x) x.revealed = true; });
       f.total = f.entries.flat().reduce((s2, x) => s2 + (x?.points || 0), 0);
       f.won = f.total >= f.target;
@@ -551,6 +671,39 @@ function deepMerge(a, b) {
 function finaleView(state) {
   const f = state.finale;
   if (!f) return null;
+  if (f.mode === 'teams') {
+    const byTeam = (qi, t) => {
+      const items = new Map();
+      for (const pid of f.players) {
+        const p = state.players.find((x) => x.id === pid);
+        if (p?.team !== t) continue;
+        const a = f.answers[pid]?.[qi];
+        if (!a) continue;
+        const k = a.ai >= 0 ? 'a' + a.ai : 'x' + a.text.toLowerCase();
+        const it = items.get(k) || { text: a.ai >= 0 ? f.questions[qi].answers[a.ai].text : a.text, points: a.points, names: [] };
+        it.names.push(p.name);
+        items.set(k, it);
+      }
+      return [...items.values()].sort((x, y) => y.points - x.points);
+    };
+    return {
+      mode: 'teams',
+      phase: f.phase,
+      timer: f.timer,
+      totals: f.totals,
+      winnerTeam: f.winnerTeam,
+      awards: f.phase === 'done' ? f.awards : null,
+      total: f.total,
+      target: 0,
+      names: [],
+      rows: f.questions.map((q, i) => ({
+        q: q.question,
+        A: f.revealed[i].A ? { items: byTeam(i, 'A'), points: teamQuestionPoints(state, i, 'A') } : null,
+        B: f.revealed[i].B ? { items: byTeam(i, 'B'), points: teamQuestionPoints(state, i, 'B') } : null,
+        top: f.revealed[i].A && f.revealed[i].B ? q.answers.slice(0, 3).map((a) => ({ text: a.text, points: a.points })) : null,
+      })),
+    };
+  }
   const name = (id) => state.players.find((p) => p.id === id)?.name || '';
   const cell = (e, hide) => (!e ? null : hide ? { filled: true } : e.revealed ? { text: e.text, points: e.points } : { filled: true });
   return {
@@ -599,6 +752,7 @@ export function tvView(state) {
       answers: r.answers.map((a, i) => (a.revealed ? { n: i + 1, revealed: true, text: a.text, points: a.points * r.multiplier, by: a.by, free: !!a.free } : { n: i + 1, revealed: false })),
     },
     finale: finaleView(state),
+    finaleMode: state.settings.finale?.mode === 'duo' ? 'duo' : 'teams',
     stats: state.game.status === 'finished' ? state.stats : null,
     host: state.host.line,
     voice: { ...state.settings.voice, quality: state.settings.voice.qualityV2 === 'best' ? 'best' : 'flash', ai: state.settings.voice.ai !== false && state.settings.ai?.enabled !== false, aiUrl: state.settings.ai?.url || '' },

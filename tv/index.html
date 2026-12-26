@@ -63,6 +63,15 @@
       <ol class="fin-board" id="fin-board"></ol>
       <div class="fin-sum"><span>Suma</span><b class="sr" id="fin-sum">0</b><canvas class="led-sum" id="fin-sum-led" aria-hidden="true"></canvas><span class="fin-target">cel <span id="fin-target">200</span></span></div>
       <ol class="fin-qs" id="fin-qs"></ol>
+      <div class="fin-teams" id="fin-teams" hidden>
+        <p class="ft-q" id="ft-q"></p>
+        <div class="ft-cols">
+          <div class="ft-col" data-team="A"><h4><span id="ft-nameA"></span><b id="ft-ptsA"></b></h4><ul id="ft-listA"></ul></div>
+          <div class="ft-col" data-team="B"><h4><span id="ft-nameB"></span><b id="ft-ptsB"></b></h4><ul id="ft-listB"></ul></div>
+        </div>
+        <p class="ft-top" id="ft-top"></p>
+        <div class="ft-total"><span id="ft-totA">0</span><small>suma finału</small><span id="ft-totB">0</span></div>
+      </div>
       <div class="fin-result" id="fin-result"></div>
     </section>
 
@@ -96,8 +105,12 @@
         <h2 class="endcard-title" id="endcard-title"></h2>
         <p class="endcard-sub" id="endcard-sub"></p>
         <ul class="endcard-team" id="endcard-team"></ul>
-        <button class="btn gold hero" id="btn-again" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#play"></use></svg><span class="lbl">Graj dalej</span></button>
+        <div class="endcard-awards" id="endcard-awards" hidden></div>
+        <div class="endcard-btns">
+        <button class="btn gold hero" id="btn-again" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#play"></use></svg><span class="lbl">Rewanż</span></button>
+        <button class="btn hero endcard-new" id="btn-newteams" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#dice-five"></use></svg><span class="lbl">Nowe składy</span></button>
         <button class="btn ghost endcard-end" id="btn-end-card" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#x"></use></svg><span class="lbl">Zakończ grę</span></button>
+        </div>
         <small class="endcard-hint">Ci sami gracze, nowe pytania – bez skanowania kodu</small>
       </div>
     </section>
@@ -151,6 +164,7 @@
         <button class="btn" id="set-mute" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#speaker-slash"></use></svg><span class="lbl">Wycisz głos Karola</span></button>
         <button class="btn" id="set-music" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#speaker-slash"></use></svg><span class="lbl">Wycisz muzykę</span></button>
         <button class="btn" id="set-pause" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#pause"></use></svg><span class="lbl">Pauza / wznów grę</span></button>
+        <button class="btn" id="set-finmode" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#trophy"></use></svg><span class="lbl" id="set-finmode-l">Finał: drużyna na drużynę</span></button>
         <button class="btn" id="set-newgame" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#arrow-counter-clockwise"></use></svg><span class="lbl">Nowa gra</span></button>
         <button class="btn" id="set-log" type="button"><svg class="ic" aria-hidden="true"><use href="../assets/images/ikony.svg#chat-circle-dots"></use></svg><span class="lbl">Pobierz log Karola</span></button>
         <p class="small muted" id="set-version">Wersja: …</p>

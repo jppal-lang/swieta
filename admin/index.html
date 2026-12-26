@@ -230,7 +230,8 @@
         <label><span>Odpowiedzi na tablicy</span><input type="text" id="s-answers" placeholder="6,6,6,5,3"></label>
         <label><span>Próg wygranej (0 = bez dogrywki)</span><input type="number" id="s-target" min="0" max="2000" step="10"></label>
       </div>
-      <label class="check"><input type="checkbox" id="s-finale"> <span>Finał na <span id="s-finale-target">200</span> pkt (2 osoby, 5 pytań, 15 s i 20 s)</span></label>
+      <label class="check"><input type="checkbox" id="s-finale"> <span>Finał po grze (5 pytań)</span></label>
+      <label><span>Rodzaj finału</span><select id="s-finmode"><option value="teams">Drużyna na drużynę – grają wszyscy (25 s)</option><option value="duo">Dwie osoby wybrane przez kapitana (cel 200 pkt)</option></select></label>
       <button class="btn small" id="btn-classic" type="button">Przywróć format klasyczny</button>
       <label class="check"><input type="checkbox" id="s-faceoff"> <span>Pojedynek na początku rundy</span></label>
       <label class="check"><input type="checkbox" id="s-teams-after"> <span>Karol losuje drużyny po rozmowie ze wszystkimi (wyrównany wiek)</span></label>

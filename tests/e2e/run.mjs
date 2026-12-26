@@ -453,6 +453,9 @@ await step('Format klasyczny: 6/6/6/5/3 odpowiedzi, ×1 ×1 ×1 ×2 ×3, dogrywk
 
 await step('Finał: dwie osoby, zegar, powtórzona odpowiedź, zasłanianie, wynik', async () => {
   const readSt = () => admin.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.game.v1')));
+  // Ten scenariusz sprawdza finał dwóch osób (przełącznik „Rodzaj finału”); domyślny jest drużynowy
+  await admin.evaluate(() => { const el = document.getElementById('s-finmode'); el.value = 'duo'; el.dispatchEvent(new Event('change', { bubbles: true })); });
+  await admin.waitForTimeout(200);
   await admin.click('#btn-next');
   await admin.waitForSelector('#finale-live', { state: 'visible' });
   await tv.waitForSelector('#finale:visible', { timeout: 5000 });
@@ -949,6 +952,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   const play = async () => {
     while (!stop) {
       const s = await game(t).catch(() => null);
+      if (s?.finale?.mode === 'teams' && s.finale.phase === 'reveal' && s.finale.revealed?.[1]?.B && !play.revShot) { play.revShot = 1; await t.screenshot({ path: path.join(OUT, 'karol-finale-reveal.png') }).catch(() => {}); }
       const lt = s?.host?.line?.text || '';
       if (/Stop! Słucham!/.test(lt) && play.last !== lt + s.host.line.at) { interrupts++; play.last = lt + s.host.line.at; }
       if (/posłuchaj całego pytania|Całe pytanie brzmiało/.test(lt) && play.re !== s.host.line.at) { rereads++; play.re = s.host.line.at; }
@@ -1021,7 +1025,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
     const s = await game(page).catch(() => null);
     const sts = await Promise.all(phones.map((ph) => ph.pg.textContent('#j-status').catch(() => '?')));
     console.log('   telefony:', sts.join(' | '), '| kontrola:', s?.round?.controlling, 'pytanie widoczne:', !!s?.round?.question);
-    throw new Error(`${what}: status=${s?.game?.status} runda=${s?.game?.roundIndex} faza=${s?.round?.phase} linia=${s?.host?.line?.text} finał=${s?.finale ? JSON.stringify({ ph: s.finale.phase, pl: s.finale.players, e: s.finale.entries.map((x) => x.map((y) => (y ? y.text : null))), t: s.finale.timer }) : "-"}`);
+    throw new Error(`${what}: status=${s?.game?.status} runda=${s?.game?.roundIndex} faza=${s?.round?.phase} linia=${s?.host?.line?.text} finał=${s?.finale ? JSON.stringify({ ph: s.finale.phase, pl: s.finale.players, e: s.finale.entries?.map((x) => x.map((y) => (y ? y.text : null))), t: s.finale.timer }) : "-"}`);
   };
   await waitGame(t, (s) => s.game.status === 'intro', 15000, 'rozmowa się nie zaczęła');
   await waitGame(t, (s) => s.players.every((p) => p.team), 120000, 'Karol nie wylosował drużyn');
@@ -1047,13 +1051,25 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
   {
     const g = await game(t);
     const size = g?.finale ? g.players.filter((p) => p.team === g.finale.team).length : 0;
-    if (size > 2) ok(play.fin > 0, 'kapitan wybrał finalistów na telefonie');
-    if (g?.finale) ok(g.finale.players.length === 2, 'dwie osoby w finale');
+    if (g?.finale?.mode === 'teams') ok(g.finale.players.length === g.players.filter((p) => p.team).length, 'finał drużynowy: grają wszyscy (' + g.finale.players.length + ')');
+    else {
+      if (size > 2) ok(play.fin > 0, 'kapitan wybrał finalistów na telefonie');
+      if (g?.finale) ok(g.finale.players.length === 2, 'dwie osoby w finale');
+    }
   }
   await loop;
   await t.waitForTimeout(800);
   await t.screenshot({ path: path.join(OUT, 'karol-end.png') });
-  ok(fin.finale ? fin.finale.entries.flat().every(Boolean) : true, 'finał: wszystkie odpowiedzi zapisane');
+  if (fin.finale?.mode === 'teams') {
+    ok(fin.finale.revealed.every((rv) => rv.A && rv.B), 'finał drużynowy: sprawdzone wszystkie pytania obu drużyn');
+    ok(fin.finale.awards?.gp?.name && fin.finale.awards?.mvp?.name, `Grand Prix: ${fin.finale.awards?.gp?.name} (${fin.finale.awards?.gp?.points}), MVP: ${fin.finale.awards?.mvp?.name} (${fin.finale.awards?.mvp?.points})`);
+    ok(fin.game.winner === fin.finale.winnerTeam, `wygrywa drużyna z finału: ${fin.finale.totals.A} : ${fin.finale.totals.B}`);
+    await t.waitForSelector('#endcard-awards:not([hidden])', { timeout: 15000 }).catch(() => {});
+    ok(await t.isVisible('#endcard-awards'), 'plansza końcowa: Grand Prix i MVP');
+    ok(await t.isVisible('#btn-newteams') && /Rewanż/.test(await t.textContent('#btn-again')), 'przyciski: Rewanż, Nowe składy, Zakończ grę');
+    await t.waitForTimeout(3000);
+    await t.screenshot({ path: path.join(OUT, 'karol-endcard-awards.png') });
+  } else ok(fin.finale ? fin.finale.entries.flat().every(Boolean) : true, 'finał: wszystkie odpowiedzi zapisane');
   if (fin.finale) ok(play.fin2 > 0, 'finał: odpowiedzi wpisane na telefonach (' + (play.fin2 || 0) + ')');
   const ap = await t.evaluate(() => JSON.parse(localStorage.getItem('familiada.swieta.apstats.v1') || '{}')).catch(() => ({}));
   interrupts = Math.max(interrupts, ap.interrupts || 0);

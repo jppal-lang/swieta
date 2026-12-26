@@ -156,6 +156,10 @@ function turnInfo() {
     // Kapitan wybiera finalistów (Jan): dwie osoby z drużyny, w kolejności, może też siebie.
     if (BRAIN && apFinPick && !apFinPick.done && f.phase === 'p1') return apFinPick.asked ? { mode: 'finpick', pids: [apFinPick.pid], options: apFinPick.options } : { mode: 'listen', pids: [] };
     // Finał Jana (24.12): obie osoby zostają, odpowiadają naraz, wpisując na telefonach.
+    if (BRAIN && apF2?.mode === 'teams' && f.mode === 'teams') {
+      if (apF2.stage === 'play') return { mode: 'fin2', pids: f.players.filter((x) => !apF2.doneSet.has(x)), qs: f.questions.map((q) => q.question), stage: 'play', teams: true };
+      return { mode: 'listen', pids: [] };
+    }
     if (BRAIN && apF2 && f.phase !== 'done') {
       const qs = f.questions.map((q) => q.question);
       if (apF2.stage === 'gate') return apF2.asked ? { mode: 'ready', pids: f.players.filter((x) => !apF2.ready.has(x)) } : { mode: 'listen', pids: [] };
@@ -304,12 +308,19 @@ function onPlayerMsg(msg) {
       const q = Number(msg.q);
       const text = String(msg.text || '').trim().slice(0, 60);
       if (!f.questions[q] || !text) break;
+      if (apF2.mode === 'teams') { if (apF2.stage === 'play' && f.players.includes(pid)) (apF2.ansBy[pid] ||= {})[q] = text; break; }
       if (apF2.stage === 'play') { const i = f.players.indexOf(pid); if (i >= 0 && !apF2.done[i]) apF2.ans[i][q] = text; }
       else if (apF2.stage === 'fix' && apF2.fix?.pid === pid && apF2.fix.qs.includes(q)) apF2.fix.ans[q] = text;
       break;
     }
     case 'fin2done': {
       if (!BRAIN || !apF2 || !state.finale) break;
+      if (apF2.mode === 'teams') {
+        if (apF2.stage === 'play' && state.finale.players.includes(pid)) apF2.doneSet.add(pid);
+        sendPlayersState();
+        if (apF2.stage === 'play' && state.finale.players.every((x) => apF2.doneSet.has(x))) apTTimeUp(); // wszyscy skończyli przed czasem
+        break;
+      }
       if (apF2.stage === 'play') { const i = state.finale.players.indexOf(pid); if (i >= 0) apF2.done[i] = true; }
       else if (apF2.stage === 'fix' && apF2.fix?.pid === pid) apF2.fix.done = true;
       sendPlayersState();
@@ -607,8 +618,15 @@ function openLocalTv() {
 // Pytania zagrane kiedykolwiek na tym urządzeniu (Jan 24.12: jutro bez powtórek z wcześniejszych gier).
 // Osobno od stanu gry, więc „Zakończ grę” ani nowa gra ich nie czyszczą. Gdy pula się skończy, bank i tak coś dobierze.
 const PLAYED_KEY = 'familiada.swieta.played.v1';
-function playedIds() { const a = load(PLAYED_KEY, []); return Array.isArray(a) ? a : []; }
-function markPlayed(ids) { save(PLAYED_KEY, [...new Set([...playedIds(), ...ids])].slice(-2000)); }
+// Jan 26.12: zagrane pytanie nie wraca przez 24 miesiące. Zapis: { id: kiedy zagrane (ms) }; stara lista bez dat liczy się od teraz.
+const PLAYED_FOR = 730 * 24 * 3600 * 1000;
+function playedMap() {
+  const a = load(PLAYED_KEY, {});
+  if (Array.isArray(a)) { const now = Date.now(); const m = Object.fromEntries(a.map((id) => [id, now])); save(PLAYED_KEY, m); return m; }
+  return a && typeof a === 'object' ? a : {};
+}
+function playedIds() { const m = playedMap(); const since = Date.now() - PLAYED_FOR; return Object.keys(m).filter((id) => m[id] >= since); }
+function markPlayed(ids) { const m = playedMap(); const now = Date.now(); ids.forEach((id) => { m[id] = now; }); save(PLAYED_KEY, m); }
 function usedEver() { return [...new Set([...state.game.usedQuestionIds, ...playedIds()])]; }
 function startRound() {
   // Test „Sam finał” (przycisk w poczekalni): od razu finał dla drużyny z prawdziwymi graczami
@@ -649,6 +667,19 @@ let finQ = 0; // bieżące pytanie finału (indeks)
 let finTick = null;
 
 function startFinale() {
+  if ((state.settings.finale?.mode || 'teams') === 'teams') {
+    // Finał drużynowy (Jan 26.12): grają wszyscy, drużyna na drużynę
+    const n = state.settings.finale?.questions || 5;
+    const used = usedEver();
+    const qs = [];
+    for (let i = 0; i < n; i++) { const q = bank.pickNext(state.settings, used, Math.random, 5); if (!q) break; used.push(q.id); qs.push(q); }
+    finQ = 0;
+    apFinPick = null; apF2 = null;
+    markPlayed(qs.map((q) => q.id));
+    dispatch({ type: 'FINALE_START', mode: 'teams', questions: qs }, { speak: false });
+    if (BRAIN) apFinale();
+    return;
+  }
   const team = leadingTeam(state);
   if (!team) { toast('Remis – zagrajcie dogrywkę.', 'err'); return; }
   const n = state.settings.finale?.questions || 5;
@@ -752,6 +783,16 @@ function renderFinale() {
   const show = !!f && (state.game.status === 'finale' || state.game.status === 'finished');
   $('#finale-live').hidden = !show;
   if (!show) return;
+  if (f.mode === 'teams') {
+    // Finał drużynowy prowadzi Karol; panel pokazuje tylko wynik
+    $('#fin-title').textContent = 'Finał drużynowy';
+    $('#fin-info').textContent = `${teamName('A')} ${f.totals.A} : ${f.totals.B} ${teamName('B')}` + (f.phase === 'play' ? ' · gracze wpisują odpowiedzi' : f.phase === 'done' ? ' · koniec' : ' · sprawdzamy');
+    $('#fin-total').textContent = Math.max(f.totals.A, f.totals.B);
+    $('#fin-players').hidden = true; $('#fin-say').hidden = true; $('#fin-timer').disabled = true;
+    $('#fin-q-label').textContent = '';
+    $('#fin-list').innerHTML = f.questions.map((q, i) => `<li><b>${i + 1}. ${esc(q.question)}</b></li>`).join('');
+    return;
+  }
   const p = finP();
   const name = (id) => state.players.find((x) => x.id === id)?.name || '';
   const p1sum = f.entries[0].reduce((a, e) => a + (e?.points || 0), 0);
@@ -904,7 +945,9 @@ function showStep(reroll = false) {
   if (!step) return renderTalk();
   if (step.kind === 'teams' && state.settings.teamsAfterTalk !== false && state.players.length >= 2 && !reroll) {
     // Po rozmowie ze wszystkimi Karol losuje drużyny (wyrównany wiek); TV pokazuje animację, Karol ogłasza składy.
-    const { order } = drawTeams(state.players, { mode: 'balanced' }, Math.random);
+    const keep = rematchOrder && rematchOrder.every((o) => state.players.some((p) => p.id === o.id)) && state.players.every((p) => rematchOrder.some((o) => o.id === p.id));
+    const { order } = keep ? { order: rematchOrder } : drawTeams(state.players, { mode: 'balanced' }, Math.random);
+    rematchOrder = null;
     dispatch({ type: 'DRAW_TEAMS', order });
     renderTalk();
     if (BRAIN) apInterviewStep();
@@ -1071,9 +1114,11 @@ function apArm(ms, fn) {
 }
 
 /** Nowa gra na tym ekranie: wyniki od zera, lista graczy pusta (telefony dołączą od nowa same). */
+let rematchOrder = null; // rewanż: składy i kolejka z poprzedniej gry (najlepsi pierwsi)
 let testMode = null; // 'final' | 'steal' – tryby z przycisków testowych w poczekalni
 function brainNewGame({ keepPlayers = false } = {}) {
   testMode = null;
+  clearTimeout(tTimer);
   // „Zakończ grę”: najpierw mówimy telefonom, że gra skończona – inaczej, widząc pustą listę graczy, same by dołączyły.
   if (!keepPlayers) playersCh?.send({ t: 'ended' });
   clearTimeout(apTimer);
@@ -1260,6 +1305,7 @@ function brainHubMsg(msg, link) {
   if (msg.t === 'cmd' && msg.c === 'log') { link.send({ t: 'karolLog', log: karolLog }); return; }
   if (msg.t === 'cmd') {
     if (msg.c === 'fillBots') fillBots();
+    if (msg.c === 'finaleMode' && ['teams', 'duo'].includes(msg.mode)) { dispatch({ type: 'SET_SETTINGS', patch: { finale: { mode: msg.mode } } }, { speak: false, undoable: false }); persist(); }
     // Przyciski testowe w poczekalni (Jan 24.12): dolosowuje gości i od razu startuje grę w trybie testu
     if ((msg.c === 'testFinal' || msg.c === 'testSteal') && state.game.status === 'setup' && !interview) {
       if (!state.players.some((p) => !p.bot)) { toast('Najpierw dołącz z telefonu', 'err'); return; }
@@ -1272,7 +1318,16 @@ function brainHubMsg(msg, link) {
     if (msg.c === 'newgame') { brainNewGame(); toast('Nowa gra', 'ok'); }
     if (msg.c === 'restart') { brainNewGame({ keepPlayers: true }); toast('Od nowa – ci sami gracze', 'ok'); }
     // „Graj dalej” z planszy końcowej: ci sami gracze, od razu nowa gra (bez „Zaczynamy” na telefonie).
-    if (msg.c === 'again') { brainNewGame({ keepPlayers: true }); setTimeout(() => brainStartGame({ name: 'Graj dalej' }), 600); }
+    if (msg.c === 'again') { rematchOrder = null; brainNewGame({ keepPlayers: true }); setTimeout(() => brainStartGame({ name: 'Nowe składy' }), 600); }
+    // Rewanż (Jan 26.12): te same składy; kapitanami zostają najlepsi, dalej w kolejce ci z mniejszą liczbą punktów
+    if (msg.c === 'rematch') {
+      const pts = (p) => (state.stats[p.id]?.points || 0) + (state.finale?.mode === 'teams' ? (state.finale.answers[p.id] || []).reduce((s2, a) => s2 + (a?.points || 0), 0) : 0);
+      const order = [];
+      for (const t of ['A', 'B']) state.players.filter((p) => p.team === t).sort((a, b) => pts(b) - pts(a)).forEach((p) => order.push({ id: p.id, team: t }));
+      rematchOrder = order.length >= 2 ? order : null;
+      brainNewGame({ keepPlayers: true });
+      setTimeout(() => brainStartGame({ name: 'Rewanż' }), 600);
+    }
   }
   if (msg.t === 'handover') {
     // Telefon prowadzącego przejmuje grę: Karol oddaje stan i zasypia.
@@ -1860,6 +1915,7 @@ function apFinPickDone(ids, auto = false) {
 function apFinale() {
   const f = state.finale;
   if (!f || f.phase === 'done') { apFin = null; apClearDeadline(); return; }
+  if (f.mode === 'teams') { apTDrive(); return; }
   if (f.phase === 'p1' && (!apFinPick || !apFinPick.done)) { if (!apFinPick) apFinPickStart(); return; }
   apF2Drive(); return; // nowy finał (Jan 24.12); poprzedni przebieg poniżej zostaje nieużywany
   // eslint-disable-next-line no-unreachable
@@ -1968,6 +2024,108 @@ function apF2TimeUp() {
   if (isBot(apF2.fix.pid)) setTimeout(() => { if (apF2?.stage === 'fix') { apF2.fix.qs.forEach((i) => { apF2.fix.ans[i] = botFinText(i); }); apF2.fix.done = true; apF2Drive(); } }, 1500);
 }
 const name0 = (id) => state.players.find((x) => x.id === id)?.name || '';
+
+// Własny zegar finału drużynowego: wspólne apQuiet/apRevealLater bywają nadpisywane przez inne kwestie
+let tTimer = null;
+function tQuiet(fn, extra = 450) {
+  clearTimeout(tTimer);
+  const tick = () => {
+    if (!apStarted || state.game.paused || aiBusy > 0 || Date.now() < speechBusyUntil + extra * WAIT_K) { tTimer = setTimeout(tick, 150); return; }
+    tTimer = null; fn();
+  };
+  tTimer = setTimeout(tick, 150);
+}
+// ——— Finał drużynowy (Jan 26.12): wszyscy wpisują odpowiedzi na telefonach, potem sprawdzamy pytanie po pytaniu A i B ———
+function apTDrive() {
+  const f = state.finale;
+  if (!f || f.mode !== 'teams' || f.phase === 'done') return;
+  if (!apF2 || apF2.mode !== 'teams' || apF2.id !== f.questions[0]?.id) {
+    apF2 = { mode: 'teams', id: f.questions[0]?.id, stage: f.phase === 'play' ? 'gate' : 'reveal', ansBy: {}, doneSet: new Set(), q: f.revealed.findIndex((rv) => !rv.A || !rv.B), side: 'A' };
+    if (apF2.q < 0) apF2.q = f.questions.length; else if (f.revealed[apF2.q].A) apF2.side = 'B';
+  }
+  if (apF2.stage === 'gate') {
+    if (apF2.asked) return;
+    apF2.asked = true;
+    tQuiet(() => {
+      if (apF2?.stage !== 'gate') return;
+      const [A, B] = state.teams;
+      aiToken++;
+      setHostLine({ id: 'tgate-' + Date.now(), text: `[dramatically] Wielki finał! Gra każdy: drużyna ${A.name} kontra drużyna ${B.name}. Na telefonach dostaniecie pięć pytań i ${f.seconds} sekund. Wpisujcie odpowiedzi, a gdy nie wiecie, klikajcie „Dalej”, wrócicie do tego pytania, jeśli starczy czasu. Każda trafiona odpowiedź liczy się dla drużyny raz, sumujemy wszystkie pięć pytań. Najlepszy gracz finału dostanie Grand Prix, a najlepszy w całej grze tytuł MVP. Uwaga… start!`, at: Date.now() });
+      sendPlayersState();
+      tQuiet(() => {
+        if (apF2?.stage !== 'gate') return;
+        apF2.stage = 'play';
+        dispatch({ type: 'FINALE_TIMER', seconds: f.seconds }, { undoable: false, speak: false });
+        apArm(f.seconds * 1000, apTTimeUp);
+        sendPlayersState();
+      }, 300);
+    }, 600);
+    return;
+  }
+  if (apF2.stage === 'reveal' && !apF2.running) { apF2.running = true; tQuiet(apTRevealStep, 900); } // po odświeżeniu: dokończ sprawdzanie
+}
+function apTTimeUp() {
+  const f = state.finale;
+  if (!apF2 || apF2.mode !== 'teams' || apF2.stage !== 'play' || !f) return;
+  apClearDeadline();
+  apF2.stage = 'reveal';
+  dispatch({ type: 'FINALE_TIMER', stop: true }, { undoable: false, speak: false });
+  const answers = {};
+  for (const pid of f.players) {
+    const mine = apF2.ansBy[pid] || {};
+    answers[pid] = f.questions.map((q, i) => { const text = mine[i]; return text && !SKIP.test(text) ? { text, ai: judgeFinale(text, q.answers) } : null; });
+  }
+  dispatch({ type: 'FINALE_T_ANSWERS', answers }, { undoable: false, speak: false });
+  sendPlayersState();
+  aiToken++;
+  setHostLine({ id: 'tstop-' + Date.now(), text: '[excited] Koniec czasu! Sprawdzamy odpowiedzi, pytanie po pytaniu.', at: Date.now() });
+  apF2.q = 0; apF2.side = 'A'; apF2.running = true;
+  tQuiet(apTRevealStep, 900);
+}
+function apTRevealStep() {
+  const f = state.finale;
+  if (!f || f.mode !== 'teams' || f.phase !== 'reveal' || apF2?.mode !== 'teams') return;
+  const qi = apF2.q;
+  if (qi >= f.questions.length) { apTEnd(); return; }
+  const t = apF2.side;
+  const view = tvView(state).finale;
+  const tn = teamName(t);
+  // przed odsłonięciem: Karol mówi, co drużyna wpisała
+  const texts = [];
+  for (const pid of f.players) {
+    if (state.players.find((p) => p.id === pid)?.team !== t) continue;
+    const a = state.finale.answers[pid]?.[qi];
+    if (a && !texts.some((x) => normalizeText(x) === normalizeText(a.text))) texts.push(a.text);
+  }
+  const said = texts.length ? texts.slice(0, 4).map((x) => `„${x}”`).join(', ') + (texts.length > 4 ? ' i inne' : '') : '';
+  const lead = t === 'A' ? `Pytanie ${qi + 1}: ${f.questions[qi].question} ` : '';
+  aiToken++;
+  setHostLine({ id: `trev-${qi}-${t}-` + Date.now(), text: `${lead}Drużyna ${tn}: ${said || 'brak odpowiedzi'}.`, at: Date.now() });
+  tQuiet(() => {
+    dispatch({ type: 'FINALE_T_REVEAL', q: qi, team: t }, { undoable: false, speak: false });
+    const pts = tvView(state).finale.rows[qi][t]?.points || 0;
+    aiToken++;
+    const after = t === 'B' ? (() => {
+      const top = f.questions[qi].answers[0];
+      const hitTop = f.players.some((pid) => state.finale.answers[pid]?.[qi]?.ai === 0);
+      return hitTop ? '' : ` Najwyżej punktowana była odpowiedź: ${top.text}.`;
+    })() : '';
+    setHostLine({ id: `tpts-${qi}-${t}-` + Date.now(), text: `${pts ? `[excited] ${pts} punktów dla drużyny ${tn}!` : `[sighs] Zero punktów dla drużyny ${tn}.`}${after}`, at: Date.now() });
+    if (t === 'A') apF2.side = 'B'; else { apF2.side = 'A'; apF2.q = qi + 1; }
+    tQuiet(apTRevealStep, 700);
+  }, 500);
+  void view;
+}
+function apTEnd() {
+  dispatch({ type: 'FINALE_END' }, { undoable: false, speak: false });
+  const f = state.finale;
+  const { A, B } = f.totals;
+  const aw = f.awards;
+  const win = f.winnerTeam;
+  aiToken++;
+  setHostLine({ id: 'tend-' + Date.now(), text: `[excited] Koniec finału! ${teamName('A')} ${A}, ${teamName('B')} ${B}. ${win ? `Wygrywa drużyna ${teamName(win)}!` : 'Remis!'}${aw ? ` Grand Prix turnieju dla: ${aw.gp.name}, ${aw.gp.points} punktów w finale! A tytuł MVP całej gry zdobywa ${aw.mvp.name}!` : ''}`, at: Date.now() }, { players: aw ? [...new Set([aw.gp.id, aw.mvp.id])] : [] });
+  sendPlayersState();
+}
 function apF2FixEnd() {
   const f = state.finale;
   if (!apF2 || apF2.stage !== 'fix' || !f) return;
@@ -2427,7 +2585,7 @@ function renderSettings() {
   $('#s-answers').value = (s.answerCounts || []).join(',');
   $('#s-target').value = s.target ?? 300;
   $('#s-finale').checked = !!s.finale?.enabled;
-  $('#s-finale-target').textContent = s.finale?.target ?? 200;
+  $('#s-finmode').value = s.finale?.mode === 'duo' ? 'duo' : 'teams';
   $('#s-faceoff').checked = !!s.faceoff;
   $('#s-sfx').checked = s.sfx !== false;
   $('#s-voice-ai').checked = s.voice.ai !== false;
@@ -2830,6 +2988,7 @@ function bindUi() {
   });
   $('#s-target').addEventListener('change', (e) => setS({ target: Math.max(0, Number.parseInt(e.target.value, 10) || 0) }));
   $('#s-finale').addEventListener('change', (e) => setS({ finale: { enabled: e.target.checked } }));
+  $('#s-finmode').addEventListener('change', (e) => setS({ finale: { mode: e.target.value } }));
   $('#btn-classic').addEventListener('click', () => {
     const d = createInitialState().settings;
     setS({ rounds: d.rounds, multipliers: d.multipliers, answerCounts: d.answerCounts, target: d.target, finale: d.finale });

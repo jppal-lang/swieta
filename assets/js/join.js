@@ -189,7 +189,7 @@ function render() {
   else if (t.mode === 'listen') status = 'Karol czyta pytanie…';
   else if (t.mode === 'buzz') status = mine ? 'Pojedynek! Naciśnij, gdy znasz odpowiedź!' : 'Pojedynek – trzymaj kciuki!';
   else if (t.mode === 'talk') status = mine ? 'Karol pyta Ciebie – odpowiedz!' : 'Karol rozmawia z innym graczem';
-  else if (t.mode === 'fin2') status = mine ? (t.stage === 'fix' ? 'Kapitanie, masz 5 sekund – wpisz inną odpowiedź!' : 'FINAŁ! Wpisuj odpowiedzi – nie podglądaj drugiej osoby!') : 'Finał – kibicuj!';
+  else if (t.mode === 'fin2') status = mine ? (t.stage === 'fix' ? 'Kapitanie, masz 5 sekund – wpisz inną odpowiedź!' : t.teams ? 'FINAŁ drużynowy! Wpisuj odpowiedzi albo klikaj „Dalej”.' : 'FINAŁ! Wpisuj odpowiedzi – nie podglądaj drugiej osoby!') : 'Finał – kibicuj!';
   else if (t.mode === 'finale') status = mine ? (IOS ? 'FINAŁ! Dotknij mikrofonu, powiedz odpowiedź i kliknij „Wyślij”.' : 'FINAŁ – mów odpowiedź i klikaj „Wyślij”!') : 'Finał – kibicuj!';
   else if (t.mode === 'answer') status = mine ? (sentFor === key ? 'Wysłano – Karol sprawdza' : t.first === pid ? 'Pierwsza ręka jest Twoja – mów!' : 'Twoja kolej – mów!') : 'Odpowiada ktoś inny';
   if (mine && sentFor === key && t.mode !== 'buzz') status = 'Wysłano – Karol sprawdza';

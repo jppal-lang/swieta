@@ -438,6 +438,12 @@ function confirmPress(id, label, fn) {
   });
 }
 confirmPress('btn-restart', 'Od nowa', () => hub.send({ t: 'cmd', c: 'restart' }));
+$('set-finmode').addEventListener('click', () => {
+  const next = view?.finaleMode === 'duo' ? 'teams' : 'duo';
+  hub.send({ t: 'cmd', c: 'finaleMode', mode: next });
+  setText('set-finmode-l', next === 'duo' ? 'Finał: dwie osoby' : 'Finał: drużyna na drużynę');
+  toast(next === 'duo' ? 'Finał: dwie osoby wybrane przez kapitana (jak wcześniej)' : 'Finał: drużyna na drużynę, grają wszyscy', 'ok');
+});
 $('btn-test-fin').addEventListener('click', () => { hub.send({ t: 'cmd', c: 'testFinal' }); toast('Test: sam finał – dolosowuję gości i zaczynamy', 'ok'); });
 $('btn-test-steal').addEventListener('click', () => { hub.send({ t: 'cmd', c: 'testSteal' }); toast('Test: przejęcie – goście będą pudłować', 'ok'); });
 $('btn-fill').addEventListener('click', () => { hub.send({ t: 'cmd', c: 'fillBots' }); toast('Dolosowuję gości na wolne miejsca…', 'ok'); });
@@ -617,6 +623,7 @@ function setText(id, text) { const el = $(id); if (el.textContent !== String(tex
 function render(prev, v) {
   const r = v.round;
   const g = v.game;
+  setText('set-finmode-l', v.finaleMode === 'duo' ? 'Finał: dwie osoby' : 'Finał: drużyna na drużynę');
   if (!(r && r.phase === 'steal' && g.status === 'playing')) $('steal-props').hidden = true; // koniec przejęcia: chowamy propozycje
   const mode = v.finale && (g.status === 'finale' || g.status === 'finished') ? 'finale' : g.status === 'finished' ? 'summary' : r && (g.status === 'playing' || g.status === 'roundEnd') ? 'board' : 'splash';
   stage.className = 'stage mode-' + mode + (stage.classList.contains('q-hidden') ? ' q-hidden' : '') + (stage.classList.contains('shake') ? ' shake' : '');
@@ -877,7 +884,50 @@ function startClock(t, sfxOn) {
 }
 
 let finActive = -1;
+// Finał drużynowy (Jan 26.12): przed sprawdzaniem lista pytań, potem pytanie po pytaniu odpowiedzi A i B, na dole suma
+function renderTeamFinale(f) {
+  const sec = $('finale');
+  sec.classList.add('teams');
+  if (f.timer && f.timer.id !== clockId && started) startClock(f.timer, view?.sfx !== false);
+  if (!f.timer && clockId !== null) stopClock();
+  const qs = $('fin-qs');
+  qs.hidden = f.phase !== 'play';
+  if (!qs.hidden && (qs.children.length !== f.rows.length || f.rows.some((r, i) => qs.children[i]?.dataset.q !== r.q))) {
+    qs.replaceChildren(...f.rows.map((r) => { const li = document.createElement('li'); li.textContent = r.q; li.dataset.q = r.q; return li; }));
+  }
+  const box = $('fin-teams');
+  box.hidden = f.phase === 'play';
+  if (box.hidden) return;
+  let cur = -1;
+  f.rows.forEach((r, i) => { if (r.A || r.B) cur = i; });
+  if (cur < 0) cur = 0;
+  const row = f.rows[cur];
+  setText('ft-q', `${cur + 1}/${f.rows.length} · ${row.q}`);
+  for (const t of ['A', 'B']) {
+    setText(`ft-name${t}`, teamName(view, t));
+    const c = row[t];
+    setText(`ft-pts${t}`, c ? String(c.points) : '');
+    const ul = $(`ft-list${t}`);
+    const k = JSON.stringify(c?.items || null);
+    if (ul.dataset.k !== k) {
+      ul.dataset.k = k;
+      ul.replaceChildren(...(c ? (c.items.length ? c.items : [{ text: 'brak odpowiedzi', points: 0, names: [] }]) : []).map((it) => {
+        const li = document.createElement('li');
+        li.className = it.points ? 'hit' : 'miss';
+        li.innerHTML = `<b>${esc(it.text)}</b><i>${it.points}</i><small>${esc(it.names.join(', '))}</small>`;
+        return li;
+      }));
+    }
+    $(`ft-list${t}`).closest('.ft-col').classList.toggle('waiting', !c);
+  }
+  setText('ft-top', row.top ? 'Na tablicy: ' + row.top.map((a) => `${a.text} ${a.points}`).join(' · ') : '');
+  setText('ft-totA', f.totals.A); setText('ft-totB', f.totals.B);
+  $('fin-teams').classList.toggle('done', f.phase === 'done');
+  $('fin-teams').dataset.win = f.phase === 'done' ? (f.winnerTeam || '') : '';
+}
 function renderFinale(prevF, f) {
+  if (f.mode === 'teams') { renderTeamFinale(f); return; }
+  $('finale').classList.remove('teams'); $('fin-teams').hidden = true;
   $('fin-name1').textContent = f.names[0] || '';
   $('fin-name2').textContent = f.names[1] || ''; // nowy finał: obie osoby grają razem
   if (f.timer && f.timer.id !== clockId && started) startClock(f.timer, view?.sfx !== false);
@@ -952,6 +1002,15 @@ function renderEndcard(v) {
     const ppl = (v.players || []).filter((p) => !w || p.team === w);
     $('endcard-team').innerHTML = ppl.map((p) => `<li style="--tc: var(--team-${String(p.team || 'a').toLowerCase()})">${faceHtml(p)}<span>${esc(p.name)}</span></li>`).join('');
     $('endcard-team').classList.toggle('many', ppl.length > 5);
+    // Finał drużynowy: wynik finału, Grand Prix i MVP z awatarami
+    const aw = f?.mode === 'teams' ? f.awards : null;
+    if (f?.mode === 'teams') $('endcard-sub').textContent = `Finał: ${A.name} ${f.totals.A} : ${f.totals.B} ${B.name}`;
+    const awEl = $('endcard-awards');
+    awEl.hidden = !aw;
+    if (aw) {
+      const card = (kind, title, x, pts) => { const p = (v.players || []).find((q) => q.id === x.id) || x; return `<figure class="aw ${kind}" style="--tc: var(--team-${String(x.team || 'a').toLowerCase()})"><figcaption>${title}</figcaption>${faceHtml(p)}<b>${esc(x.name)}</b><small>${pts}</small></figure>`; };
+      awEl.innerHTML = card('gp', '🏆 Grand Prix turnieju', aw.gp, `${aw.gp.points} pkt w finale`) + card('mvp', '⭐ MVP gry', aw.mvp, `${aw.mvp.points} pkt w całej grze`);
+    }
     el.style.setProperty('--tc', `var(--team-${String(w || 'a').toLowerCase()})`);
     el.hidden = false;
     stopFireworks?.();
@@ -962,8 +1021,13 @@ function renderEndcard(v) {
 $('btn-end-card').addEventListener('click', () => exitToMenu()); // Jan: po grze także „Zakończ grę”
 $('btn-again').addEventListener('click', () => {
   $('endcard').hidden = true; stopFireworks?.(); stopFireworks = null;
+  hub.send({ t: 'cmd', c: 'rematch' });
+  toast('Rewanż – te same składy, kapitanami najlepsi', 'ok');
+});
+$('btn-newteams').addEventListener('click', () => {
+  $('endcard').hidden = true; stopFireworks?.(); stopFireworks = null;
   hub.send({ t: 'cmd', c: 'again' });
-  toast('Gramy dalej – ci sami gracze', 'ok');
+  toast('Nowa gra – losujemy składy od nowa', 'ok');
 });
 
 function renderSummary(v) {
@@ -996,6 +1060,7 @@ function playEvents(events, v) {
       case 'stealChance': if (sfxOn) setTimeout(() => playSfx('steal'), 900); break;
       case 'control': if (sfxOn) playSfx('switch'); break;
       case 'roundStart': if (sfxOn) playSfx('round'); break;
+      case 'finaleTReveal': lights.play(ev.points ? 'hit' : 'miss', 1100); karol.react(ev.points ? 'happy' : 'sad', 1300); if (sfxOn) playSfx(ev.points ? 'hit' : 'miss'); if (ev.points) flash('gold'); break;
       case 'revealRest': case 'revealFree': if (sfxOn) playSfx('reveal'); break;
       case 'roundEnd': if (ev.team && ev.points && sfxOn) setTimeout(() => playSfx('bells'), 600); break;
       case 'gameEnd': lights.play('win', 9000); karol.react('happy', 9000); if (sfxOn) playSfx('win'); confetti($('confetti')); break;
