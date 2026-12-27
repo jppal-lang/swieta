@@ -2385,10 +2385,10 @@ function apTAwards() {
     setHostLine({ id: 'tteam-' + Date.now(), text: `[excited] Oto pamiątkowe zdjęcie! Drużyna ${teamName(f.winnerTeam)} z pucharem! ${sk} ${likeJoke('team')} Każdy z Was znajdzie to zdjęcie na swoim telefonie.`, at: Date.now() });
     tQuiet(apTAwards, 12000);
   } else if (next === 'gp') {
-    setHostLine({ id: 'tgp-' + Date.now(), text: `[dramatically] A teraz nagrody indywidualne! Pierwsza z nich to Grand Prix turnieju. Dostaje ją osoba, która zdobyła najwięcej punktów w samym finale. [short pause] Zwycięzca uzbierał ${aw.gp.points} punktów… [short pause] A Grand Prix zdobywa… [long pause]`, at: Date.now() });
+    setHostLine({ id: 'tgp-' + Date.now(), text: `[dramatically] A teraz nagrody indywidualne! Pierwsza z nich to Grand Prix turnieju. Dostaje ją osoba, która zdobyła najwięcej punktów w samym finale. [short pause] Zwycięzca uzbierał ${aw.gp.points} punktów${aw.gp.hits ? `, ${aw.gp.hits} trafień na pięć pytań` : ''}${aw.gp.list?.length ? `: ${aw.gp.list.map(qt).join(', ')}` : ''}… [short pause] A Grand Prix zdobywa… [long pause]`, at: Date.now() });
     reveal(`[excited] ${aw.gp.name}! [laughs] ${likeJoke('gp')}`, aw.gp.id, awardImgs.items.gp ? 16000 : 2500);
   } else if (next === 'mvp') {
-    setHostLine({ id: 'tmvp-' + Date.now(), text: `[dramatically] Kolejny tytuł: MVP, czyli najlepszy gracz całej gry. Liczą się punkty ze wszystkich rund i z finału razem. [short pause] Ta osoba zebrała aż ${aw.mvp.points} punktów… [short pause] Tytuł MVP otrzymuje… [long pause]`, at: Date.now() });
+    setHostLine({ id: 'tmvp-' + Date.now(), text: `[dramatically] Kolejny tytuł: MVP, czyli najlepszy gracz całej gry. Liczą się punkty ze wszystkich rund i z finału razem, bez mnożników. [short pause] Ta osoba zebrała aż ${aw.mvp.points} punktów${aw.mvp.rounds != null ? `: ${aw.mvp.rounds} w rundach i ${aw.mvp.fin} w finale` : ''}${aw.mvp.hits ? `, ${aw.mvp.hits} trafień na tablicy` : ''}${aw.mvp.tops ? `, w tym ${aw.mvp.tops} razy odpowiedź numer jeden` : ''}… [short pause] Tytuł MVP otrzymuje… [long pause]`, at: Date.now() });
     reveal(`[excited] ${aw.mvp.name}! [laughs] ${likeJoke('mvp')}`, aw.mvp.id, awardImgs.items.mvp ? 16000 : 2500);
   } else if (next === 'special') {
     setHostLine({ id: 'tsp-' + Date.now(), text: `[dramatically] A teraz coś ode mnie: nagroda specjalna Karola! [short pause] W tej grze przyznaję ją w kategorii… ${sp.title}! [short pause] ${sp.desc}. [short pause] Dlaczego właśnie ta osoba? ${sp.why}. [short pause] Nagroda specjalna wędruje do… [long pause]`, at: Date.now() });

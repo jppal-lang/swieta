@@ -178,14 +178,17 @@ export function finaleAwards(state) {
   const f = state.finale;
   const ps = state.players.filter((p) => f?.players.includes(p.id));
   if (!ps.length) return null;
-  const fin = (p) => finalePlayerPoints(state, p.id);
-  const all = (p) => (state.stats[p.id]?.points || 0) + fin(p);
+  // Jan 27.12: do nagród indywidualnych punkty bez mnożników rund i bez dzielenia w finale (każdy dostaje pełne punkty swojej odpowiedzi)
+  const hitsF = (p) => (f.answers?.[p.id] || []).filter((a) => a && a.ai >= 0 && a.points > 0);
+  const fin = (p) => hitsF(p).reduce((s, a) => s + a.points, 0);
+  const rounds = (p) => { const st = state.stats[p.id]; return st ? st.raw ?? st.points ?? 0 : 0; };
+  const all = (p) => rounds(p) + fin(p);
   const best = (fn) => ps.reduce((b, p) => (fn(p) > fn(b) ? p : b), ps[0]);
   const gp = best(fin);
   const mvp = best(all);
   return {
-    gp: { id: gp.id, name: gp.name, team: gp.team, points: fin(gp) },
-    mvp: { id: mvp.id, name: mvp.name, team: mvp.team, points: all(mvp) },
+    gp: { id: gp.id, name: gp.name, team: gp.team, points: fin(gp), hits: hitsF(gp).length, list: hitsF(gp).slice(0, 5).map((a) => String(a.text || '').slice(0, 30)) },
+    mvp: { id: mvp.id, name: mvp.name, team: mvp.team, points: all(mvp), rounds: rounds(mvp), fin: fin(mvp), hits: state.stats[mvp.id]?.hits || 0, tops: state.stats[mvp.id]?.tops || 0, finHits: hitsF(mvp).length },
     scores: Object.fromEntries(ps.map((p) => [p.id, { fin: fin(p), all: all(p) }])),
   };
 }
@@ -324,6 +327,7 @@ export function reduce(prev, action) {
         bumpStat(state, player.id, 'hits');
         const st = state.stats[player.id];
         st.points += pts;
+        st.raw = (st.raw ?? 0) + a.points; // Jan 27.12: MVP liczy punkty bez mnożników rund
         // Jan 26.12: dane do nagrody specjalnej Karola i statystyk gry
         st.run = (st.run || 0) + 1; st.bestRun = Math.max(st.bestRun || 0, st.run);
         if (!st.bestHit || pts > st.bestHit.points) st.bestHit = { text: a.text, points: pts };

@@ -1284,7 +1284,11 @@ function renderAwardBoard(v, show) {
   setText('award-kicker', show === 'gp' ? 'Grand Prix turnieju' : show === 'mvp' ? 'MVP gry' : 'Nagroda specjalna Karola');
   setText('award-icon', show === 'gp' ? '🏆' : show === 'mvp' ? '⭐' : sp.icon || '🎁');
   setText('award-pts', show === 'gp' ? `${x.points} pkt w finale` : show === 'mvp' ? `${x.points} pkt w całej grze` : sp.title);
-  setText('award-why', show === 'gp' ? 'Najwięcej punktów w finale' : show === 'mvp' ? 'Najwięcej punktów w rundach i finale' : sp.why);
+  // Jan 27.12: przy Grand Prix i MVP też statystyki, za co
+  const q = (t) => `„${t}”`;
+  const gpWhy = `${x.hits ?? ''}${x.hits != null ? ' trafień na 5 pytań finału' : 'Najwięcej punktów w finale'}${x.list?.length ? ': ' + x.list.map(q).join(', ') : ''}`;
+  const mvpWhy = x.rounds != null ? `${x.rounds} pkt w rundach + ${x.fin} pkt w finale (bez mnożników) · ${x.hits} trafień${x.tops ? ` · ${x.tops}× odpowiedź nr 1` : ''}` : 'Najwięcej punktów w rundach i finale';
+  setText('award-why', show === 'gp' ? gpWhy : show === 'mvp' ? mvpWhy : sp.why);
   setText('award-desc', show === 'special' ? sp.desc || '' : '');
   renderFull(v, false);
   // Jan 26.12: napięcie – najpierw kategoria i za co, twarz i imię zwycięzcy dopiero przy ogłoszeniu
