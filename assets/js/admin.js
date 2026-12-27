@@ -221,7 +221,8 @@ function sendPlayersState() {
     minPlayers: MIN_PLAYERS,
     karol: BRAIN,
     aiUrl: state.settings.ai?.url || '',
-    gifts: state.game.status === 'finished' || state.game.status === 'finale' ? awardImgs.gifts : null, // id zdjęć po finale: telefon pokazuje tylko swoje
+    // Jan 27.12: zdjęcia trafiają na telefony dopiero na koniec, po wszystkich planszach nagród na TV
+    gifts: (state.game.status === 'finished' || state.game.status === 'finale') && (state.finale?.mode !== 'teams' || !state.finale?.awards || state.finale.awardShow === 'done') ? awardImgs.gifts : null, // id zdjęć po finale: telefon pokazuje tylko swoje
   });
 }
 
@@ -2185,6 +2186,7 @@ function startAwardImages() {
   const key = f.questions.map((q) => q.id).join(',');
   if (awardImgs.game === key) return;
   Object.assign(awardImgs, { game: key, items: {}, pending: new Set(), gifts: {}, streak: 1 });
+  imgWaitSince = 0; imgWaitSaid = false;
   const out = finaleOutcome(state);
   const real = (pid) => { const p = state.players.find((x) => x.id === pid); return p && !p.bot && photos[pid] ? p : null; };
   const jobs = [];
@@ -2213,7 +2215,8 @@ function startAwardImages() {
     });
   }
 }
-function hasTeamImgs() { return !!awardImgs.items.final; }
+function hasTeamImgs() { return !!awardImgs.items.final || awardImgs.pending.has('final'); }
+let imgWaitSince = 0, imgWaitSaid = false;
 // Seria porażek tej samej drużyny (te same osoby) w kolejnych rewanżach: 1 = pierwsza porażka.
 const STREAK_KEY = 'familiada.swieta.losestreak.v1';
 function loseStreak(gameKey, loserIds) {
@@ -2340,6 +2343,18 @@ function apTAwards() {
     tQuiet(() => { tAwarding = false; dispatch({ type: 'FINALE_AWARD', show: 'done' }, { undoable: false, speak: false }); }, 800);
     return;
   }
+  // Jan 27.12: zdjęcie ma się pojawić na TV – jeśli jeszcze się robi, Karol chwilę czeka (najwyżej ok. 45 s)
+  const imgKind = next === 'team' ? 'final' : next === 'gp' || next === 'mvp' ? next : null;
+  if (imgKind && awardImgs.pending.has(imgKind)) {
+    if (!imgWaitSince) imgWaitSince = Date.now();
+    if (Date.now() - imgWaitSince < 45000) {
+      if (!imgWaitSaid) { imgWaitSaid = true; aiToken++; setHostLine({ id: 'timg-' + Date.now(), text: '[cheerful] Chwileczkę, nasz fotograf jeszcze wywołuje zdjęcia… Kto się uśmiechał, ten będzie pięknie wyglądał!', at: Date.now() }); }
+      clearTimeout(tTimer); tTimer = setTimeout(apTAwards, 700);
+      return;
+    }
+  }
+  imgWaitSince = 0;
+  if (next === 'team' && !awardImgs.items.final) { dispatch({ type: 'FINALE_AWARD', show: 'team' }, { undoable: false, speak: false }); return apTAwards(); }
   const sp = next === 'special' ? specialAward() : null;
   // Jan 26.12: przy nagrodach Karol buduje napięcie: kategoria i za co, a zwycięzca dopiero na końcu.
   const hide = ['gp', 'mvp', 'special'].includes(next);
