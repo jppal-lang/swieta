@@ -293,6 +293,7 @@ function onPlayerMsg(msg) {
       const t = turnInfo();
       if (t.mode !== 'buzz' || !t.pids.includes(pid) || !p) return;
       buzz = { pid, round: state.game.roundIndex };
+      buzzWins[pid] = (buzzWins[pid] || 0) + 1;
       const tn = teamName(p.team);
       toast(`🔔 Pierwsza ręka: ${p.name} (${tn})`, 'ok');
       setHostLine({ id: 'buzz-' + Date.now(), text: `Pierwsza ręka w górze: ${p.name}! Słuchamy, drużyna ${tn}.`, at: Date.now() }, { player: pid });
@@ -1142,7 +1143,9 @@ function apArm(ms, fn) {
 /** Nowa gra na tym ekranie: wyniki od zera, lista graczy pusta (telefony dołączą od nowa same). */
 let rematchOrder = null; // rewanż: składy i kolejka z poprzedniej gry (najlepsi pierwsi)
 let testMode = null; // 'final' | 'steal' – tryby z przycisków testowych w poczekalni
+let buzzWins = {}; // pierwsza ręka w pojedynkach w tej grze (nagroda „Najszybsza ręka”)
 function brainNewGame({ keepPlayers = false } = {}) {
+  buzzWins = {};
   testMode = null;
   clearTimeout(tTimer); tAwarding = false;
   // „Zakończ grę”: najpierw mówimy telefonom, że gra skończona – inaczej, widząc pustą listę graczy, same by dołączyły.
@@ -2273,7 +2276,7 @@ function specialAward() {
   const lose = f.winnerTeam === 'A' ? 'B' : f.winnerTeam === 'B' ? 'A' : null;
   const finList = (p) => (f.answers?.[p.id] || []).filter((a) => a && a.ai >= 0 && a.text).slice(0, 5).map((a) => qt(a.text)).join(', ');
   const cands = [];
-  const add = (p, score, cat) => { if (p && score > 0) cands.push({ p, score: score - (p.id === f.awards.gp.id || p.id === f.awards.mvp.id ? 1.5 : 0), ...cat }); };
+  const add = (p, score, cat) => { if (p && score > 0) cands.push({ p, score, star: p.id === f.awards.gp.id || p.id === f.awards.mvp.id, ...cat }); };
   const top = (fn) => humans.reduce((b, p) => (fn(p) > fn(b) ? p : b), humans[0]);
   // 1. Najbardziej z czapy
   { const p = humans.filter((x) => st(x).oddMiss).sort((a, b) => st(a).oddMiss.odd - st(b).oddMiss.odd)[0];
@@ -2287,10 +2290,10 @@ function specialAward() {
   { const p = top((x) => st(x).bestRun || 0); const n = st(p).bestRun || 0;
     if (n >= 3) add(p, n, { icon: '🔥', title: 'Seria jak z karabinu', desc: 'Dostaje ją osoba z najdłuższą serią trafień bez ani jednego pudła', why: `${n} odpowiedzi z rzędu i każda na tablicy, nikt inny nie zbliżył się do tego wyniku`,
       line: `${n} trafień z rzędu bez jednego pudła! Tablica nie nadążała się odsłaniać!` }); }
-  // 4. Złoty strzał
-  { const p = top((x) => st(x).bestHit?.points || 0); const h = st(p).bestHit;
-    if (h && h.points >= 30) add(p, h.points / 12, { icon: '🎯', title: 'Złoty strzał', desc: 'Dostaje ją autor najcenniejszej pojedynczej odpowiedzi całej gry', why: `Odpowiedź ${qt(h.text)} dała aż ${h.points} punktów, więcej niż jakakolwiek inna`,
-      line: `Jedna odpowiedź, a jaka! ${qt(h.text)} za ${h.points} punktów. Tak się gra o puchar!` }); }
+  // 4. Najszybsza ręka (Jan 27.12: zamiast „Złotego strzału”, który i tak trafiał do MVP)
+  { const p = top((x) => buzzWins[x.id] || 0); const n = buzzWins[p.id] || 0;
+    if (n >= 2) add(p, n * 1.6, { icon: '⚡', title: 'Najszybsza ręka', desc: 'Dostaje ją osoba, która w pojedynkach najczęściej pierwsza wcisnęła „Znam!”', why: `Aż ${n} razy pierwsza ręka w górze, szybciej niż rywale`,
+      line: `${n} razy pierwsza przy przycisku! Refleks jak u bramkarza w rzutach karnych!` }); }
   // 5. Snajper
   { const p = humans.filter((x) => (st(x).hits || 0) >= 3 && !(st(x).misses)).sort((a, b) => st(b).hits - st(a).hits)[0];
     if (p) add(p, 4 + st(p).hits * 0.5, { icon: '🔭', title: 'Snajper', desc: 'Dostaje ją osoba, która ani razu nie spudłowała', why: `${st(p).hits} odpowiedzi w rundach, wszystkie na tablicy, zero pudeł`,
@@ -2317,7 +2320,9 @@ function specialAward() {
     if (n >= 6) add(p, n * 0.4, { icon: '🎤', title: 'Najodważniejszy przy mikrofonie', desc: 'Dostaje ją osoba, która najczęściej odważyła się odpowiadać w rundach', why: `${n} odpowiedzi w rundach, więcej niż ktokolwiek inny`,
       line: `${n} odpowiedzi w rundach! Kiedy inni jeszcze się zastanawiali, tu odpowiedź była już gotowa. Mikrofon się prawie przegrzał!` }); }
   if (!cands.length) return null;
-  const best = cands.sort((a, b) => b.score - a.score)[0];
+  // Jan 27.12: nagroda Karola ma wyróżnić kogoś innego niż Grand Prix i MVP, jeśli tylko jest za co
+  const pool = cands.some((c) => !c.star) ? cands.filter((c) => !c.star) : cands;
+  const best = pool.sort((a, b) => b.score - a.score)[0];
   return { id: best.p.id, name: best.p.name, team: best.p.team, icon: best.icon, title: best.title, desc: best.desc, why: best.why, line: best.line };
 }
 /** Statystyki gry do planszy i gazety. */
