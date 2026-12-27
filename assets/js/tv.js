@@ -1374,7 +1374,7 @@ $('btn-end-card').addEventListener('click', () => exitToMenu()); // Jan: po grze
 $('btn-again').addEventListener('click', () => {
   $('endcard').hidden = true; stopFireworks?.(); stopFireworks = null;
   hub.send({ t: 'cmd', c: 'rematch' });
-  toast('Rewanż – te same składy, kapitanami najlepsi', 'ok');
+  toast('Gramy dalej – te same składy, kapitanami najlepsi', 'ok');
 });
 $('btn-newteams').addEventListener('click', () => {
   $('endcard').hidden = true; stopFireworks?.(); stopFireworks = null;

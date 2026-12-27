@@ -1074,7 +1074,7 @@ await step('Karol prowadzi sam: TV bez prowadzącego, gracze z telefonów, cała
     ok(await awardWatch, 'osobne plansze: Grand Prix, potem MVP');
     await t.waitForSelector('#endcard:not([hidden])', { timeout: 40000 }).catch(() => {});
     ok(await t.isVisible('#endcard') && !(await t.isVisible('#award-board')), 'po nagrodach plansza końcowa');
-    ok(await t.isVisible('#btn-newteams') && /Rewanż/.test(await t.textContent('#btn-again')), 'przyciski: Rewanż, Nowe składy, Zakończ grę');
+    ok(await t.isVisible('#btn-newteams') && /Gramy dalej/.test(await t.textContent('#btn-again')), 'przyciski: Gramy dalej, Nowe składy, Zakończ grę');
     await t.waitForTimeout(3000);
     await t.screenshot({ path: path.join(OUT, 'karol-endcard-awards.png') });
   } else ok(fin.finale ? fin.finale.entries.flat().every(Boolean) : true, 'finał: wszystkie odpowiedzi zapisane');
