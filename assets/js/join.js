@@ -236,16 +236,18 @@ function render() {
   if (!canAnswer) listening?.stop(); // kolej minęła albo odpowiedź poszła z klawiatury
   syncFinaleMic(t, mine);
   let status = 'Czekaj na swoją kolej…';
+  // Jan 27.12: gracz, który nie odpowiada, widzi wyraźnie „Czekaj na swoją kolej” i kto teraz gra
+  const who = (t.pids || []).map((id) => s?.players?.find((x) => x.id === id)?.name).filter(Boolean).join(' i ') || 'inny gracz';
   if (s?.status === 'setup') status = s.canStart ? 'Wszyscy już są? Naciśnij „Zaczynamy”.' : s.missing ? `Czekamy na jeszcze ${s.missing} ${s.missing === 1 ? 'osobę' : s.missing < 5 ? 'osoby' : 'osób'} (minimum ${s.minPlayers}).` : 'Czekamy na pozostałych graczy…';
   if (t.mode === 'ready' && s?.status === 'finale') status = mine ? 'FINAŁ! Posłuchaj Karola i naciśnij „Gotowy”.' : 'Finalista szykuje się do gry…';
   else if (t.mode === 'ready') status = mine ? 'Idziesz do pojedynku! Naciśnij „Gotowy”.' : 'Za chwilę pojedynek – trzymaj kciuki!';
   else if (t.mode === 'choice') status = mine ? 'Wygraliście pojedynek! Gracie dalej czy oddajecie pytanie rywalom?' : 'Zwycięzca pojedynku decyduje: gramy czy oddajemy…';
   else if (t.mode === 'listen') status = 'Karol czyta pytanie…';
-  else if (t.mode === 'buzz') status = mine ? 'Pojedynek! Naciśnij, gdy znasz odpowiedź!' : 'Pojedynek – trzymaj kciuki!';
-  else if (t.mode === 'talk') status = mine ? 'Karol pyta Ciebie – odpowiedz!' : 'Karol rozmawia z innym graczem';
+  else if (t.mode === 'buzz') status = mine ? 'Pojedynek! Naciśnij, gdy znasz odpowiedź!' : `Czekaj na swoją kolej. Teraz pojedynek: ${who}.`;
+  else if (t.mode === 'talk') status = mine ? 'Karol pyta Ciebie – odpowiedz!' : `Czekaj na swoją kolej. Karol rozmawia teraz z: ${who}.`;
   else if (t.mode === 'fin2') status = mine ? (t.stage === 'fix' ? 'Kapitanie, masz 5 sekund – wpisz inną odpowiedź!' : t.teams ? 'FINAŁ drużynowy! Wpisuj odpowiedzi albo klikaj „Dalej”.' : 'FINAŁ! Wpisuj odpowiedzi – nie podglądaj drugiej osoby!') : 'Finał – kibicuj!';
   else if (t.mode === 'finale') status = mine ? (IOS ? 'FINAŁ! Dotknij mikrofonu, powiedz odpowiedź i kliknij „Wyślij”.' : 'FINAŁ – mów odpowiedź i klikaj „Wyślij”!') : 'Finał – kibicuj!';
-  else if (t.mode === 'answer') status = mine ? (sentFor === key ? 'Wysłano – Karol sprawdza' : t.first === pid ? 'Pierwsza ręka jest Twoja – mów!' : 'Twoja kolej – mów!') : 'Odpowiada ktoś inny';
+  else if (t.mode === 'answer') status = mine ? (sentFor === key ? 'Wysłano – Karol sprawdza' : t.first === pid ? 'Pierwsza ręka jest Twoja – mów!' : 'Twoja kolej – mów!') : `Czekaj na swoją kolej. Teraz odpowiada: ${who}.`;
   if (mine && sentFor === key && t.mode !== 'buzz') status = 'Wysłano – Karol sprawdza';
   const myTeam = s?.players?.find((x) => x.id === pid)?.team;
   if (t.mode === 'finpick') status = mine ? 'Jesteś kapitanem! Wybierz dwie osoby do finału.' : 'Kapitan wybiera, kto zagra w finale…';
@@ -254,6 +256,7 @@ function render() {
     : sentFor === key ? 'Propozycja wysłana – kapitan decyduje' : 'Narada! Wpisz albo podyktuj swoją propozycję – kapitan wybierze jedną.';
   else if (s?.confer && myTeam === s.confer) status = t.mode === 'answer' && mine && sentFor !== key ? 'Narada! Jedna odpowiedź za całą drużynę – kto pierwszy wyśle, ta się liczy.' : sentFor === key ? status : 'Rywale mają dwa błędy – naradzajcie się po cichu!';
   $('j-status').textContent = status;
+  $('j-status').classList.toggle('wait', !mine && /^Czekaj na swoją kolej/.test(status));
   dressPanel();
 }
 
@@ -607,6 +610,7 @@ async function connect() {
       save(OUT_KEY, true);
       showForm();
     }
+    if (msg.t === 'adopt' && msg.from === pid && /^p[a-z0-9]{6,40}$/.test(String(msg.to || ''))) { pid = msg.to; save(PID_KEY, pid); sentFor = ''; lastTurnKey = ''; sendJoin(); render(); }
     if (msg.t === 'nope' && msg.pid === pid) { sentFor = ''; $('j-live').textContent = 'To nie Twoja kolej.'; render(); }
   });
   await link.start();

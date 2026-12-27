@@ -243,6 +243,18 @@ function onPlayerMsg(msg) {
       const prof = msg.profile || {};
       const name = String(prof.name || '').trim().slice(0, 40);
       if (!name) return;
+      // Jan 27.12 (gra na żywo): telefon zgubił swój identyfikator (np. tryb prywatny, inna przeglądarka) i wrócił jako
+      // nowa osoba bez drużyny – a w grze czekano na „starego” gracza. Ta sama nazwa = ta sama osoba: telefon przejmuje jej miejsce.
+      if (!p?.team) {
+        const old = state.players.find((x) => !x.bot && x.id !== pid && x.team && normalizeText(x.name) === normalizeText(name));
+        if (old) {
+          if (p) dispatch({ type: 'REMOVE_PLAYER', pid }, { speak: false, undoable: false });
+          if (validPhoto(msg.photo)) { photos[old.id] = msg.photo; save(PHOTOS_KEY, photos); }
+          playersCh?.send({ t: 'adopt', from: pid, to: old.id });
+          sendPlayersState();
+          return;
+        }
+      }
       // Powrót po „Wyjdź z gry”: ta sama osoba wraca do swojej drużyny.
       const back = leftTeams.get(pid);
       const team = p?.team ?? (back && state.game.status !== 'setup' ? back : null) ?? (state.settings.teamsAfterTalk === false ? autoTeam() : null);
