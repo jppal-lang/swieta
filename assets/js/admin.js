@@ -1860,9 +1860,10 @@ function nextFaceoffPair() {
   for (const t of ['A', 'B']) {
     const list = teamPlayers(state, t);
     if (!list.length) continue;
-    let i = state.round?.playerIdx?.[t] ?? 0;
-    if (state.round) i += 1;
-    out.push(list[i % list.length]);
+    // Jan 27.12: zapraszamy dokładnie tych, którzy zagrają pojedynek – ten sam wzór co w silniku (runda k = gracz nr k);
+    // wcześniej liczyło się od miejsca kolejki z poprzedniej rundy i Karol wołał nie te osoby.
+    const next = (state.game.roundIndex ?? -1) + 1;
+    out.push(list[((next % list.length) + list.length) % list.length]);
   }
   return out;
 }
